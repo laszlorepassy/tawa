@@ -1,0 +1,43 @@
+package hu.repassylaszlo.tawa.practice
+
+import hu.repassylaszlo.tawa.core.ui.theme.PracticePalette
+import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
+import hu.repassylaszlo.tawa.domain.model.PracticeType
+import hu.repassylaszlo.tawa.domain.model.ReminderSlot
+import hu.repassylaszlo.tawa.domain.model.suggestedDailyGoal
+
+/** The practice editor's form. */
+data class PracticeEditorUiState(
+    val practiceId: Long? = null,
+    val name: String = "",
+    val colorArgb: Int = PracticePalette.DEFAULT,
+    val notes: String = "",
+    val timerMinutes: Int = DEFAULT_TIMER_MINUTES,
+    val practiceType: PracticeType = PracticeType.TIMED,
+    /** `null` until a goal is set by hand: a new practice's goal then follows its reminder times. */
+    val chosenGoal: Int? = null,
+    val slots: List<ReminderSlot> = emptyList(),
+    val nameError: Boolean = false,
+    val isSaving: Boolean = false,
+    /**
+     * Whether the form differs from the one the editor opened with; leaving then asks first. Set by
+     * [PracticeEditorViewModel] alone.
+     */
+    val isDirty: Boolean = false,
+) {
+    val dailyGoal: Int get() = chosenGoal ?: suggestedDailyGoal(slots.count { it.enabled })
+}
+
+/** What the user can edit: every other field is set to a fixed value, so it does not count as a change. */
+internal fun PracticeEditorUiState.formSignature(): PracticeEditorUiState = copy(
+    nameError = false,
+    isSaving = false,
+    isDirty = false,
+)
+
+/** A practice needs a name, and one of only spaces is none. */
+internal fun nameMissing(state: PracticeEditorUiState): Boolean = state.name.isBlank()
+
+/** One practice cannot have two reminders at the same time. */
+internal fun hasRepeatedTime(slots: List<ReminderSlot>): Boolean =
+    slots.distinctBy { it.minuteOfDay }.size < slots.size

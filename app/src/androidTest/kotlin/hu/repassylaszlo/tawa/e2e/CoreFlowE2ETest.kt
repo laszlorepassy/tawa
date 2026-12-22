@@ -1,0 +1,300 @@
+package hu.repassylaszlo.tawa.e2e
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.Context
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import hu.repassylaszlo.tawa.R
+import hu.repassylaszlo.tawa.core.ui.AppLanguage
+import hu.repassylaszlo.tawa.core.ui.MainActivity
+import hu.repassylaszlo.tawa.core.ui.appLanguage
+import hu.repassylaszlo.tawa.core.ui.localized
+import hu.repassylaszlo.tawa.domain.model.EntryStatus
+import hu.repassylaszlo.tawa.practice.PracticePreset
+import hu.repassylaszlo.tawa.tracking.TODAY_ADD_PRACTICE_FAB_TEST_TAG
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+
+private const val UI_TIMEOUT_MS = 15_000L
+private const val GRANT_TIMEOUT_MS = 10_000L
+private const val GRANT_POLL_INTERVAL_MS = 50L
+private const val SEND_TIMEOUT_SECONDS = 10L
+
+private const val REMINDED_PRACTICE = "Meditate"
+private const val DELETED_PRACTICE = "Journal"
+
+@RunWith(AndroidJUnit4::class)
+class CoreFlowE2ETest {
+    /** Empty: the tests clear the database first and launch `MainActivity` themselves. */
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val notificationManager = context.getSystemService(NotificationManager::class.java)
+
+    private lateinit var fixture: CoreFlowTestFixture
+    private var scenario: ActivityScenario<MainActivity>? = null
+
+    @Before
+    fun setUp() {
+        fixture = CoreFlowTestFixture(context)
+        runBlocking { fixture.reset() }
+    }
+
+    @After
+    fun tearDown() {
+        scenario?.close()
+        context.appLanguage = AppLanguage.SYSTEM
+        fixture.close()
+    }
+
+    /** Ticking presets leads to Today, filled with exactly those. */
+    @Test
+    fun tickingPresetsInOnboardingOpensTodayWithExactlyThosePractices() {
+        launchFirstRunApp()
+        val ticked = listOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA)
+        ticked.forEach { compose.onNodeWithText(string(it.titleRes)).performClick() }
+        finishOnboarding()
+
+        awaitText(string(R.string.today_title))
+        ticked.forEach { awaitText(string(it.titleRes)) }
+        runBlocking {
+            ticked.map { fixture.requirePracticeNamed(string(it.titleRes)) }.forEach {
+                assertTrue(fixture.occurrencesFor(it.id).isNotEmpty())
+            }
+        }
+        (PracticePreset.entries - ticked.toSet()).flatMap { it.practices }.forEach {
+            compose.onNodeWithText(string(it.nameRes)).assertDoesNotExist()
+        }
+
+        // The statistics know the ticked mantra only, and the timer has nothing running.
+        compose.onNodeWithText(string(R.string.tab_statistics)).performClick()
+        awaitText(string(R.string.stats_empty))
+        compose.onNodeWithText(string(R.string.stats_mantras)).performClick()
+        awaitText(string(PracticePreset.AVALOKITESHVARA.titleRes))
+        compose.onNodeWithText(string(PracticePreset.OTHER_MANTRA.titleRes)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.tab_timer)).performClick()
+        awaitText(string(R.string.timer_start))
+    }
+
+    @Test
+    fun creatingAPracticeThroughTheUiDeliversItsReminderAndRecordsTheAnswerTappedOnIt() {
+        grantNotificationPermission()
+        launchFirstRunApp()
+        finishOnboarding()
+        awaitContentDescription(string(R.string.action_back))
+        compose.onNodeWithContentDescription(string(R.string.action_back)).performClick()
+        awaitText(string(R.string.today_title))
+        compose.onNodeWithText(string(R.string.today_notification_permission_banner)).assertDoesNotExist()
+
+        compose.onNodeWithTag(TODAY_ADD_PRACTICE_FAB_TEST_TAG).performClick()
+        fillInTheEditor(REMINDED_PRACTICE)
+        relaunchOnboardedApp()
+        awaitText(REMINDED_PRACTICE)
+
+        val practice = runBlocking { fixture.requirePracticeNamed(REMINDED_PRACTICE) }
+        val occurrence = runBlocking { fixture.latestArmedOccurrenceFor(practice.id) }
+
+        fixture.fireArmedAlarmFor(occurrence)
+        val posted = fixture.awaitPostedNotification(occurrence.id.toInt())
+        // The practice's own name is all a reminder says.
+        assertEquals(
+            REMINDED_PRACTICE,
+            posted.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
+        )
+        assertNull(posted.notification.extras.getCharSequence(Notification.EXTRA_TEXT))
+
+        val yes = posted.notification.actions.first { it.title == string(R.string.notification_action_yes) }
+        send(yes)
+
+        val entry = fixture.awaitValue { runBlocking { fixture.entriesFor(practice.id).firstOrNull() } }
+        assertNotNull("Tapping Yes must persist an Entry through AnswerWorker", entry)
+        assertEquals(EntryStatus.COMPLETED.name, entry?.status)
+        assertEquals("the answer credits the day the reminder was for", occurrence.scheduledDate, entry?.date)
+        fixture.awaitNotificationCancelled(occurrence.id.toInt())
+    }
+
+    @Test
+    fun deletingAPracticeThroughTheUiRemovesItAndItsHistoryAndSilencesItsReminder() {
+        launchOnboardedApp()
+        addPracticeThroughTheUi(DELETED_PRACTICE)
+        val practice = runBlocking { fixture.requirePracticeNamed(DELETED_PRACTICE) }
+        val occurrence = runBlocking { fixture.latestArmedOccurrenceFor(practice.id) }
+
+        compose.onNodeWithContentDescription(string(R.string.practice_list_more_options)).performClick()
+        compose.onNodeWithText(string(R.string.practice_list_delete)).performClick()
+        awaitText(string(R.string.practice_delete_dialog_confirm))
+        compose.onNodeWithText(string(R.string.practice_delete_dialog_confirm)).performClick()
+        awaitTextGone(DELETED_PRACTICE)
+
+        relaunchOnboardedApp()
+        compose.onNodeWithText(DELETED_PRACTICE).assertDoesNotExist()
+        awaitText(string(PracticePreset.TAWA.titleRes))
+
+        assertNull(
+            "deleting a practice must remove its row, unlike archiving",
+            runBlocking { fixture.practiceNamed(DELETED_PRACTICE) },
+        )
+        assertTrue(
+            "deleting a practice must remove every reminder occurrence it had",
+            runBlocking { fixture.occurrencesFor(practice.id) }.isEmpty(),
+        )
+        assertTrue(
+            "deleting a practice must remove every entry it had",
+            runBlocking { fixture.entriesFor(practice.id) }.isEmpty(),
+        )
+
+        fixture.fireArmedAlarmFor(occurrence)
+        fixture.assertNoNotificationPosted(occurrence.id.toInt())
+    }
+
+    /** The Settings tab: the language changes in place, and the presets can be opened again from there. */
+    @Test
+    fun settingsSwitchTheAppToHungarianAndOfferThePresetsAgain() {
+        val hungarian = context.localized(AppLanguage.HUNGARIAN)
+        val mantra = hungarian.getString(PracticePreset.AVALOKITESHVARA.titleRes)
+        launchOnboardedApp()
+
+        awaitText(string(R.string.tab_settings))
+        compose.onNodeWithText(string(R.string.tab_settings)).performClick()
+        awaitText(string(R.string.settings_language))
+        compose.onNodeWithText(string(R.string.settings_language)).performClick()
+        compose.onNodeWithText(string(R.string.settings_language_hungarian)).performClick()
+
+        awaitText(hungarian.getString(R.string.settings_language))
+        compose.onNodeWithText(hungarian.getString(R.string.presets_title)).performClick()
+        awaitText(mantra)
+        compose.onNodeWithText(mantra).performClick()
+        compose.onNodeWithText(hungarian.getString(R.string.presets_add)).performScrollTo().performClick()
+
+        awaitText(hungarian.getString(R.string.tab_reminders))
+        awaitText(mantra)
+        assertTrue(runBlocking { fixture.occurrencesFor(fixture.requirePracticeNamed(mantra).id) }.isNotEmpty())
+    }
+
+    /**
+     * Today -> Manage practices -> "+" -> name -> "Add" a reminder time -> Save, ending on the practice list with
+     * the new practice visible.
+     */
+    private fun addPracticeThroughTheUi(name: String) {
+        awaitContentDescription(string(R.string.today_manage_practices))
+        compose.onNodeWithContentDescription(string(R.string.today_manage_practices)).performClick()
+
+        awaitContentDescription(string(R.string.practice_list_add_practice))
+        compose.onNodeWithContentDescription(string(R.string.practice_list_add_practice)).performClick()
+        fillInTheEditor(name)
+    }
+
+    /** Names the practice, adds a reminder time and saves. */
+    private fun fillInTheEditor(name: String) {
+        awaitText(string(R.string.practice_editor_name_label))
+        compose.onNodeWithText(string(R.string.practice_editor_name_label)).performTextInput(name)
+        compose.onNodeWithText(string(R.string.practice_editor_slot_add)).performScrollTo().performClick()
+        compose.onNodeWithText(string(R.string.practice_editor_save)).performClick()
+
+        // The editor closes once the practice is stored; its name field also has the name.
+        awaitTextGone(string(R.string.practice_editor_save))
+        awaitText(name)
+    }
+
+    private fun launchFirstRunApp() {
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        awaitText(string(R.string.onboarding_screen1_title))
+    }
+
+    /** From the presets page through the permissions page. */
+    private fun finishOnboarding() {
+        if (compose.onAllNodesWithText(string(R.string.onboarding_action_continue)).fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithText(string(R.string.onboarding_action_continue)).performClick()
+            awaitText(string(R.string.onboarding_screen2_title))
+        }
+        compose.onNodeWithText(string(R.string.onboarding_action_finish)).performClick()
+    }
+
+    /** Starts the app past the onboarding. */
+    private fun launchOnboardedApp() {
+        runBlocking { fixture.seedOnboardingDone() }
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        awaitText(string(R.string.today_title))
+    }
+
+    /** Shows that what was done is stored, not only on screen. */
+    private fun relaunchOnboardedApp() {
+        scenario?.close()
+        launchOnboardedApp()
+    }
+
+    /** Grants `POST_NOTIFICATIONS` outright, and waits for `NotificationManager` to agree. */
+    private fun grantNotificationPermission() {
+        instrumentation.uiAutomation.grantRuntimePermission(
+            context.packageName,
+            Manifest.permission.POST_NOTIFICATIONS,
+        )
+        val deadline = System.currentTimeMillis() + GRANT_TIMEOUT_MS
+        while (!notificationManager.areNotificationsEnabled() && System.currentTimeMillis() < deadline) {
+            Thread.sleep(GRANT_POLL_INTERVAL_MS)
+        }
+        assertTrue(
+            "POST_NOTIFICATIONS was granted but notifications still read as disabled after " +
+                "${GRANT_TIMEOUT_MS}ms; the reminder would be suppressed for a reason unrelated to " +
+                "what this test asserts",
+            notificationManager.areNotificationsEnabled(),
+        )
+    }
+
+    /** Sends the real `PendingIntent`, as a tap does, and waits until `ActionReceiver.onReceive()` has returned. */
+    private fun send(action: Notification.Action) {
+        val latch = CountDownLatch(1)
+        action.actionIntent.send(context, 0, null, { _, _, _, _, _ -> latch.countDown() }, null)
+        assertTrue(
+            "PendingIntent.OnFinished never fired — the broadcast was not delivered",
+            latch.await(SEND_TIMEOUT_SECONDS, TimeUnit.SECONDS),
+        )
+    }
+
+    private fun string(resId: Int) = context.getString(resId)
+
+    /** The screens are fed by Room, so an idle composition may still be empty. */
+    private fun awaitText(label: String) {
+        compose.waitUntil(UI_TIMEOUT_MS) {
+            compose.onAllNodesWithText(label, substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun awaitTextGone(label: String) {
+        compose.waitUntil(UI_TIMEOUT_MS) {
+            compose.onAllNodesWithText(label, substring = true).fetchSemanticsNodes().isEmpty()
+        }
+    }
+
+    private fun awaitContentDescription(label: String) {
+        compose.waitUntil(UI_TIMEOUT_MS) {
+            compose.onAllNodesWithContentDescription(label).fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+}

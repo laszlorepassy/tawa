@@ -1,0 +1,101 @@
+package hu.repassylaszlo.tawa.portability
+
+import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
+import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
+import hu.repassylaszlo.tawa.core.data.mapper.practiceTypeOf
+import hu.repassylaszlo.tawa.domain.model.EntryStatus
+import hu.repassylaszlo.tawa.domain.model.MAX_DAILY_GOAL
+import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
+import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
+import hu.repassylaszlo.tawa.domain.model.MIN_TIMER_MINUTES
+
+/** Translation between Room entities and the backup file. */
+
+private const val ENTRY_SLOT_SENTINEL = 0L
+
+fun PracticeEntity.toBackup(slots: List<BackupSlot>, entries: List<BackupEntry>) =
+    BackupPractice(
+        id = id,
+        name = name,
+        colorArgb = colorArgb,
+        notes = notes,
+        archived = archived,
+        archivedAt = archivedAt,
+        createdAt = createdAt,
+        slots = slots,
+        entries = entries,
+        timerMinutes = timerMinutes,
+        practiceType = practiceType,
+        dailyGoal = dailyGoal,
+        malaOffset = malaOffset,
+    )
+
+/** `id = 0` lets Room give a new id; those of the file are never reused. */
+fun BackupPractice.toEntity(): PracticeEntity = PracticeEntity(
+    id = 0,
+    name = name,
+    colorArgb = colorArgb,
+    notes = notes,
+    archived = archived,
+    archivedAt = archivedAt,
+    createdAt = createdAt,
+    timerMinutes = timerMinutes.coerceIn(MIN_TIMER_MINUTES, MAX_TIMER_MINUTES),
+    practiceType = practiceTypeOf(practiceType).name,
+    dailyGoal = dailyGoal.coerceIn(MIN_DAILY_GOAL, MAX_DAILY_GOAL),
+    malaOffset = malaOffset,
+)
+
+fun ReminderSlotEntity.toBackup(): BackupSlot = BackupSlot(id = id, minuteOfDay = minuteOfDay, enabled = enabled)
+
+fun BackupSlot.toEntity(practiceId: Long): ReminderSlotEntity =
+    ReminderSlotEntity(id = 0, practiceId = practiceId, minuteOfDay = minuteOfDay, enabled = enabled)
+
+/** Converts the `0` sentinel to `null`. */
+fun EntryEntity.toBackup(): BackupEntry = BackupEntry(
+    date = date,
+    slotId = if (slotId == ENTRY_SLOT_SENTINEL) null else slotId,
+    status = status,
+    value = value,
+    answeredAt = answeredAt,
+    source = source,
+    minutes = minutes,
+    minuteOfDay = minuteOfDay,
+)
+
+/** The practice's entries as rows of [practiceId]; [slotIds] gives the new id of each slot of the file. */
+fun BackupPractice.entryEntities(practiceId: Long, slotIds: Map<Long, Long>): List<EntryEntity> {
+    val times = slots.associate { it.id to it.minuteOfDay }
+    return withoutOrphans().entries.map { entry ->
+        val slotId = entry.slotId ?: ENTRY_SLOT_SENTINEL
+        EntryEntity(
+            practiceId = practiceId,
+            date = entry.date,
+            slotId = slotIds[slotId] ?: slotId,
+            status = entry.status,
+            value = entry.value,
+            answeredAt = entry.answeredAt,
+            source = entry.source,
+            minutes = entry.minutes,
+            minuteOfDay = entry.minuteOfDay ?: times[slotId],
+        )
+    }
+}
+
+/**
+ * An entry whose reminder time is not in the file belongs to no slot. What was done is kept as an extra of its day; its
+ * "No" and "Skip" mean nothing without the time.
+ */
+private fun BackupPractice.withoutOrphans(): BackupPractice {
+    val known = slots.map { it.id }.toSet()
+    val (orphans, kept) = entries.partition { (it.slotId ?: 0L) > 0L && it.slotId !in known }
+    val lowest = kept.groupBy { it.date }
+        .mapValues { (_, day) -> minOf(day.minOf { it.slotId ?: 0L }, 0L) }
+        .toMutableMap()
+    val extras = orphans.filter { it.status == EntryStatus.COMPLETED.name }.map { entry ->
+        val extraId = (lowest[entry.date] ?: 0L) - 1
+        lowest[entry.date] = extraId
+        entry.copy(slotId = extraId)
+    }
+    return copy(entries = kept + extras)
+}

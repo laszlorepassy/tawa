@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A proper name, the same in every language. -->
+    <string name="app_name" translatable="false">Tawa</string>
+
+    <!-- The locale dates and numbers are written in; it always goes with the texts of the same file. -->
+    <string name="app_locale_tag">en-US</string>
+    <string name="date_pattern_long">MMMM d, yyyy</string>
+    <string name="date_pattern_day">EEE d MMM</string>
+    <string name="date_pattern_day_with_year">EEE d MMM yyyy</string>
+
+    <string name="notification_channel_reminders_name">Reminders</string>
+    <string name="notification_action_yes">Yes</string>
+    <string name="notification_action_no">No</string>
+
+    <string name="practice_list_title">Practices</string>
+    <string name="practice_list_add_practice">Add practice</string>
+    <string name="practice_list_show_archived">Show archived</string>
+    <string name="practice_list_empty_active">No practices yet. Tap + to add one.</string>
+    <string name="practice_list_empty_archived">No archived practices.</string>
+    <string name="practice_list_archive">Archive</string>
+    <string name="practice_list_unarchive">Un-archive</string>
+
+    <plurals name="practice_list_summary_reminder_count">
+        <item quantity="one">%1$d reminder</item>
+        <item quantity="other">%1$d reminders</item>
+    </plurals>
+
+    <!-- Says how many records go with the practice. -->
+    <string name="practice_list_more_options">More options</string>
+    <string name="practice_list_delete">Delete</string>
+    <string name="practice_delete_dialog_title">Delete %1$s?</string>
+    <plurals name="practice_delete_dialog_body">
+        <item quantity="one">%1$d recorded answer will be permanently deleted along with this practice. This cannot be undone.</item>
+        <item quantity="other">%1$d recorded answers will be permanently deleted along with this practice. This cannot be undone.</item>
+    </plurals>
+    <string name="practice_delete_dialog_confirm">Delete</string>
+
+    <string name="practice_editor_title_create">New practice</string>
+    <string name="practice_editor_title_edit">Edit practice</string>
+    <string name="practice_editor_name_label">Name</string>
+    <string name="practice_editor_name_error">A name is required</string>
+    <string name="practice_editor_notes_label">Notes (optional)</string>
+    <string name="practice_editor_notes_placeholder">For example, after lunch</string>
+    <string name="practice_editor_color_label">Colour</string>
+
+    <!-- The names of the palette's colours, for screen readers. -->
+    <string name="practice_color_sage">Sage</string>
+    <string name="practice_color_blue">Blue</string>
+    <string name="practice_color_sand">Sand</string>
+    <string name="practice_color_clay">Clay</string>
+    <string name="practice_color_lavender">Lavender</string>
+    <string name="practice_color_teal">Teal</string>
+    <string name="practice_color_olive">Olive</string>
+    <string name="practice_color_rose">Rose</string>
+    <string name="practice_color_indigo">Indigo</string>
+    <string name="practice_color_lime">Lime</string>
+    <string name="practice_color_tan">Tan</string>
+    <string name="practice_color_grey">Grey</string>
+    <string name="practice_color_custom">Custom colour</string>
+
+    <string name="practice_editor_color_show_more">More</string>
+    <string name="practice_editor_color_show_fewer">Fewer</string>
+
+    <string name="practice_editor_color_custom_title">Custom colour</string>
+    <string name="practice_editor_color_custom_confirm">Use this colour</string>
+    <string name="practice_editor_color_hue">Hue</string>
+    <string name="practice_editor_color_saturation">Saturation</string>
+    <string name="practice_editor_color_brightness">Brightness</string>
+    <string name="practice_editor_save">Save</string>
+
+    <string name="practice_editor_discard_title">Discard changes?</string>
+    <string name="practice_editor_discard_body">This practice has unsaved changes. Leaving now discards them.</string>
+    <string name="practice_editor_discard_confirm">Discard</string>
+
+    <string name="practice_editor_decrement">−</string>
+    <string name="practice_editor_increment">+</string>
+
+    <string name="practice_editor_slots_label">Reminder times</string>
+    <string name="practice_editor_slot_add">Add time</string>
+    <string name="practice_editor_slot_remove">Remove</string>
+    <string name="practice_editor_slot_repeated">Two reminders have the same time. Change one of them to save.</string>
+    <string name="practice_editor_slot_enabled_label">Enabled</string>
+
+    <!-- Shown while a practice has no reminder time. -->
+    <string name="practice_editor_reminder_time_none">No reminder set. The practice is still on the Reminders tab every day.</string>
+
+    <string name="today_title">Today</string>
+    <string name="today_manage_practices">Practices</string>
+    <string name="today_empty">No practices for today.</string>
+    <!-- The presets: on the first onboarding page, on Today while there is no practice, and from the editor. -->
+    <string name="presets_title">Presets</string>
+    <string name="presets_add">Add selected</string>
+    <string name="presets_added">Already added</string>
+    <!-- The presets' names: TAWA is a name in every language. A practice created from a preset keeps the
+         name it was created with. -->
+    <string name="preset_tawa" translatable="false">TAWA</string>
+    <string name="preset_avalokiteshvara">Avalokiteshvara mantra</string>
+    <string name="preset_other_mantra">Other mantra</string>
+    <string name="preset_ngondro">Ngöndro</string>
+    <string name="preset_refuge">Refuge and prostrations</string>
+    <string name="preset_bodhicitta">Bodhicitta</string>
+    <string name="preset_vajrasattva">Vajrasattva</string>
+    <string name="preset_mandala">Mandala offering</string>
+    <string name="preset_guru_yoga">Guru yoga</string>
+    <!-- %1$d minutes, %2$d number of reminders, %3$s first and %4$s last time -->
+    <string name="presets_detail_timed">%1$d-minute sittings, %2$d reminders a day from %3$s to %4$s</string>
+    <!-- %1$s time -->
+    <string name="presets_detail_count">Counted in malas, reminder at %1$s</string>
+    <!-- %1$s practice names -->
+    <string name="presets_detail_group">Counted in malas, reminders off: %1$s</string>
+    <string name="today_add_practice">Add practice</string>
+    <string name="today_previous_day">Previous day</string>
+    <string name="today_next_day">Next day</string>
+    <string name="today_back_to_today">Today</string>
+    <string name="today_empty_past">No practices on this day.</string>
+    <string name="today_status_all_completed">All done</string>
+    <string name="today_status_partial">In progress</string>
+    <string name="today_status_all_skipped">Skipped</string>
+    <string name="today_status_pending">Pending</string>
+    <string name="today_section_now">Now</string>
+    <string name="today_section_later">Later</string>
+    <!-- Practices with nothing left to answer; an answer may also be a "No". -->
+    <string name="today_section_done">Answered</string>
+    <string name="today_expand">Show times</string>
+    <string name="today_collapse">Hide times</string>
+    <!-- Practices with nothing left to answer out of all of the day; below a practice's name, what was done of its goal. -->
+    <string name="today_progress">%1$d of %2$d</string>
+    <string name="today_goal_progress">%1$d/%2$d</string>
+    <string name="today_goal_progress_malas">%1$d/%2$d malas</string>
+    <string name="today_goal_progress_next">%1$s · next %2$s</string>
+
+    <!-- Mantra practices: the one question their "Yes" asks. -->
+    <string name="mala_count_label">Malas</string>
+    <string name="mala_count_save">Save</string>
+
+    <string name="today_slot_pending">Pending</string>
+    <string name="today_slot_completed">Done</string>
+    <string name="today_slot_declined">No</string>
+    <string name="today_slot_skipped">Skipped</string>
+
+    <string name="today_answer_yes">Yes</string>
+    <string name="today_answer_no">No</string>
+    <!-- For screen readers, which would otherwise read the same "Yes" for every practice. -->
+    <string name="today_answer_yes_a11y">Answer yes for %1$s</string>
+    <string name="today_answer_no_a11y">Answer no for %1$s</string>
+    <!-- In the dialog that changes an answer: takes the answer back. -->
+    <string name="today_answer_not_answered">Not answered</string>
+
+    <string name="today_slot_change_a11y">Change answer for %1$s, %2$s</string>
+
+    <string name="today_exact_alarm_banner">Reminders and the closing chime may be a few minutes late on this device.</string>
+    <string name="today_exact_alarm_banner_action">Open settings</string>
+
+    <string name="today_notification_permission_banner">Reminders cannot reach you until notifications are allowed.</string>
+    <string name="today_notification_permission_allow">Allow</string>
+    <string name="today_notification_permission_open_settings">Open settings</string>
+
+    <string name="settings_general_section_title">General</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_system">System default</string>
+    <!-- Every language under its own name. -->
+    <string name="settings_language_english" translatable="false">English</string>
+    <string name="settings_language_hungarian" translatable="false">Magyar</string>
+    <string name="settings_presets_supporting">Add ready-made practices.</string>
+
+    <string name="portability_section_title">Data &amp; backup</string>
+    <string name="portability_export_action">Export data</string>
+    <string name="portability_import_action">Import data</string>
+    <string name="portability_export_success">Backup saved.</string>
+    <string name="portability_export_failed">The backup could not be written. Choose another place.</string>
+    <string name="portability_import_confirm_title">Replace all data?</string>
+    <string name="portability_import_confirm_body">Importing this file replaces every practice, reminder and entry currently on this device. You can only undo it right after the import, before leaving this screen.</string>
+    <string name="portability_import_confirm_action">Replace</string>
+    <string name="portability_import_success">Import complete.</string>
+    <string name="portability_import_undo">Undo</string>
+    <string name="portability_import_undone">The earlier data is back.</string>
+
+    <string name="portability_import_error_unreadable_file">The backup file could not be read.</string>
+    <string name="portability_import_error_malformed_file">This file is not a valid Tawa backup.</string>
+    <string name="portability_import_error_unsupported_version">This backup was created with a newer version of Tawa (format %1$d) and can\'t be imported here.</string>
+
+    <!-- The export to a Markdown file, and the words inside it. -->
+    <string name="markdown_export_title">Export to Markdown</string>
+    <string name="markdown_export_supporting">Sittings and malas of the days you choose, as tables.</string>
+    <string name="markdown_export_from">From</string>
+    <string name="markdown_export_to">To</string>
+    <string name="markdown_export_save">Save</string>
+    <string name="markdown_export_share">Share</string>
+    <string name="markdown_export_saved">Export saved.</string>
+    <string name="markdown_export_failed">The file could not be written.</string>
+    <!-- %1$s a day or a range of days -->
+    <string name="markdown_title">Practice, %1$s</string>
+    <string name="markdown_nothing_recorded">Nothing recorded in this period.</string>
+    <string name="markdown_day">Day</string>
+    <string name="markdown_total">Total</string>
+    <string name="markdown_sittings_heading">Timed sittings</string>
+    <string name="markdown_malas_heading">Mantras (malas)</string>
+    <plurals name="markdown_sittings">
+        <item quantity="one">%1$d sitting</item>
+        <item quantity="other">%1$d sittings</item>
+    </plurals>
+    <string name="markdown_practised">practised on %1$d of %2$d days</string>
+
+    <string name="action_back">Back</string>
+    <string name="action_ok">OK</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_dismiss">Dismiss</string>
+
+    <string name="onboarding_screen1_title">Choose your practices</string>
+    <string name="onboarding_screen2_title">Stay on track with reminders</string>
+    <string name="onboarding_permission_should_request_body">Allow notifications so Tawa can remind you when it is time to practise.</string>
+    <string name="onboarding_permission_should_request_action">Allow</string>
+    <string name="onboarding_permission_granted_body">Notifications are on. Reminders will reach you when it is time to practise.</string>
+    <string name="onboarding_permission_blocked_body">Notifications are off. Open settings to turn them back on so reminders can reach you.</string>
+    <string name="onboarding_permission_blocked_action">Open settings</string>
+    <string name="onboarding_action_continue">Continue</string>
+    <string name="onboarding_action_finish">Finish</string>
+    <string name="onboarding_exact_alarm_granted_body">Exact alarms are on. Every reminder and closing chime will sound right on time.</string>
+    <string name="onboarding_exact_alarm_denied_body">Reminders and the closing chime of a sitting may be a few minutes late on this device unless you turn on exact alarms.</string>
+    <string name="onboarding_exact_alarm_denied_action">Open settings</string>
+
+    <plurals name="markdown_malas">
+        <item quantity="one">%1$d mala</item>
+        <item quantity="other">%1$d malas</item>
+    </plurals>
+    <string name="timer_done">Time is up</string>
+    <string name="timer_stop">Stop</string>
+    <string name="timer_close">Close</string>
+    <string name="practice_editor_timer_label">Meditation length</string>
+    <string name="minutes_value">%1$d min</string>
+    <string name="timer_channel_name">End of meditation</string>
+    <string name="practice_editor_practice_label">Practice</string>
+    <string name="practice_type_timed">Timed sitting</string>
+    <string name="practice_type_count">Mantra (malas)</string>
+    <string name="practice_editor_goal_sittings">Daily goal (sittings)</string>
+    <string name="practice_editor_goal_malas">Daily goal (malas)</string>
+    <string name="settings_sitting_section_title">Sitting</string>
+    <string name="settings_sitting_dnd_toggle">Do Not Disturb while sitting</string>
+    <string name="settings_sitting_dnd_toggle_supporting">Only alarms get through, the end chime among them. Needs Do Not Disturb access.</string>
+    <string name="tab_reminders">Reminders</string>
+    <string name="tab_timer">Timer</string>
+    <string name="tab_statistics">Statistics</string>
+    <string name="tab_settings">Settings</string>
+    <string name="timer_start">Start</string>
+    <string name="today_start_a11y">Start the countdown for %1$s</string>
+    <string name="timer_recorded_for">Recorded for %1$s</string>
+    <string name="timer_waiting_sitting">You sat for %1$d min. Add a timed practice to record it.</string>
+    <string name="sitting_question_title">Which practice was it?</string>
+    <string name="sitting_question_body">You sat for %1$d min.</string>
+    <string name="sitting_question_none">Don\'t record</string>
+    <string name="stats_days">Days</string>
+    <string name="stats_mantras">Mantras</string>
+    <string name="stats_empty">Nothing recorded yet. Each day you practise appears here.</string>
+    <string name="stats_extra">extra</string>
+    <string name="stats_interrupted">stopped early</string>
+    <string name="stats_done">Done</string>
+    <plurals name="mantras_malas">
+        <item quantity="one">%1$s mala</item>
+        <item quantity="other">%1$s malas</item>
+    </plurals>
+    <plurals name="mantras_added">
+        <item quantity="one">%1$d mala added</item>
+        <item quantity="other">%1$d malas added</item>
+    </plurals>
+    <string name="mantras_mantras">%1$s mantras</string>
+    <string name="mantras_today">Malas today: %1$d</string>
+    <string name="mantras_week">Last 7 days: %1$d</string>
+    <string name="mantras_add">Add malas</string>
+    <string name="mantras_undo">Undo</string>
+    <string name="mantras_set_total">Set current total</string>
+    <string name="mantras_total_label">Malas so far</string>
+    <string name="mantras_total_supporting">%1$s mantras. The daily counts do not change.</string>
+    <string name="mantras_empty">No mantra practice yet. Add one on the Reminders tab.</string>
+</resources>

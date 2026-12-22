@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The themed-icon layer (Android 13+). The system tints this silhouette with the user's wallpaper
+    colours and ignores the colour declared here. Same geometry as ic_launcher_foreground, without
+    the parts that only its darker gold tells apart (the inner prongs, the collars and the petal
+    lines): in one flat tone they would merge with their neighbours.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 51.00,42.00 C 45.00,43.00 37.00,40.60 37.00,34.20 C 37.00,28.60 44.00,25.60 50.60,23.40 C 46.00,27.00 41.20,30.00 41.20,33.80 C 41.20,37.20 46.00,38.40 51.00,38.40 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 57.00,42.00 C 63.00,43.00 71.00,40.60 71.00,34.20 C 71.00,28.60 64.00,25.60 57.40,23.40 C 62.00,27.00 66.80,30.00 66.80,33.80 C 66.80,37.20 62.00,38.40 57.00,38.40 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 52.30,42.00 L 51.50,33.40 C 51.50,29.40 52.60,26.00 54.00,21.20 C 55.40,26.00 56.50,29.40 56.50,33.40 L 55.70,42.00 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 50.20,48.00 C 46.00,47.00 43.60,44.00 43.40,39.80 C 45.60,41.20 47.40,41.00 48.80,39.40 C 50.20,41.00 52.40,41.00 54.00,38.80 C 55.60,41.00 57.80,41.00 59.20,39.40 C 60.60,41.00 62.40,41.20 64.60,39.80 C 64.40,44.00 62.00,47.00 57.80,48.00 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 51.00,66.00 C 45.00,65.00 37.00,67.40 37.00,73.80 C 37.00,79.40 44.00,82.40 50.60,84.60 C 46.00,81.00 41.20,78.00 41.20,74.20 C 41.20,70.80 46.00,69.60 51.00,69.60 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 57.00,66.00 C 63.00,65.00 71.00,67.40 71.00,73.80 C 71.00,79.40 64.00,82.40 57.40,84.60 C 62.00,81.00 66.80,78.00 66.80,74.20 C 66.80,70.80 62.00,69.60 57.00,69.60 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 52.30,66.00 L 51.50,74.60 C 51.50,78.60 52.60,82.00 54.00,86.80 C 55.40,82.00 56.50,78.60 56.50,74.60 L 55.70,66.00 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 50.20,60.00 C 46.00,61.00 43.60,64.00 43.40,68.20 C 45.60,66.80 47.40,67.00 48.80,68.60 C 50.20,67.00 52.40,67.00 54.00,69.20 C 55.60,67.00 57.80,67.00 59.20,68.60 C 60.60,67.00 62.40,66.80 64.60,68.20 C 64.40,64.00 62.00,61.00 57.80,60.00 Z" />
+    <path
+        android:fillColor="#000000"
+        android:pathData="M 48.2,54 A 5.8,5.8 0 1 1 59.8,54 A 5.8,5.8 0 1 1 48.2,54 Z" />
+</vector>

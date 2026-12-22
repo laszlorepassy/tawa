@@ -1,0 +1,309 @@
+package hu.repassylaszlo.tawa.core.ui
+
+import android.content.ContextWrapper
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import hu.repassylaszlo.tawa.core.ui.theme.PracticeColor
+import hu.repassylaszlo.tawa.domain.model.DailyGoal
+import hu.repassylaszlo.tawa.domain.model.DayStatus
+import hu.repassylaszlo.tawa.domain.model.EntryStatus
+import hu.repassylaszlo.tawa.domain.model.Practice
+import hu.repassylaszlo.tawa.domain.model.PracticeType
+import hu.repassylaszlo.tawa.domain.model.ReminderSlot
+import hu.repassylaszlo.tawa.onboarding.OnboardingIntroPage
+import hu.repassylaszlo.tawa.onboarding.OnboardingPage
+import hu.repassylaszlo.tawa.onboarding.OnboardingPermissionsPage
+import hu.repassylaszlo.tawa.onboarding.OnboardingScaffold
+import hu.repassylaszlo.tawa.onboarding.OnboardingUiState
+import hu.repassylaszlo.tawa.portability.DataPortabilitySectionContent
+import hu.repassylaszlo.tawa.portability.ExportRange
+import hu.repassylaszlo.tawa.portability.MarkdownExportActions
+import hu.repassylaszlo.tawa.portability.MarkdownExportDialog
+import hu.repassylaszlo.tawa.portability.PortabilityResult
+import hu.repassylaszlo.tawa.practice.PracticeEditorActions
+import hu.repassylaszlo.tawa.practice.PracticeEditorScreen
+import hu.repassylaszlo.tawa.practice.PracticeEditorUiState
+import hu.repassylaszlo.tawa.practice.PracticeListActions
+import hu.repassylaszlo.tawa.practice.PracticeListItem
+import hu.repassylaszlo.tawa.practice.PracticeListScreen
+import hu.repassylaszlo.tawa.practice.PracticeListUiState
+import hu.repassylaszlo.tawa.practice.PracticePreset
+import hu.repassylaszlo.tawa.practice.PresetsScreen
+import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
+import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
+import hu.repassylaszlo.tawa.reminding.SettingsScreen
+import hu.repassylaszlo.tawa.reminding.SittingSectionContent
+import hu.repassylaszlo.tawa.reminding.TimerScreen
+import hu.repassylaszlo.tawa.tracking.DoneSitting
+import hu.repassylaszlo.tawa.tracking.MantraDay
+import hu.repassylaszlo.tawa.tracking.MantraStats
+import hu.repassylaszlo.tawa.tracking.PracticeDay
+import hu.repassylaszlo.tawa.tracking.PracticeOfDay
+import hu.repassylaszlo.tawa.tracking.StatisticsPart
+import hu.repassylaszlo.tawa.tracking.StatisticsScreen
+import hu.repassylaszlo.tawa.tracking.TodayPracticeRow
+import hu.repassylaszlo.tawa.tracking.TodayScreen
+import hu.repassylaszlo.tawa.tracking.TodaySlot
+import hu.repassylaszlo.tawa.tracking.TodayUiState
+import hu.repassylaszlo.tawa.tracking.groupTodayRows
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** The app's screens with sample content, for the render and layout tests. */
+internal object SampleScreens {
+    private val today = LocalDate.of(2026, 9, 10)
+
+    /**
+     * An afternoon: a sitting practice opened to its times (answered, due, later), a mantra practice for the
+     * evening and one already done. [banners] adds the two permission warnings.
+     */
+    @Composable
+    fun Reminders(banners: Boolean = false) {
+        val zone = ZoneId.of("Europe/Budapest")
+        val rows = listOf(
+            row(
+                1, PracticePreset.TAWA, DayStatus.PARTIAL, DailyGoal(target = 3), done = 2,
+                slots = listOf(slot(1, 6, 0, true), slot(2, 7, 25, true), slot(3, 16, 0), slot(4, 20, 0)),
+            ),
+            row(
+                2, PracticePreset.AVALOKITESHVARA, DayStatus.PENDING, DailyGoal(target = 3, type = PracticeType.COUNT),
+                done = 0, slots = listOf(slot(5, 20, 30)),
+            ),
+            row(
+                3, PracticePreset.OTHER_MANTRA, DayStatus.ALL_COMPLETED, DailyGoal(type = PracticeType.COUNT),
+                done = 1, slots = listOf(slot(6, 7, 0, true)),
+            ),
+        )
+        val now = today.atTime(16, 5).atZone(zone).toInstant()
+        MainTabs(MainTab.REMINDERS, onSelect = {}) {
+            TodayScreen(
+                state = TodayUiState(
+                    rows = rows,
+                    sections = groupTodayRows(rows, today, zone, now),
+                    expandedPracticeIds = setOf(1),
+                    date = today,
+                    canScheduleExactAlarms = !banners,
+                    notificationPermission = if (banners) {
+                        NotificationPermissionDecision.SHOULD_REQUEST
+                    } else {
+                        NotificationPermissionDecision.GRANTED
+                    },
+                ),
+                onToggleExpanded = {},
+                onAnswer = { _, _, _ -> },
+                onManagePractices = {},
+                onStartSitting = { _, _ -> },
+            )
+        }
+    }
+
+    @Composable
+    @Suppress("LongParameterList") // One for each thing the row shows.
+    private fun row(
+        id: Long,
+        preset: PracticePreset,
+        dayStatus: DayStatus,
+        goal: DailyGoal,
+        done: Int,
+        slots: List<TodaySlot>,
+    ) = TodayPracticeRow(
+        practiceId = id,
+        practiceName = stringResource(preset.titleRes),
+        dayStatus = dayStatus,
+        colorArgb = preset.practices.first().color.argb,
+        slots = slots,
+        goal = goal,
+        done = done,
+    )
+
+    private fun slot(id: Long, hour: Int, minute: Int, done: Boolean = false) = TodaySlot(
+        slotId = id,
+        minuteOfDay = hour * 60 + minute,
+        status = if (done) EntryStatus.COMPLETED else EntryStatus.UNKNOWN,
+        occurrenceId = null,
+    )
+
+    @Composable
+    fun Timer() = MainTabs(MainTab.TIMER, onSelect = {}) { TimerScreen(null, "TAWA", onStart = {}, onStop = {}) }
+
+    @Composable
+    fun Statistics(part: StatisticsPart = StatisticsPart.DAYS) = MainTabs(MainTab.STATISTICS, onSelect = {}) {
+        StatisticsScreen(
+            days = listOf(
+                PracticeDay(
+                    today,
+                    listOf(
+                        done(1, PracticePreset.TAWA, listOf(DoneSitting(360, false, 5), DoneSitting(445, false, 5))),
+                        done(3, PracticePreset.OTHER_MANTRA, malas = 1),
+                    ),
+                ),
+                PracticeDay(
+                    today.minusDays(1),
+                    listOf(
+                        done(
+                            1, PracticePreset.TAWA,
+                            listOf(DoneSitting(360, false, 5), DoneSitting(960, false, 10), DoneSitting(null, true, 15)),
+                        ),
+                        done(2, PracticePreset.AVALOKITESHVARA, malas = 3),
+                    ),
+                ),
+                // A "Yes" without the timer has no known length.
+                PracticeDay(
+                    today.minusDays(2),
+                    listOf(
+                        done(1, PracticePreset.TAWA, listOf(DoneSitting(445, false, null), DoneSitting(1200, false, 10))),
+                        done(2, PracticePreset.AVALOKITESHVARA, malas = 2),
+                    ),
+                ),
+            ),
+            practices = listOf(
+                stats(2, PracticePreset.AVALOKITESHVARA, 1240, 3, 1, 0, 4, 2, 3, 0),
+                stats(3, PracticePreset.OTHER_MANTRA, 18, 0, 1, 1, 0, 0, 0, 1),
+            ),
+            onAdd = { _, _ -> },
+            onSetTotal = { _, _ -> },
+            initialPart = part,
+        )
+    }
+
+    @Composable
+    private fun done(id: Long, preset: PracticePreset, sittings: List<DoneSitting> = emptyList(), malas: Int = 0) =
+        PracticeOfDay(
+            practiceId = id,
+            name = stringResource(preset.titleRes),
+            colorArgb = preset.practices.first().color.argb,
+            type = if (malas > 0) PracticeType.COUNT else PracticeType.TIMED,
+            sittings = sittings,
+            malas = malas,
+        )
+
+    @Composable
+    private fun stats(id: Long, preset: PracticePreset, total: Int, vararg malas: Int) = MantraStats(
+        practiceId = id,
+        name = stringResource(preset.titleRes),
+        colorArgb = preset.practices.first().color.argb,
+        total = total,
+        days = malas.mapIndexed { index, count -> MantraDay(today.minusDays(malas.size - 1L - index), count) },
+    )
+
+    @Composable
+    fun Settings(language: AppLanguage) = MainTabs(MainTab.SETTINGS, onSelect = {}) {
+        SettingsScreen(
+            general = { GeneralSectionContent(language, onSelectLanguage = {}, onOpenPresets = {}) },
+            sitting = { SittingSectionContent(doNotDisturb = false, onDoNotDisturbChange = {}) },
+            data = {
+                DataPortabilitySectionContent(
+                    result = PortabilityResult.Idle,
+                    onExport = {},
+                    onExportMarkdown = {},
+                    onImport = {},
+                    onUndoImport = {},
+                    onDismissResult = {},
+                )
+            },
+        )
+    }
+
+    @Composable
+    fun Export() = MarkdownExportDialog(
+        range = ExportRange(today.withDayOfMonth(1), today),
+        today = today,
+        onRange = {},
+        actions = MarkdownExportActions(onSave = {}, onShare = {}, onDismiss = {}),
+    )
+
+    /** [untouchedNew]: a new practice, which still offers the presets. */
+    @Composable
+    fun Editor(untouchedNew: Boolean = false) = PracticeEditorScreen(
+        state = PracticeEditorUiState(
+            practiceId = if (untouchedNew) null else 1,
+            name = if (untouchedNew) "" else "TAWA",
+            colorArgb = PracticeColor.SAGE.argb,
+            slots = listOf(ReminderSlot(id = 1, practiceId = 1, minuteOfDay = 9 * 60 + 30, enabled = true)),
+        ),
+        actions = PracticeEditorActions(
+            onNameChange = {},
+            onColorChange = {},
+            onNotesChange = {},
+            onSave = {},
+            onOpenPresets = if (untouchedNew) ({}) else null,
+        ),
+        onSlotAction = {},
+    )
+
+    @Composable
+    fun Practices() {
+        val practice = Practice(
+            id = 1, name = stringResource(PracticePreset.AVALOKITESHVARA.titleRes), colorArgb = PracticeColor.BLUE.argb,
+            notes = null, archived = false, archivedAt = null, createdAt = Instant.EPOCH,
+        )
+        val slots = listOf(8, 20).map { ReminderSlot(id = it.toLong(), practiceId = 1, minuteOfDay = it * 60, enabled = true) }
+        PracticeListScreen(
+            state = PracticeListUiState(items = listOf(PracticeListItem(practice, slots))),
+            actions = PracticeListActions(
+                onBack = {},
+                onToggleShowArchived = {},
+                onArchiveToggle = { _, _ -> },
+                onCreatePractice = {},
+                onEditPractice = {},
+            ),
+        )
+    }
+
+    @Composable
+    fun Presets() = PresetsScreen(present = setOf(PracticePreset.TAWA), onAdd = {}, onBack = {})
+
+    @Composable
+    fun OnboardingPresets() {
+        val state = onboarding(index = 0)
+        OnboardingScaffold(state = state, onPrimaryAction = {}) {
+            OnboardingIntroPage(presets = state.presets, onTogglePreset = {})
+        }
+    }
+
+    @Composable
+    fun OnboardingPermissions() {
+        val state = onboarding(index = 1)
+        OnboardingScaffold(state = state, onPrimaryAction = {}) {
+            OnboardingPermissionsPage(
+                permission = state.permission,
+                canScheduleExactAlarms = state.canScheduleExactAlarms,
+                onPermissionRequested = {},
+            )
+        }
+    }
+
+    private fun onboarding(index: Int) = OnboardingUiState(
+        pages = listOf(OnboardingPage.Intro, OnboardingPage.Permissions),
+        index = index,
+        permission = NotificationPermissionDecision.SHOULD_REQUEST,
+        canScheduleExactAlarms = false,
+    )
+}
+
+/** What `attachBaseContext` does for a real Activity. The wrapper keeps the Activity findable. */
+@Composable
+internal fun InHungarian(content: @Composable () -> Unit) {
+    val activity = LocalContext.current
+    val hungarian = remember(activity) { activity.localized(AppLanguage.HUNGARIAN).resources }
+    val context = remember(activity) {
+        object : ContextWrapper(activity) {
+            override fun getResources() = hungarian
+        }
+    }
+    CompositionLocalProvider(
+        LocalContext provides context,
+        LocalResources provides hungarian,
+        LocalConfiguration provides hungarian.configuration,
+        content = content,
+    )
+}

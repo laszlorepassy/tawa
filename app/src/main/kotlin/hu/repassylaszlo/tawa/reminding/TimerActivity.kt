@@ -1,0 +1,119 @@
+package hu.repassylaszlo.tawa.reminding
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.os.SystemClock
+import android.view.WindowManager
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.lifecycleScope
+import dagger.hilt.android.AndroidEntryPoint
+import hu.repassylaszlo.tawa.core.ui.localized
+import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
+import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
+import hu.repassylaszlo.tawa.scheduling.SchedulingDaos
+import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+
+private const val NO_OCCURRENCE_ID = -1L
+private const val STATE_END = "timerEnd"
+
+/**
+ * A plain countdown, opened by the reminder notification's "Yes" action. Its length is the answered practice's
+ * own `timerMinutes`, read when the answer arrives. Only Stop ends the sitting: left with Back, it runs on and
+ * is on the Timer tab.
+ */
+@AndroidEntryPoint
+class TimerActivity : ComponentActivity() {
+    @Inject lateinit var schedulingDaos: SchedulingDaos
+
+    @Inject lateinit var sittingTimer: SittingTimer
+
+    @Inject lateinit var sittingRecorder: SittingRecorder
+
+    /** `0` until the practice's length has been read. */
+    private var endAt = 0L
+    private var starting: Job? = null
+
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.localized())
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        if (savedInstanceState == null) {
+            recordYes(intent)
+        } else {
+            endAt = savedInstanceState.getLong(STATE_END)
+        }
+        lifecycleScope.launch { sittingTimer.followToEnd() }
+        // Still 0 after a recreation means the length was not read yet: start again, without recording the
+        // answer a second time.
+        if (endAt == 0L) startSession() else showCountdown()
+    }
+
+    /** A second "Yes" while a countdown is showing records that slot and restarts the timer. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        recordYes(intent)
+        startSession()
+    }
+
+    private fun startSession() {
+        starting?.cancel()
+        if (endAt != 0L) sittingTimer.stop(endAt)
+        endAt = 0L
+        starting = lifecycleScope.launch {
+            // A sitting started in the app that has just run out must not be lost to this one.
+            sittingRecorder.settle()
+            // Either is null when it was deleted while the notification was showing.
+            val occurrence = schedulingDaos.reminderOccurrenceDao
+                .findById(intent.getLongExtra(ActionIntentContract.EXTRA_OCCURRENCE_ID, NO_OCCURRENCE_ID))
+            val practice = occurrence?.let { schedulingDaos.practiceDao.findById(it.practiceId) }
+            endAt = sittingTimer.start(
+                length = practice?.timerMinutes ?: DEFAULT_TIMER_MINUTES,
+                name = practice?.name,
+                slot = occurrence?.let { SittingSlot(it.practiceId, it.slotId) },
+                recorded = true,
+                date = occurrence?.scheduledDate,
+            ).endAt
+            showCountdown()
+        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putLong(STATE_END, endAt)
+    }
+
+    /** With the time up, there is nothing left to run: any way out takes the end signal down. */
+    override fun finish() {
+        if (endAt != 0L && endAt <= SystemClock.elapsedRealtime()) sittingTimer.stop(endAt)
+        super.finish()
+    }
+
+    private fun stopAndLeave() {
+        sittingTimer.stop(endAt)
+        finish()
+    }
+
+    private fun showCountdown() {
+        val target = endAt
+        setContent {
+            TawaTheme {
+                Surface(Modifier.fillMaxSize()) { Countdown(endAt = target, onLeave = ::stopAndLeave) }
+            }
+        }
+    }
+}
+
+private fun Context.recordYes(source: Intent) {
+    val answer = Intent(source)
+    answer.setClassName(packageName, ActionIntentContract.ACTION_RECEIVER_CLASS)
+    sendBroadcast(answer)
+}

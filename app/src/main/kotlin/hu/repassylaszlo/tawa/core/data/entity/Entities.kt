@@ -1,0 +1,111 @@
+package hu.repassylaszlo.tawa.core.data.entity
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
+import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
+import hu.repassylaszlo.tawa.domain.model.PracticeType
+
+@Entity(tableName = "practices")
+data class PracticeEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val colorArgb: Int,
+    val notes: String?,
+    val archived: Boolean = false,
+    val archivedAt: String?,
+    val createdAt: String,
+    /** Meditation countdown length. */
+    val timerMinutes: Int = DEFAULT_TIMER_MINUTES,
+    /** [PracticeType] by name. */
+    val practiceType: String = PracticeType.TIMED.name,
+    val dailyGoal: Int = MIN_DAILY_GOAL,
+    /**
+     * Malas said outside the app's own entries: the total is this plus every recorded mala. Setting the total
+     * only moves this number, so no day's count changes; it is negative when the total was set below what is
+     * recorded.
+     */
+    val malaOffset: Int = 0,
+)
+
+@Entity(
+    tableName = "reminder_slots",
+    foreignKeys = [
+        ForeignKey(
+            entity = PracticeEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["practiceId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index(value = ["practiceId", "minuteOfDay"], unique = true)],
+)
+data class ReminderSlotEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val practiceId: Long,
+    val minuteOfDay: Int,
+    val enabled: Boolean = true,
+)
+
+@Entity(
+    tableName = "entries",
+    foreignKeys = [
+        ForeignKey(
+            entity = PracticeEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["practiceId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [
+        Index(value = ["practiceId", "date", "slotId"], unique = true),
+        Index(value = ["practiceId", "date"], name = "idx_entries_practice_date"),
+    ],
+)
+data class EntryEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val practiceId: Long,
+    val date: String,
+    val slotId: Long = 0,
+    val status: String,
+    val value: Int?,
+    val answeredAt: String,
+    val source: String,
+    /**
+     * The length of the countdown that was sat through; `null` when it is not known, as after a "Yes" without
+     * the timer.
+     */
+    val minutes: Int? = null,
+    /** The reminder time as it was when answered, so a later change of the time leaves past days alone. */
+    val minuteOfDay: Int? = null,
+)
+
+@Entity(
+    tableName = "reminder_occurrences",
+    foreignKeys = [
+        ForeignKey(
+            entity = PracticeEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["practiceId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [
+        Index(value = ["practiceId", "slotId", "scheduledDate"], unique = true),
+        Index(value = ["state"], name = "idx_occ_state"),
+        Index(value = ["resolveDeadlineMs"], name = "idx_occ_deadline"),
+    ],
+)
+data class ReminderOccurrenceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val practiceId: Long,
+    val slotId: Long = 0,
+    val scheduledDate: String,
+    val scheduledAtEpochMs: Long,
+    val state: String,
+    val exact: Boolean = true,
+    val notifiedAtEpochMs: Long? = null,
+    val resolveDeadlineMs: Long,
+)

@@ -1,0 +1,89 @@
+package hu.repassylaszlo.tawa.core.ui.icons
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.unit.dp
+
+/**
+ * The app's thin stroke glyphs: `material-icons-core` has filled ones only. Each is SVG path data on a 24x24 viewport,
+ * stroked in black with round caps and joins.
+ */
+object TawaIcons {
+    /** The practice list: three rows with a bullet each. */
+    val List: ImageVector by lazy {
+        strokeIcon("List", STROKE_REGULAR, "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01")
+    }
+
+    /** The Settings tab: a cogwheel with eight teeth. */
+    val Gear: ImageVector by lazy {
+        strokeIcon(
+            "Gear",
+            STROKE_REGULAR,
+            "M6 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M9.8 12a2.2 2.2 0 1 0 4.4 0a2.2 2.2 0 1 0 -4.4 0" +
+                "M12 6V3.5M12 18v2.5M6 12H3.5M18 12h2.5" +
+                "M16.24 7.76l1.77 -1.77M7.76 7.76l-1.77 -1.77M16.24 16.24l1.77 1.77M7.76 16.24l-1.77 1.77",
+        )
+    }
+
+    /** The Timer tab: a clock face with its hands. */
+    val Clock: ImageVector by lazy {
+        strokeIcon("Clock", STROKE_REGULAR, "M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M12 7.5V12l3 2")
+    }
+
+    /** The Statistics tab: three bars on a line. */
+    val Bars: ImageVector by lazy {
+        strokeIcon("Bars", STROKE_REGULAR, "M4 20h16M7 16.5v-5M12 16.5v-11M17 16.5v-8")
+    }
+
+    /** Starts the countdown of a reminder time. */
+    val Play: ImageVector by lazy { strokeIcon("Play", STROKE_MEDIUM, "M8 6l10 6-10 6z") }
+
+    /** "Yes" and the completed glyph. */
+    val Check: ImageVector by lazy { strokeIcon("Check", STROKE_HEAVY, "M5 12.5l4.5 4.5L19 7.5") }
+
+    /** Closing a screen. */
+    val Close: ImageVector by lazy { strokeIcon("Close", STROKE_MEDIUM, "M7 7l10 10M17 7L7 17") }
+
+    /** The multi-reminder expander; the caller rotates it half a turn while expanded. */
+    val ChevronDown: ImageVector by lazy { strokeIcon("ChevronDown", STROKE_REGULAR, "M6 9l6 6 6-6") }
+
+    /** Previous day. Auto-mirrored, so it points "back" in a right-to-left layout too. */
+    val ChevronStart: ImageVector by lazy {
+        strokeIcon("ChevronStart", STROKE_REGULAR, "M15 6l-6 6 6 6", autoMirror = true)
+    }
+
+    /** Next day. Auto-mirrored, like [ChevronStart]. */
+    val ChevronEnd: ImageVector by lazy {
+        strokeIcon("ChevronEnd", STROKE_REGULAR, "M9 6l6 6-6 6", autoMirror = true)
+    }
+}
+
+private const val VIEWPORT = 24f
+private const val STROKE_REGULAR = 1.6f
+private const val STROKE_MEDIUM = 1.8f
+private const val STROKE_HEAVY = 2f
+
+private fun strokeIcon(
+    name: String,
+    strokeWidth: Float,
+    pathData: String,
+    autoMirror: Boolean = false,
+): ImageVector = ImageVector.Builder(
+    name = "Tawa.$name",
+    defaultWidth = VIEWPORT.dp,
+    defaultHeight = VIEWPORT.dp,
+    viewportWidth = VIEWPORT,
+    viewportHeight = VIEWPORT,
+    autoMirror = autoMirror,
+).addPath(
+    pathData = addPathNodes(pathData),
+    fill = null,
+    stroke = SolidColor(Color.Black),
+    strokeLineWidth = strokeWidth,
+    strokeLineCap = StrokeCap.Round,
+    strokeLineJoin = StrokeJoin.Round,
+).build()

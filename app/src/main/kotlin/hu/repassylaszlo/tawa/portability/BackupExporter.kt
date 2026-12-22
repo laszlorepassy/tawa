@@ -1,0 +1,41 @@
+package hu.repassylaszlo.tawa.portability
+
+import hu.repassylaszlo.tawa.core.time.TimeProvider
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import javax.inject.Inject
+import kotlinx.serialization.json.Json
+
+private val EXPORT_JSON = Json { prettyPrint = true }
+private val FILENAME_TIMESTAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
+
+class BackupExporter @Inject constructor(
+    private val daos: PortabilityDaos,
+    private val timeProvider: TimeProvider,
+) {
+    suspend fun buildBackup(): BackupFile {
+        val practices = daos.practiceDao.findAllSnapshot().map { practice ->
+            val slots = daos.reminderSlotDao.findByPracticeId(practice.id)
+            val entries = daos.entryDao.findByPracticeId(practice.id)
+            practice.toBackup(
+                slots = slots.map { it.toBackup() },
+                entries = entries.map { it.toBackup() },
+            )
+        }
+        return BackupFile(
+            format = BACKUP_FORMAT_NAME,
+            formatVersion = CURRENT_BACKUP_FORMAT_VERSION,
+            exportedAt = timeProvider.now().toString(),
+            exportedAtZone = timeProvider.zone().id,
+            practices = practices,
+        )
+    }
+
+    fun serialize(backup: BackupFile): String = EXPORT_JSON.encodeToString(BackupFile.serializer(), backup)
+
+    /** The file name offered in the system's picker, where it can still be changed. */
+    fun fileName(): String {
+        val at = ZonedDateTime.ofInstant(timeProvider.now(), timeProvider.zone())
+        return "tawa-backup-${FILENAME_TIMESTAMP.format(at)}.json"
+    }
+}

@@ -1,0 +1,147 @@
+package hu.repassylaszlo.tawa.scheduling
+
+import android.content.Context
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.work.Configuration
+import androidx.work.WorkerFactory
+import androidx.work.WorkerParameters
+import androidx.work.testing.SynchronousExecutor
+import androidx.work.testing.TestListenableWorkerBuilder
+import androidx.work.testing.WorkManagerTestInitHelper
+import hu.repassylaszlo.tawa.core.data.AppDatabase
+import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
+import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import java.time.Instant
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+private const val HOUR_SECONDS = 3600L
+private const val MINUTE_SECONDS = 60L
+private const val RECONCILE_PERIOD_HOURS = 1L
+private const val RESOLVE_DEADLINE_HOURS = 24L
+
+@RunWith(AndroidJUnit4::class)
+class ReconcileWorkerTest {
+    private lateinit var database: AppDatabase
+    private lateinit var alarmScheduler: AlarmScheduler
+    private val now: Instant = Instant.parse("2026-09-02T01:00:00Z")
+
+    @Before
+    fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        WorkManagerTestInitHelper.initializeTestWorkManager(
+            context,
+            Configuration.Builder().setExecutor(SynchronousExecutor()).build(),
+        )
+        database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        alarmScheduler = mockk(relaxed = true)
+    }
+
+    @After
+    fun tearDown() = database.close()
+
+    private fun buildWorker(): ReconcileWorker {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val daos = SchedulingDaos(
+            database.practiceDao(), database.reminderSlotDao(), database.reminderOccurrenceDao(),
+        )
+        val resolver = OccurrenceResolver(
+            daos, alarmScheduler, RESOLVE_DEADLINE_HOURS,
+        )
+        val factory = object : WorkerFactory() {
+            override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
+                ReconcileWorker(appContext, workerParameters, resolver, FakeTimeProvider(now))
+        }
+        return TestListenableWorkerBuilder<ReconcileWorker>(context).setWorkerFactory(factory).build()
+    }
+
+    private suspend fun insertPractice(): Long {
+        val practiceId = database.practiceDao().insert(
+            PracticeEntity(name = "Read", colorArgb = 0, notes = null, archivedAt = null, createdAt = now.toString()),
+        )
+        return practiceId
+    }
+
+    @Test
+    fun aDroppedAlarmIsFiredLateInsteadOfLost() = runBlocking {
+        val practiceId = insertPractice()
+        val occId = database.reminderOccurrenceDao().upsert(
+            occurrence(practiceId, "2026-09-02", now.minusSeconds(30 * MINUTE_SECONDS).toEpochMilli(), "ARMED"),
+        )
+
+        buildWorker().doWork()
+
+        verify { alarmScheduler.schedule(occId, now.toEpochMilli()) }
+        assertTrue(database.entryDao().findByPracticeId(practiceId).isEmpty())
+        assertEquals("ARMED", database.reminderOccurrenceDao().findById(occId)?.state)
+    }
+
+    @Test
+    fun aFutureArmedOccurrenceIsReArmedAtItsOriginalInstant() = runBlocking {
+        val practiceId = insertPractice()
+        val scheduledAt = now.plusSeconds(3 * HOUR_SECONDS)
+        every { alarmScheduler.schedule(any(), any()) } returns false
+        val occId = database.reminderOccurrenceDao().upsert(
+            occurrence(practiceId, "2026-09-02", scheduledAt.toEpochMilli(), "ARMED"),
+        )
+
+        buildWorker().doWork()
+
+        verify { alarmScheduler.schedule(occId, scheduledAt.toEpochMilli()) }
+        verify(exactly = 0) { alarmScheduler.cancel(any()) }
+        val stored = database.reminderOccurrenceDao().findById(occId)
+        assertEquals("ARMED", stored?.state)
+        assertEquals(false, stored?.exact)
+        assertTrue(database.entryDao().findByPracticeId(practiceId).isEmpty())
+    }
+
+    /** It already reached the user: arming it again would post the same reminder twice. */
+    @Test
+    fun aFiredOccurrenceAwaitingAnAnswerIsNotReArmed() = runBlocking {
+        val practiceId = insertPractice()
+        val occ = occurrence(practiceId, "2026-09-02", now.minusSeconds(30 * MINUTE_SECONDS).toEpochMilli(), "FIRED")
+            .copy(notifiedAtEpochMs = now.minusSeconds(30 * MINUTE_SECONDS).toEpochMilli())
+        val occId = database.reminderOccurrenceDao().upsert(occ)
+
+        buildWorker().doWork()
+
+        verify(exactly = 0) { alarmScheduler.schedule(any(), any()) }
+        verify(exactly = 0) { alarmScheduler.cancel(any()) }
+        assertEquals("FIRED", database.reminderOccurrenceDao().findById(occId)?.state)
+        assertTrue(database.entryDao().findByPracticeId(practiceId).isEmpty())
+    }
+
+    @Test
+    fun hardResolveDeadlineForceResolvesRegardlessOfState() = runBlocking {
+        val practiceId = insertPractice()
+        val occId = database.reminderOccurrenceDao().upsert(
+            occurrence(practiceId, "2026-08-31", now.minusSeconds(25 * HOUR_SECONDS).toEpochMilli(), "ARMED"),
+        )
+
+        buildWorker().doWork()
+
+        verify { alarmScheduler.cancel(occId) }
+        verify(exactly = 0) { alarmScheduler.schedule(any(), any()) }
+        assertTrue(database.entryDao().findByPracticeAndDate(practiceId, "2026-08-31").isEmpty())
+        assertEquals("ABANDONED", database.reminderOccurrenceDao().findById(occId)?.state)
+    }
+
+    private fun occurrence(practiceId: Long, date: String, scheduledAtEpochMs: Long, state: String) = ReminderOccurrenceEntity(
+        practiceId = practiceId,
+        scheduledDate = date,
+        scheduledAtEpochMs = scheduledAtEpochMs,
+        state = state,
+        notifiedAtEpochMs = null,
+        resolveDeadlineMs = scheduledAtEpochMs + RESOLVE_DEADLINE_HOURS * HOUR_SECONDS * 1000,
+    )
+}

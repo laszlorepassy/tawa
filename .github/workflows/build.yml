@@ -1,0 +1,56 @@
+name: Build APK
+
+# Backup for publish.py, started by hand: builds, tests and puts tawa-<today>.apk on the "latest" release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      # The files of the folder make_release_key.py makes: release.jks as base64, and the password.
+      - name: Restore the signing key
+        env:
+          KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE" && test -n "$PASSWORD"
+          umask 077
+          mkdir -p "$RUNNER_TEMP/signing"
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/signing/release.jks"
+          printf %s "$PASSWORD" > "$RUNNER_TEMP/signing/password"
+
+      - name: Build and test
+        env:
+          TAWA_SIGNING: ${{ runner.temp }}/signing
+        run: >
+          sh gradlew --no-daemon -PtawaVersionCode=$(($(date +%s) / 60))
+          :app:assembleRelease :app:testDebugUnitTest :domain:test
+
+      - name: Publish the APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk="tawa-$(TZ=Europe/Budapest date +%F).apk"
+          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          gh release view latest >/dev/null 2>&1 || gh release create latest --title "Latest build" --notes ""
+          gh release upload latest "$apk" --clobber
+          for old in $(gh release view latest --json assets --jq ".assets[].name"); do
+            case "$old" in "$apk") ;; *.apk) gh release delete-asset latest "$old" --yes ;; esac
+          done
+          gh release edit latest --notes "Built from ${GITHUB_SHA::7} on $(date -u +'%Y-%m-%d %H:%M') UTC."

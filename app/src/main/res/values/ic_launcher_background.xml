@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A calm night blue that sets off the gold dorje; not one of the theme's colours. -->
+    <color name="ic_launcher_background">#16203A</color>
+</resources>

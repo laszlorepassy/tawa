@@ -1,0 +1,79 @@
+package hu.repassylaszlo.tawa.tracking
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import hu.repassylaszlo.tawa.R
+import hu.repassylaszlo.tawa.domain.model.EntryStatus
+
+/** Changes the answer of a reminder time. */
+@Suppress("LongParameterList")
+@Composable
+internal fun ChangeAnswerDialog(
+    practiceName: String,
+    current: EntryStatus,
+    showNotAnsweredOption: Boolean,
+    onSelect: (InAppEntryStatus) -> Unit,
+    onClear: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(practiceName) },
+        text = {
+            Column {
+                ChangeAnswerOption(
+                    label = stringResource(R.string.today_answer_yes),
+                    selected = current == EntryStatus.COMPLETED,
+                    onClick = { onSelect(InAppEntryStatus.COMPLETED) },
+                )
+                ChangeAnswerOption(
+                    label = stringResource(R.string.today_answer_no),
+                    selected = current == EntryStatus.MISSED,
+                    onClick = { onSelect(InAppEntryStatus.MISSED) },
+                )
+                ChangeAnswerOption(
+                    label = stringResource(R.string.today_slot_skipped),
+                    selected = current == EntryStatus.SKIPPED,
+                    onClick = { onSelect(InAppEntryStatus.SKIPPED) },
+                )
+                if (showNotAnsweredOption) {
+                    // Never `selected`: the dialog only opens for an answered time.
+                    ChangeAnswerOption(
+                        label = stringResource(R.string.today_answer_not_answered),
+                        selected = false,
+                        onClick = onClear,
+                    )
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun ChangeAnswerOption(label: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = null)
+        Text(label, modifier = Modifier.padding(start = 16.dp))
+    }
+}

@@ -1,0 +1,47 @@
+build:
+  maxIssues: 0
+
+style:
+  # The clock is read in one place, SystemTimeProvider; everything else gets the time from there. It only works
+  # with type resolution, so under `detektMain`.
+  ForbiddenMethodCall:
+    active: true
+    excludes: ['**/core/time/TimeProvider.kt']
+    methods:
+      - value: 'java.time.Instant.now'
+        reason: 'reads the clock directly; take an Instant parameter or inject TimeProvider.'
+      - value: 'java.time.LocalDate.now'
+        reason: 'reads the clock directly; take a LocalDate parameter or inject TimeProvider.'
+      - value: 'java.time.LocalDateTime.now'
+        reason: 'reads the clock directly; take the value as a parameter instead.'
+      - value: 'java.time.LocalTime.now'
+        reason: 'reads the clock directly; take the value as a parameter instead.'
+      - value: 'java.time.ZonedDateTime.now'
+        reason: 'reads the clock and the ambient zone; inject both instead.'
+      - value: 'java.time.ZoneId.systemDefault'
+        reason: 'reads ambient state directly; inject a ZoneId instead.'
+      - value: 'java.time.Clock.systemDefaultZone'
+        reason: 'reads ambient state directly; inject a Clock instead.'
+      - value: 'java.lang.System.currentTimeMillis'
+        reason: 'reads the clock directly; pass time in as a parameter instead.'
+
+  ReturnCount:
+    active: true
+    excludeGuardClauses: true
+
+  # Hilt wants @Binds methods in an abstract class.
+  UnnecessaryAbstractClass:
+    active: true
+    ignoreAnnotated: ['Module']
+
+coroutines:
+  # A broadcast receiver has no constructor to inject into.
+  InjectDispatcher:
+    active: true
+    excludes: ['**/scheduling/RescheduleReceivers.kt']
+
+naming:
+  # Composables have capitalised names.
+  FunctionNaming:
+    active: true
+    functionPattern: '[a-zA-Z][a-zA-Z0-9]*'

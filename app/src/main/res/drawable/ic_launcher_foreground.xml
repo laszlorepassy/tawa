@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Launcher icon foreground: a five-pronged dorje (vajra), the Tibetan ritual sceptre: a central
+    sphere, a lotus on either side of it, and from each lotus a straight central prong inside four
+    curved ones. Original artwork drawn for this app.
+
+    Authored on the 108x108 adaptive-icon viewport, centred on 54,54, and symmetric about both axes;
+    the lower half is the upper one mirrored. The central prong's tip is the furthest point, at
+    radius 32.8, inside the 33 that every launcher mask is guaranteed to show (66dp).
+
+    Three flat golds carry the depth: the two inner prongs, which stand behind, are the darkest, so
+    at 48dp they recede instead of closing the gaps and the outline still reads as a dorje.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#D9A33C"
+        android:pathData="M 51.00,42.00 C 45.00,43.00 37.00,40.60 37.00,34.20 C 37.00,28.60 44.00,25.60 50.60,23.40 C 46.00,27.00 41.20,30.00 41.20,33.80 C 41.20,37.20 46.00,38.40 51.00,38.40 Z" />
+    <path
+        android:fillColor="#D9A33C"
+        android:pathData="M 57.00,42.00 C 63.00,43.00 71.00,40.60 71.00,34.20 C 71.00,28.60 64.00,25.60 57.40,23.40 C 62.00,27.00 66.80,30.00 66.80,33.80 C 66.80,37.20 62.00,38.40 57.00,38.40 Z" />
+    <path
+        android:fillColor="#A87322"
+        android:pathData="M 51.80,41.00 C 48.00,40.00 44.40,37.40 44.40,33.60 C 44.40,30.00 48.00,27.00 51.40,24.60 C 49.40,28.00 47.60,30.60 47.60,33.40 C 47.60,36.00 49.60,37.60 51.80,38.40 Z" />
+    <path
+        android:fillColor="#A87322"
+        android:pathData="M 56.20,41.00 C 60.00,40.00 63.60,37.40 63.60,33.60 C 63.60,30.00 60.00,27.00 56.60,24.60 C 58.60,28.00 60.40,30.60 60.40,33.40 C 60.40,36.00 58.40,37.60 56.20,38.40 Z" />
+    <path
+        android:fillColor="#F6D889"
+        android:pathData="M 52.30,42.00 L 51.50,33.40 C 51.50,29.40 52.60,26.00 54.00,21.20 C 55.40,26.00 56.50,29.40 56.50,33.40 L 55.70,42.00 Z" />
+    <path
+        android:fillColor="#D9A33C"
+        android:pathData="M 50.20,48.00 C 46.00,47.00 43.60,44.00 43.40,39.80 C 45.60,41.20 47.40,41.00 48.80,39.40 C 50.20,41.00 52.40,41.00 54.00,38.80 C 55.60,41.00 57.80,41.00 59.20,39.40 C 60.60,41.00 62.40,41.20 64.60,39.80 C 64.40,44.00 62.00,47.00 57.80,48.00 Z" />
+    <path
+        android:fillColor="#A87322"
+        android:pathData="M 48.80,39.40 C 48.40,42.40 49.00,45.00 50.60,47.00 L 51.20,47.00 C 50.00,44.80 49.40,42.40 49.50,40.00 Z M 59.20,39.40 C 59.60,42.40 59.00,45.00 57.40,47.00 L 56.80,47.00 C 58.00,44.80 58.60,42.40 58.50,40.00 Z" />
+    <path
+        android:fillColor="#A87322"
+        android:pathData="M 49.00,50.00 L 59.00,50.00 L 59.40,47.40 L 48.60,47.40 Z" />
+    <path
+        android:fillColor="#D9A33C"
+        android:pathData="M 51.00,66.00 C 45.00,65.00 37.00,67.40 37.00,73.80 C 37.00,79.40 44.00,82.40 50.60,84.60 C 46.00,81.00 41.20,78.00 41.20,74.20 C 41.20,70.80 46.00,69.60 51.00,69.60 Z" />
+    <path
+        android:fillColor="#D9A33C"
+        android:pathData="M 57.00,66.00 C 63.00,65.00 71.00,67.40 71.00,73.80 C 71.00,79.40 64.00,82.40 57.40,84.60 C 62.00,81.00 66.80,78.00 66.80,74.20 C 66.80,70.80 62.00,69.60 57.00,69.60 Z" />
+    <path
+        android:fillColor="#A87322"
+        android:pathData="M 51.80,67.00 C 48.00,68.00 44.40,70.60 44.40,74.40 C 44.40,78.00 48.00,81.00 51.40,83.40 C 49.40,80.00 47.60,77.40 47.60,74.60 C 47.60,72.00 49.60,70.40 51.80,69.60 Z" />
+    <path
+        android:fillColor="#A87322"
+        android:pathData="M 56.20,67.00 C 60.00,68.00 63.60,70.60 63.60,74.40 C 63.60,78.00 60.00,81.00 56.60,83.40 C 58.60,80.00 60.40,77.40 60.40,74.60 C 60.40,72.00 58.40,70.40 56.20,69.60 Z" />
+    <path
+        android:fillColor="#F6D889"
+        android:pathData="M 52.30,66.00 L 51.50,74.60 C 51.50,78.60 52.60,82.00 54.00,86.80 C 55.40,82.00 56.50,78.60 56.50,74.60 L 55.70,66.00 Z" />
+    <path
+        android:fillColor="#D9A33C"
+        android:pathData="M 50.20,60.00 C 46.00,61.00 43.60,64.00 43.40,68.20 C 45.60,66.80 47.40,67.00 48.80,68.60 C 50.20,67.00 52.40,67.00 54.00,69.20 C 55.60,67.00 57.80,67.00 59.20,68.60 C 60.60,67.00 62.40,66.80 64.60,68.20 C 64.40,64.00 62.00,61.00 57.80,60.00 Z" />
+    <path
+        android:fillColor="#A87322"
+        android:pathData="M 48.80,68.60 C 48.40,65.60 49.00,63.00 50.60,61.00 L 51.20,61.00 C 50.00,63.20 49.40,65.60 49.50,68.00 Z M 59.20,68.60 C 59.60,65.60 59.00,63.00 57.40,61.00 L 56.80,61.00 C 58.00,63.20 58.60,65.60 58.50,68.00 Z" />
+    <path
+        android:fillColor="#A87322"
+        android:pathData="M 49.00,58.00 L 59.00,58.00 L 59.40,60.60 L 48.60,60.60 Z" />
+    <path
+        android:fillColor="#F6D889"
+        android:pathData="M 48.2,54 A 5.8,5.8 0 1 1 59.8,54 A 5.8,5.8 0 1 1 48.2,54 Z" />
+</vector>
