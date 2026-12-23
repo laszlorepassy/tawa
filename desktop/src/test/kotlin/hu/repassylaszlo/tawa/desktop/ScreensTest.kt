@@ -253,7 +253,7 @@ class ScreensTest {
             val code = checkNotNull(runBlocking { app.graph.sync.pairing.first() }).code
             onNodeWithText(code).assertExists()
             assertEquals(code, onNode(image).captureToImage().toAwtImage().readQrCode())
-            click(texts.get(Str.timer_close))
+            click(texts.get(Str.action_cancel))
             waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.graph.sync.pairing.first() } == null }
 
             onNodeWithText(texts.get(Str.sync_enter_code)).performScrollTo().performClick()

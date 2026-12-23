@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import hu.repassylaszlo.tawa.core.ui.platform.rememberTextSharing
@@ -33,12 +34,16 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
-/** The code as a picture for a phone, and as a text for a PC, which cannot scan. */
+/**
+ * The code as a picture for a phone, and as a text for a PC, which cannot scan. While it [isWaiting] for the first
+ * device, closing takes the code back, so a click beside the dialog does not do that.
+ */
 @Composable
-internal fun CodeDialog(code: String, onDismiss: () -> Unit) {
+internal fun CodeDialog(code: String, onDismiss: () -> Unit, isWaiting: Boolean = false) {
     val send = rememberTextSharing(stringResource(Str.sync_show_code))
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = DialogProperties(dismissOnClickOutside = !isWaiting),
         title = { Text(stringResource(Str.sync_show_code)) },
         text = {
             Column(
@@ -47,11 +52,16 @@ internal fun CodeDialog(code: String, onDismiss: () -> Unit) {
                 verticalArrangement = Arrangement.spacedBy(Spacing.lg),
             ) {
                 Text(stringResource(Str.sync_code_body))
+                if (isWaiting) Text(stringResource(Str.sync_code_keep_open))
                 QrCode(code)
                 SelectionContainer { Text(code, style = MaterialTheme.typography.bodySmall) }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(Str.timer_close)) } },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(if (isWaiting) Str.action_cancel else Str.timer_close))
+            }
+        },
         dismissButton = { TextButton(onClick = { send(code) }) { Text(stringResource(Str.sync_copy_code)) } },
     )
 }

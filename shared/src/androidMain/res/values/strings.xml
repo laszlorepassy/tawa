@@ -177,6 +177,7 @@
     <string name="sync_show_code">Connect another device</string>
     <string name="sync_show_code_supporting">Shows a code for it. What the devices have is put together; nothing is lost.</string>
     <string name="sync_code_body">In Tawa on the other device open Settings. On a phone tap Scan a code; on a PC choose Enter a code, and paste the text below the picture. Give it to nobody else: whoever has it can read your records.</string>
+    <string name="sync_code_keep_open">Keep this window open until the other device has connected. If you close it, the code stops working.</string>
     <string name="sync_code_image">QR code</string>
     <string name="sync_copy_code">Copy as text</string>
     <string name="sync_code_label">Code</string>
@@ -184,12 +185,12 @@
     <string name="sync_scan_supporting">The one another device shows under Connect another device.</string>
     <string name="sync_enter_code">Enter a code</string>
     <string name="sync_enter_code_supporting">The text another device shows under Connect another device.</string>
-    <string name="sync_joined">Connected. The devices sync when Tawa is running on them.</string>
+    <string name="sync_joined">Code accepted. The records arrive once Tawa is running on both devices at the same time.</string>
     <string name="sync_not_code">This is not a code of Tawa.</string>
     <string name="sync_no_answer">The other device did not answer. Keep its code on the screen, and check that both are online. If it is already connected to others, disconnect it first.</string>
     <string name="sync_scan_failed">The code scanner could not start. It needs Google Play services.</string>
-    <string name="sync_status_offline">This device is connected to others. No connection right now.</string>
-    <string name="sync_status_waiting">This device is connected to others. They sync when Tawa is running on both ends.</string>
+    <string name="sync_status_offline">This device has a sync code. It cannot reach the sync server right now.</string>
+    <string name="sync_status_waiting">No other device can be reached right now. Open Tawa there too. If no records have ever arrived, disconnect this device and get a new code.</string>
     <string name="sync_status_connected">In sync with every device on which Tawa is running now.</string>
     <string name="sync_status_other_version">Another device has a different version of Tawa. Update it on all of them to sync.</string>
     <string name="sync_disconnect">Disconnect this device</string>

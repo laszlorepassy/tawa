@@ -134,6 +134,7 @@
     <string name="sync_show_code">Másik eszköz csatlakoztatása</string>
     <string name="sync_show_code_supporting">Kódot mutat hozzá. Az eszközök adatai összeadódnak, semmi sem vész el.</string>
     <string name="sync_code_body">A másik eszközön nyisd meg a Tawa beállításait. Telefonon koppints a Kód beolvasása sorra, számítógépen válaszd a Kód beírása sort, és illeszd be a kép alatti szöveget. Másnak ne add oda: akinél megvan, elolvashatja a bejegyzéseidet.</string>
+    <string name="sync_code_keep_open">Hagyd nyitva ezt az ablakot, amíg a másik eszköz nem csatlakozik. Ha bezárod, a kód érvényét veszti.</string>
     <string name="sync_code_image">QR-kód</string>
     <string name="sync_copy_code">Másolás szövegként</string>
     <string name="sync_code_label">Kód</string>
@@ -141,12 +142,12 @@
     <string name="sync_scan_supporting">Az a kód, amelyet egy másik eszköz a Másik eszköz csatlakoztatása sorral mutat.</string>
     <string name="sync_enter_code">Kód beírása</string>
     <string name="sync_enter_code_supporting">Az a szöveg, amelyet egy másik eszköz a Másik eszköz csatlakoztatása sorral mutat.</string>
-    <string name="sync_joined">Csatlakoztatva. Az eszközök akkor szinkronizálnak, amikor a Tawa fut rajtuk.</string>
+    <string name="sync_joined">A kód elfogadva. Az adatok akkor jönnek át, amikor a Tawa egyszerre fut mindkét eszközön.</string>
     <string name="sync_not_code">Ez nem a Tawa kódja.</string>
     <string name="sync_no_answer">A másik eszköz nem válaszolt. Maradjon a képernyőjén a kód, és legyen mindkettő online. Ha már másokkal van összekapcsolva, előbb válaszd le.</string>
     <string name="sync_scan_failed">A kódolvasó nem indult el. A Google Play-szolgáltatások kellenek hozzá.</string>
-    <string name="sync_status_offline">Ez az eszköz össze van kapcsolva másokkal. Most nincs kapcsolat.</string>
-    <string name="sync_status_waiting">Ez az eszköz össze van kapcsolva másokkal. Akkor szinkronizálnak, amikor a Tawa egyszerre fut rajtuk.</string>
+    <string name="sync_status_offline">Ehhez az eszközhöz tartozik szinkronizálási kód. Most nincs kapcsolat a szinkronizáló szerverrel.</string>
+    <string name="sync_status_waiting">Most nem érhető el másik eszköz. Nyisd meg a Tawát azon is. Ha még sosem jöttek át adatok, válaszd le ezt az eszközt, és kérj új kódot.</string>
     <string name="sync_status_connected">Szinkronban van minden eszközzel, amelyen most fut a Tawa.</string>
     <string name="sync_status_other_version">Egy másik eszközön a Tawa más változata fut. A szinkronizáláshoz frissítsd mindegyiken.</string>
     <string name="sync_disconnect">Az eszköz leválasztása</string>

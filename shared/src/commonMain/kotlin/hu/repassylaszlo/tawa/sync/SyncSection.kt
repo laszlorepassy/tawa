@@ -71,7 +71,7 @@ fun SyncSection(
     }
 
     // A new code goes away by itself when a device has joined with it.
-    pairing?.takeIf { !it.isConfirmed }?.let { CodeDialog(it.code, onDismiss = viewModel::withdraw) }
+    pairing?.takeIf { !it.isConfirmed }?.let { CodeDialog(it.code, onDismiss = viewModel::withdraw, isWaiting = true) }
     val close = { dialog = null }
     when (dialog) {
         SyncDialog.CODE -> pairing?.takeIf { it.isConfirmed }?.let { CodeDialog(it.code, close) }
