@@ -74,7 +74,7 @@ Android 12 vagy újabb kell hozzá.
 2. Nyisd meg, és ha az Android kéri, engedélyezd a telepítést ebből a forrásból.
 3. Jelöld ki a gyakorlásokat, ha szeretnél ilyeneket, majd engedélyezd az értesítéseket és a pontos ébresztéseket.
 
-Az új változat a régire települ, az adataid megmaradnak. Az app nem frissíti magát, de szól, ha van új változat, és az értesítőben a *Letöltés* erre az oldalra vezet. Ha a *Beállítások* képernyőn kikapcsolod az *Új változat keresése* kapcsolót, időnként nézd meg a [kiadások oldalát](https://github.com/laszlorepassy/tawa/releases/latest). A verzió az a nap, amikor az app készült; a tiédet a *Névjegy* mutatja. Más kulccsal aláírt változat, például amit magad fordítasz, nem települ rá: készíts biztonsági mentést, majd távolítsd el a régit, amivel az adatai is törlődnek.
+Az új változat a régire települ, az adataid megmaradnak. Az app nem frissíti magát, de szól, ha van új változat, és az értesítőben a *Letöltés* erre az oldalra vezet. Ha a *Beállítások* képernyőn kikapcsolod az *Új változat keresése* kapcsolót, időnként nézd meg a [kiadások oldalát](https://github.com/laszlorepassy/tawa/releases/latest). A verzió az a nap, amikor az app készült; a tiédet a *Névjegy* mutatja.
 
 ### Windows
 
@@ -212,6 +212,8 @@ python make_release_key.py
 ```
 
 Egyszer kell futtatni: jelszót kér, és elkészíti a kulcsot a felhasználói profilod `.tawa-signing` mappájába, a tárolón kívülre. **Erről a mappáról készíts biztonsági mentést:** nélküle nem telepíthető frissítés az appra. A fordítások innen olvassák; a jelszó sosem kerül parancssorba vagy naplóba. A `TAWA_SIGNING` változóval más mappa is megadható.
+
+Más kulccsal aláírt változat, például amit magad fordítasz, nem települ rá a kiadottra: készíts biztonsági mentést, majd távolítsd el a régit, amivel az adatai is törlődnek.
 
 ### Kiadás
 

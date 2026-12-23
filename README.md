@@ -74,7 +74,7 @@ You need Android 12 or newer.
 2. Open the file and allow installation from this source when Android asks.
 3. Tick the practices you want, if any, then allow notifications and exact alarms.
 
-A new version installs over the old one and keeps your data. The app does not update itself, but it says when there is a new version, and *Download* in that notice leads to this page. With *Look for new versions* turned off in *Settings*, look at [the releases page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the day it was built; yours is in *About*. A build signed with another key, for example your own, cannot replace it: save a backup, then uninstall the old one, along with its data.
+A new version installs over the old one and keeps your data. The app does not update itself, but it says when there is a new version, and *Download* in that notice leads to this page. With *Look for new versions* turned off in *Settings*, look at [the releases page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the day it was built; yours is in *About*.
 
 ### Windows
 
@@ -212,6 +212,8 @@ python make_release_key.py
 ```
 
 Run once, it asks for a password and makes the key in the `.tawa-signing` folder of your user profile, outside the repository. **Back this folder up:** without it no update can be installed over the app. The builds read it from there; the password is never on a command line or in a log. `TAWA_SIGNING` can name another folder.
+
+A build signed with another key, for example your own, cannot replace the released one: save a backup, then uninstall the old one, along with its data.
 
 ### Publishing
 
