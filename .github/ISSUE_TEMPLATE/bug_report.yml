@@ -1,42 +1,40 @@
-name: Bug report / Hibajelzés
-description: Something does not work as it should. / Valami nem úgy működik, ahogy kellene.
+name: Bug report
+description: Something does not work as it should.
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
         Thank you for writing! You can write in English or Hungarian. You need a free GitHub account to send this, and everyone can read it, so leave out anything personal, and never include a sync code.
-
-        Köszönöm, hogy írsz! Magyarul is írhatsz. A beküldéshez ingyenes GitHub-fiók kell, és bárki elolvashatja, ezért személyes adatot ne írj bele, szinkronizálási kódot pedig soha.
   - type: textarea
     id: what
     attributes:
-      label: What happened? / Mi történt?
-      description: What did you do, what did you expect, and what came instead? / Mit csináltál, mit vártál, és mi lett helyette?
+      label: What happened?
+      description: What did you do, what did you expect, and what came instead?
     validations:
       required: true
   - type: dropdown
     id: system
     attributes:
-      label: Where? / Hol?
+      label: Where?
       options:
         - Android
         - Windows
-        - Both / Mindkettő
+        - Both
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Version of Tawa / A Tawa verziója
-      description: It is on the About screen. / A Névjegy képernyőn látható.
+      label: Version of Tawa
+      description: It is on the About screen.
       placeholder: "2026-12-23"
   - type: input
     id: device
     attributes:
-      label: Device and system / Eszköz és rendszer
+      label: Device and system
       placeholder: Pixel 9, Android 17
   - type: textarea
     id: more
     attributes:
-      label: Anything else, such as a screenshot / Bármi más, például képernyőkép
+      label: Anything else, such as a screenshot
