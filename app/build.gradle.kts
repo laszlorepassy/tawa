@@ -85,7 +85,7 @@ android {
     }
 
     // MigrationTest builds the databases of earlier versions from their exported schemas.
-    sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
+    sourceSets.getByName("androidTest").assets.directories.add("$rootDir/shared/schemas")
 
     testOptions {
         unitTests {
@@ -93,10 +93,6 @@ android {
             isReturnDefaultValues = true
         }
     }
-}
-
-ksp {
-    arg("room.schemaLocation", "$projectDir/schemas")
 }
 
 // ControlStrokeCallSiteTest and ViewModelTeardownCallSiteTest read the sources as text.
@@ -110,6 +106,7 @@ tasks.withType<Test>().configureEach {
 
 dependencies {
     implementation(project(":domain"))
+    implementation(project(":shared"))
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
@@ -125,7 +122,6 @@ dependencies {
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
-    ksp(libs.androidx.room.compiler)
 
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.hilt.work)

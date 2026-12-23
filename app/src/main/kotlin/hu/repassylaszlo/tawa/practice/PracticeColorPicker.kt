@@ -37,6 +37,7 @@ import hu.repassylaszlo.tawa.core.ui.theme.Dimens
 import hu.repassylaszlo.tawa.core.ui.theme.PracticeColor
 import hu.repassylaszlo.tawa.core.ui.theme.PracticePalette
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.core.ui.theme.labelRes
 import hu.repassylaszlo.tawa.core.ui.theme.practiceColor
 
 /** Seven cells of 44dp fit a 360dp wide phone; on a narrower one the row wraps. */

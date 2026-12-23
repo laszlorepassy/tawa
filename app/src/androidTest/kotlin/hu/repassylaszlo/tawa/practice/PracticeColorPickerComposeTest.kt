@@ -20,6 +20,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.core.ui.theme.PracticeColor
 import hu.repassylaszlo.tawa.core.ui.theme.PracticePalette
+import hu.repassylaszlo.tawa.core.ui.theme.labelRes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals

@@ -99,9 +99,10 @@ private fun amountText(practice: PracticeOfDay): String = when {
 private fun sittingsText(practice: PracticeOfDay, times: TimeOfDayFormat): String? {
     if (practice.type != PracticeType.TIMED) return null
     val texts = practice.sittings.mapNotNull { sitting ->
+        val minuteOfDay = sitting.minuteOfDay
         val which = when {
             sitting.interrupted -> stringResource(R.string.stats_interrupted)
-            sitting.minuteOfDay != null -> times.format(sitting.minuteOfDay)
+            minuteOfDay != null -> times.format(minuteOfDay)
             sitting.extra -> stringResource(R.string.stats_extra)
             else -> null
         }

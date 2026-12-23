@@ -6,7 +6,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
 
-/** The one place in `:app` that reads the clock; everything else gets the time through this interface. */
+/** The one place that reads the clock; everything else gets the time through this interface. */
 interface TimeProvider {
     fun now(): Instant
     fun today(): LocalDate

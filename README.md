@@ -133,7 +133,7 @@ is used.
 The unit tests:
 
 ```sh
-python build.py :app:testDebugUnitTest :domain:test
+python build.py :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :domain:test
 ```
 
 The instrumented tests run on an Android 17 emulator in Docker (needs `/dev/kvm` in WSL):

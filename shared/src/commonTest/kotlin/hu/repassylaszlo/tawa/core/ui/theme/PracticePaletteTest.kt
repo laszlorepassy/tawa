@@ -185,18 +185,6 @@ class PracticePaletteTest {
         )
     }
 
-    @Test
-    fun `every preset carries its own accessible label`() {
-        PracticePalette.ORDERED.forEach { practiceColor ->
-            assertTrue(practiceColor.labelRes != 0, "${practiceColor.name} has no accessible label")
-        }
-        assertEquals(
-            PracticePalette.ORDERED.size,
-            PracticePalette.ORDERED.map { it.labelRes }.toSet().size,
-            "two colours share one label, so a screen reader would announce them identically",
-        )
-    }
-
     private fun deltaE(argbA: Int, argbB: Int): Double {
         val (l1, a1, b1) = lab(argbA)
         val (l2, a2, b2) = lab(argbB)

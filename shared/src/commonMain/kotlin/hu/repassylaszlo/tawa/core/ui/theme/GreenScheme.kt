@@ -11,7 +11,7 @@ import androidx.compose.ui.graphics.Color
  * gives each role; the light primary is a little darker than usual.
  */
 
-internal val LightColors = lightColorScheme(
+val LightColors = lightColorScheme(
     primary = Color(0xFF00582D),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFA5F4BD),
@@ -50,7 +50,7 @@ internal val LightColors = lightColorScheme(
     surfaceContainerLowest = Color(0xFFFFFFFF),
 )
 
-internal val DarkColors = darkColorScheme(
+val DarkColors = darkColorScheme(
     primary = Color(0xFF89D7A2),
     onPrimary = Color(0xFF00391B),
     primaryContainer = Color(0xFF00522A),

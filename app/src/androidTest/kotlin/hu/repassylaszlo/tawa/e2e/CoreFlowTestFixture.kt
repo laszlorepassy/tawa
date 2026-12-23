@@ -12,6 +12,7 @@ import hu.repassylaszlo.tawa.core.data.AppDatabase
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
+import hu.repassylaszlo.tawa.core.data.open
 import hu.repassylaszlo.tawa.core.di.ReminderSettingsDataStoreEntryPoint
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.scheduling.AlarmScheduler

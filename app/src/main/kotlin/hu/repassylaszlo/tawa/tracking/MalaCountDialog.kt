@@ -21,11 +21,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import hu.repassylaszlo.tawa.R
 
-private const val MAX_MALAS_PER_ANSWER = 9999
 private const val MAX_DIGITS = 4
-
-/** The number of malas typed so far, or `null` while it is not a number that can be saved. */
-internal fun parseMalaCount(text: String): Int? = text.trim().toIntOrNull()?.takeIf { it in 1..MAX_MALAS_PER_ANSWER }
 
 /**
  * The one question a mantra practice asks: how many malas. Shown by the Today screen and by

@@ -11,7 +11,7 @@ private const val ENTRY_SLOT_SENTINEL = 0L
 private val ANSWERED_ENTRY_STATUSES = setOf("COMPLETED", "SKIPPED")
 
 /** Whether one of these entries of a practice's day settles [slotId], under its own id or the [ENTRY_SLOT_SENTINEL]. */
-internal fun List<EntryEntity>.answerSlot(slotId: Long): Boolean = any { it.answers(slotId) }
+fun List<EntryEntity>.answerSlot(slotId: Long): Boolean = any { it.answers(slotId) }
 
 private fun EntryEntity.answers(slotId: Long): Boolean =
     status in ANSWERED_ENTRY_STATUSES && (this.slotId == slotId || this.slotId == ENTRY_SLOT_SENTINEL)

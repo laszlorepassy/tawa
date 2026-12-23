@@ -29,15 +29,15 @@ data class PracticeEditorUiState(
 }
 
 /** What the user can edit: every other field is set to a fixed value, so it does not count as a change. */
-internal fun PracticeEditorUiState.formSignature(): PracticeEditorUiState = copy(
+fun PracticeEditorUiState.formSignature(): PracticeEditorUiState = copy(
     nameError = false,
     isSaving = false,
     isDirty = false,
 )
 
 /** A practice needs a name, and one of only spaces is none. */
-internal fun nameMissing(state: PracticeEditorUiState): Boolean = state.name.isBlank()
+fun nameMissing(state: PracticeEditorUiState): Boolean = state.name.isBlank()
 
 /** One practice cannot have two reminders at the same time. */
-internal fun hasRepeatedTime(slots: List<ReminderSlot>): Boolean =
+fun hasRepeatedTime(slots: List<ReminderSlot>): Boolean =
     slots.distinctBy { it.minuteOfDay }.size < slots.size

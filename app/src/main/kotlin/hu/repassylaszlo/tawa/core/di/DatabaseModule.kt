@@ -13,6 +13,7 @@ import hu.repassylaszlo.tawa.core.data.dao.PracticeDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderSlotDao
 import hu.repassylaszlo.tawa.core.data.dao.StatisticsDao
+import hu.repassylaszlo.tawa.core.data.open
 import javax.inject.Singleton
 
 @Module

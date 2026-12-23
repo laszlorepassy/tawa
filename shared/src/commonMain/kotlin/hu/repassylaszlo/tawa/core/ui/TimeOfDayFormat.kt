@@ -1,9 +1,5 @@
 package hu.repassylaszlo.tawa.core.ui
 
-import android.text.format.DateFormat
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalContext
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -39,17 +35,4 @@ class TimeOfDayFormat(
         format(LocalTime.of(minuteOfDay / MINUTES_PER_HOUR, minuteOfDay % MINUTES_PER_HOUR))
 
     fun format(time: LocalTime): String = formatter.format(time)
-}
-
-/** The composition's [TimeOfDayFormat], built from the device's 12/24-hour setting and [appLocale]. */
-@Composable
-fun rememberTimeOfDayFormat(): TimeOfDayFormat {
-    val context = LocalContext.current
-    val locale = appLocale()
-    return remember(context, locale) {
-        TimeOfDayFormat(
-            is24Hour = DateFormat.is24HourFormat(context),
-            locale = locale,
-        )
-    }
 }

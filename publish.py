@@ -8,7 +8,13 @@ from datetime import datetime
 from build import ROOT, SIGNING, build, has_key
 
 REPO = "laszlorepassy/tawa"
-TASKS = [":app:assembleRelease", ":app:testDebugUnitTest", ":domain:test"]
+TASKS = [
+    ":app:assembleRelease",
+    ":app:testDebugUnitTest",
+    ":shared:desktopTest",
+    ":shared:testAndroidHostTest",
+    ":domain:test",
+]
 
 
 def output(*command):

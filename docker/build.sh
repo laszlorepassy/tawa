@@ -10,9 +10,14 @@ status=0
 sh gradlew --no-daemon -PtawaVersionCode=$(($(date +%s) / 60)) "$@" || status=$?
 cp app/build/outputs/apk/release/app-release.apk /out/tawa.apk 2>/dev/null || true
 cp app/build/outputs/apk/debug/app-debug.apk /out/tawa-debug.apk 2>/dev/null || true
-# A new database version's exported schema belongs in app/schemas; the unit test results are for reading.
+# A new database version's exported schema belongs in shared/schemas; the unit test results are for reading.
 rm -rf /out/schemas /out/unitTest
-cp -r app/schemas /out/schemas 2>/dev/null || true
+cp -r shared/schemas /out/schemas 2>/dev/null || true
 mkdir -p /out/unitTest
 cp app/build/test-results/testDebugUnitTest/*.xml domain/build/test-results/test/*.xml /out/unitTest/ 2>/dev/null || true
+# The same tests run on both targets of the shared module, so their files have the same names.
+for target in desktopTest testAndroidHostTest; do
+  mkdir -p "/out/unitTest/$target"
+  cp shared/build/test-results/$target/*.xml "/out/unitTest/$target/" 2>/dev/null || true
+done
 exit $status

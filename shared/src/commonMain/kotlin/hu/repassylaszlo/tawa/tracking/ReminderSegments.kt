@@ -17,7 +17,7 @@ private val SEGMENT_GAP = 3.dp
 
 /** One segment per reminder of the day, lit once it is done. */
 @Composable
-internal fun ReminderSegments(slots: List<TodaySlot>) {
+fun ReminderSegments(slots: List<TodaySlot>) {
     Row(horizontalArrangement = Arrangement.spacedBy(SEGMENT_GAP)) {
         slots.forEach { slot ->
             val used = slot.status == EntryStatus.COMPLETED

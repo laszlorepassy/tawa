@@ -25,6 +25,11 @@ style:
       - value: 'java.lang.System.currentTimeMillis'
         reason: 'reads the clock directly; pass time in as a parameter instead.'
 
+  # The default list does not know the desktopTest folder of :shared.
+  MagicNumber:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/desktopTest/**', '**/*.kts']
+
   ReturnCount:
     active: true
     excludeGuardClauses: true
@@ -45,3 +50,4 @@ naming:
   FunctionNaming:
     active: true
     functionPattern: '[a-zA-Z][a-zA-Z0-9]*'
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/desktopTest/**']
