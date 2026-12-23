@@ -69,7 +69,7 @@ class SittingRecorder @Inject constructor(
     }
 
     /**
-     * Records the minutes of a stopped sitting, and the running one if it is over. One from the Timer tab goes
+     * Records the minutes of a stopped sitting, and the running one if it is over. One from the Timer screen goes
      * to the only timed practice there is. With several, or none, it waits in [SittingStore.unassigned] for
      * [assign], as does one whose practice was deleted meanwhile.
      */

@@ -84,6 +84,9 @@ android {
         localeFilters += listOf("en", "hu")
     }
 
+    // MigrationTest builds the databases of earlier versions from their exported schemas.
+    sourceSets.getByName("androidTest").assets.directories.add("$projectDir/schemas")
+
     testOptions {
         unitTests {
             // android.jar's classes throw in unit tests; this makes them return 0 or null.

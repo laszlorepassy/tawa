@@ -205,7 +205,10 @@ class SittingRecorderTest {
     }
 
     private fun timer(): SittingTimer {
-        val settings = mockk<SittingSettingsStore> { coEvery { currentDoNotDisturb() } returns false }
+        val settings = mockk<SittingSettingsStore> {
+            coEvery { currentDoNotDisturb() } returns false
+            coEvery { currentSignal() } returns SittingSignal.CHIME
+        }
         return SittingTimer(context, store, settings, fixture.timeProvider, recorder)
     }
 
@@ -224,7 +227,7 @@ class SittingRecorderTest {
             assertNull(store.interrupted.value)
         }
 
-        // From a notification's "Yes", from a time on Today, from the Timer tab, and one under a minute.
+        // From a notification's "Yes", from a time on Today, from the Timer screen, and one under a minute.
         stopAfter(130, finished(slot = SittingSlot(practiceId, first.id)).copy(recorded = true))
         stopAfter(200, finished(slot = SittingSlot(practiceId, second.id)))
         stopAfter(70, finished())

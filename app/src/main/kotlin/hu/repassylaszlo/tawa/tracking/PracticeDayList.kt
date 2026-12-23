@@ -31,7 +31,7 @@ import java.time.format.DateTimeFormatter
 
 private const val SEPARATOR = " · "
 
-/** The Statistics tab's first part: every day with something done, newest first. */
+/** Every day with something done, newest first. */
 @Composable
 internal fun PracticeDayList(days: List<PracticeDay>) {
     if (days.isEmpty()) {

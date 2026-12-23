@@ -18,7 +18,10 @@ object TawaIcons {
         strokeIcon("List", STROKE_REGULAR, "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01")
     }
 
-    /** The Settings tab: a cogwheel with eight teeth. */
+    /** Opens the menu. */
+    val Menu: ImageVector by lazy { strokeIcon("Menu", STROKE_REGULAR, "M4 7h16M4 12h16M4 17h16") }
+
+    /** The Settings screen: a cogwheel with eight teeth. */
     val Gear: ImageVector by lazy {
         strokeIcon(
             "Gear",
@@ -29,12 +32,22 @@ object TawaIcons {
         )
     }
 
-    /** The Timer tab: a clock face with its hands. */
+    /** The Timer screen: a clock face with its hands. */
     val Clock: ImageVector by lazy {
         strokeIcon("Clock", STROKE_REGULAR, "M4 12a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M12 7.5V12l3 2")
     }
 
-    /** The Statistics tab: three bars on a line. */
+    /** The Mantras screen: a mala of ten beads. */
+    val Beads: ImageVector by lazy {
+        strokeIcon(
+            "Beads",
+            STROKE_BEAD,
+            "M12 4h.01M16.7 5.5h.01M19.6 9.5h.01M19.6 14.5h.01M16.7 18.5h.01" +
+                "M12 20h.01M7.3 18.5h.01M4.4 14.5h.01M4.4 9.5h.01M7.3 5.5h.01",
+        )
+    }
+
+    /** The Statistics screen: three bars on a line. */
     val Bars: ImageVector by lazy {
         strokeIcon("Bars", STROKE_REGULAR, "M4 20h16M7 16.5v-5M12 16.5v-11M17 16.5v-8")
     }
@@ -51,6 +64,9 @@ object TawaIcons {
     /** The multi-reminder expander; the caller rotates it half a turn while expanded. */
     val ChevronDown: ImageVector by lazy { strokeIcon("ChevronDown", STROKE_REGULAR, "M6 9l6 6 6-6") }
 
+    /** Moves a mantra up, as [ChevronDown] moves it down. */
+    val ChevronUp: ImageVector by lazy { strokeIcon("ChevronUp", STROKE_REGULAR, "M6 15l6-6 6 6") }
+
     /** Previous day. Auto-mirrored, so it points "back" in a right-to-left layout too. */
     val ChevronStart: ImageVector by lazy {
         strokeIcon("ChevronStart", STROKE_REGULAR, "M15 6l-6 6 6 6", autoMirror = true)
@@ -66,6 +82,7 @@ private const val VIEWPORT = 24f
 private const val STROKE_REGULAR = 1.6f
 private const val STROKE_MEDIUM = 1.8f
 private const val STROKE_HEAVY = 2f
+private const val STROKE_BEAD = 3.2f
 
 private fun strokeIcon(
     name: String,

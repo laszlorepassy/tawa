@@ -15,7 +15,7 @@ class PracticePresetTest {
         toSlots().filter { it.enabled == enabled }.map { LocalTime.ofSecondOfDay(it.minuteOfDay * 60L).toString() }
 
     @Test
-    fun `TAWA is five minutes, six times a day, with ten reminders and a silent 09-45`() {
+    fun `TAWA is eight sittings a day, of ten minutes the first and the last and of five the others`() {
         val preset = PracticePreset.TAWA.practices.single()
         val practice = preset.toPractice("TAWA", CREATED_AT)
 
@@ -23,12 +23,13 @@ class PracticePresetTest {
         assertEquals("TAWA", practice.name)
         assertEquals(PracticeType.TIMED, practice.practiceType)
         assertEquals(5, practice.timerMinutes)
-        assertEquals(6, practice.dailyGoal)
+        assertEquals(8, practice.dailyGoal)
         assertEquals(
-            listOf("06:00", "07:25", "13:20", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00"),
+            listOf("06:00", "07:25", "09:45", "13:20", "16:00", "18:00", "20:00", "22:00"),
             preset.times(enabled = true),
         )
-        assertEquals(listOf("09:45"), preset.times(enabled = false))
+        assertEquals(emptyList(), preset.times(enabled = false))
+        assertEquals(listOf(10, null, null, null, null, null, null, 10), preset.toSlots().map { it.timerMinutes })
     }
 
     @Test

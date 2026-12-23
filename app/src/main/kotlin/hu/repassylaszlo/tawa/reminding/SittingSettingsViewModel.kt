@@ -17,6 +17,13 @@ class SittingSettingsViewModel @Inject constructor(
     val doNotDisturb: StateFlow<Boolean> =
         settingsStore.doNotDisturb.stateIn(viewModelScope, SharingStarted.Eagerly, DEFAULT_DO_NOT_DISTURB_ENABLED)
 
+    val signal: StateFlow<SittingSignal> =
+        settingsStore.signal.stateIn(viewModelScope, SharingStarted.Eagerly, SittingSignal.CHIME)
+
+    fun setSignal(signal: SittingSignal) {
+        viewModelScope.launch { settingsStore.setSignal(signal) }
+    }
+
     fun setDoNotDisturb(enabled: Boolean) {
         viewModelScope.launch { settingsStore.setDoNotDisturb(enabled) }
     }

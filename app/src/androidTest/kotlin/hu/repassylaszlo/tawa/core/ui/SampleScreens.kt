@@ -2,6 +2,8 @@ package hu.repassylaszlo.tawa.core.ui
 
 import android.content.ContextWrapper
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -41,13 +43,19 @@ import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.reminding.SittingSectionContent
+import hu.repassylaszlo.tawa.reminding.SittingSignal
 import hu.repassylaszlo.tawa.reminding.TimerScreen
 import hu.repassylaszlo.tawa.tracking.DoneSitting
+import hu.repassylaszlo.tawa.tracking.MantraActions
+import hu.repassylaszlo.tawa.tracking.MantraCounterScreen
+import hu.repassylaszlo.tawa.tracking.MantraOrderList
+import hu.repassylaszlo.tawa.tracking.MantraQuestion
+import hu.repassylaszlo.tawa.tracking.MantraQuestionDialog
+import hu.repassylaszlo.tawa.tracking.MantrasScreen
 import hu.repassylaszlo.tawa.tracking.MantraDay
 import hu.repassylaszlo.tawa.tracking.MantraStats
 import hu.repassylaszlo.tawa.tracking.PracticeDay
 import hu.repassylaszlo.tawa.tracking.PracticeOfDay
-import hu.repassylaszlo.tawa.tracking.StatisticsPart
 import hu.repassylaszlo.tawa.tracking.StatisticsScreen
 import hu.repassylaszlo.tawa.tracking.TodayPracticeRow
 import hu.repassylaszlo.tawa.tracking.TodayScreen
@@ -84,7 +92,7 @@ internal object SampleScreens {
             ),
         )
         val now = today.atTime(16, 5).atZone(zone).toInstant()
-        MainTabs(MainTab.REMINDERS, onSelect = {}) {
+        MainMenu(MainScreen.REMINDERS, onSelect = {}) {
             TodayScreen(
                 state = TodayUiState(
                     rows = rows,
@@ -133,10 +141,10 @@ internal object SampleScreens {
     )
 
     @Composable
-    fun Timer() = MainTabs(MainTab.TIMER, onSelect = {}) { TimerScreen(null, "TAWA", onStart = {}, onStop = {}) }
+    fun Timer() = MainMenu(MainScreen.TIMER, onSelect = {}) { TimerScreen(null, "TAWA", onStart = {}, onStop = {}) }
 
     @Composable
-    fun Statistics(part: StatisticsPart = StatisticsPart.DAYS) = MainTabs(MainTab.STATISTICS, onSelect = {}) {
+    fun Statistics() = MainMenu(MainScreen.STATISTICS, onSelect = {}) {
         StatisticsScreen(
             days = listOf(
                 PracticeDay(
@@ -165,15 +173,28 @@ internal object SampleScreens {
                     ),
                 ),
             ),
-            practices = listOf(
-                stats(2, PracticePreset.AVALOKITESHVARA, 1240, 3, 1, 0, 4, 2, 3, 0),
-                stats(3, PracticePreset.OTHER_MANTRA, 18, 0, 1, 1, 0, 0, 0, 1),
-            ),
-            onAdd = { _, _ -> },
-            onSetTotal = { _, _ -> },
-            initialPart = part,
         )
     }
+
+    private val mantras
+        @Composable get() = listOf(
+            stats(2, PracticePreset.AVALOKITESHVARA, 1240, 3, 1, 0, 4, 2, 3, 0),
+            stats(3, PracticePreset.OTHER_MANTRA, 18, 0, 1, 1, 0, 0, 0, 1).copy(looseMantras = 45, todayExtras = 1),
+        )
+
+    @Composable
+    fun Mantras() = MainMenu(MainScreen.MANTRAS, onSelect = {}) { MantrasScreen(mantras, MantraActions()) }
+
+    @Composable
+    fun MantraCounter() = MainMenu(MainScreen.MANTRAS, onSelect = {}) {
+        MantraCounterScreen(mantras.last(), onCount = {}, onStepBack = {}, onBack = {})
+    }
+
+    @Composable
+    fun MantraOrder() = MainMenu(MainScreen.MANTRAS, onSelect = {}) { MantraOrderList(mantras, onReorder = {}) }
+
+    @Composable
+    fun NewMantra() = MantraQuestionDialog(MantraQuestion.New, mantras, MantraActions(), onClose = {})
 
     @Composable
     private fun done(id: Long, preset: PracticePreset, sittings: List<DoneSitting> = emptyList(), malas: Int = 0) =
@@ -196,10 +217,10 @@ internal object SampleScreens {
     )
 
     @Composable
-    fun Settings(language: AppLanguage) = MainTabs(MainTab.SETTINGS, onSelect = {}) {
+    fun Settings(language: AppLanguage) = MainMenu(MainScreen.SETTINGS, onSelect = {}) {
         SettingsScreen(
             general = { GeneralSectionContent(language, onSelectLanguage = {}, onOpenPresets = {}) },
-            sitting = { SittingSectionContent(doNotDisturb = false, onDoNotDisturbChange = {}) },
+            sitting = { SittingSectionContent(SittingSignal.CHIME, {}, doNotDisturb = false, onDoNotDisturbChange = {}) },
             data = {
                 DataPortabilitySectionContent(
                     result = PortabilityResult.Idle,
@@ -211,6 +232,11 @@ internal object SampleScreens {
                 )
             },
         )
+    }
+
+    @Composable
+    fun OpenMenu() = MainMenu(MainScreen.MANTRAS, onSelect = {}, rememberDrawerState(DrawerValue.Open)) {
+        MantrasScreen(mantras, MantraActions())
     }
 
     @Composable
@@ -228,7 +254,10 @@ internal object SampleScreens {
             practiceId = if (untouchedNew) null else 1,
             name = if (untouchedNew) "" else "TAWA",
             colorArgb = PracticeColor.SAGE.argb,
-            slots = listOf(ReminderSlot(id = 1, practiceId = 1, minuteOfDay = 9 * 60 + 30, enabled = true)),
+            slots = listOf(
+                ReminderSlot(id = 1, practiceId = 1, minuteOfDay = 6 * 60, enabled = true, timerMinutes = 10),
+                ReminderSlot(id = 2, practiceId = 1, minuteOfDay = 9 * 60 + 30, enabled = true),
+            ),
         ),
         actions = PracticeEditorActions(
             onNameChange = {},

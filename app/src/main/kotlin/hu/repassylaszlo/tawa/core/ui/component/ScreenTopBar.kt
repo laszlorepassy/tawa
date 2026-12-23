@@ -9,6 +9,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
+import hu.repassylaszlo.tawa.R
+import hu.repassylaszlo.tawa.core.ui.LocalOpenMenu
+import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 
 /**
  * The top bar of every secondary screen: a glyph that goes back or closes, and the title. [navigationLabel] is the
@@ -31,8 +35,14 @@ fun ScreenTopBar(
     )
 }
 
-/** The title of a tab: nothing to navigate back to, the tab bar leads elsewhere. */
+/** The top bar of a main screen: the menu button, and the title. */
 @Composable
-fun TabTopBar(title: String) {
-    TopAppBar(title = { Text(title) })
+fun MenuTopBar(title: String, actions: @Composable RowScope.() -> Unit = {}) {
+    ScreenTopBar(
+        title = { Text(title) },
+        navigationIcon = TawaIcons.Menu,
+        navigationLabel = stringResource(R.string.menu_open),
+        onNavigate = LocalOpenMenu.current,
+        actions = actions,
+    )
 }

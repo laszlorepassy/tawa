@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /**
- * The sitting as the app's screens see it. Scoped to the Activity, so a tab switch does not touch it; the
+ * The sitting as the app's screens see it. Scoped to the Activity, so changing the screen does not touch it; the
  * sitting itself is [SittingStore]'s and outlives this too.
  */
 @HiltViewModel
@@ -34,10 +34,11 @@ class SittingViewModel @Inject constructor(
         viewModelScope.launch { timer.followToEnd() }
     }
 
-    /** The countdown of one reminder time, as long as its practice asks for. */
+    /** The countdown of one reminder time, as long as it or its practice asks for. */
     fun startSlot(practiceId: Long, slotId: Long?) = start {
         practiceRepository.findById(practiceId)?.let { practice ->
-            timer.start(practice.timerMinutes, practice.name, SittingSlot(practiceId, slotId))
+            val minutes = practiceRepository.findSittingMinutes(practiceId, slotId) ?: practice.timerMinutes
+            timer.start(minutes, practice.name, SittingSlot(practiceId, slotId))
         }
     }
 

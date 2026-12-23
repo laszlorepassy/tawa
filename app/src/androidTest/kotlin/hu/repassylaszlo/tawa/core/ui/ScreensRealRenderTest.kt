@@ -23,7 +23,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
-import hu.repassylaszlo.tawa.tracking.StatisticsPart
 import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -71,21 +70,49 @@ class ScreensRealRenderTest {
     }
 
     @Test
-    fun renderMantras() = render("ScreenMantras") { SampleScreens.Statistics(StatisticsPart.MANTRAS) }
+    fun renderMantras() = render("ScreenMantras") { SampleScreens.Mantras() }
 
     @Test
     fun renderHungarianMantras() = render("ScreenHungarianMantras") {
-        InHungarian { SampleScreens.Statistics(StatisticsPart.MANTRAS) }
+        InHungarian { SampleScreens.Mantras() }
     }
 
     @Test
     fun renderHungarianMantrasWithLargeText() = render("ScreenHungarianMantrasLarge", fontScale = 1.5f) {
-        InHungarian { SampleScreens.Statistics(StatisticsPart.MANTRAS) }
+        InHungarian { SampleScreens.Mantras() }
     }
 
     @Test
     fun renderDarkHungarianMantras() = render("ScreenDarkHungarianMantras", dark = true) {
-        InHungarian { SampleScreens.Statistics(StatisticsPart.MANTRAS) }
+        InHungarian { SampleScreens.Mantras() }
+    }
+
+    @Test
+    fun renderHungarianMantraCounter() = render("ScreenHungarianMantraCounter") {
+        InHungarian { SampleScreens.MantraCounter() }
+    }
+
+    @Test
+    fun renderDarkHungarianMantraCounter() = render("ScreenDarkHungarianMantraCounter", dark = true) {
+        InHungarian { SampleScreens.MantraCounter() }
+    }
+
+    @Test
+    fun renderHungarianMenu() = render("ScreenHungarianMenu") { InHungarian { SampleScreens.OpenMenu() } }
+
+    @Test
+    fun renderDarkHungarianMenu() = render("ScreenDarkHungarianMenu", dark = true) {
+        InHungarian { SampleScreens.OpenMenu() }
+    }
+
+    @Test
+    fun renderHungarianMantraOrder() = render("ScreenHungarianMantraOrder") {
+        InHungarian { SampleScreens.MantraOrder() }
+    }
+
+    @Test
+    fun renderHungarianNewMantra() = render("ScreenHungarianNewMantra", dialog = true) {
+        InHungarian { SampleScreens.NewMantra() }
     }
 
     @Test

@@ -24,6 +24,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
+private const val LONGER_SITTING_MINUTES = 10
+
 /** Minutes since midnight for each `HH:mm`. */
 private fun times(vararg times: String): List<Int> = times.map { LocalTime.parse(it).get(ChronoField.MINUTE_OF_DAY) }
 
@@ -37,6 +39,8 @@ data class PresetPractice(
     val reminders: List<Int> = emptyList(),
     /** Times the editor lists but that do not ring until they are switched on there. */
     val disabledReminders: List<Int> = emptyList(),
+    /** The reminders whose sitting is not [DEFAULT_TIMER_MINUTES] long, with its length. */
+    val lengths: Map<Int, Int> = emptyMap(),
 ) {
     fun toPractice(name: String, createdAt: Instant): Practice = Practice(
         id = 0,
@@ -55,7 +59,13 @@ data class PresetPractice(
         (reminders.map { it to true } + disabledReminders.map { it to false })
             .sortedBy { (minuteOfDay, _) -> minuteOfDay }
             .map { (minuteOfDay, enabled) ->
-                ReminderSlot(id = 0, practiceId = 0, minuteOfDay = minuteOfDay, enabled = enabled)
+                ReminderSlot(
+                    id = 0,
+                    practiceId = 0,
+                    minuteOfDay = minuteOfDay,
+                    enabled = enabled,
+                    timerMinutes = lengths[minuteOfDay],
+                )
             }
 }
 
@@ -64,17 +74,15 @@ private val EVENING = times("20:30")
 
 /** The ready-made setups offered as ticks. Nothing here exists in the app until its tick is confirmed. */
 enum class PracticePreset(@param:StringRes val titleRes: Int, val practices: List<PresetPractice>) {
-    /** Short sittings through the day; 09:45 is there to be switched on by whoever can use it. */
+    /** Eight sittings through the day, the first and the last of them longer. */
     TAWA(
         PresetPractice(
             nameRes = R.string.preset_tawa,
             type = PracticeType.TIMED,
             color = PracticeColor.BLUE,
-            dailyGoal = 6,
-            reminders = times(
-                "06:00", "07:25", "13:20", "16:00", "17:00", "18:00", "19:00", "20:00", "21:00", "22:00",
-            ),
-            disabledReminders = times("09:45"),
+            dailyGoal = 8,
+            reminders = times("06:00", "07:25", "09:45", "13:20", "16:00", "18:00", "20:00", "22:00"),
+            lengths = times("06:00", "22:00").associateWith { LONGER_SITTING_MINUTES },
         ),
     ),
     AVALOKITESHVARA(

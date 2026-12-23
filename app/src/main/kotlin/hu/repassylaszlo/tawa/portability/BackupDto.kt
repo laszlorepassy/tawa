@@ -33,10 +33,19 @@ data class BackupPractice(
     val dailyGoal: Int,
     /** Malas from before the app. */
     val malaOffset: Int,
+    /** As in `PracticeEntity`, like [looseMantras]. Files of earlier versions have neither. */
+    val mantraOrder: Int? = null,
+    val looseMantras: Int = 0,
 )
 
 @Serializable
-data class BackupSlot(val id: Long, val minuteOfDay: Int, val enabled: Boolean)
+data class BackupSlot(
+    val id: Long,
+    val minuteOfDay: Int,
+    val enabled: Boolean,
+    /** As in `ReminderSlotEntity`. Files of earlier versions do not have it. */
+    val timerMinutes: Int? = null,
+)
 
 /**
  * [slotId] is `null` for a practice saved without a reminder time, and negative for an extra sitting or extra

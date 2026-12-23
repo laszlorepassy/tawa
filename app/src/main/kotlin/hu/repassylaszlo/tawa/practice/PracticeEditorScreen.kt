@@ -42,6 +42,7 @@ import hu.repassylaszlo.tawa.core.ui.component.PrimaryPillButton
 import hu.repassylaszlo.tawa.core.ui.component.ScreenTopBar
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.domain.model.PracticeType
 
 @Composable
 fun PracticeEditorRoute(
@@ -173,7 +174,11 @@ private fun PracticeEditorForm(
                 .then(focusRestoring(FIELD_NOTES, focusedFieldId)),
         )
         PracticeColorPicker(selected = state.colorArgb, onColorChange = actions.onColorChange)
-        ReminderSlotsSection(slots = state.slots, onSlotAction = onSlotAction)
+        ReminderSlotsSection(
+            slots = state.slots,
+            practiceMinutes = state.timerMinutes.takeIf { state.practiceType == PracticeType.TIMED },
+            onSlotAction = onSlotAction,
+        )
         PracticeSection(state = state, onPracticeChange = actions.onPracticeChange)
     }
 }

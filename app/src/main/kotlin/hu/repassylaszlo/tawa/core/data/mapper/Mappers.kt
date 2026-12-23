@@ -48,11 +48,21 @@ fun Practice.toEntity(): PracticeEntity = PracticeEntity(
     dailyGoal = dailyGoal,
 )
 
-fun ReminderSlotEntity.toDomain(): ReminderSlot =
-    ReminderSlot(id = id, practiceId = practiceId, minuteOfDay = minuteOfDay, enabled = enabled)
+fun ReminderSlotEntity.toDomain(): ReminderSlot = ReminderSlot(
+    id = id,
+    practiceId = practiceId,
+    minuteOfDay = minuteOfDay,
+    enabled = enabled,
+    timerMinutes = timerMinutes,
+)
 
-fun ReminderSlot.toEntity(): ReminderSlotEntity =
-    ReminderSlotEntity(id = id, practiceId = practiceId, minuteOfDay = minuteOfDay, enabled = enabled)
+fun ReminderSlot.toEntity(): ReminderSlotEntity = ReminderSlotEntity(
+    id = id,
+    practiceId = practiceId,
+    minuteOfDay = minuteOfDay,
+    enabled = enabled,
+    timerMinutes = timerMinutes,
+)
 
 /** Converts the `0` sentinel back to `null`. */
 fun EntryEntity.toDomain(): Entry {

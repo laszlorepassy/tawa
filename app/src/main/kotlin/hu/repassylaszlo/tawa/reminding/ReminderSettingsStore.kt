@@ -4,16 +4,25 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import hu.repassylaszlo.tawa.core.ui.MainScreen
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-/** Whether notifications were ever asked for (see [NotificationPermission]), and whether onboarding is finished. */
+/**
+ * Whether notifications were ever asked for (see [NotificationPermission]), whether onboarding is finished, and the
+ * main screen the app was left on.
+ */
 class ReminderSettingsStore @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) {
     val onboardingDone: Flow<Boolean> = dataStore.data.map { it[ONBOARDING_DONE_KEY] ?: false }
+
+    val lastScreen: Flow<MainScreen> = dataStore.data.map { settings ->
+        MainScreen.entries.firstOrNull { it.name == settings[LAST_SCREEN_KEY] } ?: MainScreen.REMINDERS
+    }
 
     // Suppressed because `detektMain` cannot see that `DataStore<Preferences>.edit` suspends.
     @Suppress("RedundantSuspendModifier")
@@ -30,8 +39,14 @@ class ReminderSettingsStore @Inject constructor(
         dataStore.edit { it[ONBOARDING_DONE_KEY] = true }
     }
 
+    @Suppress("RedundantSuspendModifier")
+    suspend fun setLastScreen(screen: MainScreen) {
+        dataStore.edit { it[LAST_SCREEN_KEY] = screen.name }
+    }
+
     internal companion object {
         val REQUESTED_NOTIFICATION_PERMISSION_KEY = booleanPreferencesKey("requested_notification_permission")
         val ONBOARDING_DONE_KEY = booleanPreferencesKey("onboarding_done")
+        val LAST_SCREEN_KEY = stringPreferencesKey("last_screen")
     }
 }

@@ -12,7 +12,7 @@ private const val KEY_PREVIOUS_FILTER = "previousFilter"
 private const val KEY_END_AT = "endAt"
 
 /**
- * Do Not Disturb for the length of one sitting, alarms only, so the end chime (alarm usage) is still heard.
+ * Do Not Disturb for the length of one sitting, alarms only, so the end signal (alarm usage) still gets through.
  * The filter found at the start is written to disk before it is replaced: whoever ends the sitting restores
  * it, be it the screen, the end alarm in a fresh process, a reboot, or the next app start.
  */

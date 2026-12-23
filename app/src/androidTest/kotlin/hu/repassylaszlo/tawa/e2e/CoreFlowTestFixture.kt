@@ -7,7 +7,6 @@ import android.service.notification.StatusBarNotification
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
-import androidx.room.Room
 import dagger.hilt.android.EntryPointAccessors
 import hu.repassylaszlo.tawa.core.data.AppDatabase
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
@@ -25,8 +24,7 @@ private const val STATE_ARMED = "ARMED"
 private const val NEGATIVE_POLL_TIMEOUT_MS = 3_000L
 
 class CoreFlowTestFixture(private val context: Context) {
-    val database: AppDatabase =
-        Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.DATABASE_NAME).build()
+    val database: AppDatabase = AppDatabase.open(context)
 
     private val notificationManager = context.getSystemService(NotificationManager::class.java)
 
@@ -38,7 +36,7 @@ class CoreFlowTestFixture(private val context: Context) {
     suspend fun reset() {
         database.practiceDao().deleteAll()
         notificationManager.cancelAll()
-        settings.edit { it[ReminderSettingsStore.ONBOARDING_DONE_KEY] = false }
+        settings.edit { it.clear() }
     }
 
     /** Starts the app past the onboarding. */

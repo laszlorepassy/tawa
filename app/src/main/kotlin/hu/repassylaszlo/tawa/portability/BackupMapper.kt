@@ -9,6 +9,7 @@ import hu.repassylaszlo.tawa.domain.model.MAX_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_TIMER_MINUTES
+import hu.repassylaszlo.tawa.tracking.MANTRAS_PER_MALA
 
 /** Translation between Room entities and the backup file. */
 
@@ -29,6 +30,8 @@ fun PracticeEntity.toBackup(slots: List<BackupSlot>, entries: List<BackupEntry>)
         practiceType = practiceType,
         dailyGoal = dailyGoal,
         malaOffset = malaOffset,
+        mantraOrder = mantraOrder,
+        looseMantras = looseMantras,
     )
 
 /** `id = 0` lets Room give a new id; those of the file are never reused. */
@@ -44,12 +47,20 @@ fun BackupPractice.toEntity(): PracticeEntity = PracticeEntity(
     practiceType = practiceTypeOf(practiceType).name,
     dailyGoal = dailyGoal.coerceIn(MIN_DAILY_GOAL, MAX_DAILY_GOAL),
     malaOffset = malaOffset,
+    mantraOrder = mantraOrder,
+    looseMantras = looseMantras.coerceIn(0, MANTRAS_PER_MALA - 1),
 )
 
-fun ReminderSlotEntity.toBackup(): BackupSlot = BackupSlot(id = id, minuteOfDay = minuteOfDay, enabled = enabled)
+fun ReminderSlotEntity.toBackup(): BackupSlot =
+    BackupSlot(id = id, minuteOfDay = minuteOfDay, enabled = enabled, timerMinutes = timerMinutes)
 
-fun BackupSlot.toEntity(practiceId: Long): ReminderSlotEntity =
-    ReminderSlotEntity(id = 0, practiceId = practiceId, minuteOfDay = minuteOfDay, enabled = enabled)
+fun BackupSlot.toEntity(practiceId: Long): ReminderSlotEntity = ReminderSlotEntity(
+    id = 0,
+    practiceId = practiceId,
+    minuteOfDay = minuteOfDay,
+    enabled = enabled,
+    timerMinutes = timerMinutes?.coerceIn(MIN_TIMER_MINUTES, MAX_TIMER_MINUTES),
+)
 
 /** Converts the `0` sentinel to `null`. */
 fun EntryEntity.toBackup(): BackupEntry = BackupEntry(

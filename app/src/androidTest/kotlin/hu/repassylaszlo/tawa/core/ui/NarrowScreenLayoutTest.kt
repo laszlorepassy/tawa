@@ -29,7 +29,6 @@ import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
-import hu.repassylaszlo.tawa.tracking.StatisticsPart
 import hu.repassylaszlo.tawa.tracking.TodayRoute
 import hu.repassylaszlo.tawa.tracking.awaitRows
 import hu.repassylaszlo.tawa.tracking.todayViewModel
@@ -41,7 +40,7 @@ import org.junit.Test
 
 /**
  * On a 360dp wide phone, in both languages and with text up to twice its size, no word may be broken into
- * letters, every tab label stays on one line, and the three buttons of a reminder time stay alike in one row.
+ * letters, every label of the menu stays on one line, and the three buttons of a reminder time stay alike in one row.
  */
 class NarrowScreenLayoutTest {
     @get:Rule
@@ -49,7 +48,6 @@ class NarrowScreenLayoutTest {
 
     @Test
     fun reminders() = onEveryPhone({ SampleScreens.Reminders(banners = true) }) { context, phone ->
-        assertTabLabelsFit(context, phone)
         val name = "TAWA"
         val buttons = listOf(R.string.today_start_a11y, R.string.today_answer_no_a11y, R.string.today_answer_yes_a11y)
             .map { nodes(hasContentDescription(context.getString(it, name))).first() }
@@ -62,27 +60,41 @@ class NarrowScreenLayoutTest {
     }
 
     @Test
-    fun timer() = onEveryPhone({ SampleScreens.Timer() }, ::assertTabLabelsFit)
-
-    @Test
-    fun statistics() = onEveryPhone({ SampleScreens.Statistics() }) { context, phone ->
-        assertTabLabelsFit(context, phone)
-        listOf(R.string.stats_days, R.string.stats_mantras).forEach {
-            assertOneLine(nodes(hasText(context.getString(it))).single(), "$phone: part")
+    fun menu() = onEveryPhone({ SampleScreens.OpenMenu() }) { context, phone ->
+        MainScreen.entries.forEach { screen ->
+            val label = context.getString(screen.label)
+            assertOneLine(nodes(hasText(label)).first(), "$phone: $label")
         }
     }
 
     @Test
-    fun mantras() = onEveryPhone({ SampleScreens.Statistics(StatisticsPart.MANTRAS) }) { context, phone ->
-        assertTabLabelsFit(context, phone)
-        val add = context.getString(R.string.mantras_add)
-        val labels = nodes(hasText(add))
-        assertEquals("$phone: one button for each practice", 2, labels.size)
-        labels.forEach { assertOneLine(it, "$phone: $add") }
+    fun timer() = onEveryPhone({ SampleScreens.Timer() })
+
+    @Test
+    fun statistics() = onEveryPhone({ SampleScreens.Statistics() })
+
+    @Test
+    fun mantras() = onEveryPhone({ SampleScreens.Mantras() }) { context, phone ->
+        listOf(R.string.mantras_count, R.string.mantras_add, R.string.mantras_add_one).map(context::getString).forEach {
+            val labels = nodes(hasText(it))
+            assertEquals("$phone: one button for each mantra", 2, labels.size)
+            labels.forEach { label -> assertOneLine(label, "$phone: $it") }
+        }
     }
 
     @Test
-    fun settings() = onEveryPhone({ SampleScreens.Settings(AppLanguage.SYSTEM) }, ::assertTabLabelsFit)
+    fun mantraCounter() = onEveryPhone({ SampleScreens.MantraCounter() }) { _, phone ->
+        assertOneLine(nodes(hasText("45")).single(), "$phone: count")
+    }
+
+    @Test
+    fun mantraOrder() = onEveryPhone({ SampleScreens.MantraOrder() })
+
+    @Test
+    fun newMantra() = onEveryPhone({ SampleScreens.NewMantra() })
+
+    @Test
+    fun settings() = onEveryPhone({ SampleScreens.Settings(AppLanguage.SYSTEM) })
 
     @Test
     fun export() = onEveryPhone({ SampleScreens.Export() })
@@ -121,7 +133,7 @@ class NarrowScreenLayoutTest {
                     }
                 }
             }
-            val summary = composeTestRule.onNodeWithContentDescription("0/6", substring = true, useUnmergedTree = true)
+            val summary = composeTestRule.onNodeWithContentDescription("0/8", substring = true, useUnmergedTree = true)
             val height = summary.fetchSemanticsNode().size.height / DENSITY
             assertTrue("The summary is $height dp high", height < SUMMARY_MAX_HEIGHT_DP)
         } finally {
@@ -155,12 +167,6 @@ class NarrowScreenLayoutTest {
             }
         }
         assertEquals("Broken words", emptyList<String>(), broken)
-    }
-
-    private fun assertTabLabelsFit(context: Context, phone: String) = MainTab.entries.forEach { tab ->
-        val label = context.getString(tab.label)
-        // The last one: the Settings screen's own title comes before its tab.
-        assertOneLine(nodes(hasText(label)).last(), "$phone: tab $label")
     }
 
     private fun assertOneLine(node: SemanticsNode, what: String) {

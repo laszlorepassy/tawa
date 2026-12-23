@@ -22,14 +22,14 @@ import hu.repassylaszlo.tawa.domain.model.ReminderSlot
 
 /**
  * The practice's daily reminder times: any number of them, or none at all, in which case the practice is still
- * on Today but nothing rings.
+ * on Today but nothing rings. [practiceMinutes] is `null` for a practice without a timer.
  */
 @Composable
-fun ReminderSlotsSection(slots: List<ReminderSlot>, onSlotAction: (SlotAction) -> Unit) {
+fun ReminderSlotsSection(slots: List<ReminderSlot>, practiceMinutes: Int?, onSlotAction: (SlotAction) -> Unit) {
     Column(modifier = Modifier.padding(top = Spacing.xl)) {
         FieldLabel(stringResource(R.string.practice_editor_slots_label))
         slots.forEachIndexed { index, slot ->
-            ReminderSlotRow(index = index, slot = slot, onSlotAction = onSlotAction)
+            ReminderSlotRow(index, slot, practiceMinutes, onSlotAction)
         }
         if (slots.isEmpty()) {
             Text(
@@ -53,15 +53,26 @@ fun ReminderSlotsSection(slots: List<ReminderSlot>, onSlotAction: (SlotAction) -
 }
 
 /**
- * The time has a line of its own: beside the checkbox and the button there is no room for it on a narrow phone
- * or with large text.
+ * The time and the length have a line of their own: beside the checkbox and the button there is no room on a narrow
+ * phone or with large text.
  */
 @Composable
-private fun ReminderSlotRow(index: Int, slot: ReminderSlot, onSlotAction: (SlotAction) -> Unit) {
-    ReminderTimeField(
-        minuteOfDay = slot.minuteOfDay,
-        onMinuteOfDayChange = { onSlotAction(SlotAction.SetTime(index, it)) },
-    )
+private fun ReminderSlotRow(
+    index: Int,
+    slot: ReminderSlot,
+    practiceMinutes: Int?,
+    onSlotAction: (SlotAction) -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        ReminderTimeField(
+            minuteOfDay = slot.minuteOfDay,
+            onMinuteOfDayChange = { onSlotAction(SlotAction.SetTime(index, it)) },
+            modifier = Modifier.weight(1f),
+        )
+        practiceMinutes?.let {
+            SlotLengthField(slot, it) { minutes -> onSlotAction(SlotAction.SetTimerMinutes(index, minutes)) }
+        }
+    }
     // With large text the button moves below the checkbox instead of squeezing its label.
     FlowRow(
         modifier = Modifier.fillMaxWidth(),

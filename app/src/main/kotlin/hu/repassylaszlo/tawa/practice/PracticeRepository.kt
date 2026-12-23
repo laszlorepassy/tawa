@@ -46,6 +46,10 @@ class PracticeRepository @Inject constructor(
     suspend fun findSlotsFor(practiceId: Long): List<ReminderSlot> =
         daos.reminderSlotDao.findByPracticeId(practiceId).map { it.toDomain() }
 
+    /** The length of a sitting begun at the reminder time [slotId], or at none. */
+    suspend fun findSittingMinutes(practiceId: Long, slotId: Long?): Int? =
+        daos.reminderSlotDao.findSittingMinutes(practiceId, slotId)
+
     /** [practice] has the sentinel `id = 0`; returns the real id. */
     suspend fun create(practice: Practice, slots: List<ReminderSlot> = emptyList()): Long =
         database.withTransaction {
@@ -58,7 +62,7 @@ class PracticeRepository @Inject constructor(
     suspend fun update(practice: Practice, slots: List<ReminderSlot> = emptyList()) {
         database.withTransaction {
             // The editor knows nothing of these: an edit must not unarchive the practice, move its creation
-            // date or reset its mala total.
+            // date, reset its mala counts or change its place among the mantras.
             val stored = daos.practiceDao.findById(practice.id)
             val edited = practice.toEntity()
             daos.practiceDao.update(
@@ -66,6 +70,8 @@ class PracticeRepository @Inject constructor(
                     edited.copy(
                         createdAt = it.createdAt,
                         malaOffset = it.malaOffset,
+                        mantraOrder = it.mantraOrder,
+                        looseMantras = it.looseMantras,
                         archived = it.archived,
                         archivedAt = it.archivedAt,
                     )

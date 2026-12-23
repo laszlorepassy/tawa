@@ -2,37 +2,44 @@
 
 **A quiet companion for daily meditation: reminders, a sitting timer and a mala counter, all kept on your phone.**
 
-Tawa is for people who want to practise a little every day, and find that the day gets in the way. It reminds you at
-the times you choose, times your sitting with a chime, and keeps a simple record of what you did. It suits short
-sittings spread through the day, one longer sitting, or mantra practice counted in malas.
+Tawa was originally developed for Dzogchen practitioners. Anyone else can use it for meditation too, Buddhist or not.
+It reminds you at the times you choose, times your sitting with a chime, and keeps a simple record of what you did. It
+suits short sittings spread through the day, one longer sitting, or mantra practice counted in malas.
 
 A reminder is an opportunity, not a duty. You set a daily goal that can be lower than the number of reminders, a time
 you let pass is not counted as a failure, and once the goal is met the rest of that day's reminders stay silent.
 
 <p align="center">
-  <img src="docs/screenshots/reminders.png" width="24%" alt="Reminders tab: today's practices, their times and the progress towards each goal">
-  <img src="docs/screenshots/timer.png" width="24%" alt="Timer tab: a five-minute sitting ready to start">
-  <img src="docs/screenshots/statistics.png" width="24%" alt="Statistics tab, days: the sittings and malas of each day">
-  <img src="docs/screenshots/mantras.png" width="24%" alt="Statistics tab, mantras: the total and the last seven days of each mantra">
+  <img src="docs/screenshots/reminders.png" width="24%" alt="Reminders: today's practices, their times and the progress towards each goal">
+  <img src="docs/screenshots/timer.png" width="24%" alt="Timer: a five-minute sitting ready to start">
+  <img src="docs/screenshots/statistics.png" width="24%" alt="Statistics: the sittings and malas of each day">
+  <img src="docs/screenshots/mantras.png" width="24%" alt="Mantras: a coloured card for each mantra with its total and a button that adds a mala">
 </p>
-<p align="center"><em>Today's reminders, the timer, the daily record and the mantra totals, with sample data.</em></p>
+<p align="center"><em>Today's reminders, the timer, the daily record and the mantras, with sample data.</em></p>
 
 ## What it does
 
 - **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts
   the countdown, or asks for the number of malas; *No* lets that time go.
-- **A sitting timer.** From 1 to 90 minutes, 5 by default. A singing bowl chime opens and closes the sitting, with a
-  vibration at the end. You can also start a sitting at any time from the *Timer* tab.
-- **Do Not Disturb while you sit.** Optional and off by default. Alarms still get through, the closing chime among them.
-- **Mala counting.** Add malas as you go and see today, the last 7 days and the total (1 mala = 108 mantras). You can
-  carry over a count from before the app.
+- **A sitting timer.** From 1 to 90 minutes, 5 by default. Each practice has its length, and any of its reminders can
+  have another. A singing bowl chime opens and closes the sitting; it can be a vibration instead, or both (*Settings*,
+  *Start and end signal*). A sitting can be started at any time in *Timer*.
+- **Do Not Disturb while you sit.** Optional and off by default. Alarms still get through, the end signal among them.
+- **Mantra collections.** *Mantras* shows every collection as a coloured card with its total (1 mala = 108 mantras),
+  today and the last 7 days. One tap adds a mala; the counting screen counts single mantras with a tap anywhere. New
+  mantras are added here, without a reminder if you like, and this is where they get their colour and order, are
+  deleted, or continue a count begun elsewhere.
 - **A daily record.** Each day shows which practice you did, at which times, and for how many minutes or malas.
-- **Ready-made practices.** Short sittings through the day, the Avalokiteshvara mantra, another mantra, or the five
-  Ngöndro practices. Only what you tick is created, and everything can be edited.
-- **Markdown export.** Any range of days as tables, saved to a file or shared, for example to a journal.
+- **Ready-made practices.** Eight sittings a day from 06:00 to 22:00, of 10 minutes the first and the last and of 5 the
+  others; the Avalokiteshvara mantra, another mantra, or the five Ngöndro practices. Only what you tick is created, and
+  everything can be edited.
+- **Markdown export.** Any range of days as tables, saved to a file or shared with another app.
 - **Backup and restore.** Save everything to a file and load it again.
 - **Light and dark, English and Hungarian.** The look follows the phone. So does the language: Hungarian on a Hungarian
   phone, English on any other, or as chosen in *Settings*.
+
+The menu leads to *Reminders*, *Timer*, *Mantras*, *Statistics* and *Settings*. It opens with the button at the top
+left, or with a swipe to the right. The app opens where you left it.
 
 ## Privacy
 
@@ -59,18 +66,15 @@ as with a debug build, the old one has to be uninstalled first, along with its d
 | Permission | What it is for |
 | --- | --- |
 | Notifications | Showing the reminders and the end of a sitting. Without it no reminder can reach you. |
-| Exact alarms | Reminders and the closing chime on time, with the phone locked too. Without it they may be a few minutes late. |
+| Exact alarms | Reminders and the end signal on time, with the phone locked too. Without it they may be a few minutes late. |
 | Do Not Disturb access | Only for the optional setting above; asked for when you turn it on. |
-| Vibration, start at boot | Granted by Android without asking: the vibration at the end, and the reminders after a restart. |
-
-The system library that runs background work (WorkManager) adds two more that Android grants without asking: keeping the
-phone awake and running a foreground service.
+| Vibration, start at boot | Granted by Android without asking: the vibration signal, and the reminders after a restart. |
+| Foreground service, keeping the phone awake | Granted without asking: the end chime with the phone locked. A sitting shows its countdown as a notification for this. |
 
 ## Good to know
 
-- The chimes play at alarm volume. The closing one has its own notification channel, *End of meditation*, in the
-  phone's settings.
-- A sitting started from the *Timer* tab is recorded for the nearest open reminder time, or as an extra sitting. With
+- The start and end signals follow the phone's alarm volume and alarm vibration, not the notification settings.
+- A sitting started in *Timer* is recorded for the nearest open reminder time, or as an extra sitting. With
   several timed practices the app asks which one it was.
 - A sitting stopped early keeps its whole minutes in the record, but does not count towards the goal. If you had
   already answered *Yes* on the notification, that time stays done.

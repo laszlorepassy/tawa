@@ -104,9 +104,10 @@ fun PracticeListScreen(state: PracticeListUiState, actions: PracticeListActions)
     val pendingDeletePractice = state.items.firstOrNull { it.practice.id == pendingDeleteId }?.practice
     BackHandler(enabled = pendingDeletePractice == null, onBack = actions.onBack)
     if (pendingDeletePractice != null) {
+        val entryCount = state.entryCounts[pendingDeletePractice.id] ?: 0
         DeletePracticeDialog(
             practiceName = pendingDeletePractice.name,
-            entryCount = state.entryCounts[pendingDeletePractice.id] ?: 0,
+            body = pluralStringResource(R.plurals.practice_delete_dialog_body, entryCount, entryCount),
             onConfirm = {
                 actions.onDeletePractice(pendingDeletePractice.id)
                 pendingDeleteId = null
@@ -286,7 +287,7 @@ private fun PracticeRowMenu(
 }
 
 @Composable
-private fun MenuItem(label: String, color: Color, onClick: () -> Unit) {
+internal fun MenuItem(label: String, color: Color, onClick: () -> Unit) {
     DropdownMenuItem(
         text = { Text(label, style = MaterialTheme.typography.bodyLarge) },
         onClick = onClick,
@@ -294,17 +295,14 @@ private fun MenuItem(label: String, color: Color, onClick: () -> Unit) {
     )
 }
 
-/** Confirms the deletion, naming the practice and how many answers go with it. */
+/** Confirms the deletion, naming the practice; [body] says what goes with it. */
 @Composable
-private fun DeletePracticeDialog(practiceName: String, entryCount: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+internal fun DeletePracticeDialog(practiceName: String, body: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.practice_delete_dialog_title, practiceName)) },
         text = {
-            Text(
-                pluralStringResource(R.plurals.practice_delete_dialog_body, entryCount, entryCount),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Text(body, color = MaterialTheme.colorScheme.onSurfaceVariant)
         },
         confirmButton = {
             TextButton(

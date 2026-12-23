@@ -4,19 +4,28 @@ import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.isNotDisplayed
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
 import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
 import hu.repassylaszlo.tawa.core.ui.MainActivity
@@ -24,6 +33,8 @@ import hu.repassylaszlo.tawa.core.ui.appLanguage
 import hu.repassylaszlo.tawa.core.ui.localized
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.practice.PracticePreset
+import hu.repassylaszlo.tawa.reminding.SittingStore
+import hu.repassylaszlo.tawa.reminding.reminderTapIntent
 import hu.repassylaszlo.tawa.tracking.TODAY_ADD_PRACTICE_FAB_TEST_TAG
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -38,13 +49,15 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-
 private const val UI_TIMEOUT_MS = 15_000L
 private const val GRANT_TIMEOUT_MS = 10_000L
 private const val GRANT_POLL_INTERVAL_MS = 50L
 private const val SEND_TIMEOUT_SECONDS = 10L
 
+/** Away from the edge, where a swipe is the system's Back. */
+private const val SWIPE_START = 0.3f
 private const val REMINDED_PRACTICE = "Meditate"
+private const val SLOT_MINUTES = 12
 private const val DELETED_PRACTICE = "Journal"
 
 @RunWith(AndroidJUnit4::class)
@@ -92,14 +105,36 @@ class CoreFlowE2ETest {
             compose.onNodeWithText(string(it.nameRes)).assertDoesNotExist()
         }
 
-        // The statistics know the ticked mantra only, and the timer has nothing running.
-        compose.onNodeWithText(string(R.string.tab_statistics)).performClick()
+        // Nothing is recorded yet, the ticked mantra alone can be counted, and the timer has nothing running.
+        openFromMenu(R.string.menu_statistics)
         awaitText(string(R.string.stats_empty))
-        compose.onNodeWithText(string(R.string.stats_mantras)).performClick()
+        openFromMenu(R.string.menu_mantras)
         awaitText(string(PracticePreset.AVALOKITESHVARA.titleRes))
         compose.onNodeWithText(string(PracticePreset.OTHER_MANTRA.titleRes)).assertDoesNotExist()
-        compose.onNodeWithText(string(R.string.tab_timer)).performClick()
+        openFromMenu(R.string.menu_timer)
         awaitText(string(R.string.timer_start))
+
+        // The next start opens where the app was left; a tap on a notification opens Today.
+        scenario?.close()
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        awaitText(string(R.string.timer_start))
+        scenario?.close()
+        scenario = ActivityScenario.launch(reminderTapIntent(context))
+        awaitText(string(R.string.today_title))
+        compose.onNodeWithText(string(R.string.timer_start)).assertDoesNotExist()
+    }
+
+    @Test
+    fun theMenuOpensWithASwipeAndClosesWithBack() {
+        launchOnboardedApp()
+        val statistics = hasText(string(R.string.menu_statistics)) and hasClickAction()
+        compose.onNode(statistics).assertIsNotDisplayed()
+
+        compose.onRoot().performTouchInput { swipeRight(startX = width * SWIPE_START) }
+        compose.waitUntil(UI_TIMEOUT_MS) { compose.onNode(statistics).isDisplayed() }
+        UiDevice.getInstance(instrumentation).pressBack()
+        compose.waitUntil(UI_TIMEOUT_MS) { compose.onNode(statistics).isNotDisplayed() }
+        awaitText(string(R.string.today_title))
     }
 
     @Test
@@ -119,6 +154,10 @@ class CoreFlowE2ETest {
 
         val practice = runBlocking { fixture.requirePracticeNamed(REMINDED_PRACTICE) }
         val occurrence = runBlocking { fixture.latestArmedOccurrenceFor(practice.id) }
+        runBlocking {
+            val slots = fixture.database.reminderSlotDao()
+            slots.update(slots.findByPracticeId(practice.id).single().copy(timerMinutes = SLOT_MINUTES))
+        }
 
         fixture.fireArmedAlarmFor(occurrence)
         val posted = fixture.awaitPostedNotification(occurrence.id.toInt())
@@ -137,6 +176,8 @@ class CoreFlowE2ETest {
         assertEquals(EntryStatus.COMPLETED.name, entry?.status)
         assertEquals("the answer credits the day the reminder was for", occurrence.scheduledDate, entry?.date)
         fixture.awaitNotificationCancelled(occurrence.id.toInt())
+        // The countdown that Yes opens is as long as this reminder's sitting, not the practice's.
+        assertEquals(SLOT_MINUTES, fixture.awaitValue { SittingStore(context).running.value }?.minutes)
     }
 
     @Test
@@ -173,15 +214,14 @@ class CoreFlowE2ETest {
         fixture.assertNoNotificationPosted(occurrence.id.toInt())
     }
 
-    /** The Settings tab: the language changes in place, and the presets can be opened again from there. */
+    /** The Settings screen: the language changes in place, and the presets can be opened again from there. */
     @Test
     fun settingsSwitchTheAppToHungarianAndOfferThePresetsAgain() {
         val hungarian = context.localized(AppLanguage.HUNGARIAN)
         val mantra = hungarian.getString(PracticePreset.AVALOKITESHVARA.titleRes)
         launchOnboardedApp()
 
-        awaitText(string(R.string.tab_settings))
-        compose.onNodeWithText(string(R.string.tab_settings)).performClick()
+        openFromMenu(R.string.menu_settings)
         awaitText(string(R.string.settings_language))
         compose.onNodeWithText(string(R.string.settings_language)).performClick()
         compose.onNodeWithText(string(R.string.settings_language_hungarian)).performClick()
@@ -192,7 +232,7 @@ class CoreFlowE2ETest {
         compose.onNodeWithText(mantra).performClick()
         compose.onNodeWithText(hungarian.getString(R.string.presets_add)).performScrollTo().performClick()
 
-        awaitText(hungarian.getString(R.string.tab_reminders))
+        awaitText(hungarian.getString(R.string.menu_reminders))
         awaitText(mantra)
         assertTrue(runBlocking { fixture.occurrencesFor(fixture.requirePracticeNamed(mantra).id) }.isNotEmpty())
     }
@@ -275,6 +315,12 @@ class CoreFlowE2ETest {
             "PendingIntent.OnFinished never fired — the broadcast was not delivered",
             latch.await(SEND_TIMEOUT_SECONDS, TimeUnit.SECONDS),
         )
+    }
+
+    private fun openFromMenu(label: Int) {
+        awaitContentDescription(string(R.string.menu_open))
+        compose.onNodeWithContentDescription(string(R.string.menu_open)).performClick()
+        compose.onNode(hasText(string(label)) and hasClickAction()).performClick()
     }
 
     private fun string(resId: Int) = context.getString(resId)

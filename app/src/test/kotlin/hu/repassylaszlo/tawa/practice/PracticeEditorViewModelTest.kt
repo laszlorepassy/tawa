@@ -384,6 +384,20 @@ class PracticeEditorViewModelTest {
         }
 
     @Test
+    fun `a reminder's own sitting length is bounded, and can be given up again`() = runTest {
+        val viewModel = newViewModel()
+        viewModel.onSlotAction(SlotAction.Add)
+        fun length() = viewModel.uiState.value.slots.single().timerMinutes
+        assertNull(length())
+
+        viewModel.onSlotAction(SlotAction.SetTimerMinutes(0, 500))
+        assertEquals(90, length())
+
+        viewModel.onSlotAction(SlotAction.SetTimerMinutes(0, null))
+        assertNull(length())
+    }
+
+    @Test
     fun `disabling a loaded practice's reminder slot makes the form dirty`() = runTest {
         stubExistingPractice(
             slots = listOf(

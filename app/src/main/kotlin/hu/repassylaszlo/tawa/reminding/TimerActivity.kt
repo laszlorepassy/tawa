@@ -24,9 +24,9 @@ private const val NO_OCCURRENCE_ID = -1L
 private const val STATE_END = "timerEnd"
 
 /**
- * A plain countdown, opened by the reminder notification's "Yes" action. Its length is the answered practice's
- * own `timerMinutes`, read when the answer arrives. Only Stop ends the sitting: left with Back, it runs on and
- * is on the Timer tab.
+ * A plain countdown, opened by the reminder notification's "Yes" action. Its length is that of the answered
+ * reminder time, read when the answer arrives. Only Stop ends the sitting: left with Back, it runs on and is on the
+ * Timer screen.
  */
 @AndroidEntryPoint
 class TimerActivity : ComponentActivity() {
@@ -36,7 +36,7 @@ class TimerActivity : ComponentActivity() {
 
     @Inject lateinit var sittingRecorder: SittingRecorder
 
-    /** `0` until the practice's length has been read. */
+    /** `0` until the sitting's length has been read. */
     private var endAt = 0L
     private var starting: Job? = null
 
@@ -75,8 +75,10 @@ class TimerActivity : ComponentActivity() {
             val occurrence = schedulingDaos.reminderOccurrenceDao
                 .findById(intent.getLongExtra(ActionIntentContract.EXTRA_OCCURRENCE_ID, NO_OCCURRENCE_ID))
             val practice = occurrence?.let { schedulingDaos.practiceDao.findById(it.practiceId) }
+            val minutes = occurrence
+                ?.let { schedulingDaos.reminderSlotDao.findSittingMinutes(it.practiceId, it.slotId) }
             endAt = sittingTimer.start(
-                length = practice?.timerMinutes ?: DEFAULT_TIMER_MINUTES,
+                length = minutes ?: DEFAULT_TIMER_MINUTES,
                 name = practice?.name,
                 slot = occurrence?.let { SittingSlot(it.practiceId, it.slotId) },
                 recorded = true,

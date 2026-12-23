@@ -5,6 +5,8 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioManager
 import android.service.notification.StatusBarNotification
 import androidx.core.app.NotificationManagerCompat
 import androidx.test.core.app.ApplicationProvider
@@ -86,16 +88,39 @@ class NotificationPosterInstrumentedTest {
 
     @Test
     fun theEndOfASittingIsTitledByItsPractice() {
-        TimerEndAlarm.ring(context, "TAWA")
+        onMain { TimerEndAlarm.signal(context, "TAWA", SittingSignal.VIBRATION) }
         val deadline = System.currentTimeMillis() + GRANT_TIMEOUT_MS
         fun ended() = manager.activeNotifications.map { it.notification }.firstOrNull {
             it.title() == "TAWA" && it.text() == context.getString(R.string.timer_done)
         }
         while (ended() == null && System.currentTimeMillis() < deadline) Thread.sleep(GRANT_POLL_INTERVAL_MS)
         val found = ended()
-        TimerEndAlarm.silence(context, endAt = 0)
+        onMain { TimerEndAlarm.silence(context, endAt = 0) }
         assertTrue("The end must carry the practice's name", found != null)
     }
+
+    @Test
+    fun theEndChimesAtAlarmVolumeUntilItIsSilenced() {
+        val audio = context.getSystemService(AudioManager::class.java)
+        fun chimes() = audio.activePlaybackConfigurations.any {
+            it.audioAttributes.usage == AudioAttributes.USAGE_ALARM
+        }
+        fun await(chiming: Boolean) {
+            val deadline = System.currentTimeMillis() + GRANT_TIMEOUT_MS
+            while (chimes() != chiming && System.currentTimeMillis() < deadline) Thread.sleep(GRANT_POLL_INTERVAL_MS)
+            assertEquals(chiming, chimes())
+        }
+
+        onMain { SittingService.start(context, "TAWA", endAt = 0) }
+        // Runs once the service, which comes up on the same thread, is there.
+        InstrumentationRegistry.getInstrumentation().waitForIdleSync()
+        onMain { TimerEndAlarm.signal(context, "TAWA", SittingSignal.CHIME) }
+        await(chiming = true)
+        onMain { TimerEndAlarm.silence(context, endAt = 0) }
+        await(chiming = false)
+    }
+
+    private fun onMain(action: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(action)
 
     private fun Notification.title() = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
 

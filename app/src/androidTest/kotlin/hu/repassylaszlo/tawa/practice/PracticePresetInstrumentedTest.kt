@@ -73,7 +73,12 @@ class PracticePresetInstrumentedTest {
         composeTestRule.onNodeWithText("TAWA").assertIsDisplayed()
         val tawa = practices().single()
         assertEquals("TAWA", tawa.name)
-        assertEquals(10, fixture.practiceRepository.findSlotsFor(tawa.id).count { it.enabled })
+        val slots = fixture.practiceRepository.findSlotsFor(tawa.id).filter { it.enabled }.sortedBy { it.minuteOfDay }
+        assertEquals(
+            listOf(10, 5, 5, 5, 5, 5, 5, 10),
+            slots.map { fixture.practiceRepository.findSittingMinutes(tawa.id, it.id) },
+        )
+        assertEquals(5, fixture.practiceRepository.findSittingMinutes(tawa.id, slotId = null))
         assertTrue("TAWA must be armed", fixture.armedOccurrenceDates(tawa.id).isNotEmpty())
     }
 

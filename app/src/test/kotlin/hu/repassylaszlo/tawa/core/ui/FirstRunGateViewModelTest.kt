@@ -12,6 +12,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -41,10 +42,10 @@ class FirstRunGateViewModelTest {
             assertNull(awaitItem())
 
             upstream.emit(false)
-            assertEquals(StartupState(onboardingDone = false), awaitItem())
+            assertEquals(StartupState(onboardingDone = false, MainScreen.MANTRAS), awaitItem())
 
             upstream.emit(true)
-            assertEquals(StartupState(onboardingDone = true), awaitItem())
+            assertEquals(StartupState(onboardingDone = true, MainScreen.MANTRAS), awaitItem())
         }
     }
 
@@ -53,7 +54,7 @@ class FirstRunGateViewModelTest {
         val viewModel = viewModel(onboardingDone = MutableStateFlow(false))
 
         viewModel.startupState.test {
-            assertEquals(StartupState(onboardingDone = false), awaitItem())
+            assertEquals(StartupState(onboardingDone = false, MainScreen.MANTRAS), awaitItem())
         }
     }
 
@@ -62,13 +63,14 @@ class FirstRunGateViewModelTest {
         val viewModel = viewModel(onboardingDone = MutableStateFlow(true))
 
         viewModel.startupState.test {
-            assertEquals(StartupState(onboardingDone = true), awaitItem())
+            assertEquals(StartupState(onboardingDone = true, MainScreen.MANTRAS), awaitItem())
         }
     }
 
     private fun viewModel(onboardingDone: Flow<Boolean>): FirstRunGateViewModel {
         val settingsStore = mockk<ReminderSettingsStore> {
             every { this@mockk.onboardingDone } returns onboardingDone
+            every { lastScreen } returns flowOf(MainScreen.MANTRAS)
         }
         return FirstRunGateViewModel(settingsStore)
     }

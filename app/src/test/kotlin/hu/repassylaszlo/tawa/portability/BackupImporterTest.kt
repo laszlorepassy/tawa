@@ -20,17 +20,26 @@ class BackupImporterTest {
     fun `the timer length and the daily goal are kept within their bounds`() {
         val json = validBackupJson()
             .replace("\"timerMinutes\": 5", "\"timerMinutes\": 500")
+            .replace("\"enabled\": true", "\"enabled\": true, \"timerMinutes\": 0")
             .replace("\"dailyGoal\": 6", "\"dailyGoal\": 0")
-        val entity = importer.parseAndValidate(json).practices.single().toEntity()
+        val practice = importer.parseAndValidate(json).practices.single()
+        val entity = practice.toEntity()
 
         assertEquals(90, entity.timerMinutes)
+        assertEquals(1, practice.slots.single().toEntity(practiceId = 1).timerMinutes)
         assertEquals(1, entity.dailyGoal)
     }
 
     @Test
     fun `the practice type, the goal and the mala counts survive a round trip`() {
         val file = importer.parseAndValidate(validBackupJson()).practices.single()
-        val entity = file.toEntity().copy(practiceType = "COUNT", dailyGoal = 12, malaOffset = 120)
+        val entity = file.toEntity().copy(
+            practiceType = "COUNT",
+            dailyGoal = 12,
+            malaOffset = 120,
+            mantraOrder = 2,
+            looseMantras = 45,
+        )
         val exported = entity.toBackup(file.slots, file.entries.map { it.copy(value = 7) })
 
         assertEquals(entity, exported.toEntity())

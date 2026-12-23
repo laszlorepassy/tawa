@@ -45,7 +45,7 @@ class BackupRoundTripTest {
     fun exportWipeImportRestoresPracticesSlotsAndEntriesIncludingArchivedHistory() = runBlocking {
         val activePracticeId = fixture.database.practiceDao().insert(practiceEntity(name = "Meditate"))
         val slotId = fixture.database.reminderSlotDao().insert(
-            ReminderSlotEntity(practiceId = activePracticeId, minuteOfDay = SLOT_MINUTE_OF_DAY, enabled = true),
+            ReminderSlotEntity(practiceId = activePracticeId, minuteOfDay = SLOT_MINUTE_OF_DAY, timerMinutes = 20),
         )
         fixture.database.entryDao().insert(
             EntryEntity(
@@ -79,6 +79,7 @@ class BackupRoundTripTest {
         assertEquals("2026-06-01", restoredArchived.archivedAt)
 
         val restoredSlot = fixture.database.reminderSlotDao().findByPracticeId(restoredActive.id).single()
+        assertEquals(20, restoredSlot.timerMinutes)
         val restoredEntry = fixture.database.entryDao().findByPracticeId(restoredActive.id).single()
         assertEquals(
             "the entry's slotId must follow the SAME remap the slot itself got, not the old id",

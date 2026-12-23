@@ -1,7 +1,7 @@
 """Runs the instrumented tests on an Android 17 emulator in Docker (WSL Debian).
 
 python test.py            everything: before publishing a change of the database, backup, reminders or timer
-python test.py --quick    the main path through the app, backup, reminders and timer
+python test.py --quick    the main path through the app, database, backup, reminders, timer and mantras
 python test.py --screens  no tests, only screenshots of the main screens into out/screens
 
 The report is out/androidTest/report/index.html. Extra arguments go to Gradle, for example one class:
@@ -16,12 +16,14 @@ from build import ROOT
 PACKAGE = "hu.repassylaszlo.tawa."
 CLASSES = "-Pandroid.testInstrumentationRunnerArguments.class="
 QUICK = [
+    "core.data.MigrationTest",
     "e2e.CoreFlowE2ETest",
     "portability.BackupRoundTripTest",
     "reminding.AnswerWorkerTest",
     "reminding.SittingRecorderTest",
     "scheduling.ReconcileWorkerTest",
     "scheduling.ReminderFireWorkerTest",
+    "tracking.MantrasScreenTest",
 ]
 SCREENS = ["core.ui.ScreensRealRenderTest"]
 

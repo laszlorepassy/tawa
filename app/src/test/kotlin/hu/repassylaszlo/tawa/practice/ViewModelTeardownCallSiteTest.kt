@@ -108,6 +108,7 @@ class ViewModelTeardownCallSiteTest {
             "TodayViewModel",
             "PracticeListViewModel",
             "PracticeEditorViewModel",
+            "MantrasViewModel",
             "StatisticsViewModel",
             "OnboardingViewModel",
             "DataPortabilityViewModel",

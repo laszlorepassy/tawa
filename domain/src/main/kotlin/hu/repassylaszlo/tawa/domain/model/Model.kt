@@ -47,7 +47,14 @@ data class Practice(
     val goal: DailyGoal get() = DailyGoal(dailyGoal, practiceType)
 }
 
-data class ReminderSlot(val id: Long, val practiceId: Long, val minuteOfDay: Int, val enabled: Boolean)
+data class ReminderSlot(
+    val id: Long,
+    val practiceId: Long,
+    val minuteOfDay: Int,
+    val enabled: Boolean,
+    /** The length of the sitting begun at this time; `null` for [Practice.timerMinutes]. */
+    val timerMinutes: Int? = null,
+)
 
 enum class EntryStatus { COMPLETED, MISSED, SKIPPED, UNKNOWN }
 

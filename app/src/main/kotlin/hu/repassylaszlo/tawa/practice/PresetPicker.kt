@@ -115,7 +115,7 @@ private fun presetDetail(preset: PracticePreset): String {
         )
         practice.type == PracticeType.TIMED -> stringResource(
             R.string.presets_detail_timed,
-            DEFAULT_TIMER_MINUTES,
+            practice.reminders.map { practice.lengths[it] ?: DEFAULT_TIMER_MINUTES }.toSet().sorted().joinToString("–"),
             practice.reminders.size,
             timeFormat.format(practice.reminders.first()),
             timeFormat.format(practice.reminders.last()),

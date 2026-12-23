@@ -1,7 +1,6 @@
 package hu.repassylaszlo.tawa.reminding
 
 import android.app.AlarmManager
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -30,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import hu.repassylaszlo.tawa.R
+import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
 import hu.repassylaszlo.tawa.core.ui.component.PrimaryPillButton
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
@@ -37,14 +37,13 @@ import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.practice.TimerLengthField
 import hu.repassylaszlo.tawa.tracking.ExactAlarmBanner
 
-/** The Timer tab: the running sitting, or the length and Start of a free one. */
+/** The Timer screen: the running sitting, or the length and Start of a free one. */
 @Composable
-fun TimerRoute(viewModel: SittingViewModel, onBack: () -> Unit) {
+fun TimerRoute(viewModel: SittingViewModel) {
     val running by viewModel.running.collectAsState()
     val recordedFor by viewModel.recordedFor.collectAsState()
     val unassigned by viewModel.unassigned.collectAsState()
     val practices by viewModel.timedPractices.collectAsState()
-    BackHandler(onBack = onBack)
     TimerScreen(running, recordedFor, onStart = viewModel::startFree, onStop = viewModel::stop) {
         if (!canScheduleExactAlarms()) ExactAlarmBanner()
         if (practices?.isEmpty() == true) {
@@ -89,7 +88,7 @@ fun TimerScreen(
     notices: @Composable () -> Unit = {},
 ) {
     var minutes by rememberSaveable { mutableIntStateOf(DEFAULT_TIMER_MINUTES) }
-    Scaffold { padding ->
+    Scaffold(topBar = { MenuTopBar(stringResource(R.string.menu_timer)) }) { padding ->
         if (running != null) {
             KeepScreenOn()
             Countdown(running.endAt, onLeave = onStop, modifier = Modifier.padding(padding), name = running.name)

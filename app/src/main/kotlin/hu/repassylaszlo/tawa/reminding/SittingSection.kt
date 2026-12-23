@@ -10,6 +10,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -18,8 +19,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
+import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
+import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
 
 /**
  * Container: the sitting's Settings section. Turning the switch on without the system's Do Not Disturb access
@@ -31,7 +34,10 @@ fun SittingSection(viewModel: SittingSettingsViewModel = hiltViewModel()) {
     val wanted by viewModel.doNotDisturb.collectAsState()
     var hasAccess by remember { mutableStateOf(SittingDnd.hasAccess(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { hasAccess = SittingDnd.hasAccess(context) }
+    val signal by viewModel.signal.collectAsState()
     SittingSectionContent(
+        signal = signal,
+        onSelectSignal = viewModel::setSignal,
         doNotDisturb = wanted && hasAccess,
         onDoNotDisturbChange = { enabled ->
             viewModel.setDoNotDisturb(enabled)
@@ -40,11 +46,20 @@ fun SittingSection(viewModel: SittingSettingsViewModel = hiltViewModel()) {
     )
 }
 
-/** Presentational: a heading and one switch row. */
+/** Presentational half of [SittingSection]. */
 @Composable
-fun SittingSectionContent(doNotDisturb: Boolean, onDoNotDisturbChange: (Boolean) -> Unit) {
+fun SittingSectionContent(
+    signal: SittingSignal,
+    onSelectSignal: (SittingSignal) -> Unit,
+    doNotDisturb: Boolean,
+    onDoNotDisturbChange: (Boolean) -> Unit,
+) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val title = stringResource(R.string.settings_sitting_signal)
     Column {
         SectionHeader(stringResource(R.string.settings_sitting_section_title))
+        SettingsNavigationRow(title = title, subtitle = signalLabel(signal), onClick = { choosing = true })
+        SettingsRowDivider()
         SettingsSwitchRow(
             title = stringResource(R.string.settings_sitting_dnd_toggle),
             subtitle = stringResource(R.string.settings_sitting_dnd_toggle_supporting),
@@ -53,7 +68,28 @@ fun SittingSectionContent(doNotDisturb: Boolean, onDoNotDisturbChange: (Boolean)
         )
         SettingsRowDivider()
     }
+    if (choosing) {
+        SingleChoiceDialog(
+            title = title,
+            options = SittingSignal.entries.map { it to signalLabel(it) },
+            selected = signal,
+            onSelect = {
+                choosing = false
+                onSelectSignal(it)
+            },
+            onDismiss = { choosing = false },
+        )
+    }
 }
+
+@Composable
+private fun signalLabel(signal: SittingSignal): String = stringResource(
+    when (signal) {
+        SittingSignal.CHIME -> R.string.settings_sitting_signal_chime
+        SittingSignal.VIBRATION -> R.string.settings_sitting_signal_vibration
+        SittingSignal.CHIME_AND_VIBRATION -> R.string.settings_sitting_signal_both
+    },
+)
 
 /** A device without the screen leaves the switch off. */
 private fun openAccessSettings(context: Context) {

@@ -52,6 +52,13 @@ interface ReminderSlotDao {
     @Query("SELECT * FROM reminder_slots")
     fun observeAll(): Flow<List<ReminderSlotEntity>>
 
+    /** The length of a sitting: that of its reminder time, else the practice's. `null` without the practice. */
+    @Query(
+        "SELECT COALESCE(s.timerMinutes, p.timerMinutes) FROM practices p " +
+            "LEFT JOIN reminder_slots s ON s.practiceId = p.id AND s.id = :slotId WHERE p.id = :practiceId",
+    )
+    suspend fun findSittingMinutes(practiceId: Long, slotId: Long?): Int?
+
     @Query("DELETE FROM reminder_slots WHERE id = :id")
     suspend fun deleteById(id: Long)
 }

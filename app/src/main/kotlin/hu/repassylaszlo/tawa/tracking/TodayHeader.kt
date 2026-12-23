@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import hu.repassylaszlo.tawa.R
+import hu.repassylaszlo.tawa.core.ui.LocalOpenMenu
 import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.ProgressLine
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
@@ -57,7 +58,8 @@ internal data class TodayHeaderActions(
 )
 
 /**
- * Today's header: the title with the practice list's icon, then the date, the count of settled practices and its bar.
+ * Today's header: the title between the icons of the menu and the practice list, then the date, the count of
+ * settled practices and its bar.
  */
 @Composable
 internal fun TodayHeader(date: LocalDate, isPastDay: Boolean, progress: TodayProgress, actions: TodayHeaderActions) {
@@ -69,9 +71,11 @@ internal fun TodayHeader(date: LocalDate, isPastDay: Boolean, progress: TodayPro
     ) {
         Row(
             // The icons line up with the margin, not their touch targets.
-            modifier = Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.xs),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
+            HeaderIconButton(TawaIcons.Menu, stringResource(R.string.menu_open), LocalOpenMenu.current)
             Text(
                 stringResource(R.string.today_title),
                 modifier = Modifier.weight(1f),

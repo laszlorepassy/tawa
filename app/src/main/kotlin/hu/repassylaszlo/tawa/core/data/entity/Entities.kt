@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.core.data.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -28,6 +29,10 @@ data class PracticeEntity(
      * recorded.
      */
     val malaOffset: Int = 0,
+    /** The place on the Mantras screen; `null`, at the end, until the owner changes the order. */
+    val mantraOrder: Int? = null,
+    /** Mantras counted one by one towards the next mala. A full mala becomes an entry of its day. */
+    @ColumnInfo(defaultValue = "0") val looseMantras: Int = 0,
 )
 
 @Entity(
@@ -47,6 +52,8 @@ data class ReminderSlotEntity(
     val practiceId: Long,
     val minuteOfDay: Int,
     val enabled: Boolean = true,
+    /** The length of the sitting begun at this time; `null` for the practice's own. */
+    val timerMinutes: Int? = null,
 )
 
 @Entity(
