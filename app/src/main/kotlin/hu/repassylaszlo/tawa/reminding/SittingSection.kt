@@ -14,7 +14,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import hu.repassylaszlo.tawa.R
@@ -23,13 +22,14 @@ import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
 import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
+import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 
 /**
  * Container: the sitting's Settings section. Turning the switch on without the system's Do Not Disturb access
  * opens the screen that grants it.
  */
 @Composable
-fun SittingSection(viewModel: SittingSettingsViewModel = hiltViewModel()) {
+fun SittingSection(viewModel: SittingSettingsViewModel = tawaViewModel()) {
     val context = LocalContext.current
     val wanted by viewModel.doNotDisturb.collectAsState()
     var hasAccess by remember { mutableStateOf(SittingDnd.hasAccess(context)) }

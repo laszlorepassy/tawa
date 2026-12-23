@@ -15,9 +15,9 @@ private const val INEXACT_WINDOW_MS = 10 * 60 * 1000L
 class AlarmScheduler @Inject constructor(
     private val alarmManager: AlarmManager,
     @ApplicationContext private val context: Context,
-) {
+) : ReminderAlarms {
     /** Arms [occurrenceId]'s alarm; `true` when it is exact, `false` when only a window could be given. */
-    fun schedule(occurrenceId: Long, atEpochMilli: Long): Boolean {
+    override fun schedule(occurrenceId: Long, atEpochMilli: Long): Boolean {
         val pendingIntent = pendingIntentFor(occurrenceId)
         val exact = canScheduleExactAlarms()
         if (exact) {
@@ -29,13 +29,12 @@ class AlarmScheduler @Inject constructor(
     }
 
     /** Takes back [occurrenceId]'s alarm and its notification, whichever there is. */
-    fun cancel(occurrenceId: Long) {
+    override fun cancel(occurrenceId: Long) {
         alarmManager.cancel(pendingIntentFor(occurrenceId))
         context.getSystemService(NotificationManager::class.java)?.cancel(occurrenceId.toInt())
     }
 
-    /** Whether alarms may be exact at present. */
-    fun canScheduleExactAlarms(): Boolean = alarmManager.canScheduleExactAlarms()
+    override fun canScheduleExactAlarms(): Boolean = alarmManager.canScheduleExactAlarms()
 
     /** The occurrence's id is the request code. */
     private fun pendingIntentFor(occurrenceId: Long): PendingIntent {

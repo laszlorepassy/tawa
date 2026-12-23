@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import hu.repassylaszlo.tawa.core.ui.text.id
 import hu.repassylaszlo.tawa.core.ui.theme.PracticeColor
 import hu.repassylaszlo.tawa.domain.model.DailyGoal
 import hu.repassylaszlo.tawa.domain.model.DayStatus
@@ -125,7 +126,7 @@ internal object SampleScreens {
         slots: List<TodaySlot>,
     ) = TodayPracticeRow(
         practiceId = id,
-        practiceName = stringResource(preset.titleRes),
+        practiceName = stringResource(preset.titleRes.id),
         dayStatus = dayStatus,
         colorArgb = preset.practices.first().color.argb,
         slots = slots,
@@ -200,7 +201,7 @@ internal object SampleScreens {
     private fun done(id: Long, preset: PracticePreset, sittings: List<DoneSitting> = emptyList(), malas: Int = 0) =
         PracticeOfDay(
             practiceId = id,
-            name = stringResource(preset.titleRes),
+            name = stringResource(preset.titleRes.id),
             colorArgb = preset.practices.first().color.argb,
             type = if (malas > 0) PracticeType.COUNT else PracticeType.TIMED,
             sittings = sittings,
@@ -210,7 +211,7 @@ internal object SampleScreens {
     @Composable
     private fun stats(id: Long, preset: PracticePreset, total: Int, vararg malas: Int) = MantraStats(
         practiceId = id,
-        name = stringResource(preset.titleRes),
+        name = stringResource(preset.titleRes.id),
         colorArgb = preset.practices.first().color.argb,
         total = total,
         days = malas.mapIndexed { index, count -> MantraDay(today.minusDays(malas.size - 1L - index), count) },
@@ -272,7 +273,7 @@ internal object SampleScreens {
     @Composable
     fun Practices() {
         val practice = Practice(
-            id = 1, name = stringResource(PracticePreset.AVALOKITESHVARA.titleRes), colorArgb = PracticeColor.BLUE.argb,
+            id = 1, name = stringResource(PracticePreset.AVALOKITESHVARA.titleRes.id), colorArgb = PracticeColor.BLUE.argb,
             notes = null, archived = false, archivedAt = null, createdAt = Instant.EPOCH,
         )
         val slots = listOf(8, 20).map { ReminderSlot(id = it.toLong(), practiceId = 1, minuteOfDay = it * 60, enabled = true) }

@@ -12,6 +12,7 @@ import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
 import hu.repassylaszlo.tawa.core.ui.MarkdownTextsFactory
 import hu.repassylaszlo.tawa.core.ui.appLanguage
+import hu.repassylaszlo.tawa.core.ui.AndroidTextSource
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
@@ -49,7 +50,7 @@ class MarkdownExportInstrumentedTest {
     }
 
     private suspend fun export(): String =
-        MarkdownExporter(fixture.practiceRepository, fixture.database.entryDao(), MarkdownTextsFactory(context))
+        MarkdownExporter(fixture.practiceRepository, fixture.database.entryDao(), MarkdownTextsFactory(AndroidTextSource(context)))
             .export(range)
 
     private suspend fun record(practiceId: Long, date: String, value: Int?, minutes: Int? = null) {

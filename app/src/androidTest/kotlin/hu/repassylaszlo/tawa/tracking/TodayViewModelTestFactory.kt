@@ -2,7 +2,7 @@ package hu.repassylaszlo.tawa.tracking
 
 import hu.repassylaszlo.tawa.core.time.SelfReschedulingCurrentDateSource
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
-import hu.repassylaszlo.tawa.reminding.NotificationPermission
+import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPoster
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
@@ -13,7 +13,7 @@ import io.mockk.mockk
 fun PracticeRepositoryTestFixture.todayViewModel(
     entryWriter: EntryWriter = entryWriter(),
     alarmScheduler: AlarmScheduler = exactAlarmsAllowedScheduler(),
-    notificationPermission: NotificationPermission = grantedNotificationPermission(),
+    notificationPermission: NotificationAccess = grantedNotificationPermission(),
     reminderSettingsStore: ReminderSettingsStore = neverAskedReminderSettingsStore(),
 ): TodayViewModel = register(
     TodayViewModel(

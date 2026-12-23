@@ -1,7 +1,7 @@
 package hu.repassylaszlo.tawa.portability
 
 import hu.repassylaszlo.tawa.core.data.AppDatabase
-import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
+import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import io.mockk.mockk
 import kotlin.test.Test
@@ -12,7 +12,7 @@ class BackupImporterTest {
     private val importer = BackupImporter(
         daos = mockk(),
         database = mockk<AppDatabase>(),
-        alarmScheduler = mockk<AlarmScheduler>(),
+        alarms = mockk<ReminderAlarms>(),
         occurrencePlanner = mockk<OccurrencePlanner>(),
     )
 

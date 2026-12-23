@@ -1,0 +1,64 @@
+package hu.repassylaszlo.tawa.reminding
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import hu.repassylaszlo.tawa.domain.model.Practice
+import hu.repassylaszlo.tawa.practice.PracticeRepository
+import javax.inject.Inject
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/**
+ * The sitting as the app's screens see it. Scoped to the Activity, so changing the screen does not touch it; the
+ * sitting itself is [SittingStore]'s and outlives this too.
+ */
+class SittingViewModel @Inject constructor(
+    store: SittingStore,
+    private val timer: SittingTimer,
+    private val recorder: SittingRecorder,
+    private val practiceRepository: PracticeRepository,
+) : ViewModel() {
+    val running: StateFlow<Sitting?> = store.running
+    val unassigned: StateFlow<List<Sitting>> = store.unassigned
+    val recordedFor: StateFlow<String?> = recorder.recordedFor
+
+    /** `null` until they are read. */
+    val timedPractices: StateFlow<List<Practice>?> =
+        recorder.timedPractices.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    init {
+        viewModelScope.launch { timer.followToEnd() }
+    }
+
+    /** The countdown of one reminder time, as long as it or its practice asks for. */
+    fun startSlot(practiceId: Long, slotId: Long?) = start {
+        practiceRepository.findById(practiceId)?.let { practice ->
+            val minutes = practiceRepository.findSittingMinutes(practiceId, slotId) ?: practice.timerMinutes
+            timer.start(minutes, practice.name, SittingSlot(practiceId, slotId))
+        }
+    }
+
+    fun startFree(minutes: Int) = start { timer.start(minutes) }
+
+    fun stop() {
+        running.value?.let { timer.stop(it.endAt) }
+    }
+
+    /** `null` for "don't record". */
+    fun assign(practiceId: Long?) {
+        viewModelScope.launch { recorder.assign(practiceId) }
+    }
+
+    /** A running sitting is never replaced from here: it has to be stopped first. */
+    private fun start(begin: suspend () -> Unit) {
+        viewModelScope.launch {
+            recorder.settle()
+            if (running.value == null) {
+                recorder.forgetOutcome()
+                begin()
+            }
+        }
+    }
+}

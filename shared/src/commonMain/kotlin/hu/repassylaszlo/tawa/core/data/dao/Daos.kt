@@ -148,7 +148,7 @@ interface ReminderOccurrenceDao {
     )
     fun observeUnresolved(): Flow<List<ReminderOccurrenceEntity>>
 
-    /** Whether [AlarmScheduler.schedule] could arm the alarm exactly. */
+    /** Whether `AlarmScheduler.schedule` could arm the alarm exactly. */
     @Query("UPDATE reminder_occurrences SET exact = :exact WHERE id = :id")
     suspend fun updateExact(id: Long, exact: Boolean)
 

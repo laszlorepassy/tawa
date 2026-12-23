@@ -1,0 +1,203 @@
+package hu.repassylaszlo.tawa.tracking
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.unit.dp
+import hu.repassylaszlo.tawa.core.ui.appLocale
+import hu.repassylaszlo.tawa.core.ui.component.PracticeDot
+import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
+import hu.repassylaszlo.tawa.core.ui.text.Plural
+import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
+import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.core.ui.theme.contrastingInk
+import hu.repassylaszlo.tawa.core.ui.theme.practiceColor
+import hu.repassylaszlo.tawa.practice.MenuItem
+import java.text.NumberFormat
+
+/** How much of the mantra's colour its card takes on. */
+private const val CARD_TINT = 0.18f
+
+/** Leaves the last card's buttons clear of the add button. */
+private val FAB_ROOM = 88.dp
+
+@Composable
+fun MantraList(
+    mantras: List<MantraStats>,
+    state: LazyListState,
+    actions: MantraActions,
+    onOpenCounter: (Long) -> Unit,
+    onAsk: (MantraQuestion) -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        state = state,
+        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, bottom = FAB_ROOM),
+        verticalArrangement = Arrangement.spacedBy(Spacing.md),
+    ) {
+        items(mantras, key = { it.practiceId }) { mantra ->
+            MantraCard(mantra, actions, onOpenCounter = { onOpenCounter(mantra.practiceId) }, onAsk)
+        }
+    }
+}
+
+/** The whole card opens the counter, like its "Count" button. */
+@Composable
+private fun MantraCard(
+    mantra: MantraStats,
+    actions: MantraActions,
+    onOpenCounter: () -> Unit,
+    onAsk: (MantraQuestion) -> Unit,
+) {
+    val color = practiceColor(mantra.colorArgb)
+    val numbers = rememberNumberFormat()
+    Surface(
+        onClick = onOpenCounter,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = color.copy(alpha = CARD_TINT).compositeOver(MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Column(Modifier.padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.sm, bottom = Spacing.sm)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                PracticeDot(mantra.colorArgb)
+                Text(mantra.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                MantraMenu(mantra, actions, onAsk)
+            }
+            Text(
+                pluralStringResource(Plural.mantras_malas, mantra.total, numbers.format(mantra.total)),
+                style = MaterialTheme.typography.headlineMedium,
+            )
+            Detail(stringResource(Str.mantras_mantras, numbers.format(mantra.mantras)))
+            Detail(stringResource(Str.mantras_today, mantra.today))
+            // With large text the buttons that do not fit move to the next line.
+            FlowRow(
+                Modifier.fillMaxWidth().padding(top = Spacing.xs),
+                horizontalArrangement = Arrangement.End,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = onOpenCounter) { Text(stringResource(Str.mantras_count)) }
+                TextButton(onClick = { onAsk(MantraQuestion.Add(mantra)) }) {
+                    Text(stringResource(Str.mantras_add))
+                }
+                Button(
+                    onClick = { actions.onAdd(mantra.practiceId, 1) },
+                    colors = ButtonDefaults.buttonColors(color, contrastingInk(color.toArgb())),
+                ) { Text(stringResource(Str.mantras_add_one)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MantraMenu(mantra: MantraStats, actions: MantraActions, onAsk: (MantraQuestion) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val choose: (() -> Unit) -> () -> Unit = { action ->
+        {
+            expanded = false
+            action()
+        }
+    }
+    Box {
+        IconButton(onClick = { expanded = true }) {
+            Icon(
+                Icons.Filled.MoreVert,
+                contentDescription = stringResource(Str.practice_list_more_options),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            val ink = MaterialTheme.colorScheme.onSurface
+            MenuItem(stringResource(Str.mantras_edit), ink, choose { actions.onEdit(mantra.practiceId) })
+            MenuItem(
+                stringResource(Str.mantras_set_total),
+                ink,
+                choose { onAsk(MantraQuestion.SetTotal(mantra)) },
+            )
+            if (mantra.todayExtras > 0) {
+                MenuItem(
+                    stringResource(Str.mantras_take_back),
+                    ink,
+                    choose { actions.onTakeBackLast(mantra.practiceId) },
+                )
+            }
+            MenuItem(
+                stringResource(Str.practice_list_delete),
+                MaterialTheme.colorScheme.error,
+                choose { onAsk(MantraQuestion.Delete(mantra)) },
+            )
+        }
+    }
+}
+
+/** The mantras with a button up and down each, which a screen reader can use too. */
+@Composable
+fun MantraOrderList(mantras: List<MantraStats>, onReorder: (List<Long>) -> Unit) {
+    val ids = mantras.map { it.practiceId }
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.sm)) {
+        items(mantras, key = { it.practiceId }) { mantra ->
+            val place = ids.indexOf(mantra.practiceId)
+            val moveTo: (Int) -> Unit = { target ->
+                onReorder(ids.toMutableList().apply { add(target, removeAt(place)) })
+            }
+            Row(Modifier.animateItem(), verticalAlignment = Alignment.CenterVertically) {
+                PracticeDot(mantra.colorArgb)
+                Text(
+                    text = mantra.name,
+                    modifier = Modifier.weight(1f).padding(start = Spacing.sm),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                IconButton(onClick = { moveTo(place - 1) }, enabled = place > 0) {
+                    Icon(TawaIcons.ChevronUp, stringResource(Str.mantras_move_up, mantra.name))
+                }
+                IconButton(onClick = { moveTo(place + 1) }, enabled = place < ids.lastIndex) {
+                    Icon(TawaIcons.ChevronDown, stringResource(Str.mantras_move_down, mantra.name))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun rememberNumberFormat(): NumberFormat {
+    val locale = appLocale()
+    return remember(locale) { NumberFormat.getIntegerInstance(locale) }
+}
+
+@Composable
+fun Detail(text: String) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}

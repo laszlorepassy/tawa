@@ -13,7 +13,7 @@ import hu.repassylaszlo.tawa.domain.model.ReminderSlot
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import hu.repassylaszlo.tawa.practice.PresetCreator
-import hu.repassylaszlo.tawa.reminding.NotificationPermission
+import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
@@ -313,14 +313,14 @@ class TodayViewModelTest {
     fun `the notification permission decision surfaces into the ui state`() = runTest {
         val requesting = buildViewModel(
             notificationPermission = mockk {
-                every { decide(any(), any()) } returns NotificationPermissionDecision.SHOULD_REQUEST
+                every { decide(any()) } returns NotificationPermissionDecision.SHOULD_REQUEST
             },
         )
         assertEquals(NotificationPermissionDecision.SHOULD_REQUEST, requesting.uiState.first().notificationPermission)
 
         val granted = buildViewModel(
             notificationPermission = mockk {
-                every { decide(any(), any()) } returns NotificationPermissionDecision.GRANTED
+                every { decide(any()) } returns NotificationPermissionDecision.GRANTED
             },
         )
         assertEquals(NotificationPermissionDecision.GRANTED, granted.uiState.first().notificationPermission)
@@ -330,8 +330,8 @@ class TodayViewModelTest {
     @Test
     fun `refreshNotificationPermission picks up a permission granted while the screen was paused`() = runTest {
         var grantedInSystemSettings = false
-        val notificationPermission = mockk<NotificationPermission> {
-            every { decide(any(), any()) } answers {
+        val notificationPermission = mockk<NotificationAccess> {
+            every { decide(any()) } answers {
                 if (grantedInSystemSettings) {
                     NotificationPermissionDecision.GRANTED
                 } else {
@@ -356,8 +356,8 @@ class TodayViewModelTest {
             coEvery { hasRequestedNotificationPermission() } answers { alreadyAsked }
             coEvery { recordRequestedNotificationPermission() } answers { alreadyAsked = true }
         }
-        val notificationPermission = mockk<NotificationPermission> {
-            every { decide(any(), any()) } answers {
+        val notificationPermission = mockk<NotificationAccess> {
+            every { decide(any()) } answers {
                 if (firstArg<Boolean>()) {
                     NotificationPermissionDecision.BLOCKED
                 } else {
@@ -611,8 +611,8 @@ class TodayViewModelTest {
         alarmScheduler: AlarmScheduler = mockk {
             every { canScheduleExactAlarms() } returns true
         },
-        notificationPermission: NotificationPermission = mockk {
-            every { decide(any(), any()) } returns NotificationPermissionDecision.GRANTED
+        notificationPermission: NotificationAccess = mockk {
+            every { decide(any()) } returns NotificationPermissionDecision.GRANTED
         },
         reminderSettingsStore: ReminderSettingsStore = mockk(relaxUnitFun = true) {
             coEvery { hasRequestedNotificationPermission() } returns false

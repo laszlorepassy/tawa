@@ -1,6 +1,8 @@
+import javax.xml.parsers.DocumentBuilderFactory
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.w3c.dom.Element
 
-// What the Android app and the later Windows app have in common. Both targets are JVMs, so java.time and the plain
+// What the Android app and the Windows app have in common. Both targets are JVMs, so java.time and the plain
 // Kotlin :domain module can be used in commonMain; Android classes cannot.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
@@ -13,6 +15,59 @@ plugins {
     alias(libs.plugins.detekt)
 }
 
+/** Makes the enums [Str] and [Plural] from Android's `strings.xml`, and for Android the ids that belong to them. */
+abstract class GenerateTexts : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val strings: RegularFileProperty
+
+    @get:OutputDirectory
+    abstract val commonDirectory: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val androidDirectory: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(strings.get().asFile).documentElement
+        val enums = listOf("Str" to "string", "Plural" to "plurals").associateWith { (_, tag) ->
+            val found = root.getElementsByTagName(tag)
+            (0 until found.length).map { (found.item(it) as Element).getAttribute("name") }
+        }
+        val header = "package hu.repassylaszlo.tawa.core.ui.text\n\n"
+        commonDirectory.file("TextNames.kt").get().asFile.writeText(
+            header + enums.entries.joinToString("\n") { (kind, names) ->
+                "enum class ${kind.first} {\n${names.joinToString("") { "    $it,\n" }}}\n"
+            },
+        )
+        androidDirectory.file("TextIds.kt").get().asFile.writeText(
+            header + "import hu.repassylaszlo.tawa.shared.R\n\n" + enums.entries.joinToString("\n") { (kind, names) ->
+                val (type, tag) = kind
+                "val $type.id: Int\n    get() = when (this) {\n" +
+                    names.joinToString("") { "        $type.$it -> R.$tag.$it\n" } + "    }\n"
+            },
+        )
+    }
+}
+
+val generateTexts = tasks.register<GenerateTexts>("generateTexts") {
+    strings = layout.projectDirectory.file("src/androidMain/res/values/strings.xml")
+    commonDirectory = layout.buildDirectory.dir("generated/texts/common")
+    androidDirectory = layout.buildDirectory.dir("generated/texts/android")
+}
+
+/** The desktop app reads the texts and the gong of the Android one from its jar. */
+val copyDesktopResources = tasks.register<Sync>("copyDesktopResources") {
+    from("src/androidMain/res") {
+        include("values/strings.xml", "values-hu/strings.xml")
+        into("tawa")
+    }
+    from("$rootDir/app/src/main/res/raw/chime.wav") {
+        into("tawa")
+    }
+    into(layout.buildDirectory.dir("generated/desktopResources"))
+}
+
 kotlin {
     android {
         namespace = "hu.repassylaszlo.tawa.shared"
@@ -20,6 +75,9 @@ kotlin {
             version = release(37)
         }
         minSdk = 31
+        androidResources {
+            enable = true
+        }
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_11)
         }
@@ -41,17 +99,34 @@ kotlin {
     }
 
     sourceSets {
+        commonMain {
+            kotlin.srcDir(generateTexts.map { it.commonDirectory })
+        }
+        androidMain {
+            kotlin.srcDir(generateTexts.map { it.androidDirectory })
+        }
+        getByName("desktopMain") {
+            resources.srcDir(copyDesktopResources)
+        }
         commonMain.dependencies {
             api(project(":domain"))
             implementation(libs.compose.mp.runtime)
             implementation(libs.compose.mp.foundation)
             implementation(libs.compose.mp.ui)
             implementation(libs.compose.mp.material3)
+            implementation(libs.compose.mp.material.icons.core)
+            api(libs.lifecycle.mp.viewmodel.compose)
+            implementation(libs.lifecycle.mp.runtime.compose)
+            api(libs.androidx.datastore.preferences.core)
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             api(libs.androidx.room.runtime)
             // Only the annotations: the Android app still injects these classes with Hilt.
             implementation(libs.javax.inject)
+        }
+        androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
+            implementation(libs.androidx.core.ktx)
         }
         getByName("desktopMain").dependencies {
             implementation(libs.androidx.sqlite.bundled)

@@ -20,4 +20,10 @@ for target in desktopTest testAndroidHostTest; do
   mkdir -p "/out/unitTest/$target"
   cp shared/build/test-results/$target/*.xml "/out/unitTest/$target/" 2>/dev/null || true
 done
+mkdir -p /out/unitTest/desktop
+cp desktop/build/test-results/test/*.xml /out/unitTest/desktop/ 2>/dev/null || true
+if [ -d desktop/build/screens ]; then
+  rm -rf /out/desktopScreens
+  cp -r desktop/build/screens /out/desktopScreens
+fi
 exit $status

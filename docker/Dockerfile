@@ -7,3 +7,5 @@ RUN curl -fsSL -o /tmp/tools.zip https://dl.google.com/android/repository/comman
 # Accepts the Android SDK licences.
 RUN yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null \
  && $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platform-tools" "platforms;android-37.0" > /dev/null
+# The tests of the Windows app draw its screens.
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 libfontconfig1 && rm -rf /var/lib/apt/lists/*

@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
+import hu.repassylaszlo.tawa.core.ui.text.id
 import hu.repassylaszlo.tawa.core.ui.theme.PracticeColor
 import hu.repassylaszlo.tawa.core.ui.theme.PracticePalette
 import hu.repassylaszlo.tawa.core.ui.theme.labelRes
@@ -80,7 +81,7 @@ class PracticeColorPickerComposeTest {
         composeTestRule.waitForIdle()
         PracticePalette.ORDERED.forEach { practiceColor ->
             composeTestRule.onNodeWithTag(practiceColorSwatchTestTag(practiceColor.argb)).assertExists()
-            composeTestRule.onNodeWithContentDescription(text(practiceColor.labelRes)).assertExists()
+            composeTestRule.onNodeWithContentDescription(text(practiceColor.labelRes.id)).assertExists()
         }
 
         composeTestRule.onNodeWithTag(PRACTICE_COLOR_EXPANDER_TEST_TAG).performScrollTo().performClick()

@@ -31,8 +31,10 @@ import hu.repassylaszlo.tawa.core.ui.AppLanguage
 import hu.repassylaszlo.tawa.core.ui.MainActivity
 import hu.repassylaszlo.tawa.core.ui.appLanguage
 import hu.repassylaszlo.tawa.core.ui.localized
+import hu.repassylaszlo.tawa.core.ui.text.id
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.practice.PracticePreset
+import hu.repassylaszlo.tawa.reminding.SittingPreferences
 import hu.repassylaszlo.tawa.reminding.SittingStore
 import hu.repassylaszlo.tawa.reminding.reminderTapIntent
 import hu.repassylaszlo.tawa.tracking.TODAY_ADD_PRACTICE_FAB_TEST_TAG
@@ -91,26 +93,26 @@ class CoreFlowE2ETest {
     fun tickingPresetsInOnboardingOpensTodayWithExactlyThosePractices() {
         launchFirstRunApp()
         val ticked = listOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA)
-        ticked.forEach { compose.onNodeWithText(string(it.titleRes)).performClick() }
+        ticked.forEach { compose.onNodeWithText(string(it.titleRes.id)).performClick() }
         finishOnboarding()
 
         awaitText(string(R.string.today_title))
-        ticked.forEach { awaitText(string(it.titleRes)) }
+        ticked.forEach { awaitText(string(it.titleRes.id)) }
         runBlocking {
-            ticked.map { fixture.requirePracticeNamed(string(it.titleRes)) }.forEach {
+            ticked.map { fixture.requirePracticeNamed(string(it.titleRes.id)) }.forEach {
                 assertTrue(fixture.occurrencesFor(it.id).isNotEmpty())
             }
         }
         (PracticePreset.entries - ticked.toSet()).flatMap { it.practices }.forEach {
-            compose.onNodeWithText(string(it.nameRes)).assertDoesNotExist()
+            compose.onNodeWithText(string(it.nameRes.id)).assertDoesNotExist()
         }
 
         // Nothing is recorded yet, the ticked mantra alone can be counted, and the timer has nothing running.
         openFromMenu(R.string.menu_statistics)
         awaitText(string(R.string.stats_empty))
         openFromMenu(R.string.menu_mantras)
-        awaitText(string(PracticePreset.AVALOKITESHVARA.titleRes))
-        compose.onNodeWithText(string(PracticePreset.OTHER_MANTRA.titleRes)).assertDoesNotExist()
+        awaitText(string(PracticePreset.AVALOKITESHVARA.titleRes.id))
+        compose.onNodeWithText(string(PracticePreset.OTHER_MANTRA.titleRes.id)).assertDoesNotExist()
         openFromMenu(R.string.menu_timer)
         awaitText(string(R.string.timer_start))
 
@@ -177,7 +179,7 @@ class CoreFlowE2ETest {
         assertEquals("the answer credits the day the reminder was for", occurrence.scheduledDate, entry?.date)
         fixture.awaitNotificationCancelled(occurrence.id.toInt())
         // The countdown that Yes opens is as long as this reminder's sitting, not the practice's.
-        assertEquals(SLOT_MINUTES, fixture.awaitValue { SittingStore(context).running.value }?.minutes)
+        assertEquals(SLOT_MINUTES, fixture.awaitValue { SittingStore(SittingPreferences(context)).running.value }?.minutes)
     }
 
     @Test
@@ -195,7 +197,7 @@ class CoreFlowE2ETest {
 
         relaunchOnboardedApp()
         compose.onNodeWithText(DELETED_PRACTICE).assertDoesNotExist()
-        awaitText(string(PracticePreset.TAWA.titleRes))
+        awaitText(string(PracticePreset.TAWA.titleRes.id))
 
         assertNull(
             "deleting a practice must remove its row, unlike archiving",
@@ -218,7 +220,7 @@ class CoreFlowE2ETest {
     @Test
     fun settingsSwitchTheAppToHungarianAndOfferThePresetsAgain() {
         val hungarian = context.localized(AppLanguage.HUNGARIAN)
-        val mantra = hungarian.getString(PracticePreset.AVALOKITESHVARA.titleRes)
+        val mantra = hungarian.getString(PracticePreset.AVALOKITESHVARA.titleRes.id)
         launchOnboardedApp()
 
         openFromMenu(R.string.menu_settings)

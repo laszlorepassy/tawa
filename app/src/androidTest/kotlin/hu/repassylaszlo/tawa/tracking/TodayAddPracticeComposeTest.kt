@@ -10,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
+import hu.repassylaszlo.tawa.core.ui.text.id
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
 import kotlinx.coroutines.runBlocking
@@ -51,7 +52,7 @@ class TodayAddPracticeComposeTest {
         }
 
         composeTestRule.onNodeWithTag(TODAY_ADD_PRACTICE_FAB_TEST_TAG).assertIsDisplayed()
-        composeTestRule.onNodeWithText(text(PracticePreset.TAWA.titleRes)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(text(PracticePreset.TAWA.titleRes.id)).assertIsDisplayed()
         composeTestRule.onNodeWithText(text(R.string.today_empty)).assertDoesNotExist()
 
         composeTestRule.onNodeWithTag(TODAY_ADD_PRACTICE_FAB_TEST_TAG).performClick()

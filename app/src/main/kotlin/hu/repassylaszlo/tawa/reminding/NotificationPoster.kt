@@ -14,6 +14,7 @@ import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.core.ui.MainActivity
 import hu.repassylaszlo.tawa.core.ui.localized
 import hu.repassylaszlo.tawa.domain.model.PracticeType
+import hu.repassylaszlo.tawa.scheduling.ReminderNotices
 import javax.inject.Inject
 
 private const val REMINDER_CHANNEL_ID = "reminders"
@@ -22,17 +23,17 @@ private const val NO_ACTION_ICON = 0
 /** Posts every reminder notification. */
 class NotificationPoster @Inject constructor(
     @ApplicationContext private val context: Context,
-) {
+) : ReminderNotices {
     private val manager = NotificationManagerCompat.from(context)
 
     /**
      * [occurrenceId] is the notification's id and the request code of every [PendingIntent] below, as in
      * [hu.repassylaszlo.tawa.scheduling.AlarmScheduler].
      */
-    fun postReminder(
+    override fun postReminder(
         occurrenceId: Long,
         practiceName: String,
-        practiceType: PracticeType = PracticeType.TIMED,
+        practiceType: PracticeType,
     ): Boolean {
         if (!canPost()) return false
         postToSystem(occurrenceId, buildNotification(context.localized(), occurrenceId, practiceName, practiceType))
@@ -45,7 +46,7 @@ class NotificationPoster @Inject constructor(
     }
 
     /** Takes down [occurrenceId]'s notification, if there is one. */
-    fun cancel(occurrenceId: Long) {
+    override fun cancel(occurrenceId: Long) {
         manager.cancel(occurrenceId.toInt())
     }
 

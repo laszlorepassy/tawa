@@ -1,6 +1,6 @@
 package hu.repassylaszlo.tawa.practice
 
-import hu.repassylaszlo.tawa.R
+import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import java.time.Instant
 import java.time.LocalTime
@@ -19,7 +19,7 @@ class PracticePresetTest {
         val preset = PracticePreset.TAWA.practices.single()
         val practice = preset.toPractice("TAWA", CREATED_AT)
 
-        assertEquals(R.string.preset_tawa, preset.nameRes)
+        assertEquals(Str.preset_tawa, preset.nameRes)
         assertEquals("TAWA", practice.name)
         assertEquals(PracticeType.TIMED, practice.practiceType)
         assertEquals(5, practice.timerMinutes)
@@ -35,8 +35,8 @@ class PracticePresetTest {
     @Test
     fun `the two mantras are counted, once a day, at half past eight in the evening`() {
         listOf(
-            PracticePreset.AVALOKITESHVARA to R.string.preset_avalokiteshvara,
-            PracticePreset.OTHER_MANTRA to R.string.preset_other_mantra,
+            PracticePreset.AVALOKITESHVARA to Str.preset_avalokiteshvara,
+            PracticePreset.OTHER_MANTRA to Str.preset_other_mantra,
         )
             .forEach { (preset, name) ->
                 val only = preset.practices.single()
@@ -56,11 +56,11 @@ class PracticePresetTest {
 
         assertEquals(
             listOf(
-                R.string.preset_refuge,
-                R.string.preset_bodhicitta,
-                R.string.preset_vajrasattva,
-                R.string.preset_mandala,
-                R.string.preset_guru_yoga,
+                Str.preset_refuge,
+                Str.preset_bodhicitta,
+                Str.preset_vajrasattva,
+                Str.preset_mandala,
+                Str.preset_guru_yoga,
             ),
             practices.map { it.nameRes },
         )

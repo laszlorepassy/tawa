@@ -17,6 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
 import hu.repassylaszlo.tawa.core.ui.appLanguage
+import hu.repassylaszlo.tawa.core.ui.text.id
 import hu.repassylaszlo.tawa.tracking.TodayRoute
 import hu.repassylaszlo.tawa.tracking.awaitRows
 import hu.repassylaszlo.tawa.tracking.awaitState
@@ -66,7 +67,7 @@ class PracticePresetInstrumentedTest {
         composeTestRule.onAllNodes(isToggleable() and isOff()).assertCountEquals(PracticePreset.entries.size)
         composeTestRule.onNodeWithText(context.getString(R.string.presets_add)).assertIsNotEnabled()
 
-        ticks.filterToOne(hasText(context.getString(PracticePreset.TAWA.titleRes))).performClick()
+        ticks.filterToOne(hasText(context.getString(PracticePreset.TAWA.titleRes.id))).performClick()
         composeTestRule.onNodeWithText(context.getString(R.string.presets_add)).performScrollTo().performClick()
 
         viewModel.awaitRows(1)
@@ -86,7 +87,7 @@ class PracticePresetInstrumentedTest {
     fun ngondroArmsNoReminder() = runBlocking {
         fixture.presetCreator.create(setOf(PracticePreset.NGONDRO))
 
-        val names = PracticePreset.NGONDRO.practices.map { context.getString(it.nameRes) }
+        val names = PracticePreset.NGONDRO.practices.map { context.getString(it.nameRes.id) }
         assertEquals(names, practices().sortedBy { it.id }.map { it.name })
         practices().forEach { assertEquals(emptyList<String>(), fixture.armedOccurrenceDates(it.id)) }
     }
@@ -122,7 +123,7 @@ class PracticePresetInstrumentedTest {
     fun aPresentPresetCannotBeTickedAgain() {
         composeTestRule.setContent { PresetsScreen(setOf(PracticePreset.TAWA), onAdd = {}, onBack = {}) }
 
-        composeTestRule.onAllNodes(isToggleable()).filterToOne(hasText(context.getString(PracticePreset.TAWA.titleRes))).assertIsNotEnabled()
+        composeTestRule.onAllNodes(isToggleable()).filterToOne(hasText(context.getString(PracticePreset.TAWA.titleRes.id))).assertIsNotEnabled()
         composeTestRule.onAllNodes(isToggleable() and isOff()).assertCountEquals(PracticePreset.entries.size - 1)
     }
 }

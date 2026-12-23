@@ -35,7 +35,7 @@ class SittingRecorderTest {
     @Before
     fun setUp() {
         fixture = PracticeRepositoryTestFixture(context)
-        store = SittingStore(context)
+        store = SittingStore(SittingPreferences(context))
         clearStore()
         recorder = SittingRecorder(
             store, fixture.practiceRepository, fixture.database.entryDao(),
@@ -116,7 +116,7 @@ class SittingRecorderTest {
         settle(finished())
         assertTrue(entries(tawa).isEmpty() && entries(other).isEmpty())
         // On disk, so the question survives the process.
-        assertEquals(1, SittingStore(context).unassigned.value.size)
+        assertEquals(1, SittingStore(SittingPreferences(context)).unassigned.value.size)
 
         // A second one does not take the first one's place.
         settle(finished().copy(minutes = 7))
@@ -177,10 +177,10 @@ class SittingRecorderTest {
     fun aRunningSittingOutlivesTheProcessButNotAReboot() {
         val running = finished().copy(endAt = SystemClock.elapsedRealtime() + 60_000)
         store.setRunning(running)
-        assertEquals(running, SittingStore(context).running.value)
+        assertEquals(running, SittingStore(SittingPreferences(context)).running.value)
 
         store.setRunning(running.copy(boot = store.boot - 1))
-        assertNull(SittingStore(context).running.value)
+        assertNull(SittingStore(SittingPreferences(context)).running.value)
     }
 
     @Test
@@ -209,7 +209,7 @@ class SittingRecorderTest {
             coEvery { currentDoNotDisturb() } returns false
             coEvery { currentSignal() } returns SittingSignal.CHIME
         }
-        return SittingTimer(context, store, settings, fixture.timeProvider, recorder)
+        return SittingTimer(AndroidSittingSignals(context, fixture.timeProvider), store, settings, fixture.timeProvider, recorder)
     }
 
     @Test

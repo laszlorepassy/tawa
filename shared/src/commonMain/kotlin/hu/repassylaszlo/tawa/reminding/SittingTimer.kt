@@ -1,0 +1,115 @@
+package hu.repassylaszlo.tawa.reminding
+
+import hu.repassylaszlo.tawa.core.time.TimeProvider
+import hu.repassylaszlo.tawa.core.time.elapsedMillis
+import java.time.temporal.ChronoField
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlin.time.Duration.Companion.minutes
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+
+private const val MAX_WAIT_MILLIS = 1000L
+
+/**
+ * Starts and stops the one countdown the app can run, whichever screen asks for it: the reminder's
+ * "Yes", a reminder time on Today, or the Timer screen. The start is signalled here, the end is
+ * [SittingSignals]', and Do Not Disturb lasts as long as the sitting if the owner asked for it.
+ */
+@Singleton
+class SittingTimer @Inject constructor(
+    private val signals: SittingSignals,
+    private val store: SittingStore,
+    private val settings: SittingSettingsStore,
+    private val timeProvider: TimeProvider,
+    private val recorder: SittingRecorder,
+) {
+    /**
+     * Replaces whatever is running, as if that had been stopped. [date] is the day the sitting belongs to, if
+     * not the present one.
+     */
+    suspend fun start(
+        length: Int,
+        name: String? = null,
+        slot: SittingSlot? = null,
+        recorded: Boolean = false,
+        date: String? = null,
+    ): Sitting {
+        val doNotDisturb = settings.currentDoNotDisturb()
+        val start = timeProvider.now().atZone(timeProvider.zone())
+        val sitting = Sitting(
+            endAt = elapsedMillis() + length.minutes.inWholeMilliseconds,
+            boot = store.boot,
+            minutes = length,
+            date = date ?: start.toLocalDate().toString(),
+            startMinute = start.get(ChronoField.MINUTE_OF_DAY),
+            name = name,
+            slot = slot,
+            recorded = recorded,
+        )
+        store.running.value?.let(::keepMinutes)
+        store.setRunning(sitting)
+        signals.scheduleEnd(sitting.endAt, name)
+        if (doNotDisturb) signals.beginQuiet(sitting.endAt)
+        signals.signalStart(settings.currentSignal())
+        return sitting
+    }
+
+    /**
+     * Keeps the app alive for every sitting, and signals and records its end while a screen exists, on time even
+     * where the end alarm may come late. The wait is cut up because `delay()` does not count the time the phone
+     * sleeps, and the sitting's clock does.
+     */
+    suspend fun followToEnd() {
+        // What ended without the app: nothing is left to signal.
+        recorder.settle()
+        store.running.collectLatest { sitting ->
+            if (sitting == null) return@collectLatest
+            val left = sitting.endAt - elapsedMillis()
+            if (left > 0) signals.keepAlive(sitting.name, left)
+            while (!sitting.isOver) {
+                delay((sitting.endAt - elapsedMillis()).coerceIn(1L, MAX_WAIT_MILLIS))
+            }
+            signals.finish(sitting.endAt, sitting.name, settings.currentSignal())
+            recorder.settle()
+        }
+    }
+
+    /** For an app start: the end alarm does not survive a force stop. */
+    fun resume() {
+        val running = store.running.value
+        if (running == null || running.isOver) {
+            recorder.settleSoon()
+        } else {
+            signals.scheduleEnd(running.endAt, running.name)
+        }
+        signals.endQuietIfOver()
+    }
+
+    /** The phone is being turned off: keeps the sitting so far, to be recorded at the next app start. */
+    fun keepForRestart() {
+        val running = store.running.value ?: return
+        store.setInterrupted(if (running.isOver) running else running.interruptedNow())
+        store.setRunning(null)
+    }
+
+    /**
+     * Ends the sitting that ends at [endAt]: only its minutes so far are recorded, no time is answered. One
+     * that is over keeps its place until [SittingRecorder.settle], and only its end signal is cleared away.
+     */
+    fun stop(endAt: Long) {
+        val running = store.running.value
+        if (running != null && running.endAt != endAt) return
+        if (running?.isOver != true) {
+            running?.let(::keepMinutes)
+            store.setRunning(null)
+        }
+        signals.silence(endAt)
+        signals.endQuiet()
+    }
+
+    private fun keepMinutes(running: Sitting) {
+        store.setInterrupted(running.interruptedNow() ?: return)
+        recorder.settleSoon()
+    }
+}

@@ -2,7 +2,7 @@ package hu.repassylaszlo.tawa.onboarding
 
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PresetCreator
-import hu.repassylaszlo.tawa.reminding.NotificationPermission
+import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
@@ -41,7 +41,7 @@ class OnboardingViewModelTest {
     fun `the page list includes the notifications page when the permission is applicable`() = runTest {
         val viewModel = buildViewModel(
             notificationPermission = mockk {
-                every { decide(any(), any()) } returns NotificationPermissionDecision.SHOULD_REQUEST
+                every { decide(any()) } returns NotificationPermissionDecision.SHOULD_REQUEST
             },
         )
 
@@ -52,7 +52,7 @@ class OnboardingViewModelTest {
     fun `the page list is intro-only when the permission is not applicable, API 31-32`() = runTest {
         val viewModel = buildViewModel(
             notificationPermission = mockk {
-                every { decide(any(), any()) } returns NotificationPermissionDecision.NOT_APPLICABLE
+                every { decide(any()) } returns NotificationPermissionDecision.NOT_APPLICABLE
             },
         )
 
@@ -63,7 +63,7 @@ class OnboardingViewModelTest {
     fun `all four permission decisions surface into the ui state`() = runTest {
         for (decision in NotificationPermissionDecision.entries) {
             val viewModel = buildViewModel(
-                notificationPermission = mockk { every { decide(any(), any()) } returns decision },
+                notificationPermission = mockk { every { decide(any()) } returns decision },
             )
             assertEquals(decision, viewModel.uiState.first().permission)
         }
@@ -76,8 +76,8 @@ class OnboardingViewModelTest {
             coEvery { hasRequestedNotificationPermission() } answers { alreadyAsked }
             coEvery { recordRequestedNotificationPermission() } answers { alreadyAsked = true }
         }
-        val notificationPermission = mockk<NotificationPermission> {
-            every { decide(any(), any()) } answers {
+        val notificationPermission = mockk<NotificationAccess> {
+            every { decide(any()) } answers {
                 if (firstArg<Boolean>()) {
                     NotificationPermissionDecision.BLOCKED
                 } else {
@@ -110,7 +110,7 @@ class OnboardingViewModelTest {
     fun `the page list is intro-only on API 31 fresh install, where nothing applies`() = runTest {
         val viewModel = buildViewModel(
             notificationPermission = mockk {
-                every { decide(any(), any()) } returns NotificationPermissionDecision.NOT_APPLICABLE
+                every { decide(any()) } returns NotificationPermissionDecision.NOT_APPLICABLE
             },
             alarmScheduler = mockk { every { canScheduleExactAlarms() } returns true },
         )
@@ -122,7 +122,7 @@ class OnboardingViewModelTest {
     fun `the page list includes the permissions page on API 31 with exact alarms revoked`() = runTest {
         val viewModel = buildViewModel(
             notificationPermission = mockk {
-                every { decide(any(), any()) } returns NotificationPermissionDecision.NOT_APPLICABLE
+                every { decide(any()) } returns NotificationPermissionDecision.NOT_APPLICABLE
             },
             alarmScheduler = mockk { every { canScheduleExactAlarms() } returns false },
         )
@@ -134,8 +134,8 @@ class OnboardingViewModelTest {
     fun `refresh re-reads both the notification permission and exact-alarm eligibility from one call`() = runTest {
         var grantedInSystemSettings = false
         var exactAlarmsGrantedInSystemSettings = false
-        val notificationPermission = mockk<NotificationPermission> {
-            every { decide(any(), any()) } answers {
+        val notificationPermission = mockk<NotificationAccess> {
+            every { decide(any()) } answers {
                 if (grantedInSystemSettings) {
                     NotificationPermissionDecision.GRANTED
                 } else {
@@ -162,7 +162,7 @@ class OnboardingViewModelTest {
     fun `next advances the index by one`() = runTest {
         val viewModel = buildViewModel(
             notificationPermission = mockk {
-                every { decide(any(), any()) } returns NotificationPermissionDecision.SHOULD_REQUEST
+                every { decide(any()) } returns NotificationPermissionDecision.SHOULD_REQUEST
             },
         )
         assertEquals(0, viewModel.uiState.first().index)
@@ -207,8 +207,8 @@ class OnboardingViewModelTest {
     }
 
     private fun buildViewModel(
-        notificationPermission: NotificationPermission = mockk {
-            every { decide(any(), any()) } returns NotificationPermissionDecision.GRANTED
+        notificationPermission: NotificationAccess = mockk {
+            every { decide(any()) } returns NotificationPermissionDecision.GRANTED
         },
         settingsStore: ReminderSettingsStore = mockk(relaxUnitFun = true) {
             coEvery { hasRequestedNotificationPermission() } returns false

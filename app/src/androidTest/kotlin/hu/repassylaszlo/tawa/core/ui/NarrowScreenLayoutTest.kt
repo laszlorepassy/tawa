@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import hu.repassylaszlo.tawa.R
+import hu.repassylaszlo.tawa.core.ui.text.id
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
@@ -62,7 +63,7 @@ class NarrowScreenLayoutTest {
     @Test
     fun menu() = onEveryPhone({ SampleScreens.OpenMenu() }) { context, phone ->
         MainScreen.entries.forEach { screen ->
-            val label = context.getString(screen.label)
+            val label = context.getString(screen.label.id)
             assertOneLine(nodes(hasText(label)).first(), "$phone: $label")
         }
     }

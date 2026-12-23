@@ -9,6 +9,7 @@ import hu.repassylaszlo.tawa.core.data.AppDatabase
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.core.ui.LanguageLocale
+import hu.repassylaszlo.tawa.core.ui.AndroidTextSource
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
 import hu.repassylaszlo.tawa.scheduling.FakeTimeProvider
@@ -71,7 +72,7 @@ class PracticeRepositoryTestFixture(internal val context: Context) {
             alarmScheduler,
         )
         presetCreator =
-            PresetCreator(practiceRepository, database.practiceDao(), database, timeProvider, PresetNames(context))
+            PresetCreator(practiceRepository, database.practiceDao(), database, timeProvider, PresetNames(AndroidTextSource(context)))
     }
 
     suspend fun insertEnabledSlot(practiceId: Long, minuteOfDay: Int = MORNING_MINUTE_OF_DAY): Long =
@@ -101,7 +102,7 @@ class PracticeRepositoryTestFixture(internal val context: Context) {
     }
 
     fun practiceListViewModel(): PracticeListViewModel =
-        register(PracticeListViewModel(practiceRepository, database.entryDao(), LanguageLocale(context)))
+        register(PracticeListViewModel(practiceRepository, database.entryDao(), LanguageLocale(AndroidTextSource(context))))
 
     fun practiceEditorViewModel(): PracticeEditorViewModel =
         register(PracticeEditorViewModel(practiceRepository, timeProvider))

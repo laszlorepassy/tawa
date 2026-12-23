@@ -11,14 +11,8 @@ import javax.inject.Qualifier
 @Retention(AnnotationRetention.BINARY)
 annotation class ReconcilePeriodHours
 
-/** How long after its time an unanswered reminder stays open. */
-@Qualifier
-@Retention(AnnotationRetention.BINARY)
-annotation class ResolveDeadlineHours
-
 private const val RECONCILE_PERIOD_HOURS = 1L
 
-private const val RESOLVE_DEADLINE_HOURS = 24L
 
 @Module
 @InstallIn(SingletonComponent::class)

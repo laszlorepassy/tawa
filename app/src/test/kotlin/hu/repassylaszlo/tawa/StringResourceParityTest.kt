@@ -15,7 +15,7 @@ class StringResourceParityTest {
 
     /** Every text by its name; a plural's are `name/quantity`. */
     private fun texts(folder: String): Map<String, String> {
-        val file = File("src/main/res/$folder/strings.xml")
+        val file = File("../shared/src/androidMain/res/$folder/strings.xml")
         val root = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).documentElement
         return root.childNodes.elements().filter { it.getAttribute("translatable") != "false" }.flatMap { text ->
             val name = text.getAttribute("name")
