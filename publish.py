@@ -1,10 +1,11 @@
-"""Pushes the committed state, builds and tests it, then puts the signed release, tawa-<today>.apk, on the "latest"
-release of the GitHub repository."""
+"""Pushes the committed state, builds and tests it, then puts the signed release, tawa-<today>.apk, and the Windows
+installer, Tawa-setup-<today>.exe, on the "latest" release of the GitHub repository."""
 import shutil
 import subprocess
 import sys
 from datetime import datetime
 
+import build_windows
 from build import ROOT, SIGNING, build, has_key
 
 REPO = "laszlorepassy/tawa"
@@ -38,16 +39,25 @@ def main():
     apk.unlink(missing_ok=True)
     if build([*TASKS, f"-PtawaVersionName={version}"]) != 0 or not apk.exists():
         sys.exit("Build failed, nothing published.")
+    setup = ROOT / "out/windows/Tawa-setup.exe"
+    setup.unlink(missing_ok=True)
+    try:
+        build_windows.main()
+    except subprocess.CalledProcessError:
+        sys.exit("The Windows build failed, nothing published.")
+    if not setup.exists():
+        sys.exit("No Windows installer was made, nothing published.")
 
     if gh("release", "view", "latest", capture_output=True).returncode != 0:
         gh("release", "create", "latest", "--title", "Latest build", "--notes", "", check=True)
-    name = f"tawa-{version}.apk"
-    shutil.copyfile(apk, ROOT / "out" / name)
-    gh("release", "upload", "latest", f"out/{name}", "--clobber", check=True)
+    names = [f"tawa-{version}.apk", f"Tawa-setup-{version}.exe"]
+    for built, name in zip((apk, setup), names):
+        shutil.copyfile(built, ROOT / "out" / name)
+    gh("release", "upload", "latest", *[f"out/{name}" for name in names], "--clobber", check=True)
     assets = gh("release", "view", "latest", "--json", "assets", "--jq", ".assets[].name",
                 check=True, capture_output=True, text=True).stdout.split()
     for old in assets:
-        if old != name and old.endswith(".apk"):
+        if old not in names and old.endswith((".apk", ".exe")):
             gh("release", "delete-asset", "latest", old, "--yes", check=True)
     notes = f"Built locally from {commit} on {datetime.now():%Y-%m-%d %H:%M}."
     gh("release", "edit", "latest", "--notes", notes, check=True, capture_output=True)

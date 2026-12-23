@@ -87,9 +87,8 @@ the old one, along with its data.
 
 ### Windows
 
-The releases only have the Android app. The Windows 11 app has to be **built from the source** for now, which takes one
-command once the tools are there: see [Building](#building). It makes `Tawa-setup.exe`, which installs Tawa for the
-current user, without administrator rights. As it is not signed, Windows may warn about it: *More info*, then *Run
+Download `Tawa-setup-YYYY-MM-DD.exe` from [the latest release](https://github.com/laszlorepassy/tawa/releases/latest)
+and run it. It installs the Windows 11 app for the current user, without administrator rights. As it is not signed, Windows may warn about it: *More info*, then *Run
 anyway*. A newer one installs over the old one and keeps your data, which is in `%LOCALAPPDATA%\Tawa`. Uninstalling, in
 the Windows settings, asks whether to delete that too.
 
@@ -249,10 +248,10 @@ python publish.py
 ```
 
 This needs the release key and the `gh` CLI, signed in. It refuses to run with uncommitted changes, pushes the current
-branch, builds the release, runs the unit tests and uploads the APK as `tawa-YYYY-MM-DD.apk` in place of the
-earlier one, so a published build always has its source on GitHub. It does not upload the Windows installer.
+branch, builds the release and the Windows installer, runs the unit tests and uploads them as `tawa-YYYY-MM-DD.apk` and
+`Tawa-setup-YYYY-MM-DD.exe` in place of the earlier ones, so a published build always has its source on GitHub.
 
-The GitHub Actions workflow does the same as a backup, only when started by hand.
+The GitHub Actions workflow is a backup for the APK only, started by hand.
 It needs two repository secrets:
 `RELEASE_KEYSTORE_BASE64` (`release.jks` in base64) and `RELEASE_KEYSTORE_PASSWORD`.
 
