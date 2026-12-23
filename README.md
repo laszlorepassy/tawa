@@ -1,6 +1,7 @@
 # Tawa
 
-**A quiet companion for daily meditation: reminders, a sitting timer and a mala counter, all kept on your phone.**
+**A quiet companion for daily meditation: reminders, a sitting timer and a mala counter, all kept on your own
+device.**
 
 Tawa was originally developed for Dzogchen practitioners. Anyone else can use it for meditation too, Buddhist or not.
 It reminds you at the times you choose, times your sitting with a chime, and keeps a simple record of what you did. It
@@ -41,6 +42,23 @@ you let pass is not counted as a failure, and once the goal is met the rest of t
 The menu leads to *Reminders*, *Timer*, *Mantras*, *Statistics* and *Settings*. It opens with the button at the top
 left, or with a swipe to the right. The app opens where you left it.
 
+## On Windows
+
+The Windows 11 app has the same screens. It keeps its own records and does not sync with the phone; *Export data* and
+*Import data* (in *Settings*) carry everything over in a file, in either direction.
+
+- It waits as an icon next to the clock, also after its window is closed. Clicking the icon opens it; the menu of the
+  icon pauses the reminders or quits. Reminders only come while it runs, so *Settings* can start it with Windows.
+- A reminder pops up in the bottom right corner with a chime and with *Yes*, *No* and *Later*. *Later* leaves it open
+  on the *Reminders* screen.
+- While something is shown full screen, on the projector for example, nothing pops up or chimes. Of the reminders
+  missed then, or while the PC was asleep, only the latest comes.
+- There is no vibration or Do Not Disturb. A sitting ends if you quit the app; closing the window does not matter.
+
+`Tawa-setup.exe` installs it for the current user, without administrator rights. As it is not signed, Windows may warn
+about it: *More info*, then *Run anyway*. A newer one installs over the old one and keeps your data, which is in
+`%LOCALAPPDATA%\Tawa`. Uninstalling, in the Windows settings, asks whether to delete that too.
+
 ## Privacy
 
 - Tawa has no internet permission, so it cannot send your data anywhere itself. It has no account, ads or analytics.
@@ -61,7 +79,7 @@ You need Android 12 or newer.
 A new version installs over the old one and keeps your data, as long as both are signed with the same key. Otherwise,
 as with a debug build, the old one has to be uninstalled first, along with its data: save a backup before that.
 
-## Permissions
+## Android permissions
 
 | Permission | What it is for |
 | --- | --- |
@@ -83,7 +101,7 @@ as with a debug build, the old one has to be uninstalled first, along with its d
 
 ## For developers
 
-Kotlin, Jetpack Compose and Room.
+Kotlin, Compose Multiplatform and Room.
 
 ### Building
 
@@ -98,6 +116,23 @@ tasks can be given as arguments. The version name is the day of the build.
 
 The first run downloads the JDK, the Android SDK (accepting its licence terms) and the dependencies; this is a few GB
 and takes several minutes. The Gradle cache stays in the `tawa-gradle` Docker volume.
+
+### The Windows app
+
+```sh
+python build_windows.py
+```
+
+This makes two things in `out\windows`: the folder `Tawa`, which runs from anywhere with its `Tawa.exe`, and the
+installer `Tawa-setup.exe`. Nothing has to be installed on Windows for it: the Docker image has NSIS for the installer
+and a Windows JDK, from which `jlink` takes the Java runtime and which also contains the exe. Python then puts the
+icon into the exe.
+
+To try a build without touching your own data, set `TAWA_DATA_DIR` to an empty folder before starting `Tawa.exe`. Such
+a run cannot be set to start with Windows. Errors are written to `errors.log` in the data folder.
+
+The code is in `shared` (the screens, the logic and the database of both apps), `app` (Android) and `desktop`
+(Windows).
 
 ### Signing
 
@@ -133,8 +168,10 @@ is used.
 The unit tests:
 
 ```sh
-python build.py :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :domain:test
+python build.py :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :domain:test :desktop:test
 ```
+
+Those of `:desktop` also go through the screens of the Windows app and leave pictures of them in `out/desktopScreens`.
 
 The instrumented tests run on an Android 17 emulator in Docker (needs `/dev/kvm` in WSL):
 

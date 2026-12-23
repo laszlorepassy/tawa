@@ -29,3 +29,4 @@ rootProject.name = "tawa"
 include(":domain")
 include(":shared")
 include(":app")
+include(":desktop")
