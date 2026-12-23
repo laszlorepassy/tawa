@@ -12,7 +12,6 @@ import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 /** Reads the permissions again on `ON_RESUME`, since they may have been changed in the system's settings. */
 @Composable
 fun OnboardingRoute(
-    onFinished: (usesPresets: Boolean) -> Unit,
     viewModel: OnboardingViewModel = tawaViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -28,7 +27,6 @@ fun OnboardingRoute(
         state = state,
         onPrimaryAction = {
             if (state.isLastPage) {
-                onFinished(state.presets.isNotEmpty())
                 viewModel.finish()
             } else {
                 viewModel.next()

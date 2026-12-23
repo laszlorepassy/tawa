@@ -24,7 +24,7 @@ class ReminderSettingsStoreTest {
         val store = newStore()
         assertFalse(store.onboardingDone.first())
 
-        store.setOnboardingDone()
+        store.setOnboardingDone(presetsSkipped = false)
 
         assertTrue(store.onboardingDone.first())
     }

@@ -77,7 +77,7 @@ class TodayViewModel @Inject constructor(
         nowState,
     ) { exactAlarms, notifications, now -> PermissionBanners(exactAlarms, notifications, now) }
 
-    val uiState: StateFlow<TodayUiState> = dateView.flatMapLatest { view ->
+    private val dayState = dateView.flatMapLatest { view ->
         combine(
             practiceRepository.observeAll(),
             entryDao.observeByDate(view.date.toString()),
@@ -103,6 +103,10 @@ class TodayViewModel @Inject constructor(
                 notificationPermission = banners.notificationPermission,
             )
         }
+    }
+
+    val uiState: StateFlow<TodayUiState> = combine(dayState, reminderSettingsStore.presetsSkipped) { state, skipped ->
+        state.copy(offersPresets = state.offersPresets && !skipped)
     }.stateIn(
         viewModelScope,
         SharingStarted.Eagerly,
@@ -206,7 +210,8 @@ data class TodayUiState(
     val date: LocalDate = PLACEHOLDER_DATE,
     val isPastDay: Boolean = false,
     /**
-     * There is no active practice at all, so an empty Today offers the presets. `false` until the first
+     * There is no active practice at all and the presets were not skipped, so an empty Today
+     * offers them. `false` until the first
      * emission has said so, or the offer would flash on every start.
      */
     val offersPresets: Boolean = false,

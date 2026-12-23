@@ -198,6 +198,7 @@
     <string name="onboarding_permission_blocked_action">Beállítások megnyitása</string>
     <string name="onboarding_action_continue">Tovább</string>
     <string name="onboarding_action_finish">Kész</string>
+    <string name="onboarding_action_skip">Kihagyom</string>
     <string name="onboarding_exact_alarm_granted_body">A pontos ébresztések be vannak kapcsolva. Minden emlékeztető és záró hang időben szól.</string>
     <string name="onboarding_exact_alarm_denied_body">Az emlékeztetők és az ülést záró hang ezen a készüléken néhány percet késhetnek, amíg nem engedélyezed a pontos ébresztéseket.</string>
     <string name="onboarding_exact_alarm_denied_action">Beállítások megnyitása</string>

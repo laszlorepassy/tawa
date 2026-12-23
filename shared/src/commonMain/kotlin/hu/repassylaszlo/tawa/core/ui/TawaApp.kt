@@ -47,7 +47,7 @@ private sealed interface TawaRoute : java.io.Serializable {
      */
     data class Presets(val origin: EditorOrigin) : TawaRoute
 
-    enum class EditorOrigin { PracticeList, Onboarding, Today, Mantras, Settings }
+    enum class EditorOrigin { PracticeList, Today, Mantras, Settings }
 
     data class PracticeEditor(val practiceId: Long?, val origin: EditorOrigin = EditorOrigin.PracticeList) : TawaRoute
 }
@@ -149,7 +149,6 @@ private fun leaveEditorTo(origin: TawaRoute.EditorOrigin): TawaRoute = when (ori
     TawaRoute.EditorOrigin.PracticeList -> TawaRoute.PracticeList
     TawaRoute.EditorOrigin.Mantras -> TawaRoute.Main(MainScreen.MANTRAS)
     // Settings too: what the presets added is on Today.
-    TawaRoute.EditorOrigin.Onboarding,
     TawaRoute.EditorOrigin.Today,
     TawaRoute.EditorOrigin.Settings,
     -> TODAY
@@ -199,8 +198,7 @@ fun TawaApp(
     viewModel: FirstRunGateViewModel = tawaViewModel(),
 ) {
     val startupState by viewModel.startupState.collectAsState()
-    // Set at once, before the flag is written, so the first pages cannot flash again.
-    var firstRoute by rememberSaveable { mutableStateOf<TawaRoute?>(if (openToday) TODAY else null) }
+    val firstRoute by rememberSaveable { mutableStateOf<TawaRoute?>(if (openToday) TODAY else null) }
     when (val state = startupState) {
         // Nothing to draw yet: the window background already has the right colour.
         null -> Unit
@@ -213,16 +211,7 @@ fun TawaApp(
                 openTimerSignal = openTimerSignal,
             )
         } else {
-            OnboardingRoute(
-                onFinished = { usesPresets ->
-                    if (!usesPresets) {
-                        firstRoute = TawaRoute.PracticeEditor(
-                            practiceId = null,
-                            origin = TawaRoute.EditorOrigin.Onboarding,
-                        )
-                    }
-                },
-            )
+            OnboardingRoute()
         }
     }
 }

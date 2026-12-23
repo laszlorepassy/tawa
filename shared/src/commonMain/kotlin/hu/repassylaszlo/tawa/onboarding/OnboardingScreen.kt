@@ -54,10 +54,10 @@ fun OnboardingScaffold(
     Scaffold(
         bottomBar = {
             Box(modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xl, vertical = Spacing.lg)) {
-                val labelRes = if (state.isLastPage) {
-                    Str.onboarding_action_finish
-                } else {
-                    Str.onboarding_action_continue
+                val labelRes = when {
+                    state.page == OnboardingPage.Intro && state.presets.isEmpty() -> Str.onboarding_action_skip
+                    state.isLastPage -> Str.onboarding_action_finish
+                    else -> Str.onboarding_action_continue
                 }
                 PrimaryPillButton(text = stringResource(labelRes), onClick = onPrimaryAction)
             }
@@ -103,7 +103,7 @@ private fun ProgressSegments(pageCount: Int, currentIndex: Int) {
     }
 }
 
-/** The first page offers the presets; ticking none leads to the editor. */
+/** The first page offers the presets; ticking none skips them. */
 @Composable
 fun OnboardingIntroPage(presets: Set<PracticePreset>, onTogglePreset: (PracticePreset) -> Unit) {
     Column {

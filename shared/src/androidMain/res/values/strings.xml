@@ -247,6 +247,7 @@
     <string name="onboarding_permission_blocked_action">Open settings</string>
     <string name="onboarding_action_continue">Continue</string>
     <string name="onboarding_action_finish">Finish</string>
+    <string name="onboarding_action_skip">Skip</string>
     <string name="onboarding_exact_alarm_granted_body">Exact alarms are on. Every reminder and closing chime will sound right on time.</string>
     <string name="onboarding_exact_alarm_denied_body">Reminders and the closing chime of a sitting may be a few minutes late on this device unless you turn on exact alarms.</string>
     <string name="onboarding_exact_alarm_denied_action">Open settings</string>

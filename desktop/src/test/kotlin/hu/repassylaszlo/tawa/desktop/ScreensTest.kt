@@ -123,7 +123,7 @@ class ScreensTest {
             }
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
-            click(texts.get(Str.onboarding_action_finish))
+            click(texts.get(Str.onboarding_action_skip))
             state.actions.onYes(app.graph.notices.shown.value.single())
             await(texts.get(Str.timer_stop))
             picture("sitting")

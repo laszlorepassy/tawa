@@ -34,6 +34,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -355,6 +356,7 @@ class TodayViewModelTest {
         val reminderSettingsStore = mockk<ReminderSettingsStore> {
             coEvery { hasRequestedNotificationPermission() } answers { alreadyAsked }
             coEvery { recordRequestedNotificationPermission() } answers { alreadyAsked = true }
+            every { presetsSkipped } returns flowOf(false)
         }
         val notificationPermission = mockk<NotificationAccess> {
             every { decide(any()) } answers {
@@ -596,6 +598,16 @@ class TodayViewModelTest {
     }
 
     @Test
+    fun `the presets skipped on the first page are not offered again`() = runTest {
+        val skipped = mockk<ReminderSettingsStore> {
+            coEvery { hasRequestedNotificationPermission() } returns false
+            every { presetsSkipped } returns flowOf(true)
+        }
+        val viewModel = buildViewModel(practices = emptyList(), reminderSettingsStore = skipped)
+        assertEquals(false, viewModel.uiState.value.offersPresets)
+    }
+
+    @Test
     fun `the presets confirmed on an empty Today are created`() = runTest {
         val presetCreator = mockk<PresetCreator>(relaxUnitFun = true)
         val ticked = setOf(PracticePreset.TAWA, PracticePreset.OTHER_MANTRA)
@@ -616,6 +628,7 @@ class TodayViewModelTest {
         },
         reminderSettingsStore: ReminderSettingsStore = mockk(relaxUnitFun = true) {
             coEvery { hasRequestedNotificationPermission() } returns false
+            every { presetsSkipped } returns flowOf(false)
         },
         currentDateSource: FakeCurrentDateSource = FakeCurrentDateSource(TODAY),
         entriesByDate: Map<LocalDate, List<EntryEntity>> = mapOf(TODAY to emptyList()),

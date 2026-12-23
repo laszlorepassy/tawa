@@ -144,8 +144,6 @@ class CoreFlowE2ETest {
         grantNotificationPermission()
         launchFirstRunApp()
         finishOnboarding()
-        awaitContentDescription(string(R.string.action_back))
-        compose.onNodeWithContentDescription(string(R.string.action_back)).performClick()
         awaitText(string(R.string.today_title))
         compose.onNodeWithText(string(R.string.today_notification_permission_banner)).assertDoesNotExist()
 
@@ -271,11 +269,12 @@ class CoreFlowE2ETest {
 
     /** From the presets page through the permissions page. */
     private fun finishOnboarding() {
-        if (compose.onAllNodesWithText(string(R.string.onboarding_action_continue)).fetchSemanticsNodes().isNotEmpty()) {
-            compose.onNodeWithText(string(R.string.onboarding_action_continue)).performClick()
-            awaitText(string(R.string.onboarding_screen2_title))
+        val first = listOf(R.string.onboarding_action_continue, R.string.onboarding_action_skip).map(::string)
+            .first { compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText(first).performClick()
+        if (compose.onAllNodesWithText(string(R.string.onboarding_action_finish)).fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithText(string(R.string.onboarding_action_finish)).performClick()
         }
-        compose.onNodeWithText(string(R.string.onboarding_action_finish)).performClick()
     }
 
     /** Starts the app past the onboarding. */

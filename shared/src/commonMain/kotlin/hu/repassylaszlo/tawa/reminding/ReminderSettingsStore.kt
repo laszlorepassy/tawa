@@ -12,13 +12,16 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
- * Whether notifications were ever asked for (see [NotificationPermission]), whether onboarding is finished, and the
- * main screen the app was left on.
+ * Whether notifications were ever asked for (see [NotificationPermission]), whether onboarding is finished and the
+ * presets were skipped there, and the main screen the app was left on.
  */
 class ReminderSettingsStore @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) {
     val onboardingDone: Flow<Boolean> = dataStore.data.map { it[ONBOARDING_DONE_KEY] ?: false }
+
+    /** Skipped on the first page, so Today does not offer them again. */
+    val presetsSkipped: Flow<Boolean> = dataStore.data.map { it[PRESETS_SKIPPED_KEY] ?: false }
 
     val lastScreen: Flow<MainScreen> = dataStore.data.map { settings ->
         MainScreen.entries.firstOrNull { it.name == settings[LAST_SCREEN_KEY] } ?: MainScreen.REMINDERS
@@ -35,8 +38,11 @@ class ReminderSettingsStore @Inject constructor(
     }
 
     @Suppress("RedundantSuspendModifier")
-    suspend fun setOnboardingDone() {
-        dataStore.edit { it[ONBOARDING_DONE_KEY] = true }
+    suspend fun setOnboardingDone(presetsSkipped: Boolean) {
+        dataStore.edit {
+            it[ONBOARDING_DONE_KEY] = true
+            it[PRESETS_SKIPPED_KEY] = presetsSkipped
+        }
     }
 
     @Suppress("RedundantSuspendModifier")
@@ -47,6 +53,7 @@ class ReminderSettingsStore @Inject constructor(
     companion object {
         val REQUESTED_NOTIFICATION_PERMISSION_KEY = booleanPreferencesKey("requested_notification_permission")
         val ONBOARDING_DONE_KEY = booleanPreferencesKey("onboarding_done")
+        val PRESETS_SKIPPED_KEY = booleanPreferencesKey("presets_skipped")
         val LAST_SCREEN_KEY = stringPreferencesKey("last_screen")
     }
 }

@@ -107,7 +107,7 @@ class OnboardingViewModel @Inject constructor(
     fun finish() {
         viewModelScope.launch {
             if (presets.value.isNotEmpty()) presetCreator.create(presets.value)
-            settingsStore.setOnboardingDone()
+            settingsStore.setOnboardingDone(presetsSkipped = presets.value.isEmpty())
         }
     }
 

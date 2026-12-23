@@ -103,7 +103,7 @@ class OnboardingViewModelTest {
 
         viewModel.finish()
 
-        coVerify(exactly = 1) { settingsStore.setOnboardingDone() }
+        coVerify(exactly = 1) { settingsStore.setOnboardingDone(any()) }
     }
 
     @Test
@@ -189,7 +189,7 @@ class OnboardingViewModelTest {
 
         coVerifyOrder {
             presetCreator.create(ticked)
-            settingsStore.setOnboardingDone()
+            settingsStore.setOnboardingDone(any())
         }
     }
 
