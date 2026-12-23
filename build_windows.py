@@ -133,8 +133,8 @@ def set_version_info(exe, version):
     replace_resources(exe, (RT_VERSION,), [(RT_VERSION, 1, info)])
 
 
-def main():
-    version = datetime.date.today().isoformat()
+def main(version=None):
+    version = version or datetime.date.today().isoformat()
     docker("app", version)
     # Has to be done before the exe is packed; the container has no tool for it.
     set_icon(OUT / "Tawa" / "Tawa.exe", OUT / "Tawa" / "tawa.ico")

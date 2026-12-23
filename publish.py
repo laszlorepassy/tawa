@@ -74,14 +74,14 @@ def main():
     setup = ROOT / "out/windows/Tawa-setup.exe"
     setup.unlink(missing_ok=True)
     try:
-        build_windows.main()
+        build_windows.main(version)
     except subprocess.CalledProcessError:
         sys.exit("The Windows build failed, nothing published.")
     if not setup.exists():
         sys.exit("No Windows installer was made, nothing published.")
     build_linux.APP_IMAGE.unlink(missing_ok=True)
     try:
-        build_linux.main()
+        build_linux.main(version)
     except subprocess.CalledProcessError:
         sys.exit("The Linux build failed, nothing published.")
 
