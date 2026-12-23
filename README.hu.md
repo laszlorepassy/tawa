@@ -35,49 +35,33 @@ Ezek a linkek mindig a legújabb változatot adják. A részletes lépések a [T
 </p>
 <p align="center"><em>A mai emlékeztetők, egy folyamatban lévő ülés, a mantrák és a napi bejegyzések, mintaadatokkal. A képek az angol felületet mutatják; az app magyarul is tud.</em></p>
 
-A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, és egyszerűen feljegyzi, mit gyakoroltál.
-Használhatod a nap során elosztott rövid ülésekhez, egyetlen hosszabb üléshez vagy málában számolt mantrázáshoz is.
-Eredetileg dzogcsen gyakorlóknak készült, de bárki használhatja meditációhoz, akár buddhista, akár nem.
+A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, és egyszerűen feljegyzi, mit gyakoroltál. Használhatod a nap során elosztott rövid ülésekhez, egyetlen hosszabb üléshez vagy málában számolt mantrázáshoz is. Eredetileg dzogcsen gyakorlóknak készült, de bárki használhatja meditációhoz, akár buddhista, akár nem.
 
-**Az emlékeztető lehetőség, nem kötelesség.** A napi cél lehet kevesebb, mint ahány emlékeztető van; az elmulasztott
-időpont nem számít kudarcnak, és ha a cél megvan, az aznapi többi emlékeztető már nem szól.
+**Az emlékeztető lehetőség, nem kötelesség.** A napi cél lehet kevesebb, mint ahány emlékeztető van; az elmulasztott időpont nem számít kudarcnak, és ha a cél megvan, az aznapi többi emlékeztető már nem szól.
 
 ## Mit tud?
 
 ### Emlékeztetők és ülések
 
-- **Helyben megválaszolható emlékeztetők.** Egy gyakorlásnak naponta több időpontja is lehet. Az értesítésen az *Igen*
-  elindítja a visszaszámlálást, vagy megkérdezi a málák számát; a *Nem* elengedi azt az időpontot.
-- **Időzítő az ülésekhez.** 1 és 90 perc között állítható, alapból 5 perc; a hátralévő időt egy lassan fogyó gyűrű
-  mutatja. Minden gyakorlásnak megvan a maga hossza, és bármelyik emlékeztetőjénél ettől eltérőt is megadhatsz. Ülést
-  bármikor indíthatsz az *Időzítő* képernyőn is. A végén a képernyő megmutatja, mi lett rögzítve, és megjegyzést is
-  írhatsz hozzá.
-- **Hangtál** nyitja és zárja az ülést. Telefonon rezgés is lehet helyette, vagy a kettő együtt (*Beállítások*, *Kezdő
-  és záró jelzés*).
-- **Ne zavarjanak mód ülés közben.** Telefonon; választható, alapból ki van kapcsolva. Az ébresztések ilyenkor is
-  megszólalnak, köztük a záró jelzés.
-- **Kész beállítások.** Napi nyolc ülés 06:00 és 22:00 között, az első és az utolsó 10, a többi 5 perces; Zazen, 25 perc
-  06:45-kor és 20:00-kor; az Avalokitésvara mantra, egy saját mantra vagy a Ngöndro öt gyakorlata. Csak az jön létre,
-  amit kijelölsz, és minden szerkeszthető.
+- **Helyben megválaszolható emlékeztetők.** Egy gyakorlásnak naponta több időpontja is lehet. Az értesítésen az *Igen* elindítja a visszaszámlálást, vagy megkérdezi a málák számát; a *Nem* elengedi azt az időpontot.
+- **Időzítő az ülésekhez.** 1 és 90 perc között állítható, alapból 5 perc; a hátralévő időt egy lassan fogyó gyűrű mutatja. Minden gyakorlásnak megvan a maga hossza, és bármelyik emlékeztetőjénél ettől eltérőt is megadhatsz. Ülést bármikor indíthatsz az *Időzítő* képernyőn is. A végén a képernyő megmutatja, mi lett rögzítve, és megjegyzést is írhatsz hozzá.
+- **Hangtál** nyitja és zárja az ülést. Telefonon rezgés is lehet helyette, vagy a kettő együtt (*Beállítások*, *Kezdő és záró jelzés*).
+- **Ne zavarjanak mód ülés közben.** Telefonon; választható, alapból ki van kapcsolva. Az ébresztések ilyenkor is megszólalnak, köztük a záró jelzés.
+- **Kész beállítások.** Napi nyolc ülés 06:00 és 22:00 között, az első és az utolsó 10, a többi 5 perces; Zazen, 25 perc 06:45-kor és 20:00-kor; az Avalokitésvara mantra, egy saját mantra vagy a Ngöndro öt gyakorlata. Csak az jön létre, amit kijelölsz, és minden szerkeszthető.
 
 ### Mantrák
 
-- **Minden gyűjtés külön színes kártyán**, az összeggel (1 mála = 108 mantra), a mai nappal és az utolsó 7 nappal. Egy
-  koppintás egy málát ad hozzá; a *Több mála* gombbal korábbi napra is beírhatsz.
-- **A számláló képernyő** egyesével számolja a mantrákat, bárhová koppintasz. A *Napi málák* sorolja fel a napokat, és
-  mindegyik javítható.
+- **Minden gyűjtés külön színes kártyán**, az összeggel (1 mála = 108 mantra), a mai nappal és az utolsó 7 nappal. Egy koppintás egy málát ad hozzá; a *Több mála* gombbal korábbi napra is beírhatsz.
+- **A számláló képernyő** egyesével számolja a mantrákat, bárhová koppintasz. A *Napi málák* sorolja fel a napokat, és mindegyik javítható.
 - **Saját mantrák**, színnel és sorrenddel, emlékeztetővel vagy anélkül. A máshol elkezdett számolást is folytathatod.
 
 ### A bejegyzéseid
 
-- **Napi áttekintés.** Minden napnál látszik, melyik gyakorlást végezted, mikor, hány percig vagy hány málát, és a
-  megjegyzéseid is.
+- **Napi áttekintés.** Minden napnál látszik, melyik gyakorlást végezted, mikor, hány percig vagy hány málát, és a megjegyzéseid is.
 - **Exportálás Markdownba.** Tetszőleges időszak táblázatokban, fájlba mentve vagy egy másik appnak átadva.
 - **Biztonsági mentés és visszaállítás.** Mindent fájlba menthetsz, és onnan vissza is töltheted.
-- **Szinkronizálás telefonok és számítógépek között.** Nem kötelező: egyszer olvasol be vagy illesztesz be egy kódot, és
-  az eszközök ezután frissítik egymást. Lásd: [Szinkronizálás](#szinkronizálás).
-- **Világos és sötét megjelenés, magyarul és angolul.** A megjelenés a rendszerét követi. A nyelv is: magyar eszközön
-  magyar, minden máson angol, vagy amit a *Beállítások* képernyőn választasz.
+- **Szinkronizálás telefonok és számítógépek között.** Nem kötelező: egyszer olvasol be vagy illesztesz be egy kódot, és az eszközök ezután frissítik egymást. Lásd: [Szinkronizálás](#szinkronizálás).
+- **Világos és sötét megjelenés, magyarul és angolul.** A megjelenés a rendszerét követi. A nyelv is: magyar eszközön magyar, minden máson angol, vagy amit a *Beállítások* képernyőn választasz.
 
 ## Telepítés
 
@@ -89,124 +73,72 @@ Android 12 vagy újabb kell hozzá.
 2. Nyisd meg, és ha az Android kéri, engedélyezd a telepítést ebből a forrásból.
 3. Jelöld ki a gyakorlásokat, ha szeretnél ilyeneket, majd engedélyezd az értesítéseket és a pontos ébresztéseket.
 
-Az új változat a régire települ, az adataid megmaradnak. Az app nem frissíti magát: időnként nézd meg a
-[kiadások oldalát](https://github.com/laszlorepassy/tawa/releases/latest). A verzió az a nap, amikor az app készült; a
-tiédet a *Névjegy* mutatja. Más kulccsal aláírt változat, például amit magad fordítasz, nem települ rá: készíts
-biztonsági mentést, majd távolítsd el a régit, amivel az adatai is törlődnek.
+Az új változat a régire települ, az adataid megmaradnak. Az app nem frissíti magát: időnként nézd meg a [kiadások oldalát](https://github.com/laszlorepassy/tawa/releases/latest). A verzió az a nap, amikor az app készült; a tiédet a *Névjegy* mutatja. Más kulccsal aláírt változat, például amit magad fordítasz, nem települ rá: készíts biztonsági mentést, majd távolítsd el a régit, amivel az adatai is törlődnek.
 
 ### Windows
 
-Töltsd le és futtasd a
-[Tawa-setup.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe) fájlt. A Windows 11-es
-appot az aktuális felhasználónak telepíti, rendszergazdai jog nem kell hozzá. Mivel nincs aláírva, a Windows
-figyelmeztethet: *További információ*, majd *Futtatás mindenképpen*. Az újabb a régire települ, és megmaradnak az
-adataid, amelyek a `%LOCALAPPDATA%\Tawa` mappában vannak. Eltávolításkor, a Windows beállításaiban, megkérdezi, hogy ezt
-is törölje-e.
+Töltsd le és futtasd a [Tawa-setup.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe) fájlt. A Windows 11-es appot az aktuális felhasználónak telepíti, rendszergazdai jog nem kell hozzá. Mivel nincs aláírva, a Windows figyelmeztethet: *További információ*, majd *Futtatás mindenképpen*. Az újabb a régire települ, és megmaradnak az adataid, amelyek a `%LOCALAPPDATA%\Tawa` mappában vannak. Eltávolításkor, a Windows beállításaiban, megkérdezi, hogy ezt is törölje-e.
 
 ### Linux
 
-Töltsd le a
-[Tawa-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage) fájlt.
-Egyetlen fájl, minden benne van, telepíteni nem kell. Az utóbbi évek bármelyik asztali Linuxán fut, 64 bites Intel vagy
-AMD processzoron.
+Töltsd le a [Tawa-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage) fájlt. Egyetlen fájl, minden benne van, telepíteni nem kell. Az utóbbi évek bármelyik asztali Linuxán fut, 64 bites Intel vagy AMD processzoron.
 
 1. Tedd olyan helyre, ahol maradhat, például a saját mappádon belül egy `Applications` mappába.
 2. Engedélyezd a futtatását: a fájl tulajdonságainál vagy a `chmod +x Tawa-x86_64.AppImage` paranccsal.
 3. Kattints rá duplán.
 
-Új változatnál lépj ki a Tawából, tedd az új fájlt a régi helyére, engedélyezd a futtatását, és indítsd el. Az adataid
-megmaradnak: a `~/.local/share/tawa` mappában vannak. A Tawa eltávolításához kapcsold ki az *Indítás bejelentkezéskor*
-kapcsolót a *Beállítások* képernyőn, lépj ki, majd töröld a fájlt és ezt a mappát. Ha a fájl a FUSE hiánya miatt nem
-indul el, például egyes konténerekben, indítsd az `--appimage-extract-and-run` kapcsolóval.
+Új változatnál lépj ki a Tawából, tedd az új fájlt a régi helyére, engedélyezd a futtatását, és indítsd el. Az adataid megmaradnak: a `~/.local/share/tawa` mappában vannak. A Tawa eltávolításához kapcsold ki az *Indítás bejelentkezéskor* kapcsolót a *Beállítások* képernyőn, lépj ki, majd töröld a fájlt és ezt a mappát. Ha a fájl a FUSE hiánya miatt nem indul el, például egyes konténerekben, indítsd az `--appimage-extract-and-run` kapcsolóval.
 
 ## A Tawa Windowson és Linuxon
 
-A számítógépes app képernyői ugyanazok. Saját bejegyzései vannak, és ezeket szinkronizálni tudja más eszközökkel. Enélkül
-az *Adatok exportálása* és az *Adatok importálása* (a *Beállítások* képernyőn) visz át mindent egy fájlban, bármelyik
-irányba.
+A számítógépes app képernyői ugyanazok. Saját bejegyzései vannak, és ezeket szinkronizálni tudja más eszközökkel. Enélkül az *Adatok exportálása* és az *Adatok importálása* (a *Beállítások* képernyőn) visz át mindent egy fájlban, bármelyik irányba.
 
-- Az óra melletti ikonként várakozik, az ablak bezárása után is. Az ikonra kattintva megnyílik; az ikon menüjéből
-  szüneteltetheted az emlékeztetőket, vagy kiléphetsz. Emlékeztető csak akkor jön, ha az app fut, ezért a *Beállítások*
-  képernyőn megadható, hogy a Windowszal, Linuxon pedig bejelentkezéskor induljon.
-- Az emlékeztető a jobb alsó sarokban ugrik fel, hanggal és *Igen*, *Nem* és *Később* gombbal. A *Később* nyitva hagyja
-  az *Emlékeztetők* képernyőn.
-- Amíg valami teljes képernyőn látszik, például kivetítve, semmi nem ugrik fel és nem szólal meg. Az ekkor vagy a gép
-  alvása közben elmaradt emlékeztetők közül csak a legutóbbi jön meg.
+- Az óra melletti ikonként várakozik, az ablak bezárása után is. Az ikonra kattintva megnyílik; az ikon menüjéből szüneteltetheted az emlékeztetőket, vagy kiléphetsz. Emlékeztető csak akkor jön, ha az app fut, ezért a *Beállítások* képernyőn megadható, hogy a Windowszal, Linuxon pedig bejelentkezéskor induljon.
+- Az emlékeztető a jobb alsó sarokban ugrik fel, hanggal és *Igen*, *Nem* és *Később* gombbal. A *Később* nyitva hagyja az *Emlékeztetők* képernyőn.
+- Amíg valami teljes képernyőn látszik, például kivetítve, semmi nem ugrik fel és nem szólal meg. Az ekkor vagy a gép alvása közben elmaradt emlékeztetők közül csak a legutóbbi jön meg.
 - Rezgés és Ne zavarjanak mód nincs. Ha kilépsz az appból, az ülés véget ér; az ablak bezárása nem számít.
 
 Linuxon néhány dolog az asztali környezettől függ:
 
-- Némelyikben, például a kiegészítő nélküli GNOME-ban, nincs helye az ikonnak. A Tawa az ablak bezárása után ilyenkor is
-  fut: az ablak megnyitásához indítsd el újra, kilépni pedig a *Beállítások* képernyő *Linux* részében, a *Kilépés*
-  sorral tudsz.
-- Wayland alatt a Tawa csak azoknak a programoknak a teljes képernyős ablakát veszi észre, amelyek X11-en át futnak. Ha
-  mással vetítesz vagy nézel filmet, használd az *Emlékeztetők szüneteltetése* kapcsolót. Az is lehet, hogy az asztali
-  környezet nem a sarokba teszi az emlékeztetőket.
+- Némelyikben, például a kiegészítő nélküli GNOME-ban, nincs helye az ikonnak. A Tawa az ablak bezárása után ilyenkor is fut: az ablak megnyitásához indítsd el újra, kilépni pedig a *Beállítások* képernyő *Linux* részében, a *Kilépés* sorral tudsz.
+- Wayland alatt a Tawa csak azoknak a programoknak a teljes képernyős ablakát veszi észre, amelyek X11-en át futnak. Ha mással vetítesz vagy nézel filmet, használd az *Emlékeztetők szüneteltetése* kapcsolót. Az is lehet, hogy az asztali környezet nem a sarokba teszi az emlékeztetőket.
 
 ## Szinkronizálás
 
-Telefonok és számítógépek tetszőleges összeállításban megoszthatják egymással a bejegyzéseiket. Az egyiken válaszd a
-*Beállítások* képernyőn a *Másik eszköz csatlakoztatása* sort: megjelenik egy QR-kód, és ugyanaz a kód szövegként is. A
-másikon válaszd a *Kód beolvasása* (csak telefonon) vagy a *Kód beírása* sort, és az utóbbinál illeszd be a szöveget.
-Mindegy, melyik mutatja a kódot, és az is, melyiket használtad eddig: az adataik összeadódnak, egyik sem írja felül a
-másikat. További eszközt ugyanígy csatlakoztathatsz, bármelyik már csatlakoztatott eszközzel; az új ezután mindegyikkel
-szinkronizál. Két olyan eszköz, amely már külön-külön másokkal van összekapcsolva, nem kapcsolható össze: előbb válaszd
-le az egyiket.
+Telefonok és számítógépek tetszőleges összeállításban megoszthatják egymással a bejegyzéseiket. Az egyiken válaszd a *Beállítások* képernyőn a *Másik eszköz csatlakoztatása* sort: megjelenik egy QR-kód, és ugyanaz a kód szövegként is. A másikon válaszd a *Kód beolvasása* (csak telefonon) vagy a *Kód beírása* sort, és az utóbbinál illeszd be a szöveget. Mindegy, melyik mutatja a kódot, és az is, melyiket használtad eddig: az adataik összeadódnak, egyik sem írja felül a másikat. További eszközt ugyanígy csatlakoztathatsz, bármelyik már csatlakoztatott eszközzel; az új ezután mindegyikkel szinkronizál. Két olyan eszköz, amely már külön-külön másokkal van összekapcsolva, nem kapcsolható össze: előbb válaszd le az egyiket.
 
 <details>
 <summary><strong>Hogyan adódnak össze a bejegyzések?</strong></summary>
 
-- Adat csak egyszerre online lévő eszközök között megy át, legfeljebb tíz között: a telefonon legyen megnyitva a Tawa, a
-  számítógépen fusson (elég az óra melletti ikon). Nem kell mindnek egyszerre jelen lennie: amit az egyik megtudott egy
-  másiktól, azt továbbadja a harmadiknak. A telefon akkor is próbálkozik egy pillanatig, amikor az értesítésen válaszolsz
-  egy emlékeztetőre.
-- A különböző eszközökön elmondott málák és mantrák összeadódnak: minden eszköz külön számolja a napot, és a napi érték
-  ezek összege. Ha ugyanazt több eszközön is módosítottad, a legutóbbi módosítás marad meg, az eszközök órája szerint.
-  Amit az egyiken törölsz, az mindegyiken törlődik.
-- Egy emlékeztető-időpontnak naponta egy válasza van. Ha két eszközön is válaszoltál rá, mielőtt találkoztak volna, a
-  későbbi válasz marad.
-- Ha egy kész beállításból felvett, vagy azonos nevű és típusú gyakorlás több eszközön is megvolt az összekapcsoláskor,
-  egy lesz belőlük, mindegyik emlékeztetőinek időpontjaival. A kész beállítások általad módosított időpontjai az
-  eredetiek helyére lépnek.
-- Ha az eszközökön más-más korábbi állás volt megadva ugyanahhoz a mantrához (*Jelenlegi állás beállítása*), a legnagyobb
-  marad meg; ezek nem adódnak össze.
-- Az emlékeztetők minden eszközön megjelennek. Amelyikre az egyiken válaszoltál, az a többi képernyőjéről csak akkor
-  tűnik el, ha éppen kapcsolatban vannak.
+- Adat csak egyszerre online lévő eszközök között megy át, legfeljebb tíz között: a telefonon legyen megnyitva a Tawa, a számítógépen fusson (elég az óra melletti ikon). Nem kell mindnek egyszerre jelen lennie: amit az egyik megtudott egy másiktól, azt továbbadja a harmadiknak. A telefon akkor is próbálkozik egy pillanatig, amikor az értesítésen válaszolsz egy emlékeztetőre.
+- A különböző eszközökön elmondott málák és mantrák összeadódnak: minden eszköz külön számolja a napot, és a napi érték ezek összege. Ha ugyanazt több eszközön is módosítottad, a legutóbbi módosítás marad meg, az eszközök órája szerint. Amit az egyiken törölsz, az mindegyiken törlődik.
+- Egy emlékeztető-időpontnak naponta egy válasza van. Ha két eszközön is válaszoltál rá, mielőtt találkoztak volna, a későbbi válasz marad.
+- Ha egy kész beállításból felvett, vagy azonos nevű és típusú gyakorlás több eszközön is megvolt az összekapcsoláskor, egy lesz belőlük, mindegyik emlékeztetőinek időpontjaival. A kész beállítások általad módosított időpontjai az eredetiek helyére lépnek.
+- Ha az eszközökön más-más korábbi állás volt megadva ugyanahhoz a mantrához (*Jelenlegi állás beállítása*), a legnagyobb marad meg; ezek nem adódnak össze.
+- Az emlékeztetők minden eszközön megjelennek. Amelyikre az egyiken válaszoltál, az a többi képernyőjéről csak akkor tűnik el, ha éppen kapcsolatban vannak.
 
 </details>
 
 <details>
 <summary><strong>Eszköz leválasztása vagy elvesztése</strong></summary>
 
-*Az eszköz leválasztása* csak annak az eszköznek a szinkronizálását állítja le, és az megtartja, ami rajta van. A többi
-szinkronban marad egymással.
+*Az eszköz leválasztása* csak annak az eszköznek a szinkronizálását állítja le, és az megtartja, ami rajta van. A többi szinkronban marad egymással.
 
 - Az eszközről semmit nem töröl, és a többi nem kap róla értesítést.
-- A kódot nem érvényteleníti. Akinél megvan a kód, az újra csatlakozhat vele, és elolvashatja a bejegyzéseket. Ha egy
-  eszköz elveszett, vagy a kód máshoz került, válaszd le az összes eszközödet, és kapcsold össze őket újra: így új kód
-  készül. Ami az elveszett eszközön már rajta van, az ott marad.
-- Újracsatlakoztatáskor az eszköz újnak számít. Ha közben rajta is és a többin is változott ugyanannak a napnak a
-  málaszáma, arra a napra a nagyobb szám marad meg.
+- A kódot nem érvényteleníti. Akinél megvan a kód, az újra csatlakozhat vele, és elolvashatja a bejegyzéseket. Ha egy eszköz elveszett, vagy a kód máshoz került, válaszd le az összes eszközödet, és kapcsold össze őket újra: így új kód készül. Ami az elveszett eszközön már rajta van, az ott marad.
+- Újracsatlakoztatáskor az eszköz újnak számít. Ha közben rajta is és a többin is változott ugyanannak a napnak a málaszáma, arra a napra a nagyobb szám marad meg.
 - Ha egy eszköz leválasztása alatt töröltél egy gyakorlást, az visszajön, amikor az eszközt újra csatlakoztatod.
 
 </details>
 
 ## Adatvédelem
 
-- **Minden nálad marad.** A Tawában nincs fiók, reklám vagy statisztikai adatgyűjtés. A gyakorlásaid és a bejegyzéseid a
-  telefonodon vagy a számítógépeden maradnak, hacsak nem exportálsz vagy osztasz meg egy fájlt, vagy nem kapcsolod be a
-  szinkronizálást.
-- **A szinkronizálás végpontok között titkosított.** A bejegyzések egy kis közvetítőn át jutnak el a többi eszközödre,
-  amelyet a szerző a Cloudflare-nél futtat. A titkosítás kulcsa csak a kódban van benne, ezért a közvetítő nem tudja
-  elolvasni őket, és nem is tárol semmit. Mint minden kiszolgáló, látja az eszközök internetcímét, és hogy mikor
-  csatlakoznak. A forráskódja [itt van](relay/relay.js), és [sajátot is futtathatsz](relay/README.md) (a leírás angol).
+- **Minden nálad marad.** A Tawában nincs fiók, reklám vagy statisztikai adatgyűjtés. A gyakorlásaid és a bejegyzéseid a telefonodon vagy a számítógépeden maradnak, hacsak nem exportálsz vagy osztasz meg egy fájlt, vagy nem kapcsolod be a szinkronizálást.
+- **A szinkronizálás végpontok között titkosított.** A bejegyzések egy kis közvetítőn át jutnak el a többi eszközödre, amelyet a szerző a Cloudflare-nél futtat. A titkosítás kulcsa csak a kódban van benne, ezért a közvetítő nem tudja elolvasni őket, és nem is tárol semmit. Mint minden kiszolgáló, látja az eszközök internetcímét, és hogy mikor csatlakoznak. A forráskódja [itt van](relay/relay.js), és [sajátot is futtathatsz](relay/README.md) (a leírás angol).
 - **A kódot ne add oda másnak:** ennyi elég a bejegyzéseid elolvasásához.
-- A málákat csak naponként tárolja: az időpontjukat sem az eszközre, sem a biztonsági mentésbe, sem a szinkronizálásba
-  nem menti.
+- A málákat csak naponként tárolja: az időpontjukat sem az eszközre, sem a biztonsági mentésbe, sem a szinkronizálásba nem menti.
 - A QR-kódot a Google Play-szolgáltatások kódolvasója olvassa be, ezért az appnak nem kell kameraengedély.
-- Az Android automatikus felhőmentése és az új telefonra való átvitel ki van kapcsolva az appnál. Ha elveszted a
-  telefont, vagy eltávolítod a Tawát, a bejegyzések elvesznek, hacsak nem mentetted el őket máshová (*Beállítások*, majd
-  *Adatok exportálása*).
+- Az Android automatikus felhőmentése és az új telefonra való átvitel ki van kapcsolva az appnál. Ha elveszted a telefont, vagy eltávolítod a Tawát, a bejegyzések elvesznek, hacsak nem mentetted el őket máshová (*Beállítások*, majd *Adatok exportálása*).
 
 ## Android-engedélyek
 
@@ -222,26 +154,20 @@ szinkronban marad egymással.
 ## Jó tudni
 
 - A kezdő és a záró jelzés a telefon ébresztési hangerejét és rezgését követi, nem az értesítések beállításait.
-- Az *Időzítő* képernyőn indított ülés a legközelebbi nyitott emlékeztető-időponthoz kerül, vagy külön ülésként lesz
-  rögzítve. Ha több időzített gyakorlásod van, az app megkérdezi, melyik volt.
-- A korábban leállított ülésből az egész percek megmaradnak a bejegyzésben, de a célba nem számít bele. Ha az értesítésen
-  már *Igen* volt a válasz, az az időpont kész marad.
+- Az *Időzítő* képernyőn indított ülés a legközelebbi nyitott emlékeztető-időponthoz kerül, vagy külön ülésként lesz rögzítve. Ha több időzített gyakorlásod van, az app megkérdezi, melyik volt.
+- A korábban leállított ülésből az egész percek megmaradnak a bejegyzésben, de a célba nem számít bele. Ha az értesítésen már *Igen* volt a válasz, az az időpont kész marad.
 - Az időzítő nélkül adott *Igen* hossza nem ismert, ezért annál nem látszanak percek.
-- A biztonsági mentés visszaállítása mindent lecserél az appban. Közvetlenül utána, amíg el nem hagyod a képernyőt,
-  visszavonható. Bekapcsolt szinkronizálásnál a többi eszközön is mindent lecserél.
+- A biztonsági mentés visszaállítása mindent lecserél az appban. Közvetlenül utána, amíg el nem hagyod a képernyőt, visszavonható. Bekapcsolt szinkronizálásnál a többi eszközön is mindent lecserél.
 
 ## Visszajelzés
 
-Hibát találtál, vagy van egy ötleted? [Írd meg itt](https://github.com/laszlorepassy/tawa/issues/new/choose), magyarul
-vagy angolul. Az appból is ide jutsz: *Névjegy*, *Visszajelzés vagy hibajelzés*. Ingyenes GitHub-fiók kell hozzá, és amit
-írsz, az nyilvános, ezért személyes dolgot ne írj bele.
+Hibát találtál, vagy van egy ötleted? [Írd meg itt](https://github.com/laszlorepassy/tawa/issues/new/choose), magyarul vagy angolul. Az appból is ide jutsz: *Névjegy*, *Visszajelzés vagy hibajelzés*. Ingyenes GitHub-fiók kell hozzá, és amit írsz, az nyilvános, ezért személyes dolgot ne írj bele.
 
 Ha tetszik a Tawa, [meghívhatsz egy sütire](https://paypal.me/repassyl) 🍪.
 
 ## Fejlesztőknek
 
-Kotlin, Compose Multiplatform és Room. A kód részei: `shared` (a képernyők, a logika és mindkét app adatbázisa), `domain`
-(a modell), `app` (Android), `desktop` (Windows és Linux) és `relay` (a szinkronizálás kiszolgálója).
+Kotlin, Compose Multiplatform és Room. A kód részei: `shared` (a képernyők, a logika és mindkét app adatbázisa), `domain` (a modell), `app` (Android), `desktop` (Windows és Linux) és `relay` (a szinkronizálás kiszolgálója).
 
 ### Fordítás
 
@@ -251,12 +177,9 @@ Windows, Python, WSL Debian és azon belül Docker kell hozzá. A projekt mappá
 python build.py
 ```
 
-Mindhárom appot elkészíti: `out\tawa.apk`, az aláírt kiadás (kiadási kulcs híján `out\tawa-debug.apk`),
-`out\windows\Tawa-setup.exe` (lásd [A windowsos app](#a-windowsos-app)) és `out\linux\Tawa.AppImage` (lásd
-[A linuxos app](#a-linuxos-app)). Argumentumként más Gradle-feladatok is megadhatók. A verzió neve a fordítás napja.
+Mindhárom appot elkészíti: `out\tawa.apk`, az aláírt kiadás (kiadási kulcs híján `out\tawa-debug.apk`), `out\windows\Tawa-setup.exe` (lásd [A windowsos app](#a-windowsos-app)) és `out\linux\Tawa.AppImage` (lásd [A linuxos app](#a-linuxos-app)). Argumentumként más Gradle-feladatok is megadhatók. A verzió neve a fordítás napja.
 
-Az első futás letölti a JDK-t, az Android SDK-t (a licencfeltételeit is elfogadja) és a függőségeket; ez néhány GB, és
-több percig tart. A Gradle gyorsítótára a `tawa-gradle` Docker-kötetben marad.
+Az első futás letölti a JDK-t, az Android SDK-t (a licencfeltételeit is elfogadja) és a függőségeket; ez néhány GB, és több percig tart. A Gradle gyorsítótára a `tawa-gradle` Docker-kötetben marad.
 
 ### A windowsos app
 
@@ -264,14 +187,9 @@ több percig tart. A Gradle gyorsítótára a `tawa-gradle` Docker-kötetben mar
 python build_windows.py
 ```
 
-Két dolgot készít az `out\windows` mappába: a `Tawa` mappát, amely bárhonnan fut a benne lévő `Tawa.exe` fájllal, és a
-`Tawa-setup.exe` telepítőt. A Windowsra ehhez semmit nem kell telepíteni: a Docker-képben megvan az NSIS a telepítőhöz
-és egy windowsos JDK, amelyből a `jlink` kiveszi a Java-futtatókörnyezetet, és amelyben az exe is benne van. Az ikont
-ezután a Python teszi bele az exébe.
+Két dolgot készít az `out\windows` mappába: a `Tawa` mappát, amely bárhonnan fut a benne lévő `Tawa.exe` fájllal, és a `Tawa-setup.exe` telepítőt. A Windowsra ehhez semmit nem kell telepíteni: a Docker-képben megvan az NSIS a telepítőhöz és egy windowsos JDK, amelyből a `jlink` kiveszi a Java-futtatókörnyezetet, és amelyben az exe is benne van. Az ikont ezután a Python teszi bele az exébe.
 
-Ha a saját adataid érintése nélkül próbálnál ki egy fordítást, a `Tawa.exe` indítása előtt állítsd a `TAWA_DATA_DIR`
-változót egy üres mappára. Az így indított app nem állítható be a Windowszal való indulásra. A hibák az adatmappa
-`errors.log` fájljába kerülnek.
+Ha a saját adataid érintése nélkül próbálnál ki egy fordítást, a `Tawa.exe` indítása előtt állítsd a `TAWA_DATA_DIR` változót egy üres mappára. Az így indított app nem állítható be a Windowszal való indulásra. A hibák az adatmappa `errors.log` fájljába kerülnek.
 
 ### A linuxos app
 
@@ -279,17 +197,11 @@ változót egy üres mappára. Az így indított app nem állítható be a Windo
 python build_linux.py
 ```
 
-Az `out\linux\Tawa.AppImage` fájlt készíti el. Ez az asztali app a linuxos rajzkönyvtárral, egy
-Java-futtatókörnyezettel, amelyet a `jlink` a Docker-kép JDK-jából vesz ki, és az
-[AppImage-futtatóval](https://github.com/AppImage/type2-runtime), amely rögzített verzióban, ellenőrzőösszeggel töltődik
-le. A lépések a `docker/linux` mappában vannak. A `TAWA_DATA_DIR` ugyanúgy működik, mint Windowson.
+Az `out\linux\Tawa.AppImage` fájlt készíti el. Ez az asztali app a linuxos rajzkönyvtárral, egy Java-futtatókörnyezettel, amelyet a `jlink` a Docker-kép JDK-jából vesz ki, és az [AppImage-futtatóval](https://github.com/AppImage/type2-runtime), amely rögzített verzióban, ellenőrzőösszeggel töltődik le. A lépések a `docker/linux` mappában vannak. A `TAWA_DATA_DIR` ugyanúgy működik, mint Windowson.
 
 ### A szinkronizálás közvetítője
 
-Az eszközök egy kis Cloudflare Workeren találkoznak. A címe a `gradle.properties` fájlban a `tawa.syncRelay`, amely a
-szerző közvetítőjére mutat. Ha saját változatot adsz ki a Tawából, kérlek, [indíts sajátot](relay/README.md); az
-ingyenes csomag elég hozzá. Amíg a cím üres, a lefordított appokban nincs szinkronizálás, és a *Beállítások* sem
-mutatja.
+Az eszközök egy kis Cloudflare Workeren találkoznak. A címe a `gradle.properties` fájlban a `tawa.syncRelay`, amely a szerző közvetítőjére mutat. Ha saját változatot adsz ki a Tawából, kérlek, [indíts sajátot](relay/README.md); az ingyenes csomag elég hozzá. Amíg a cím üres, a lefordított appokban nincs szinkronizálás, és a *Beállítások* sem mutatja.
 
 ### Aláírás
 
@@ -297,9 +209,7 @@ mutatja.
 python make_release_key.py
 ```
 
-Egyszer kell futtatni: jelszót kér, és elkészíti a kulcsot a felhasználói profilod `.tawa-signing` mappájába, a tárolón
-kívülre. **Erről a mappáról készíts biztonsági mentést:** nélküle nem telepíthető frissítés az appra. A fordítások innen
-olvassák; a jelszó sosem kerül parancssorba vagy naplóba. A `TAWA_SIGNING` változóval más mappa is megadható.
+Egyszer kell futtatni: jelszót kér, és elkészíti a kulcsot a felhasználói profilod `.tawa-signing` mappájába, a tárolón kívülre. **Erről a mappáról készíts biztonsági mentést:** nélküle nem telepíthető frissítés az appra. A fordítások innen olvassák; a jelszó sosem kerül parancssorba vagy naplóba. A `TAWA_SIGNING` változóval más mappa is megadható.
 
 ### Kiadás
 
@@ -307,21 +217,13 @@ olvassák; a jelszó sosem kerül parancssorba vagy naplóba. A `TAWA_SIGNING` v
 python publish.py
 ```
 
-Kell hozzá a kiadási kulcs és a bejelentkezett `gh` CLI. Nem véglegesített módosításokkal nem indul el; feltölti az
-aktuális ágat, elkészíti a kiadást, a windowsos telepítőt és az AppImage-et, és lefuttatja az egységteszteket. Ezután a
-`latest` kiadásba tölti őket `tawa.apk`, `Tawa-setup.exe` és `Tawa-x86_64.AppImage` néven, a korábbiak helyére. A nevek
-sosem változnak, így a fenti letöltési linkek mindig működnek; a dátum a kiadás címében van. A `latest` címkét is
-áthelyezi arra a commitra, amelyből a fájlok készültek, így a kiadás forráscsomagjai ezeknek a fájloknak a forrását
-adják.
+Kell hozzá a kiadási kulcs és a bejelentkezett `gh` CLI. Nem véglegesített módosításokkal nem indul el; feltölti az aktuális ágat, elkészíti a kiadást, a windowsos telepítőt és az AppImage-et, és lefuttatja az egységteszteket. Ezután a `latest` kiadásba tölti őket `tawa.apk`, `Tawa-setup.exe` és `Tawa-x86_64.AppImage` néven, a korábbiak helyére. A nevek sosem változnak, így a fenti letöltési linkek mindig működnek; a dátum a kiadás címében van. A `latest` címkét is áthelyezi arra a commitra, amelyből a fájlok készültek, így a kiadás forráscsomagjai ezeknek a fájloknak a forrását adják.
 
-A GitHub Actions munkafolyamat csak tartalék az APK-hoz, kézzel indítható. A címkét nem mozdítja, és a kiadás leírása
-ilyenkor megnevezi az APK commitját. Két titkos értéket kell hozzá megadni a tárolóban: `RELEASE_KEYSTORE_BASE64` (a
-`release.jks` base64 kódolással) és `RELEASE_KEYSTORE_PASSWORD`.
+A GitHub Actions munkafolyamat csak tartalék az APK-hoz, kézzel indítható. A címkét nem mozdítja, és a kiadás leírása ilyenkor megnevezi az APK commitját. Két titkos értéket kell hozzá megadni a tárolóban: `RELEASE_KEYSTORE_BASE64` (a `release.jks` base64 kódolással) és `RELEASE_KEYSTORE_PASSWORD`.
 
 ### A hangjelzés
 
-A `python make_chime.py` szintetizálja a hangot, egy kis hangtálat, az `app/src/main/res/raw/chime.wav` fájlba. Felvétel
-nincs benne.
+A `python make_chime.py` szintetizálja a hangot, egy kis hangtálat, az `app/src/main/res/raw/chime.wav` fájlba. Felvétel nincs benne.
 
 ### Tesztelés
 
@@ -331,8 +233,7 @@ Az egységtesztek:
 python build.py :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :domain:test :desktop:test
 ```
 
-A `:desktop` tesztjei végigmennek az asztali app képernyőin is, és képeket hagynak róluk az `out/desktopScreens`
-mappában.
+A `:desktop` tesztjei végigmennek az asztali app képernyőin is, és képeket hagynak róluk az `out/desktopScreens` mappában.
 
 Az eszközön futó tesztek Android 17-es emulátoron mennek, Dockerben (a WSL-ben `/dev/kvm` kell hozzá):
 
@@ -342,30 +243,14 @@ python test.py
 python test.py --screens
 ```
 
-- `--quick` (nagyjából 5 perc): az app fő útvonala, a biztonsági mentés, az emlékeztetők és az időzítő rögzítése. A
-  mindennapi módosításokhoz.
-- Kapcsoló nélkül (nagyjából 8 perc): minden. Az adatbázis, a biztonsági mentés, az emlékeztetők, az időzítő vagy egy
-  képernyő elrendezésének módosítása után, a kiadás előtt.
-- `--screens`: tesztek nélkül, csak képernyőképek a fő képernyőkről mintaadatokkal, az `out/screens` mappába. A fenti
-  képek ezek közül négynek a másolatai a `docs/screenshots` mappában; a `timer.png` ott a `running-timer.png`.
+- `--quick` (nagyjából 5 perc): az app fő útvonala, a biztonsági mentés, az emlékeztetők és az időzítő rögzítése. A mindennapi módosításokhoz.
+- Kapcsoló nélkül (nagyjából 8 perc): minden. Az adatbázis, a biztonsági mentés, az emlékeztetők, az időzítő vagy egy képernyő elrendezésének módosítása után, a kiadás előtt.
+- `--screens`: tesztek nélkül, csak képernyőképek a fő képernyőkről mintaadatokkal, az `out/screens` mappába. A fenti képek ezek közül négynek a másolatai a `docs/screenshots` mappában; a `timer.png` ott a `running-timer.png`.
 
-A jelentés az `out/androidTest/report/index.html`. Az első futás letölti az emulátort és a rendszerképet (nagyjából
-1,2 GB); ezek a `tawa-sdk` Docker-kötetben maradnak. A kiadás ezeket a teszteket nem futtatja.
-
-## Ihlető
-
-A Tawát a [Constanza](https://github.com/jorgejiro/constanza-android) szokáskövető app ihlette.
+A jelentés az `out/androidTest/report/index.html`. Az első futás letölti az emulátort és a rendszerképet (nagyjából 1,2 GB); ezek a `tawa-sdk` Docker-kötetben maradnak. A kiadás ezeket a teszteket nem futtatja.
 
 ## Licenc
 
-A Tawa szabad szoftver a [GNU General Public License](LICENSE) 3-as vagy későbbi változata alatt: bárki használhatja,
-módosíthatja és továbbadhatja, és ami belőle készül, annak ugyanilyen szabadnak kell maradnia, nyílt forráskóddal. A
-[közlemény](NOTICE.md) külön engedélyt is ad az androidos app Google-féle QR-kód-olvasójához. A licenc és a közlemény
-angol nyelvű.
+A Tawa szabad szoftver a [GNU General Public License](LICENSE) 3-as vagy későbbi változata alatt: bárki használhatja, módosíthatja és továbbadhatja, és ami belőle készül, annak ugyanilyen szabadnak kell maradnia, nyílt forráskóddal. A [közlemény](NOTICE.md) külön engedélyt is ad az androidos app Google-féle QR-kód-olvasójához. A licenc és a közlemény angol nyelvű.
 
-Az app többek között ezekre épül: [Kotlin](https://kotlinlang.org),
-[Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/), Jetpack Compose, Room, SQLite, Hilt, OkHttp,
-ZXing. Az időzítő gyűrűje Andrea [Zazen](https://github.com/tupini07/zazen) nevű appjáét követi. A
-[harmadik felek közleményei](THIRD_PARTY_NOTICES.md) mindet felsorolják a licencükkel együtt. Ami a Constanzából és a
-Zazenből származik, az MIT licenc alatt marad. Az androidos app QR-kód-olvasója a Google-é, és nem nyílt forráskódú; a
-windowsos és a linuxos apphoz tartozó Java-futtatókörnyezet licence GPL 2, Classpath-kivétellel.
+Az app többek között ezekre épül: [Kotlin](https://kotlinlang.org), [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/), Jetpack Compose, Room, SQLite, Hilt, OkHttp, ZXing. Az időzítő gyűrűje Andrea [Zazen](https://github.com/tupini07/zazen) nevű appjáét követi. A [harmadik felek közleményei](THIRD_PARTY_NOTICES.md) mindet felsorolják a licencükkel együtt. Ami a Constanzából és a Zazenből származik, az MIT licenc alatt marad. Az androidos app QR-kód-olvasója a Google-é, és nem nyílt forráskódú; a windowsos és a linuxos apphoz tartozó Java-futtatókörnyezet licence GPL 2, Classpath-kivétellel.

@@ -35,49 +35,33 @@ These links always give the latest version. The steps in detail are under [Insta
 </p>
 <p align="center"><em>Today's reminders, a running sitting, the mantras and the daily record, with sample data.</em></p>
 
-Tawa reminds you at the times you choose, times your sitting with a chime, and keeps a simple record of what you did.
-It suits short sittings spread through the day, one longer sitting, or mantra practice counted in malas. It was
-originally made for Dzogchen practitioners, but anyone can use it for meditation, Buddhist or not.
+Tawa reminds you at the times you choose, times your sitting with a chime, and keeps a simple record of what you did. It suits short sittings spread through the day, one longer sitting, or mantra practice counted in malas. It was originally made for Dzogchen practitioners, but anyone can use it for meditation, Buddhist or not.
 
-**A reminder is an opportunity, not a duty.** You set a daily goal that can be lower than the number of reminders, a
-time you let pass is not counted as a failure, and once the goal is met the rest of that day's reminders stay silent.
+**A reminder is an opportunity, not a duty.** You set a daily goal that can be lower than the number of reminders, a time you let pass is not counted as a failure, and once the goal is met the rest of that day's reminders stay silent.
 
 ## Features
 
 ### Reminders and sittings
 
-- **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts
-  the countdown, or asks for the number of malas; *No* lets that time go.
-- **A sitting timer.** From 1 to 90 minutes, 5 by default, with the time left in a ring that slowly empties. Each
-  practice has its length, and any of its reminders can have another. A sitting can also be started at any time in
-  *Timer*. When one ends, the screen says what was recorded, and you can write a note about it.
-- **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both (*Settings*,
-  *Start and end signal*).
-- **Do Not Disturb while you sit.** On a phone; optional and off by default. Alarms still get through, the end signal
-  among them.
-- **Ready-made practices.** Eight sittings a day from 06:00 to 22:00, of 10 minutes the first and the last and of 5 the
-  others; Zazen, 25 minutes at 06:45 and at 20:00; the Avalokiteshvara mantra, a mantra of your own, or the five Ngöndro
-  practices. Only what you tick is created, and everything can be edited.
+- **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, or asks for the number of malas; *No* lets that time go.
+- **A sitting timer.** From 1 to 90 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. A sitting can also be started at any time in *Timer*. When one ends, the screen says what was recorded, and you can write a note about it.
+- **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both (*Settings*, *Start and end signal*).
+- **Do Not Disturb while you sit.** On a phone; optional and off by default. Alarms still get through, the end signal among them.
+- **Ready-made practices.** Eight sittings a day from 06:00 to 22:00, of 10 minutes the first and the last and of 5 the others; Zazen, 25 minutes at 06:45 and at 20:00; the Avalokiteshvara mantra, a mantra of your own, or the five Ngöndro practices. Only what you tick is created, and everything can be edited.
 
 ### Mantras
 
-- **Every collection on a coloured card**, with its total (1 mala = 108 mantras), today and the last 7 days. One tap
-  adds a mala; *Add malas* also takes an earlier day.
-- **A counting screen** counts single mantras with a tap anywhere. Its *Daily malas* lists the days, each of which can
-  be corrected.
-- **Your own mantras**, with a colour and an order, with or without a reminder. They can continue a count begun
-  elsewhere.
+- **Every collection on a coloured card**, with its total (1 mala = 108 mantras), today and the last 7 days. One tap adds a mala; *Add malas* also takes an earlier day.
+- **A counting screen** counts single mantras with a tap anywhere. Its *Daily malas* lists the days, each of which can be corrected.
+- **Your own mantras**, with a colour and an order, with or without a reminder. They can continue a count begun elsewhere.
 
 ### Your records
 
-- **A daily record.** Each day shows which practice you did, at which times, for how many minutes or malas, and your
-  notes.
+- **A daily record.** Each day shows which practice you did, at which times, for how many minutes or malas, and your notes.
 - **Markdown export.** Any range of days as tables, saved to a file or shared with another app.
 - **Backup and restore.** Save everything to a file and load it again.
-- **Sync between phones and PCs.** Optional: scan or paste a code once, and the devices keep each other up to date. See
-  [Sync](#sync).
-- **Light and dark, English and Hungarian.** The look follows the system. So does the language: Hungarian on a Hungarian
-  device, English on any other, or as chosen in *Settings*.
+- **Sync between phones and PCs.** Optional: scan or paste a code once, and the devices keep each other up to date. See [Sync](#sync).
+- **Light and dark, English and Hungarian.** The look follows the system. So does the language: Hungarian on a Hungarian device, English on any other, or as chosen in *Settings*.
 
 ## Install
 
@@ -89,76 +73,48 @@ You need Android 12 or newer.
 2. Open the file and allow installation from this source when Android asks.
 3. Tick the practices you want, if any, then allow notifications and exact alarms.
 
-A new version installs over the old one and keeps your data. The app does not update itself: look at [the releases
-page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the day it was built; yours is
-in *About*. A build signed with another key, for example your own, cannot replace it: save a backup, then uninstall the
-old one, along with its data.
+A new version installs over the old one and keeps your data. The app does not update itself: look at [the releases page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the day it was built; yours is in *About*. A build signed with another key, for example your own, cannot replace it: save a backup, then uninstall the old one, along with its data.
 
 ### Windows
 
-Download [Tawa-setup.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe) and run it. It
-installs the Windows 11 app for the current user, without administrator rights. As it is not signed, Windows may warn
-about it: *More info*, then *Run anyway*. A newer one installs over the old one and keeps your data, which is in
-`%LOCALAPPDATA%\Tawa`. Uninstalling, in the Windows settings, asks whether to delete that too.
+Download [Tawa-setup.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe) and run it. It installs the Windows 11 app for the current user, without administrator rights. As it is not signed, Windows may warn about it: *More info*, then *Run anyway*. A newer one installs over the old one and keeps your data, which is in `%LOCALAPPDATA%\Tawa`. Uninstalling, in the Windows settings, asks whether to delete that too.
 
 ### Linux
 
-Download [Tawa-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage).
-It is a single file that has everything in it and needs no installation. It runs on any desktop Linux of recent years on
-a 64-bit Intel or AMD processor.
+Download [Tawa-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). It is a single file that has everything in it and needs no installation. It runs on any desktop Linux of recent years on a 64-bit Intel or AMD processor.
 
 1. Put it where it can stay, for example in a folder `Applications` in your home folder.
 2. Allow it to run: in the properties of the file, or with `chmod +x Tawa-x86_64.AppImage`.
 3. Double-click it.
 
-For a new version, quit Tawa, put the new file in the place of the old one, allow it to run and start it. Your data
-stays: it is in `~/.local/share/tawa`. To remove Tawa, turn off *Start at login* in *Settings*, quit it, and delete the
-file and that folder. If the file does not start for lack of FUSE, as in some containers, start it with
-`--appimage-extract-and-run`.
+For a new version, quit Tawa, put the new file in the place of the old one, allow it to run and start it. Your data stays: it is in `~/.local/share/tawa`. To remove Tawa, turn off *Start at login* in *Settings*, quit it, and delete the file and that folder. If the file does not start for lack of FUSE, as in some containers, start it with `--appimage-extract-and-run`.
 
 ## Tawa on Windows and Linux
 
-The app for PCs has the same screens. It keeps its own records, and can sync them with other devices. Without that,
-*Export data* and *Import data* (in *Settings*) carry everything over in a file, in either direction.
+The app for PCs has the same screens. It keeps its own records, and can sync them with other devices. Without that, *Export data* and *Import data* (in *Settings*) carry everything over in a file, in either direction.
 
-- It waits as an icon next to the clock, also after its window is closed. Clicking the icon opens it; the menu of the
-  icon pauses the reminders or quits. Reminders only come while it runs, so *Settings* can start it with Windows, or
-  at login on Linux.
-- A reminder pops up in the bottom right corner with a chime and with *Yes*, *No* and *Later*. *Later* leaves it open
-  on the *Reminders* screen.
-- While something is shown full screen, on the projector for example, nothing pops up or chimes. Of the reminders
-  missed then, or while the PC was asleep, only the latest comes.
+- It waits as an icon next to the clock, also after its window is closed. Clicking the icon opens it; the menu of the icon pauses the reminders or quits. Reminders only come while it runs, so *Settings* can start it with Windows, or at login on Linux.
+- A reminder pops up in the bottom right corner with a chime and with *Yes*, *No* and *Later*. *Later* leaves it open on the *Reminders* screen.
+- While something is shown full screen, on the projector for example, nothing pops up or chimes. Of the reminders missed then, or while the PC was asleep, only the latest comes.
 - There is no vibration or Do Not Disturb. A sitting ends if you quit the app; closing the window does not matter.
 
 On Linux a few things depend on the desktop:
 
-- Some, such as GNOME without an extension, have no place for the icon. Tawa then still runs after its window is
-  closed: start it again to open the window, and quit it with *Quit* in *Settings*, under *Linux*.
-- Under Wayland, Tawa only notices full screen windows of programs that run through X11. For slides or films in others,
-  use *Pause reminders*. The desktop may also place the reminders elsewhere than in the corner.
+- Some, such as GNOME without an extension, have no place for the icon. Tawa then still runs after its window is closed: start it again to open the window, and quit it with *Quit* in *Settings*, under *Linux*.
+- Under Wayland, Tawa only notices full screen windows of programs that run through X11. For slides or films in others, use *Pause reminders*. The desktop may also place the reminders elsewhere than in the corner.
 
 ## Sync
 
-Any mix of phones and PCs can share their records. On one of them choose *Settings*, *Connect another device*: it shows
-a QR code, and the same code as text. On the other choose *Scan a code* (phones only) or *Enter a code*, and paste the
-text. It does not matter which one shows the code, nor which you have used so far: what they have is put together, not
-replaced. Add a further device in the same way with any device that is already connected; the new one then syncs with
-all of them. Two devices that are each already connected to others cannot be joined: disconnect one of them first.
+Any mix of phones and PCs can share their records. On one of them choose *Settings*, *Connect another device*: it shows a QR code, and the same code as text. On the other choose *Scan a code* (phones only) or *Enter a code*, and paste the text. It does not matter which one shows the code, nor which you have used so far: what they have is put together, not replaced. Add a further device in the same way with any device that is already connected; the new one then syncs with all of them. Two devices that are each already connected to others cannot be joined: disconnect one of them first.
 
 <details>
 <summary><strong>How the records are put together</strong></summary>
 
-- Data goes over only between devices that are online at the same time, up to ten at once: Tawa open on a phone, running
-  on a PC (its icon next to the clock is enough). They need not all be there: what one heard from another it passes on
-  to a third. A phone also tries for a moment after you answer a reminder on the notification.
-- Malas and mantras said on different devices add up: each device has its own count for a day, and the day is their
-  sum. Where the same thing was changed on several, the latest change stays, by the clocks of the devices. What you
-  delete on one is deleted on all.
+- Data goes over only between devices that are online at the same time, up to ten at once: Tawa open on a phone, running on a PC (its icon next to the clock is enough). They need not all be there: what one heard from another it passes on to a third. A phone also tries for a moment after you answer a reminder on the notification.
+- Malas and mantras said on different devices add up: each device has its own count for a day, and the day is their sum. Where the same thing was changed on several, the latest change stays, by the clocks of the devices. What you delete on one is deleted on all.
 - A reminder time has one answer a day. If you answered it on two devices before they met, the later answer stays.
-- A ready-made practice, or one with the same name and type, that several devices had when they were connected becomes
-  one, with the reminder times of all. A ready-made practice's times that you changed replace the original ones.
-- If the devices had different earlier counts for the same mantras (*Set current total*), the largest one stays; they
-  are not added.
+- A ready-made practice, or one with the same name and type, that several devices had when they were connected becomes one, with the reminder times of all. A ready-made practice's times that you changed replace the original ones.
+- If the devices had different earlier counts for the same mantras (*Set current total*), the largest one stays; they are not added.
 - Reminders come on every device. One answered on one goes from the screen of the others only while they are connected.
 
 </details>
@@ -166,32 +122,23 @@ all of them. Two devices that are each already connected to others cannot be joi
 <details>
 <summary><strong>Disconnecting a device, or losing one</strong></summary>
 
-*Disconnect this device* stops the sync of that device only, and it keeps what it has. The others stay in sync with each
-other.
+*Disconnect this device* stops the sync of that device only, and it keeps what it has. The others stay in sync with each other.
 
 - It does not delete anything from the device, and the others are not told.
-- It does not make the code invalid. Anyone who still has the code can connect with it again and read the records. If a
-  device was lost, or the code got to someone else, disconnect all your devices and connect them again: that makes a new
-  code. What the lost device already has stays on it.
-- The device counts as a new one when it is connected again. If both it and the others changed the malas of the same day
-  meanwhile, the larger number stays for that day.
+- It does not make the code invalid. Anyone who still has the code can connect with it again and read the records. If a device was lost, or the code got to someone else, disconnect all your devices and connect them again: that makes a new code. What the lost device already has stays on it.
+- The device counts as a new one when it is connected again. If both it and the others changed the malas of the same day meanwhile, the larger number stays for that day.
 - A practice you deleted while a device was disconnected comes back when that device is connected again.
 
 </details>
 
 ## Privacy
 
-- **Everything stays with you.** Tawa has no account, ads or analytics. Your practices and records stay on your phone or
-  PC, unless you export or share a file or turn on sync.
-- **Sync is encrypted end to end.** The records go to your other devices through a small relay that the author runs on
-  Cloudflare. They are encrypted with a key that only the code holds, so the relay cannot read them, and it stores
-  nothing. As with any server, it sees the internet address of the devices and when they are connected. Its source is
-  [here](relay/relay.js), and you can [run your own](relay/README.md).
+- **Everything stays with you.** Tawa has no account, ads or analytics. Your practices and records stay on your phone or PC, unless you export or share a file or turn on sync.
+- **Sync is encrypted end to end.** The records go to your other devices through a small relay that the author runs on Cloudflare. They are encrypted with a key that only the code holds, so the relay cannot read them, and it stores nothing. As with any server, it sees the internet address of the devices and when they are connected. Its source is [here](relay/relay.js), and you can [run your own](relay/README.md).
 - **Keep the code to yourself:** it is all one needs to read your records.
 - Malas are kept by day only: no time of day is saved for them, on the device, in a backup or in the sync.
 - The QR code is read by the scanner of Google Play services, so the app needs no camera permission.
-- Android's automatic cloud backup and the transfer to a new phone are switched off for the app. If you lose the phone
-  or uninstall Tawa, the records are gone unless you saved a backup elsewhere (*Settings*, then *Export data*).
+- Android's automatic cloud backup and the transfer to a new phone are switched off for the app. If you lose the phone or uninstall Tawa, the records are gone unless you saved a backup elsewhere (*Settings*, then *Export data*).
 
 ## Android permissions
 
@@ -207,26 +154,20 @@ other.
 ## Good to know
 
 - The start and end signals follow the phone's alarm volume and alarm vibration, not the notification settings.
-- A sitting started in *Timer* is recorded for the nearest open reminder time, or as an extra sitting. With
-  several timed practices the app asks which one it was.
-- A sitting stopped early keeps its whole minutes in the record, but does not count towards the goal. If you had
-  already answered *Yes* on the notification, that time stays done.
+- A sitting started in *Timer* is recorded for the nearest open reminder time, or as an extra sitting. With several timed practices the app asks which one it was.
+- A sitting stopped early keeps its whole minutes in the record, but does not count towards the goal. If you had already answered *Yes* on the notification, that time stays done.
 - A *Yes* given without the timer has no known length, so no minutes are shown for it.
-- Restoring a backup replaces everything in the app. It can be undone right afterwards, before you leave the screen.
-  With sync on, it replaces everything on the other devices too.
+- Restoring a backup replaces everything in the app. It can be undone right afterwards, before you leave the screen. With sync on, it replaces everything on the other devices too.
 
 ## Feedback
 
-Found a bug, or have an idea? [Open an issue](https://github.com/laszlorepassy/tawa/issues/new/choose), in English or
-Hungarian. The app leads there too: *About*, *Feedback or bug report*. You need a free GitHub account, and what you
-write is public, so leave out anything personal.
+Found a bug, or have an idea? [Open an issue](https://github.com/laszlorepassy/tawa/issues/new/choose), in English or Hungarian. The app leads there too: *About*, *Feedback or bug report*. You need a free GitHub account, and what you write is public, so leave out anything personal.
 
 If you like Tawa, you can [buy me a cookie](https://paypal.me/repassyl) 🍪.
 
 ## For developers
 
-Kotlin, Compose Multiplatform and Room. The code is in `shared` (the screens, the logic and the database of both apps),
-`domain` (the model), `app` (Android), `desktop` (Windows and Linux) and `relay` (the server of the sync).
+Kotlin, Compose Multiplatform and Room. The code is in `shared` (the screens, the logic and the database of both apps), `domain` (the model), `app` (Android), `desktop` (Windows and Linux) and `relay` (the server of the sync).
 
 ### Building
 
@@ -236,12 +177,9 @@ You need Windows, Python, WSL Debian and Docker inside it. In the project folder
 python build.py
 ```
 
-It makes all three apps: `out\tawa.apk`, the signed release (`out\tawa-debug.apk` while there is no release key),
-`out\windows\Tawa-setup.exe` (see [The Windows app](#the-windows-app)) and `out\linux\Tawa.AppImage` (see
-[The Linux app](#the-linux-app)). Other Gradle tasks can be given as arguments. The version name is the day of the build.
+It makes all three apps: `out\tawa.apk`, the signed release (`out\tawa-debug.apk` while there is no release key), `out\windows\Tawa-setup.exe` (see [The Windows app](#the-windows-app)) and `out\linux\Tawa.AppImage` (see [The Linux app](#the-linux-app)). Other Gradle tasks can be given as arguments. The version name is the day of the build.
 
-The first run downloads the JDK, the Android SDK (accepting its licence terms) and the dependencies; this is a few GB
-and takes several minutes. The Gradle cache stays in the `tawa-gradle` Docker volume.
+The first run downloads the JDK, the Android SDK (accepting its licence terms) and the dependencies; this is a few GB and takes several minutes. The Gradle cache stays in the `tawa-gradle` Docker volume.
 
 ### The Windows app
 
@@ -249,13 +187,9 @@ and takes several minutes. The Gradle cache stays in the `tawa-gradle` Docker vo
 python build_windows.py
 ```
 
-This makes two things in `out\windows`: the folder `Tawa`, which runs from anywhere with its `Tawa.exe`, and the
-installer `Tawa-setup.exe`. Nothing has to be installed on Windows for it: the Docker image has NSIS for the installer
-and a Windows JDK, from which `jlink` takes the Java runtime and which also contains the exe. Python then puts the
-icon into the exe.
+This makes two things in `out\windows`: the folder `Tawa`, which runs from anywhere with its `Tawa.exe`, and the installer `Tawa-setup.exe`. Nothing has to be installed on Windows for it: the Docker image has NSIS for the installer and a Windows JDK, from which `jlink` takes the Java runtime and which also contains the exe. Python then puts the icon into the exe.
 
-To try a build without touching your own data, set `TAWA_DATA_DIR` to an empty folder before starting `Tawa.exe`. Such
-a run cannot be set to start with Windows. Errors are written to `errors.log` in the data folder.
+To try a build without touching your own data, set `TAWA_DATA_DIR` to an empty folder before starting `Tawa.exe`. Such a run cannot be set to start with Windows. Errors are written to `errors.log` in the data folder.
 
 ### The Linux app
 
@@ -263,16 +197,11 @@ a run cannot be set to start with Windows. Errors are written to `errors.log` in
 python build_linux.py
 ```
 
-This makes `out\linux\Tawa.AppImage`. It is the desktop app with the drawing library for Linux, a Java runtime that
-`jlink` takes from the JDK of the Docker image, and the
-[AppImage runtime](https://github.com/AppImage/type2-runtime), which is downloaded in a fixed version with its checksum.
-`docker/linux` has the steps. `TAWA_DATA_DIR` works as on Windows.
+This makes `out\linux\Tawa.AppImage`. It is the desktop app with the drawing library for Linux, a Java runtime that `jlink` takes from the JDK of the Docker image, and the [AppImage runtime](https://github.com/AppImage/type2-runtime), which is downloaded in a fixed version with its checksum. `docker/linux` has the steps. `TAWA_DATA_DIR` works as on Windows.
 
 ### The sync relay
 
-The devices meet in a small Cloudflare Worker. Its address is `tawa.syncRelay` in `gradle.properties`, set to the
-author's relay. If you publish your own version of Tawa, please [put up your own](relay/README.md); the free plan is
-enough. While the address is empty, the builds have no sync and do not show it in *Settings*.
+The devices meet in a small Cloudflare Worker. Its address is `tawa.syncRelay` in `gradle.properties`, set to the author's relay. If you publish your own version of Tawa, please [put up your own](relay/README.md); the free plan is enough. While the address is empty, the builds have no sync and do not show it in *Settings*.
 
 ### Signing
 
@@ -280,9 +209,7 @@ enough. While the address is empty, the builds have no sync and do not show it i
 python make_release_key.py
 ```
 
-Run once, it asks for a password and makes the key in the `.tawa-signing` folder of your user profile, outside the
-repository. **Back this folder up:** without it no update can be installed over the app. The builds read it from there;
-the password is never on a command line or in a log. `TAWA_SIGNING` can name another folder.
+Run once, it asks for a password and makes the key in the `.tawa-signing` folder of your user profile, outside the repository. **Back this folder up:** without it no update can be installed over the app. The builds read it from there; the password is never on a command line or in a log. `TAWA_SIGNING` can name another folder.
 
 ### Publishing
 
@@ -290,21 +217,13 @@ the password is never on a command line or in a log. `TAWA_SIGNING` can name ano
 python publish.py
 ```
 
-This needs the release key and the `gh` CLI, signed in. It refuses to run with uncommitted changes, pushes the current
-branch, builds the release, the Windows installer and the AppImage, and runs the unit tests. Then it uploads them to the
-`latest` release as `tawa.apk`, `Tawa-setup.exe` and `Tawa-x86_64.AppImage`, in place of the earlier ones. The names
-never change, so that the download links above always work; the date is in the title of the release. It also moves the
-`latest` tag to the commit they were built from, so the source archives of the release are the source of these files.
+This needs the release key and the `gh` CLI, signed in. It refuses to run with uncommitted changes, pushes the current branch, builds the release, the Windows installer and the AppImage, and runs the unit tests. Then it uploads them to the `latest` release as `tawa.apk`, `Tawa-setup.exe` and `Tawa-x86_64.AppImage`, in place of the earlier ones. The names never change, so that the download links above always work; the date is in the title of the release. It also moves the `latest` tag to the commit they were built from, so the source archives of the release are the source of these files.
 
-The GitHub Actions workflow is a backup for the APK only, started by hand. It leaves the tag alone, and the notes of the
-release then name the commit of the APK.
-It needs two repository secrets:
-`RELEASE_KEYSTORE_BASE64` (`release.jks` in base64) and `RELEASE_KEYSTORE_PASSWORD`.
+The GitHub Actions workflow is a backup for the APK only, started by hand. It leaves the tag alone, and the notes of the release then name the commit of the APK. It needs two repository secrets: `RELEASE_KEYSTORE_BASE64` (`release.jks` in base64) and `RELEASE_KEYSTORE_PASSWORD`.
 
 ### The chime
 
-`python make_chime.py` synthesizes the chime, a small singing bowl, into `app/src/main/res/raw/chime.wav`. No recording
-is used.
+`python make_chime.py` synthesizes the chime, a small singing bowl, into `app/src/main/res/raw/chime.wav`. No recording is used.
 
 ### Testing
 
@@ -325,27 +244,13 @@ python test.py --screens
 ```
 
 - `--quick` (about 5 minutes): the main path through the app, backup, reminders and timer recording. For everyday changes.
-- Without an option (about 8 minutes): everything. Before publishing a change of the database, the backup, the reminders,
-  the timer or the layout of a screen.
-- `--screens`: no tests, only screenshots of the main screens with sample data, in `out/screens`. The ones above are
-  copies of four of them, kept in `docs/screenshots`; `timer.png` there is `running-timer.png`.
+- Without an option (about 8 minutes): everything. Before publishing a change of the database, the backup, the reminders, the timer or the layout of a screen.
+- `--screens`: no tests, only screenshots of the main screens with sample data, in `out/screens`. The ones above are copies of four of them, kept in `docs/screenshots`; `timer.png` there is `running-timer.png`.
 
-The report is `out/androidTest/report/index.html`. The first run downloads the emulator and the system
-image (about 1.2 GB); they stay in the `tawa-sdk` Docker volume. Publishing does not run these tests.
-
-## Inspiration
-
-Tawa was inspired by [Constanza](https://github.com/jorgejiro/constanza-android), a habit tracker.
+The report is `out/androidTest/report/index.html`. The first run downloads the emulator and the system image (about 1.2 GB); they stay in the `tawa-sdk` Docker volume. Publishing does not run these tests.
 
 ## Licence
 
-Tawa is free software under the [GNU General Public License](LICENSE), version 3 or later: anyone may use, change and
-share it, and what is made from it has to stay just as free, with its source code open. [The notice](NOTICE.md) has an
-additional permission for Google's QR code scanner in the Android app.
+Tawa is free software under the [GNU General Public License](LICENSE), version 3 or later: anyone may use, change and share it, and what is made from it has to stay just as free, with its source code open. [The notice](NOTICE.md) has an additional permission for Google's QR code scanner in the Android app.
 
-It is built with [Kotlin](https://kotlinlang.org),
-[Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/), Jetpack Compose, Room, SQLite, Hilt, OkHttp,
-ZXing and others. The ring of the timer follows that of [Zazen](https://github.com/tupini07/zazen) by Andrea.
-[Third-party notices](THIRD_PARTY_NOTICES.md) lists them all with their licences. What came from Constanza and
-Zazen stays under the MIT licence. The QR code scanner of the Android app is Google's and not open source, and the
-Windows and Linux apps come with a Java runtime under the GPL 2 with the Classpath Exception.
+It is built with [Kotlin](https://kotlinlang.org), [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/), Jetpack Compose, Room, SQLite, Hilt, OkHttp, ZXing and others. The ring of the timer follows that of [Zazen](https://github.com/tupini07/zazen) by Andrea. [Third-party notices](THIRD_PARTY_NOTICES.md) lists them all with their licences. What came from Constanza and Zazen stays under the MIT licence. The QR code scanner of the Android app is Google's and not open source, and the Windows and Linux apps come with a Java runtime under the GPL 2 with the Classpath Exception.
