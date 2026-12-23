@@ -62,6 +62,7 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 - **Backup and restore.** Save everything to a file and load it again.
 - **Sync between phones and PCs.** Optional: scan or paste a code once, and the devices keep each other up to date. See [Sync](#sync).
 - **Light and dark, English and Hungarian.** The look follows the system. So does the language: Hungarian on a Hungarian device, English on any other, or as chosen in *Settings*.
+- **Tells you when there is a new version.** With a small notice that leads to the download. It installs nothing by itself, and can be turned off in *Settings*. See [Privacy](#privacy).
 
 ## Install
 
@@ -73,7 +74,7 @@ You need Android 12 or newer.
 2. Open the file and allow installation from this source when Android asks.
 3. Tick the practices you want, if any, then allow notifications and exact alarms.
 
-A new version installs over the old one and keeps your data. The app does not update itself: look at [the releases page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the day it was built; yours is in *About*. A build signed with another key, for example your own, cannot replace it: save a backup, then uninstall the old one, along with its data.
+A new version installs over the old one and keeps your data. The app does not update itself, but it says when there is a new version, and *Download* in that notice leads to this page. With *Look for new versions* turned off in *Settings*, look at [the releases page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the day it was built; yours is in *About*. A build signed with another key, for example your own, cannot replace it: save a backup, then uninstall the old one, along with its data.
 
 ### Windows
 
@@ -136,6 +137,7 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 - **Everything stays with you.** Tawa has no account, ads or analytics. Your practices and records stay on your phone or PC, unless you export or share a file or turn on sync.
 - **Sync is encrypted end to end.** The records go to your other devices through a small relay that the author runs on Cloudflare. They are encrypted with a key that only the code holds, so the relay cannot read them, and it stores nothing. As with any server, it sees the internet address of the devices and when they are connected. Its source is [here](relay/relay.js), and you can [run your own](relay/README.md).
 - **Keep the code to yourself:** it is all one needs to read your records.
+- **Looking for a new version:** once a day at most, when you open it, Tawa asks GitHub for the title of the latest release. It sends nothing about you, your records or your version, but as with any website, GitHub sees your internet address. *Look for new versions* in *Settings* turns this off.
 - Malas are kept by day only: no time of day is saved for them, on the device, in a backup or in the sync.
 - The QR code is read by the scanner of Google Play services, so the app needs no camera permission.
 - Android's automatic cloud backup and the transfer to a new phone are switched off for the app. If you lose the phone or uninstall Tawa, the records are gone unless you saved a backup elsewhere (*Settings*, then *Export data*).
@@ -148,7 +150,7 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 | Exact alarms | Reminders and the end signal on time, with the phone locked too. Without it they may be a few minutes late. |
 | Do Not Disturb access | Only for the optional setting above; asked for when you turn it on. |
 | Vibration, start at boot | Granted by Android without asking: the vibration signal, and the reminders after a restart. |
-| Internet | Granted without asking: only for sync, and unused until you connect another device. |
+| Internet | Granted without asking: for looking for a new version once a day at most, which can be turned off, and for sync, once you connect another device. |
 | Foreground service, keeping the phone awake | Granted without asking: the end chime with the phone locked. A sitting shows its countdown as a notification for this. |
 
 ## Good to know

@@ -30,6 +30,9 @@ import kotlinx.coroutines.launch
 /** Opens the menu around the current screen; what its menu button calls. */
 val LocalOpenMenu = staticCompositionLocalOf<() -> Unit> { {} }
 
+/** A notice for the user, under the top bar of the main screens. */
+val LocalNotice = staticCompositionLocalOf<@Composable () -> Unit> { {} }
+
 /**
  * The menu that leads to the main screens, over [content]. It opens with the screen's menu button, or with a swipe
  * to the right that starts anywhere but on the edge, which is the system's Back gesture.

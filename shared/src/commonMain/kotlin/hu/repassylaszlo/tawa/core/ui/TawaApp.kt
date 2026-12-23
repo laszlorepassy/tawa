@@ -1,6 +1,7 @@
 package hu.repassylaszlo.tawa.core.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -22,6 +23,9 @@ import hu.repassylaszlo.tawa.tracking.MantrasRoute
 import hu.repassylaszlo.tawa.tracking.StatisticsRoute
 import hu.repassylaszlo.tawa.tracking.TodayRoute
 import hu.repassylaszlo.tawa.tracking.TodayViewModel
+import hu.repassylaszlo.tawa.update.LookForUpdates
+import hu.repassylaszlo.tawa.update.UpdateNotice
+import hu.repassylaszlo.tawa.update.UpdateViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -62,11 +66,18 @@ private fun TawaNavigation(
     LaunchedEffect(openTimerSignal) { if (openTimerSignal > 0) route = TawaRoute.Main(MainScreen.TIMER) }
     val sittingViewModel: SittingViewModel = tawaViewModel()
     SittingQuestion(sittingViewModel)
+    val updateViewModel: UpdateViewModel = tawaViewModel()
+    LookForUpdates(updateViewModel)
     when (val current = route) {
         is TawaRoute.Main -> {
             LaunchedEffect(current.screen) { onScreen(current.screen) }
             MainMenu(current.screen, onSelect = { route = TawaRoute.Main(it) }) {
-                MainRoute(current.screen, sittingViewModel, settings, onNavigate = { route = it })
+                // The timer stays quiet: someone may be sitting in front of it.
+                val notice: @Composable () -> Unit =
+                    { if (current.screen != MainScreen.TIMER) UpdateNotice(updateViewModel) }
+                CompositionLocalProvider(LocalNotice provides notice) {
+                    MainRoute(current.screen, sittingViewModel, settings, onNavigate = { route = it })
+                }
             }
         }
 

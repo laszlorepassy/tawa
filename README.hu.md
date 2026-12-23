@@ -62,6 +62,7 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 - **Biztonsági mentés és visszaállítás.** Mindent fájlba menthetsz, és onnan vissza is töltheted.
 - **Szinkronizálás telefonok és számítógépek között.** Nem kötelező: egyszer olvasol be vagy illesztesz be egy kódot, és az eszközök ezután frissítik egymást. Lásd: [Szinkronizálás](#szinkronizálás).
 - **Világos és sötét megjelenés, magyarul és angolul.** A megjelenés a rendszerét követi. A nyelv is: magyar eszközön magyar, minden máson angol, vagy amit a *Beállítások* képernyőn választasz.
+- **Szól, ha van új változat.** Egy kis értesítő jelenik meg az appban, amely a letöltéshez vezet. Magától semmit nem telepít, és a *Beállítások* képernyőn kikapcsolható. Lásd: [Adatvédelem](#adatvédelem).
 
 ## Telepítés
 
@@ -73,7 +74,7 @@ Android 12 vagy újabb kell hozzá.
 2. Nyisd meg, és ha az Android kéri, engedélyezd a telepítést ebből a forrásból.
 3. Jelöld ki a gyakorlásokat, ha szeretnél ilyeneket, majd engedélyezd az értesítéseket és a pontos ébresztéseket.
 
-Az új változat a régire települ, az adataid megmaradnak. Az app nem frissíti magát: időnként nézd meg a [kiadások oldalát](https://github.com/laszlorepassy/tawa/releases/latest). A verzió az a nap, amikor az app készült; a tiédet a *Névjegy* mutatja. Más kulccsal aláírt változat, például amit magad fordítasz, nem települ rá: készíts biztonsági mentést, majd távolítsd el a régit, amivel az adatai is törlődnek.
+Az új változat a régire települ, az adataid megmaradnak. Az app nem frissíti magát, de szól, ha van új változat, és az értesítőben a *Letöltés* erre az oldalra vezet. Ha a *Beállítások* képernyőn kikapcsolod az *Új változat keresése* kapcsolót, időnként nézd meg a [kiadások oldalát](https://github.com/laszlorepassy/tawa/releases/latest). A verzió az a nap, amikor az app készült; a tiédet a *Névjegy* mutatja. Más kulccsal aláírt változat, például amit magad fordítasz, nem települ rá: készíts biztonsági mentést, majd távolítsd el a régit, amivel az adatai is törlődnek.
 
 ### Windows
 
@@ -136,6 +137,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 - **Minden nálad marad.** A Tawában nincs fiók, reklám vagy statisztikai adatgyűjtés. A gyakorlásaid és a bejegyzéseid a telefonodon vagy a számítógépeden maradnak, hacsak nem exportálsz vagy osztasz meg egy fájlt, vagy nem kapcsolod be a szinkronizálást.
 - **A szinkronizálás végpontok között titkosított.** A bejegyzések egy kis közvetítőn át jutnak el a többi eszközödre, amelyet a szerző a Cloudflare-nél futtat. A titkosítás kulcsa csak a kódban van benne, ezért a közvetítő nem tudja elolvasni őket, és nem is tárol semmit. Mint minden kiszolgáló, látja az eszközök internetcímét, és hogy mikor csatlakoznak. A forráskódja [itt van](relay/relay.js), és [sajátot is futtathatsz](relay/README.md) (a leírás angol).
 - **A kódot ne add oda másnak:** ennyi elég a bejegyzéseid elolvasásához.
+- **Új változat keresése:** a Tawa naponta legfeljebb egyszer, amikor megnyitod, lekéri a GitHubról a legutóbbi kiadás címét. Rólad, a bejegyzéseidről és a nálad lévő verzióról semmit nem küld, de mint minden webhely, a GitHub is látja az internetcímedet. A *Beállítások* képernyőn az *Új változat keresése* kapcsolóval kikapcsolható.
 - A málákat csak naponként tárolja: az időpontjukat sem az eszközre, sem a biztonsági mentésbe, sem a szinkronizálásba nem menti.
 - A QR-kódot a Google Play-szolgáltatások kódolvasója olvassa be, ezért az appnak nem kell kameraengedély.
 - Az Android automatikus felhőmentése és az új telefonra való átvitel ki van kapcsolva az appnál. Ha elveszted a telefont, vagy eltávolítod a Tawát, a bejegyzések elvesznek, hacsak nem mentetted el őket máshová (*Beállítások*, majd *Adatok exportálása*).
@@ -148,7 +150,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 | Pontos ébresztések | Hogy az emlékeztetők és a záró jelzés időben jöjjenek, zárolt telefonon is. Enélkül néhány percet késhetnek. |
 | „Ne zavarjanak” hozzáférés | Csak a fenti, választható beállításhoz; akkor kéri, amikor bekapcsolod. |
 | Rezgés, indulás a rendszerrel | Az Android kérdés nélkül megadja: a rezgő jelzéshez, és hogy újraindítás után is jöjjenek az emlékeztetők. |
-| Internet | Kérdés nélkül megadja: csak a szinkronizáláshoz kell, és másik eszköz csatlakoztatásáig nem használja. |
+| Internet | Kérdés nélkül megadja: az új változat kereséséhez, naponta legfeljebb egyszer (kikapcsolható), és a szinkronizáláshoz, ha csatlakoztatsz másik eszközt. |
 | Előtérben futó szolgáltatás, a telefon ébren tartása | Kérdés nélkül megadja: hogy a záró hang zárolt telefonon is megszólaljon. Ezért látszik ülés közben értesítésként a visszaszámlálás. |
 
 ## Jó tudni

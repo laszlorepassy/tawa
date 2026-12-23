@@ -92,7 +92,7 @@ def main():
     # The source archives of the release are made from its tag, and have to be the source of these files.
     subprocess.run(["git", "tag", "--force", TAG, commit], cwd=ROOT, check=True)
     subprocess.run(["git", "push", "--force", "origin", f"refs/tags/{TAG}"], cwd=ROOT, check=True)
-    title = f"Tawa {version}"
+    title = f"Tawa {version}"  # The apps read the latest version from it, see UpdateCheck.kt.
     notes = f"Version {version}, built locally from {commit} on {datetime.now():%Y-%m-%d %H:%M}."
     if gh("release", "view", TAG, capture_output=True).returncode != 0:
         gh("release", "create", TAG, "--verify-tag", "--title", title, "--notes", notes, check=True)

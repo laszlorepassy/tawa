@@ -167,6 +167,11 @@
     <string name="settings_language_english" translatable="false">English</string>
     <string name="settings_language_hungarian" translatable="false">Magyar</string>
     <string name="settings_presets_supporting">Add ready-made practices.</string>
+    <string name="settings_update_check">Look for new versions</string>
+    <string name="settings_update_check_supporting">Asks GitHub once a day at most, and tells you if there is one. Downloads nothing.</string>
+    <!-- The version, such as 2026-12-23. -->
+    <string name="update_banner">There is a new version of Tawa: %1$s.</string>
+    <string name="update_banner_action">Download</string>
 
     <string name="sync_section_title">Sync</string>
     <string name="sync_show_code">Connect another device</string>

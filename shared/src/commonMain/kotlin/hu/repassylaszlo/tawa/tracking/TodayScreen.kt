@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import hu.repassylaszlo.tawa.core.ui.LocalNotice
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.PracticeType
@@ -60,6 +61,14 @@ fun TodayRoute(
         onAddPresets = viewModel.addPresets,
         onStartSitting = onStartSitting,
     )
+}
+
+@Composable
+private fun TodayTopBar(state: TodayUiState, progress: TodayProgress, actions: TodayHeaderActions) {
+    Column {
+        TodayHeader(state.date, state.isPastDay, progress, actions)
+        LocalNotice.current()
+    }
 }
 
 @Composable
@@ -131,7 +140,7 @@ fun TodayScreen(
         )
     }
     Scaffold(
-        topBar = { TodayHeader(state.date, state.isPastDay, progress, headerActions) },
+        topBar = { TodayTopBar(state, progress, headerActions) },
         floatingActionButton = { if (!state.isPastDay) TodayAddPracticeFab(onAddPractice) },
     ) { padding ->
         Box(modifier = Modifier.padding(padding)) {

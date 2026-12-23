@@ -20,6 +20,7 @@ import hu.repassylaszlo.tawa.sync.SyncViewModel
 import hu.repassylaszlo.tawa.tracking.MantrasViewModel
 import hu.repassylaszlo.tawa.tracking.StatisticsViewModel
 import hu.repassylaszlo.tawa.tracking.TodayViewModel
+import hu.repassylaszlo.tawa.update.UpdateViewModel
 
 /** The shared ViewModels, for `HiltViewModelFactory`. */
 @Module
@@ -90,4 +91,9 @@ interface ViewModelModule {
     @IntoMap
     @ClassKey(TodayViewModel::class)
     fun bindTodayViewModel(impl: TodayViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ClassKey(UpdateViewModel::class)
+    fun bindUpdateViewModel(impl: UpdateViewModel): ViewModel
 }

@@ -1,0 +1,59 @@
+package hu.repassylaszlo.tawa.update
+
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+
+private const val LATEST_RELEASE_URL = "https://api.github.com/repos/laszlorepassy/tawa/releases/latest"
+private const val TIMEOUT_SECONDS = 20L
+
+/** Where the app hears of new versions. */
+fun interface LatestRelease {
+    /** The title of the latest release; `null` if it could not be read, for whatever reason. */
+    suspend fun title(): String?
+}
+
+/** Asks GitHub. The request says nothing about the device, its user or the installed version. */
+class GitHubRelease(private val url: String = LATEST_RELEASE_URL) : LatestRelease {
+    private val client by lazy { OkHttpClient.Builder().callTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS).build() }
+
+    override suspend fun title(): String? = suspendCancellableCoroutine { waiting ->
+        // GitHub refuses a request without a User-Agent.
+        val request = Request.Builder().url(url)
+            .header("User-Agent", "Tawa")
+            .header("Accept", "application/vnd.github+json")
+            .build()
+        val call = client.newCall(request)
+        waiting.invokeOnCancellation { call.cancel() }
+        call.enqueue(
+            object : Callback {
+                override fun onFailure(call: Call, e: IOException) = waiting.resume(null)
+
+                override fun onResponse(call: Call, response: Response) = waiting.resume(response.use(::titleIn))
+            },
+        )
+    }
+}
+
+private fun titleIn(response: Response): String? = try {
+    if (response.isSuccessful) {
+        Json.parseToJsonElement(response.body.string()).jsonObject["name"]?.jsonPrimitive?.contentOrNull
+    } else {
+        null
+    }
+} catch (_: IOException) {
+    null
+} catch (_: IllegalArgumentException) {
+    // Not the expected JSON; SerializationException is one of these.
+    null
+}

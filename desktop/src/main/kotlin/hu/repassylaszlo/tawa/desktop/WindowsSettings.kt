@@ -17,6 +17,7 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.sync.SyncSection
+import hu.repassylaszlo.tawa.update.UpdateCheckRow
 
 /** The Settings screen with the sections of the PC. */
 @Composable
@@ -32,6 +33,7 @@ fun WindowsSettingsScreen(
             Column {
                 GeneralSectionContent(choices.language, settings::setLanguage, onOpenPresets)
                 ThemeRow(choices.theme, settings::setTheme)
+                UpdateCheckRow()
                 WindowsSection(choices, settings, autostart)
                 if (onQuit != null) QuitRow(onQuit)
             }

@@ -1,6 +1,7 @@
 package hu.repassylaszlo.tawa.core.ui
 
 import android.content.ContextWrapper
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.rememberDrawerState
@@ -66,6 +67,7 @@ import hu.repassylaszlo.tawa.tracking.TodayScreen
 import hu.repassylaszlo.tawa.tracking.TodaySlot
 import hu.repassylaszlo.tawa.tracking.TodayUiState
 import hu.repassylaszlo.tawa.tracking.groupTodayRows
+import hu.repassylaszlo.tawa.update.UpdateCheckRow
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -232,7 +234,12 @@ internal object SampleScreens {
     @Composable
     fun Settings(language: AppLanguage) = MainMenu(MainScreen.SETTINGS, onSelect = {}) {
         SettingsScreen(
-            general = { GeneralSectionContent(language, onSelectLanguage = {}, onOpenPresets = {}) },
+            general = {
+                Column {
+                    GeneralSectionContent(language, onSelectLanguage = {}, onOpenPresets = {})
+                    UpdateCheckRow(isOn = true, onSwitch = {})
+                }
+            },
             sitting = { SittingSectionContent(SittingSignal.CHIME, {}, doNotDisturb = false, onDoNotDisturbChange = {}) },
             data = {
                 DataPortabilitySectionContent(

@@ -184,6 +184,39 @@ class ScreensTest {
         }
     }
 
+    @Test
+    fun `a new version is told about until the notice is closed`() = runDesktopComposeUiTest(width = 460, height = 780) {
+        val property = "jpackage.app-version"
+        System.setProperty(property, TODAY.minusDays(3).toString())
+        try {
+            TestApp(folder.root, now = LocalTime.of(20, 0), release = { "Tawa $TODAY" }).use { app ->
+                val state = DesktopState(app.graph, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                click(texts.get(Str.preset_tawa))
+                click(texts.get(Str.onboarding_action_finish))
+                val notice = texts.get(Str.update_banner, TODAY.toString())
+                await(notice)
+                picture("update-notice")
+                open(MainScreen.TIMER)
+                onNodeWithText(notice).assertDoesNotExist()
+                open(MainScreen.SETTINGS)
+                onNodeWithText(notice).assertExists()
+                picture("update-notice-settings")
+                val switch = onNodeWithText(texts.get(Str.settings_update_check))
+                switch.performScrollTo().performClick()
+                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(notice)).fetchSemanticsNodes().isEmpty() }
+                switch.performClick()
+                await(notice)
+                click(texts.get(Str.action_dismiss))
+                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(notice)).fetchSemanticsNodes().isEmpty() }
+                open(MainScreen.REMINDERS)
+                onNodeWithText(notice).assertDoesNotExist()
+            }
+        } finally {
+            System.clearProperty(property)
+        }
+    }
+
     /** The picker says the whole date of a day, in the language of the computer. */
     private fun dayCell(date: LocalDate) = SemanticsMatcher("the day $date") { node ->
         SemanticsActions.OnClick in node.config &&

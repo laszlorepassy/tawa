@@ -54,6 +54,10 @@ import hu.repassylaszlo.tawa.tracking.MantraWriters
 import hu.repassylaszlo.tawa.tracking.MantrasViewModel
 import hu.repassylaszlo.tawa.tracking.StatisticsViewModel
 import hu.repassylaszlo.tawa.tracking.TodayViewModel
+import hu.repassylaszlo.tawa.update.GitHubRelease
+import hu.repassylaszlo.tawa.update.LatestRelease
+import hu.repassylaszlo.tawa.update.UpdateViewModel
+import hu.repassylaszlo.tawa.update.Updates
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
 import kotlinx.coroutines.CoroutineScope
@@ -65,6 +69,7 @@ class AppGraph(
     timeProvider: TimeProvider = SystemTimeProvider(),
     keepAwake: () -> Unit = ::keepAwake,
     relay: RelayAddress = RelayAddress(RELAY_URL),
+    release: LatestRelease = GitHubRelease(),
 ) : ViewModelProvider.Factory {
     internal val database = AppDatabase.open(folder.resolve(AppDatabase.DATABASE_NAME))
     private val dataStore = PreferenceDataStoreFactory.create { folder.resolve("settings.preferences_pb") }
@@ -125,6 +130,8 @@ class AppGraph(
     )
     val sync = Sync(Relay(relay), PairingStore(dataStore), syncTables, database)
 
+    private val updates = Updates(dataStore, release, timeProvider)
+
     suspend fun followSittings() = timer.followToEnd()
 
     /** The app is closing: a sitting ends with it, and only its minutes so far are recorded. */
@@ -157,6 +164,7 @@ class AppGraph(
         },
         StatisticsViewModel::class.java to { StatisticsViewModel(database.statisticsDao()) },
         SyncViewModel::class.java to { SyncViewModel(sync) },
+        UpdateViewModel::class.java to { UpdateViewModel(updates) },
         DataPortabilityViewModel::class.java to {
             DataPortabilityViewModel(exporter, importer)
         },

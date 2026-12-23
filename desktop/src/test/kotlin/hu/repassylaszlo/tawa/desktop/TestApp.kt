@@ -5,6 +5,7 @@ import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.sync.RelayAddress
+import hu.repassylaszlo.tawa.update.LatestRelease
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
@@ -30,11 +31,13 @@ class TestApp(
     folder: File,
     now: LocalTime,
     relay: String = "",
+    release: LatestRelease = LatestRelease { null },
 ) : AutoCloseable {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val time = FakeTime(time = now)
     val graph = AppGraph(
         DataFolder(folder, isTrial = true), scope, time, keepAwake = {}, relay = RelayAddress(relay),
+        release = release,
     )
 
     val shown: List<String> get() = graph.notices.shown.value.map { it.practiceName }
