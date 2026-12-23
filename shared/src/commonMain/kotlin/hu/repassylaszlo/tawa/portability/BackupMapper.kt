@@ -1,5 +1,7 @@
 package hu.repassylaszlo.tawa.portability
 
+import hu.repassylaszlo.tawa.core.data.dao.isMalaDay
+import hu.repassylaszlo.tawa.core.data.dao.malaTime
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
@@ -10,6 +12,7 @@ import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_TIMER_MINUTES
 import hu.repassylaszlo.tawa.tracking.MANTRAS_PER_MALA
+import java.time.LocalDate
 
 /** Translation between Room entities and the backup file. */
 
@@ -72,6 +75,7 @@ fun EntryEntity.toBackup(): BackupEntry = BackupEntry(
     source = source,
     minutes = minutes,
     minuteOfDay = minuteOfDay,
+    note = note,
 )
 
 /** The practice's entries as rows of [practiceId]; [slotIds] gives the new id of each slot of the file. */
@@ -89,7 +93,22 @@ fun BackupPractice.entryEntities(practiceId: Long, slotIds: Map<Long, Long>): Li
             source = entry.source,
             minutes = entry.minutes,
             minuteOfDay = entry.minuteOfDay ?: times[slotId],
+            note = entry.note,
         )
+    }.withMalasByDay()
+}
+
+/** Older files have a time in the malas, and a row for each time some were said. */
+private fun List<EntryEntity>.withMalasByDay(): List<EntryEntity> {
+    val (days, others) = map { entry ->
+        if (entry.value == null) {
+            entry
+        } else {
+            entry.copy(answeredAt = malaTime(LocalDate.parse(entry.date)), minuteOfDay = null)
+        }
+    }.partition { it.isMalaDay }
+    return others + days.groupBy { it.date }.values.map { day ->
+        day.maxBy { it.slotId }.copy(value = day.sumOf { it.value ?: 0 })
     }
 }
 

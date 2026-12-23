@@ -13,6 +13,7 @@ import hu.repassylaszlo.tawa.core.data.dao.PracticeDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderSlotDao
 import hu.repassylaszlo.tawa.core.data.dao.StatisticsDao
+import hu.repassylaszlo.tawa.core.data.dao.SyncDao
 import hu.repassylaszlo.tawa.core.data.open
 import javax.inject.Singleton
 
@@ -41,4 +42,7 @@ object DatabaseModule {
 
     @Provides
     fun provideMantraDao(database: AppDatabase): MantraDao = database.mantraDao()
+
+    @Provides
+    fun provideSyncDao(database: AppDatabase): SyncDao = database.syncDao()
 }

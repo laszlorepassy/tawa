@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -49,7 +50,7 @@ class MantrasScreenTest {
     @Before
     fun setUp() {
         fixture = PracticeRepositoryTestFixture(context)
-        counter = MantraCounter(fixture.database, dao, fixture.entryWriter())
+        counter = MantraCounter(fixture.database, dao, fixture.database.entryDao())
     }
 
     @After
@@ -59,7 +60,7 @@ class MantrasScreenTest {
         val viewModel = fixture.register(
             MantrasViewModel(
                 dao,
-                MantraWriters(fixture.entryWriter(), counter, fixture.practiceRepository),
+                MantraWriters(counter, fixture.practiceRepository),
                 SelfReschedulingCurrentDateSource(fixture.timeProvider),
                 fixture.timeProvider,
             ),
@@ -118,9 +119,14 @@ class MantrasScreenTest {
 
         click(R.string.mantras_add_one)
         await("198 malas")
-        chooseInMenu(R.string.mantras_take_back)
-        await("197 malas")
-        assertEquals(0, recorded())
+        // The day view changes a day afterwards.
+        click(R.string.mantras_count)
+        await(context.getString(R.string.mantras_days))
+        composeTestRule.onNodeWithText(context.getString(R.string.mantras_days)).performScrollTo().performClick()
+        await("1 mala")
+        composeTestRule.onNodeWithText("1 mala").performClick()
+        enter("0")
+        composeTestRule.waitUntil(WAIT_MILLIS) { runBlocking { recorded() } == 0 }
     }
 
     @Test
@@ -167,7 +173,7 @@ class MantrasScreenTest {
 
         // From several malas added at once only one mantra goes.
         dao.setLoose(id, 0)
-        fixture.entryWriter().addExtra(id, fixture.timeProvider.today(), value = 3)
+        counter.add(id, fixture.timeProvider.today(), 3)
         counter.stepBack(id, fixture.timeProvider.today())
         assertEquals(2, recorded())
         assertEquals(MANTRAS_PER_MALA - 1, dao.findLoose(id))

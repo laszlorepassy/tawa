@@ -29,6 +29,9 @@ class MantraStatsTest {
         assertEquals(1, stats.todayExtras)
         assertEquals(listOf(3, 0, 0, 0, 0, 0, 2), stats.days.map { it.malas })
         assertEquals(TODAY, stats.days.last().date)
+        assertEquals(TODAY, stats.lastDay)
+        assertEquals(listOf(2, 0, 0, 0, 0, 0, 3, 5), stats.history.map { it.malas })
+        assertEquals(LocalDate.of(2026, 9, 3), stats.history.last().date)
     }
 
     @Test

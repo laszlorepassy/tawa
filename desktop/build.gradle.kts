@@ -145,6 +145,9 @@ dependencies {
     testImplementation(libs.compose.mp.ui.test)
     testImplementation(libs.compose.mp.desktop.linux)
     testImplementation(libs.androidx.sqlite.bundled)
+    testImplementation(libs.zxing.core)
+    // The relay of the sync tests.
+    testImplementation(libs.okhttp.mockwebserver)
 }
 
 tasks.test {

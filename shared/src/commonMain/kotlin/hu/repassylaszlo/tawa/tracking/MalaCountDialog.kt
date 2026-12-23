@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.tracking
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -25,27 +26,26 @@ private const val MAX_DIGITS = 4
 
 /**
  * The one question a mantra practice asks: how many malas. Shown by the Today screen and by
- * [hu.repassylaszlo.tawa.reminding.MalaCountActivity] for a reminder's "Yes".
+ * [hu.repassylaszlo.tawa.reminding.MalaCountActivity] for a reminder's "Yes". [more] comes below the number.
  */
 @Composable
-fun MalaCountDialog(practiceName: String, initial: Int?, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
+fun MalaCountDialog(
+    practiceName: String,
+    initial: Int?,
+    onConfirm: (Int) -> Unit,
+    onDismiss: () -> Unit,
+    more: @Composable () -> Unit = {},
+) {
     var text by rememberSaveable { mutableStateOf(initial?.toString().orEmpty()) }
     val malas = parseMalaCount(text)
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(practiceName) },
         text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { typed -> text = typed.filter(Char::isDigit).take(MAX_DIGITS) },
-                label = { Text(stringResource(Str.mala_count_label)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { malas?.let(onConfirm) }),
-                modifier = Modifier.focusRequester(focus),
-            )
+            Column {
+                MalaCountField(text, onText = { text = it }, onDone = { malas?.let(onConfirm) })
+                more()
+            }
         },
         confirmButton = {
             TextButton(onClick = { malas?.let(onConfirm) }, enabled = malas != null) {
@@ -53,5 +53,21 @@ fun MalaCountDialog(practiceName: String, initial: Int?, onConfirm: (Int) -> Uni
             }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Str.action_cancel)) } },
+    )
+}
+
+/** The number of malas being typed, ready for it as soon as it is shown. */
+@Composable
+fun MalaCountField(text: String, onText: (String) -> Unit, onDone: () -> Unit) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    OutlinedTextField(
+        value = text,
+        onValueChange = { typed -> onText(typed.filter(Char::isDigit).take(MAX_DIGITS)) },
+        label = { Text(stringResource(Str.mala_count_label)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        modifier = Modifier.focusRequester(focus),
     )
 }

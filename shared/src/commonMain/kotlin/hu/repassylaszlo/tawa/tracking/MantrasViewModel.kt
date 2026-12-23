@@ -21,11 +21,10 @@ import kotlinx.coroutines.launch
 private const val STOP_TIMEOUT_MILLIS = 5000L
 
 /** Malas just added from the Mantras screen, as long as the message offers to undo them. */
-data class AddedMalas(val practiceId: Long, val date: LocalDate, val slotId: Long, val malas: Int)
+data class AddedMalas(val practiceId: Long, val date: LocalDate, val malas: Int)
 
 /** What the Mantras screen writes: the counts, and the mantras themselves. */
 data class MantraWriters @Inject constructor(
-    val entryWriter: EntryWriter,
     val counter: MantraCounter,
     val practiceRepository: PracticeRepository,
 )
@@ -44,16 +43,15 @@ class MantrasViewModel @Inject constructor(
     private val mutableAdded = MutableStateFlow<AddedMalas?>(null)
     val added: StateFlow<AddedMalas?> = mutableAdded.asStateFlow()
 
-    fun add(practiceId: Long, malas: Int) {
+    fun add(practiceId: Long, date: LocalDate, malas: Int) {
         viewModelScope.launch {
-            val date = dateSource.today()
-            val slotId = writers.entryWriter.addExtra(practiceId, date, malas)
-            mutableAdded.value = AddedMalas(practiceId, date, slotId, malas)
+            writers.counter.add(practiceId, date, malas)
+            mutableAdded.value = AddedMalas(practiceId, date, malas)
         }
     }
 
     fun undo(added: AddedMalas) {
-        viewModelScope.launch { writers.entryWriter.clearAnswer(added.practiceId, added.date, added.slotId) }
+        viewModelScope.launch { writers.counter.add(added.practiceId, added.date, -added.malas) }
     }
 
     /** The undo offer for [shown] is over; a newer one stays. */
@@ -61,9 +59,10 @@ class MantrasViewModel @Inject constructor(
         mutableAdded.compareAndSet(shown, null)
     }
 
-    fun takeBackLast(practiceId: Long) {
+    fun setDay(practiceId: Long, date: LocalDate, malas: Int) {
+        // Undoing an earlier addition would change the number just given.
         mutableAdded.value = null
-        viewModelScope.launch { writers.counter.takeBackLast(practiceId, dateSource.today()) }
+        viewModelScope.launch { writers.counter.setDay(practiceId, date, malas) }
     }
 
     fun setTotal(practiceId: Long, total: Int) {

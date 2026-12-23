@@ -3,6 +3,7 @@ package hu.repassylaszlo.tawa.tracking
 import hu.repassylaszlo.tawa.core.data.AppDatabase
 import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
+import hu.repassylaszlo.tawa.core.data.dao.malaTime
 import hu.repassylaszlo.tawa.core.data.dao.nextExtraSlotId
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.inTransaction
@@ -91,20 +92,19 @@ class EntryWriter @Inject constructor(
     }
 
     /**
-     * Records a sitting, or [value] malas, that answers no reminder time: beyond the day's slots, or added on
-     * its own. Such an entry has a negative slot id, unique within the day, so it counts towards the goal and
-     * the totals while every slot keeps its own answer.
+     * Records a sitting that answers no reminder time: beyond the day's slots, or added on its own. Such an entry has a
+     * negative slot id, unique within the day, so it counts towards the goal and the totals while every slot keeps its
+     * own answer. For malas see `addMalas`.
      */
-    suspend fun addExtra(practiceId: Long, date: LocalDate, value: Int? = null, minutes: Int? = null): Long =
-        writeExtra(practiceId, date, Answer(EntryStatus.COMPLETED, ENTRY_SOURCE_IN_APP, value, minutes))
+    suspend fun addExtra(practiceId: Long, date: LocalDate, minutes: Int? = null): Long =
+        writeExtra(practiceId, date, Answer(EntryStatus.COMPLETED, ENTRY_SOURCE_IN_APP, minutes = minutes))
 
     /**
      * Keeps the [minutes] of a sitting stopped early (see `Entry.interrupted`): the goal and every reminder
      * time stay as they were.
      */
-    suspend fun addInterrupted(practiceId: Long, date: LocalDate, minutes: Int) {
+    suspend fun addInterrupted(practiceId: Long, date: LocalDate, minutes: Int): Long =
         writeExtra(practiceId, date, Answer(EntryStatus.SKIPPED, ENTRY_SOURCE_IN_APP, minutes = minutes))
-    }
 
     private suspend fun writeExtra(practiceId: Long, date: LocalDate, answer: Answer): Long =
         database.inTransaction {
@@ -145,9 +145,13 @@ class EntryWriter @Inject constructor(
             value = answer.value,
             answeredAt = timeProvider.now(),
             minutes = answer.minutes ?: knownMinutes,
-        )
-        val time = known?.minuteOfDay ?: slotId?.let { entryDao.findSlotTime(it) }
-        entryDao.upsert(entry.toEntity(answer.source).copy(minuteOfDay = time))
+        ).toEntity(answer.source)
+        if (answer.value != null) {
+            entryDao.upsert(entry.copy(answeredAt = malaTime(date)))
+        } else {
+            val time = known?.minuteOfDay ?: slotId?.let { entryDao.findSlotTime(it) }
+            entryDao.upsert(entry.copy(minuteOfDay = time, note = known?.note))
+        }
     }
 
     private suspend fun deleteEntry(practiceId: Long, date: LocalDate, slotId: Long?) {

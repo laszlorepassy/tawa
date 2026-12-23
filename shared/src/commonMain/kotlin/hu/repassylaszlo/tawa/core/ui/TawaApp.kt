@@ -118,6 +118,8 @@ private fun MainRoute(
             onNavigate(TawaRoute.Presets(TawaRoute.EditorOrigin.Settings))
         }
 
+        MainScreen.ABOUT -> AboutScreen()
+
         MainScreen.REMINDERS -> TodayRoute(
             onManagePractices = { onNavigate(TawaRoute.PracticeList) },
             // The editor's exits follow `origin`, so it has to be Today.
@@ -163,7 +165,9 @@ class FirstRunGateViewModel @Inject constructor(
         combine(settingsStore.onboardingDone, settingsStore.lastScreen, ::StartupState)
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** About is not a screen to open the app on. */
     fun remember(screen: MainScreen) {
+        if (screen == MainScreen.ABOUT) return
         viewModelScope.launch { settingsStore.setLastScreen(screen) }
     }
 }

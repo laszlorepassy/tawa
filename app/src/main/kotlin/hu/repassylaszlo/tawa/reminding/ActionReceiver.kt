@@ -9,6 +9,7 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import hu.repassylaszlo.tawa.sync.SyncWorker
 
 private const val NO_OCCURRENCE_ID = -1L
 
@@ -22,11 +23,10 @@ class ActionReceiver : BroadcastReceiver() {
             ActionIntentContract.ACTION_NO -> AnswerWorker.STATUS_MISSED
             else -> return
         }
-        WorkManager.getInstance(context).enqueueUniqueWork(
-            "answer-$occurrenceId",
-            ExistingWorkPolicy.KEEP,
-            answerRequest(occurrenceId, status),
-        )
+        WorkManager.getInstance(context)
+            .beginUniqueWork("answer-$occurrenceId", ExistingWorkPolicy.KEEP, answerRequest(occurrenceId, status))
+            .then(SyncWorker.request())
+            .enqueue()
     }
 
     private fun answerRequest(occurrenceId: Long, status: String): OneTimeWorkRequest =

@@ -78,6 +78,7 @@ data class EntryEntity(
     val slotId: Long = 0,
     val status: String,
     val value: Int?,
+    /** When it was answered; for malas only the day, see `malaTime`. */
     val answeredAt: String,
     val source: String,
     /**
@@ -87,6 +88,8 @@ data class EntryEntity(
     val minutes: Int? = null,
     /** The reminder time as it was when answered, so a later change of the time leaves past days alone. */
     val minuteOfDay: Int? = null,
+    /** What the user wrote about the sitting. */
+    val note: String? = null,
 )
 
 @Entity(

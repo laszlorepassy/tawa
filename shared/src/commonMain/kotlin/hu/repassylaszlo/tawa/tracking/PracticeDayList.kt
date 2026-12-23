@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
 import hu.repassylaszlo.tawa.core.ui.TimeOfDayFormat
 import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.PracticeDot
@@ -75,6 +76,9 @@ private fun DayCard(date: String, practices: List<PracticeOfDay>) {
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
+                        }
+                        practice.sittings.mapNotNull { it.note }.forEach { note ->
+                            Text(note, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
                         }
                     }
                 }

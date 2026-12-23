@@ -16,6 +16,7 @@ import hu.repassylaszlo.tawa.practice.PracticeListViewModel
 import hu.repassylaszlo.tawa.practice.PresetsViewModel
 import hu.repassylaszlo.tawa.reminding.SittingSettingsViewModel
 import hu.repassylaszlo.tawa.reminding.SittingViewModel
+import hu.repassylaszlo.tawa.sync.SyncViewModel
 import hu.repassylaszlo.tawa.tracking.MantrasViewModel
 import hu.repassylaszlo.tawa.tracking.StatisticsViewModel
 import hu.repassylaszlo.tawa.tracking.TodayViewModel
@@ -79,6 +80,11 @@ interface ViewModelModule {
     @IntoMap
     @ClassKey(StatisticsViewModel::class)
     fun bindStatisticsViewModel(impl: StatisticsViewModel): ViewModel
+
+    @Binds
+    @IntoMap
+    @ClassKey(SyncViewModel::class)
+    fun bindSyncViewModel(impl: SyncViewModel): ViewModel
 
     @Binds
     @IntoMap

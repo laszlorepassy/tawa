@@ -56,6 +56,28 @@ val generateTexts = tasks.register<GenerateTexts>("generateTexts") {
     androidDirectory = layout.buildDirectory.dir("generated/texts/android")
 }
 
+/** Puts the address of the relay, `tawa.syncRelay` in gradle.properties, into the code. */
+abstract class GenerateRelayUrl : DefaultTask() {
+    @get:Input
+    abstract val url: Property<String>
+
+    @get:OutputDirectory
+    abstract val directory: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        directory.file("RelayUrl.kt").get().asFile.writeText(
+            "package hu.repassylaszlo.tawa.sync\n\n" +
+                "/** Blank when the build has no relay, and so no sync. */\nconst val RELAY_URL = \"${url.get()}\"\n",
+        )
+    }
+}
+
+val generateRelayUrl = tasks.register<GenerateRelayUrl>("generateRelayUrl") {
+    url = providers.gradleProperty("tawa.syncRelay").orElse("")
+    directory = layout.buildDirectory.dir("generated/relayUrl")
+}
+
 /** The desktop app reads the texts and the gong of the Android one from its jar. */
 val copyDesktopResources = tasks.register<Sync>("copyDesktopResources") {
     from("src/androidMain/res") {
@@ -101,6 +123,7 @@ kotlin {
     sourceSets {
         commonMain {
             kotlin.srcDir(generateTexts.map { it.commonDirectory })
+            kotlin.srcDir(generateRelayUrl)
         }
         androidMain {
             kotlin.srcDir(generateTexts.map { it.androidDirectory })
@@ -123,6 +146,8 @@ kotlin {
             api(libs.androidx.room.runtime)
             // Only the annotations: the Android app still injects these classes with Hilt.
             implementation(libs.javax.inject)
+            implementation(libs.okhttp)
+            implementation(libs.zxing.core)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)

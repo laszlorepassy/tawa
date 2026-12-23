@@ -14,7 +14,7 @@ class PracticeDaysTest {
     fun `sittings are gathered by day and practice, and only known minutes are added up`() {
         val days = practiceDays(
             listOf(
-                done("2026-12-02", 1, slotId = 5, time = 420, minutes = 10),
+                done("2026-12-02", 1, slotId = 5, time = 420, minutes = 10).copy(note = "Calm"),
                 done("2026-12-02", 1, slotId = 6, time = 720),
                 done("2026-12-02", 1, slotId = -1, minutes = 15),
                 done("2026-12-02", 2),
@@ -25,7 +25,7 @@ class PracticeDaysTest {
         assertEquals(listOf("2026-12-02", "2026-12-01").map(LocalDate::parse), days.map { it.date })
         val (first, second) = days.first().practices
         assertEquals(
-            listOf(DoneSitting(420, false, 10), DoneSitting(720, false, null), DoneSitting(null, true, 15)),
+            listOf(DoneSitting(420, false, 10, note = "Calm"), DoneSitting(720, false, null), DoneSitting(null, true, 15)),
             first.sittings,
         )
         assertEquals(25, first.minutes)

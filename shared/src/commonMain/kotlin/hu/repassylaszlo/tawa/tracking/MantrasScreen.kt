@@ -32,6 +32,7 @@ import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.currentTexts
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import java.time.LocalDate
 
 /** The Mantras screen: every mantra collection, to look at, count and arrange. */
 @Composable
@@ -52,7 +53,7 @@ fun MantrasRoute(onEdit: (Long) -> Unit, viewModel: MantrasViewModel = tawaViewM
     }
     val actions = MantraActions(
         onAdd = viewModel::add,
-        onTakeBackLast = viewModel::takeBackLast,
+        onSetDay = viewModel::setDay,
         onSetTotal = viewModel::setTotal,
         onCount = viewModel::count,
         onStepBack = viewModel::stepBack,
@@ -66,8 +67,8 @@ fun MantrasRoute(onEdit: (Long) -> Unit, viewModel: MantrasViewModel = tawaViewM
 
 /** [MantrasScreen]'s callbacks. The numbers are practice ids, then malas or the colour. */
 data class MantraActions(
-    val onAdd: (Long, Int) -> Unit = { _, _ -> },
-    val onTakeBackLast: (Long) -> Unit = {},
+    val onAdd: (Long, LocalDate, Int) -> Unit = { _, _, _ -> },
+    val onSetDay: (Long, LocalDate, Int) -> Unit = { _, _, _ -> },
     val onSetTotal: (Long, Int) -> Unit = { _, _ -> },
     val onCount: (Long) -> Unit = {},
     val onStepBack: (Long) -> Unit = {},
@@ -85,15 +86,23 @@ fun MantrasScreen(
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
 ) {
     var countingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var showsDays by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val counting = mantras.firstOrNull { it.practiceId == countingId }
     if (counting == null) {
         MantraListScreen(mantras, actions, onOpenCounter = { countingId = it }, listState, snackbar)
+    } else if (showsDays) {
+        MantraDaysScreen(
+            mantra = counting,
+            onSetDay = { date, malas -> actions.onSetDay(counting.practiceId, date, malas) },
+            onBack = { showsDays = false },
+        )
     } else {
         MantraCounterScreen(
             mantra = counting,
             onCount = { actions.onCount(counting.practiceId) },
             onStepBack = { actions.onStepBack(counting.practiceId) },
+            onOpenDays = { showsDays = true },
             onBack = { countingId = null },
         )
     }

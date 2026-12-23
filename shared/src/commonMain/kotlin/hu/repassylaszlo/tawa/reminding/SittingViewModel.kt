@@ -22,7 +22,7 @@ class SittingViewModel @Inject constructor(
 ) : ViewModel() {
     val running: StateFlow<Sitting?> = store.running
     val unassigned: StateFlow<List<Sitting>> = store.unassigned
-    val recordedFor: StateFlow<String?> = recorder.recordedFor
+    val outcome: StateFlow<SittingOutcome?> = recorder.outcome
 
     /** `null` until they are read. */
     val timedPractices: StateFlow<List<Practice>?> =
@@ -45,6 +45,10 @@ class SittingViewModel @Inject constructor(
     fun stop() {
         running.value?.let { timer.stop(it.endAt) }
     }
+
+    fun keepNote(sitting: SittingOutcome, note: String) = recorder.keepNote(sitting, note)
+
+    fun closeOutcome() = recorder.forgetOutcome()
 
     /** `null` for "don't record". */
     fun assign(practiceId: Long?) {

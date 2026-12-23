@@ -13,13 +13,15 @@
          the owner is sent to the system's access screen when that switch is turned on. -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Only for the sync with other devices, which is off until the owner connects one. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- WorkManager declares it for network constraints, which no request here has. -->
     <uses-permission
         android:name="android.permission.ACCESS_NETWORK_STATE"
         tools:node="remove" />
 
-    <!-- Data leaves the phone only as a file the owner exports. Transfer to a new phone is configured apart from
-         allowBackup, hence dataExtractionRules. -->
+    <!-- Data leaves the phone only as a file the owner exports, or encrypted to the owner's other devices. Transfer to
+         a new phone is configured apart from allowBackup, hence dataExtractionRules. -->
     <application
         android:name=".TawaApplication"
         android:allowBackup="false"
@@ -40,6 +42,11 @@
                 android:value="androidx.startup"
                 tools:node="remove" />
         </provider>
+
+        <!-- Through this the code scanner's library would send Google statistics of its use. -->
+        <service
+            android:name="com.google.android.datatransport.runtime.backends.TransportBackendDiscovery"
+            tools:node="remove" />
 
         <activity
             android:name=".core.ui.MainActivity"

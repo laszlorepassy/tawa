@@ -93,6 +93,9 @@ interface EntryDao {
     )
     suspend fun setMinutes(practiceId: Long, date: String, slotId: Long, minutes: Int)
 
+    @Query("UPDATE entries SET note = :note WHERE practiceId = :practiceId AND date = :date AND slotId = :slotId")
+    suspend fun setNote(practiceId: Long, date: String, slotId: Long, note: String?)
+
     /** The Today screen's entry source: every practice's rows for one date. */
     @Query("SELECT * FROM entries WHERE date = :date")
     fun observeByDate(date: String): Flow<List<EntryEntity>>

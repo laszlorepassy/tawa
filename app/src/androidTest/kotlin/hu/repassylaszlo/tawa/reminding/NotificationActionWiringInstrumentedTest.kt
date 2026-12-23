@@ -58,7 +58,8 @@ class NotificationActionWiringInstrumentedTest {
 
         send(action)
 
-        assertEquals(1, awaitWorkInfos("answer-$YES_OCCURRENCE_ID").size)
+        // The answer, and the sync after it.
+        assertEquals(2, awaitWorkInfos("answer-$YES_OCCURRENCE_ID").size)
     }
 
     private fun postAndFindAction(occurrenceId: Long, labelRes: Int): Notification.Action {

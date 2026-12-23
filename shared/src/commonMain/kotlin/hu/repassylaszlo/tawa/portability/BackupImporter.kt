@@ -89,7 +89,7 @@ class BackupImporter @Inject constructor(
 }
 
 private const val MINUTES_PER_DAY = 24 * 60
-private val ENTRY_STATUSES = setOf(EntryStatus.COMPLETED, EntryStatus.MISSED, EntryStatus.SKIPPED).map { it.name }
+internal val ENTRY_STATUSES = setOf(EntryStatus.COMPLETED, EntryStatus.MISSED, EntryStatus.SKIPPED).map { it.name }
 
 /** Whether the app can work with every value: one bad date in the database would stop it at each start. */
 private fun BackupPractice.isValid(): Boolean =
@@ -104,11 +104,11 @@ private fun BackupEntry.isValid(): Boolean =
     isDate(date) && isInstant(answeredAt) && status in ENTRY_STATUSES &&
         (value ?: 0) >= 0 && (minutes ?: 0) >= 0 && isTime(minuteOfDay ?: 0)
 
-private fun isTime(minuteOfDay: Int): Boolean = minuteOfDay in 0 until MINUTES_PER_DAY
+internal fun isTime(minuteOfDay: Int): Boolean = minuteOfDay in 0 until MINUTES_PER_DAY
 
-private fun isDate(text: String): Boolean = parses { LocalDate.parse(text) }
+internal fun isDate(text: String): Boolean = parses { LocalDate.parse(text) }
 
-private fun isInstant(text: String): Boolean = parses { Instant.parse(text) }
+internal fun isInstant(text: String): Boolean = parses { Instant.parse(text) }
 
 private fun parses(parse: () -> Unit): Boolean = try {
     parse()

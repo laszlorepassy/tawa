@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -35,6 +36,20 @@ fun nearestPendingSlot(row: TodayPracticeRow, startMinute: Int): TodaySlot? = ro
     .filter { it.status == EntryStatus.UNKNOWN }
     .sortedBy { it.minuteOfDay }
     .minByOrNull { abs((it.minuteOfDay ?: startMinute) - startMinute) }
+
+/**
+ * What the last sitting was recorded as. [slotId] is that of its entry: negative for one beyond the reminder times,
+ * [NO_SLOT] for a practice without any.
+ */
+data class SittingOutcome(
+    val practiceId: Long,
+    val name: String,
+    val date: String,
+    val slotId: Long,
+    val minutes: Int,
+    val interrupted: Boolean = false,
+    val note: String? = null,
+)
 
 /**
  * Records finished sittings. The end alarm, the open screen and the next app start may all report the same
@@ -49,17 +64,31 @@ class SittingRecorder @Inject constructor(
     private val entryWriter: EntryWriter,
 ) {
     private val mutex = Mutex()
-    private val mutableRecordedFor = MutableStateFlow<String?>(null)
+    private val mutableOutcome = MutableStateFlow<SittingOutcome?>(null)
 
-    /** The practice the last sitting was recorded for, until the next one starts. */
-    val recordedFor: StateFlow<String?> = mutableRecordedFor.asStateFlow()
+    /** The last sitting that was recorded, until its screen is closed or the next one starts. */
+    val outcome: StateFlow<SittingOutcome?> = mutableOutcome.asStateFlow()
 
     /** The practices a freely started sitting can belong to. */
     val timedPractices: Flow<List<Practice>> = practiceRepository.observeAll()
         .map { practices -> practices.filter { !it.archived && it.practiceType == PracticeType.TIMED } }
 
     fun forgetOutcome() {
-        mutableRecordedFor.value = null
+        mutableOutcome.value = null
+    }
+
+    /** Writes the owner's [note] to the entry of [sitting]; a blank one takes it away. Outlives the screen. */
+    @Suppress("InjectDispatcher")
+    fun keepNote(sitting: SittingOutcome, note: String) {
+        val kept = note.trim().ifEmpty { null }
+        CoroutineScope(Dispatchers.IO).launch {
+            mutex.withLock {
+                entryDao.setNote(sitting.practiceId, sitting.date, sitting.slotId, kept)
+                mutableOutcome.update {
+                    if (it?.copy(note = null) == sitting.copy(note = null)) sitting.copy(note = kept) else it
+                }
+            }
+        }
     }
 
     /** [settle] for a caller that is about to go away, such as a closing screen. */
@@ -88,8 +117,11 @@ class SittingRecorder @Inject constructor(
         val onlyPractice = timedPractices.first().singleOrNull()
         when {
             // Its "Yes" was written at the start; how long it was is only known now.
-            slot != null && sitting.recorded ->
-                entryDao.setMinutes(slot.practiceId, sitting.date, slot.slotId ?: NO_SLOT, sitting.minutes)
+            slot != null && sitting.recorded -> {
+                val slotId = slot.slotId ?: NO_SLOT
+                entryDao.setMinutes(slot.practiceId, sitting.date, slotId, sitting.minutes)
+                show(slot.practiceId, sitting, slotId)
+            }
 
             slot != null -> record(slot.practiceId, sitting)
 
@@ -114,7 +146,7 @@ class SittingRecorder @Inject constructor(
         val practice = practiceRepository.findById(practiceId) ?: return
         val date = LocalDate.parse(sitting.date)
         if (sitting.interrupted) {
-            entryWriter.addInterrupted(practiceId, date, sitting.minutes)
+            show(practiceId, sitting, entryWriter.addInterrupted(practiceId, date, sitting.minutes))
             return
         }
         val row = rowOf(practice, date)
@@ -122,15 +154,25 @@ class SittingRecorder @Inject constructor(
             null -> nearestPendingSlot(row, sitting.startMinute)
             else -> row.slots.find { it.slotId == started.slotId }
         }
-        if (target == null) {
+        val slotId = if (target == null) {
             entryWriter.addExtra(practiceId, date, minutes = sitting.minutes)
         } else {
             entryWriter.answerInApp(
                 practiceId, date, target.slotId, InAppEntryStatus.COMPLETED, target.occurrenceId,
                 minutes = sitting.minutes,
             )
+            target.slotId ?: NO_SLOT
         }
-        mutableRecordedFor.value = practice.name
+        show(practiceId, sitting, slotId)
+    }
+
+    /** Nothing to say of a "Yes" that was taken back while the sitting ran. */
+    private suspend fun show(practiceId: Long, sitting: Sitting, slotId: Long) {
+        val practice = practiceRepository.findById(practiceId) ?: return
+        val entry = entryDao.findByPracticeAndDate(practiceId, sitting.date).find { it.slotId == slotId } ?: return
+        mutableOutcome.value = SittingOutcome(
+            practiceId, practice.name, sitting.date, slotId, sitting.minutes, sitting.interrupted, entry.note,
+        )
     }
 
     private suspend fun rowOf(practice: Practice, date: LocalDate): TodayPracticeRow {

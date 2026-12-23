@@ -4,6 +4,7 @@ import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
 import hu.repassylaszlo.tawa.core.time.TimeProvider
+import hu.repassylaszlo.tawa.sync.RelayAddress
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
@@ -25,10 +26,16 @@ class FakeTime(var date: LocalDate = TODAY, var time: LocalTime) : TimeProvider 
 }
 
 /** The whole app on an empty data folder, without its windows. */
-class TestApp(folder: File, now: LocalTime) : AutoCloseable {
+class TestApp(
+    folder: File,
+    now: LocalTime,
+    relay: String = "",
+) : AutoCloseable {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val time = FakeTime(time = now)
-    val graph = AppGraph(DataFolder(folder, isTrial = true), scope, time, keepAwake = {})
+    val graph = AppGraph(
+        DataFolder(folder, isTrial = true), scope, time, keepAwake = {}, relay = RelayAddress(relay),
+    )
 
     val shown: List<String> get() = graph.notices.shown.value.map { it.practiceName }
 
@@ -38,7 +45,7 @@ class TestApp(folder: File, now: LocalTime) : AutoCloseable {
             colorArgb = 7,
             notes = null,
             archivedAt = null,
-            createdAt = "2026-01-01T00:00:00Z",
+            createdAt = time.now().toString(),
             practiceType = type,
             dailyGoal = goal,
         )

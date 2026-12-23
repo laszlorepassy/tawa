@@ -66,6 +66,29 @@ class BackupImporterTest {
     }
 
     @Test
+    fun `malas of an older file are gathered by day without a time, and a note stays`() {
+        val practice = importer.parseAndValidate(validBackupJson()).practices.single()
+        val entry = practice.entries.single()
+        val rows = practice.copy(
+            entries = listOf(
+                entry.copy(value = 2),
+                entry.copy(slotId = -1, value = 3),
+                entry.copy(slotId = -2, value = 4),
+                entry.copy(slotId = -3, note = "Calm"),
+            ),
+        ).entryEntities(practiceId = 1L, slotIds = mapOf(10L to 99L))
+
+        assertEquals(
+            setOf(
+                listOf(99L, 2, "2026-08-30T00:00:00Z", null),
+                listOf(-1L, 7, "2026-08-30T00:00:00Z", null),
+                listOf(-3L, null, "2026-08-30T08:03:00Z", "Calm"),
+            ),
+            rows.map { listOf(it.slotId, it.value, it.answeredAt, it.note) }.toSet(),
+        )
+    }
+
+    @Test
     fun `what is not a Tawa backup, or has a value the app could not work with, is refused`() {
         val broken = listOf(
             "tawa.backup" to "other.backup",

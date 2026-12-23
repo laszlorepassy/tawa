@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import hu.repassylaszlo.tawa.core.time.elapsedMillis
 import hu.repassylaszlo.tawa.core.ui.text.id
 import hu.repassylaszlo.tawa.core.ui.theme.PracticeColor
 import hu.repassylaszlo.tawa.domain.model.DailyGoal
@@ -43,8 +44,10 @@ import hu.repassylaszlo.tawa.practice.PresetsScreen
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
+import hu.repassylaszlo.tawa.reminding.Sitting
 import hu.repassylaszlo.tawa.reminding.SittingSectionContent
 import hu.repassylaszlo.tawa.reminding.SittingSignal
+import hu.repassylaszlo.tawa.reminding.TimerActions
 import hu.repassylaszlo.tawa.reminding.TimerScreen
 import hu.repassylaszlo.tawa.tracking.DoneSitting
 import hu.repassylaszlo.tawa.tracking.MantraActions
@@ -142,7 +145,16 @@ internal object SampleScreens {
     )
 
     @Composable
-    fun Timer() = MainMenu(MainScreen.TIMER, onSelect = {}) { TimerScreen(null, "TAWA", onStart = {}, onStop = {}) }
+    fun Timer() = MainMenu(MainScreen.TIMER, onSelect = {}) { TimerScreen(null, null, TimerActions()) }
+
+    /** Two thirds of a long sitting are left. */
+    @Composable
+    fun RunningTimer() {
+        val running = remember {
+            Sitting(elapsedMillis() + 60 * 60_000, boot = 0, minutes = 90, date = "$today", startMinute = 800, name = "TAWA")
+        }
+        MainMenu(MainScreen.TIMER, onSelect = {}) { TimerScreen(running, null, TimerActions()) }
+    }
 
     @Composable
     fun Statistics() = MainMenu(MainScreen.STATISTICS, onSelect = {}) {
@@ -188,7 +200,7 @@ internal object SampleScreens {
 
     @Composable
     fun MantraCounter() = MainMenu(MainScreen.MANTRAS, onSelect = {}) {
-        MantraCounterScreen(mantras.last(), onCount = {}, onStepBack = {}, onBack = {})
+        MantraCounterScreen(mantras.last(), onCount = {}, onStepBack = {}, onOpenDays = {}, onBack = {})
     }
 
     @Composable
@@ -234,6 +246,9 @@ internal object SampleScreens {
             },
         )
     }
+
+    @Composable
+    fun About() = MainMenu(MainScreen.ABOUT, onSelect = {}) { AboutScreen(version = "$today") }
 
     @Composable
     fun OpenMenu() = MainMenu(MainScreen.MANTRAS, onSelect = {}, rememberDrawerState(DrawerValue.Open)) {

@@ -99,6 +99,7 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
             }
         }
         LaunchedEffect(Unit) { graph.followSittings() }
+        LaunchedEffect(Unit) { graph.sync.run() }
         val presenting = watchReminders(graph)
 
         val choices by graph.settings.choices.collectAsState()

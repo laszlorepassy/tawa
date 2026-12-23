@@ -10,6 +10,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import hu.repassylaszlo.tawa.core.ui.platform.LocalViewModelFactory
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
@@ -18,7 +21,12 @@ import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.reminding.SittingNotifications
 import hu.repassylaszlo.tawa.reminding.SittingSection
 import hu.repassylaszlo.tawa.scheduling.ReplanOnResumeObserver
+import hu.repassylaszlo.tawa.sync.ScanRow
+import hu.repassylaszlo.tawa.sync.Sync
+import hu.repassylaszlo.tawa.sync.SyncSection
+import hu.repassylaszlo.tawa.sync.SyncWorker
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /** The single launcher Activity. Hosts the main screens, the practice list, and the editor. */
 @AndroidEntryPoint
@@ -26,6 +34,8 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var replanOnResumeObserver: ReplanOnResumeObserver
 
     @Inject lateinit var viewModelFactory: HiltViewModelFactory
+
+    @Inject lateinit var sync: Sync
 
     /** Counts the notification taps that arrived while the app was open; [TawaApp] goes to Today at each new value. */
     private var resetToTodaySignal by mutableStateOf(0)
@@ -38,13 +48,18 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         window.isNavigationBarContrastEnforced = false
         lifecycle.addObserver(replanOnResumeObserver)
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.STARTED) { sync.run() } }
         val openToday = savedInstanceState == null && intent.isNotificationTap()
         setContent {
             TawaTheme {
                 CompositionLocalProvider(LocalViewModelFactory provides viewModelFactory) {
                     TawaApp(
                         settings = { onOpenPresets ->
-                            SettingsScreen(general = { GeneralSection(onOpenPresets) }, sitting = { SittingSection() })
+                            SettingsScreen(
+                                general = { GeneralSection(onOpenPresets) },
+                                sitting = { SittingSection() },
+                                sync = { SyncSection { onCode -> ScanRow(onCode) } },
+                            )
                         },
                         openToday = openToday,
                         resetToTodaySignal = resetToTodaySignal,
@@ -52,6 +67,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /** What was recorded in the last moments may not have been sent yet. */
+    override fun onStop() {
+        super.onStop()
+        if (sync.isAvailable) SyncWorker.enqueue(applicationContext)
     }
 
     /** `FLAG_ACTIVITY_SINGLE_TOP` brings a notification tap here when the app is already open. */

@@ -114,7 +114,7 @@ private fun MantraCard(
                     Text(stringResource(Str.mantras_add))
                 }
                 Button(
-                    onClick = { actions.onAdd(mantra.practiceId, 1) },
+                    onClick = { actions.onAdd(mantra.practiceId, mantra.lastDay, 1) },
                     colors = ButtonDefaults.buttonColors(color, contrastingInk(color.toArgb())),
                 ) { Text(stringResource(Str.mantras_add_one)) }
             }
@@ -147,13 +147,6 @@ private fun MantraMenu(mantra: MantraStats, actions: MantraActions, onAsk: (Mant
                 ink,
                 choose { onAsk(MantraQuestion.SetTotal(mantra)) },
             )
-            if (mantra.todayExtras > 0) {
-                MenuItem(
-                    stringResource(Str.mantras_take_back),
-                    ink,
-                    choose { actions.onTakeBackLast(mantra.practiceId) },
-                )
-            }
             MenuItem(
                 stringResource(Str.practice_list_delete),
                 MaterialTheme.colorScheme.error,

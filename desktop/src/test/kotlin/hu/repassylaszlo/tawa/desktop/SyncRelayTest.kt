@@ -1,0 +1,174 @@
+package hu.repassylaszlo.tawa.desktop
+
+import hu.repassylaszlo.tawa.sync.JoinResult
+import hu.repassylaszlo.tawa.sync.SyncSecret
+import hu.repassylaszlo.tawa.sync.SyncStatus
+import java.security.GeneralSecurityException
+import java.time.LocalTime
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import mockwebserver3.Dispatcher
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
+import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
+import okio.ByteString
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
+
+private const val WAIT_MILLIS = 20_000L
+
+/** The whole way from one database to the other. `TAWA_TEST_RELAY` can name the real relay, as run by wrangler. */
+class SyncRelayTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    @Test
+    fun `the phone scans the code, and then every change goes over`() = connected(2) { (phone, pc) ->
+        phone.addPractice("Shiné")
+        val code = pc.offer()
+        assertEquals(JoinResult.NOT_A_CODE, phone.graph.sync.accept("https://example.org"))
+        assertEquals(JoinResult.JOINED, phone.graph.sync.accept(code))
+        await { pc.names() == listOf("Shiné") }
+        await { pc.graph.sync.pairing.first()?.isConfirmed == true }
+        await { listOf(phone, pc).all { it.graph.sync.status.value == SyncStatus.CONNECTED } }
+
+        pc.addPractice("Vajrasattva")
+        await { phone.names() == listOf("Shiné", "Vajrasattva") }
+    }
+
+    @Test
+    fun `any number of devices join, whichever shows the code, and one can leave`() = connected(4) { devices ->
+        val (phone, pc, tablet) = devices
+        val laptop = devices.last()
+        devices.forEachIndexed { number, device -> device.addPractice("Practice $number") }
+        // The text of the code may come over in a mail.
+        assertEquals(JoinResult.JOINED, pc.graph.sync.accept(" " + phone.offer().chunked(20).joinToString("\n") + "\n"))
+        await { listOf(phone, pc).all { it.names().size == 2 } }
+        // One that is in shows its code to a new one.
+        assertEquals(JoinResult.JOINED, tablet.graph.sync.accept(checkNotNull(pc.graph.sync.pairing.first()).code))
+        await { listOf(phone, pc, tablet).all { it.names().size == 3 } }
+        // The new one shows its own code to one that is in: it comes over to the others.
+        assertEquals(JoinResult.JOINED, phone.graph.sync.accept(laptop.offer()))
+        await { devices.all { it.names().size == 4 } }
+        assertEquals(1, devices.map { it.graph.sync.pairing.first()?.code }.toSet().size)
+
+        tablet.graph.sync.unpair()
+        await { tablet.graph.sync.pairing.first() == null }
+        delay(500)
+        laptop.addPractice("Practice 5")
+        await { listOf(phone, pc, laptop).all { it.names().size == 5 } }
+        assertEquals(4, tablet.names().size)
+    }
+
+    @Test
+    fun `an answer given while the app is closed is sent in one go`() = relayed { url ->
+        connected(1, url) { (pc) ->
+            TestApp(folder.newFolder(), LocalTime.NOON, url).use { phone ->
+                phone.graph.sync.accept(pc.offer())
+                phone.addPractice("Shiné")
+                phone.graph.sync.once()
+                await { pc.names() == listOf("Shiné") }
+            }
+        }
+    }
+
+    @Test
+    fun `only the other devices can read a message`() {
+        val secret = SyncSecret.random()
+        val message = "Om mani padme hum".toByteArray()
+        val sealed = secret.seal(message)
+        val scanned = checkNotNull(SyncSecret.parse(secret.code))
+        assertContentEquals(message, scanned.open(sealed))
+        assertEquals(secret.room, scanned.room)
+        assertNotEquals(sealed.toList(), secret.seal(message).toList())
+
+        assertFailsWith<GeneralSecurityException> { SyncSecret.random().open(sealed) }
+        sealed[sealed.size / 2]++
+        assertFailsWith<GeneralSecurityException> { scanned.open(sealed) }
+        assertNull(SyncSecret.parse("tawa-sync:1:AAAA"))
+        assertNull(SyncSecret.parse("tawa-sync:1:***"))
+    }
+
+    private fun connected(size: Int, block: suspend (List<TestApp>) -> Unit) = relayed { connected(size, it, block) }
+
+    private suspend fun connected(size: Int, url: String, block: suspend (List<TestApp>) -> Unit) {
+        val apps = List(size) { TestApp(folder.newFolder(), LocalTime.NOON.plusMinutes(it.toLong()), url) }
+        val running = apps.map { app -> app.scope.launch { app.graph.sync.run() } }
+        try {
+            block(apps)
+        } finally {
+            running.forEach { it.cancel() }
+            running.forEach { it.join() }
+            apps.forEach { it.close() }
+        }
+    }
+
+    private suspend fun TestApp.offer(): String {
+        graph.sync.offer()
+        return checkNotNull(graph.sync.pairing.first()).code
+    }
+
+    private fun relayed(block: suspend (String) -> Unit) = runBlocking {
+        val real = System.getenv("TAWA_TEST_RELAY")
+        if (real != null) return@runBlocking block(real)
+        MockWebServer().use { server ->
+            server.dispatcher = TestRelay()
+            server.start()
+            block("ws://localhost:${server.port}")
+        }
+    }
+
+    private suspend fun TestApp.names() =
+        graph.database.practiceDao().findAllSnapshot().map { it.name }.sorted()
+
+    private suspend fun await(isDone: suspend () -> Boolean) {
+        val isInTime = withTimeoutOrNull(WAIT_MILLIS) {
+            while (!isDone()) delay(50)
+            true
+        }
+        // Unlike withTimeout, this tells which line waited.
+        assertTrue(isInTime == true)
+    }
+}
+
+/** What `relay/relay.js` does. */
+private class TestRelay : Dispatcher() {
+    private val rooms = ConcurrentHashMap<String, CopyOnWriteArrayList<WebSocket>>()
+
+    override fun dispatch(request: RecordedRequest): MockResponse {
+        val sockets = rooms.getOrPut(request.url.encodedPathSegments[1]) { CopyOnWriteArrayList() }
+        val listener = object : WebSocketListener() {
+            override fun onOpen(webSocket: WebSocket, response: Response) = synchronized(sockets) {
+                webSocket.send(if (sockets.isEmpty()) "gone" else "here")
+                sockets.forEach { it.send("here") }
+                sockets += webSocket
+            }
+
+            override fun onMessage(webSocket: WebSocket, bytes: ByteString) =
+                sockets.filter { it !== webSocket }.forEach { it.send(bytes) }
+
+            override fun onClosing(webSocket: WebSocket, code: Int, reason: String) = synchronized(sockets) {
+                webSocket.close(code, reason)
+                sockets -= webSocket
+                if (sockets.size == 1) sockets[0].send("gone")
+            }
+        }
+        return MockResponse.Builder().webSocketUpgrade(listener).build()
+    }
+}

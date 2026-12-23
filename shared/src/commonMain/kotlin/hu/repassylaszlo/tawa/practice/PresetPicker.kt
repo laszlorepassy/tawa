@@ -23,7 +23,6 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Dimens
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
-import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 
 /**
@@ -113,9 +112,15 @@ private fun presetDetail(preset: PracticePreset): String {
             Str.presets_detail_group,
             preset.practices.map { stringResource(it.nameRes) }.joinToString(),
         )
+        practice.type == PracticeType.TIMED && practice.reminders.size == 2 -> stringResource(
+            Str.presets_detail_timed_twice,
+            practice.timerMinutes,
+            timeFormat.format(practice.reminders.first()),
+            timeFormat.format(practice.reminders.last()),
+        )
         practice.type == PracticeType.TIMED -> stringResource(
             Str.presets_detail_timed,
-            practice.reminders.map { practice.lengths[it] ?: DEFAULT_TIMER_MINUTES }.toSet().sorted().joinToString("–"),
+            practice.reminders.map { practice.lengths[it] ?: practice.timerMinutes }.toSet().sorted().joinToString("–"),
             practice.reminders.size,
             timeFormat.format(practice.reminders.first()),
             timeFormat.format(practice.reminders.last()),

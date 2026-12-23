@@ -94,11 +94,12 @@
     <string name="presets_title">Presets</string>
     <string name="presets_add">Add selected</string>
     <string name="presets_added">Already added</string>
-    <!-- The presets' names: TAWA is a name in every language. A practice created from a preset keeps the
+    <!-- The presets' names: TAWA and Zazen are names in every language. A practice created from a preset keeps the
          name it was created with. -->
     <string name="preset_tawa" translatable="false">TAWA</string>
+    <string name="preset_zazen" translatable="false">Zazen</string>
     <string name="preset_avalokiteshvara">Avalokiteshvara mantra</string>
-    <string name="preset_other_mantra">Other mantra</string>
+    <string name="preset_other_mantra">Your mantra</string>
     <string name="preset_ngondro">Ngöndro</string>
     <string name="preset_refuge">Refuge and prostrations</string>
     <string name="preset_bodhicitta">Bodhicitta</string>
@@ -107,6 +108,8 @@
     <string name="preset_guru_yoga">Guru yoga</string>
     <!-- %1$d minutes, %2$d number of reminders, %3$s first and %4$s last time -->
     <string name="presets_detail_timed">%1$s-minute sittings, %2$d reminders a day from %3$s to %4$s</string>
+    <!-- %1$d minutes, %2$s first and %3$s second time -->
+    <string name="presets_detail_timed_twice">%1$d-minute sittings, reminders at %2$s and %3$s</string>
     <!-- %1$s time -->
     <string name="presets_detail_count">Counted in malas, reminder at %1$s</string>
     <!-- %1$s practice names -->
@@ -134,6 +137,7 @@
 
     <!-- Mantra practices: the one question their "Yes" asks. -->
     <string name="mala_count_label">Malas</string>
+    <string name="mala_count_day">Day</string>
     <string name="mala_count_save">Save</string>
 
     <string name="today_slot_pending">Pending</string>
@@ -166,13 +170,35 @@
     <string name="settings_language_hungarian" translatable="false">Magyar</string>
     <string name="settings_presets_supporting">Add ready-made practices.</string>
 
+    <string name="sync_section_title">Sync</string>
+    <string name="sync_show_code">Connect another device</string>
+    <string name="sync_show_code_supporting">Shows a code for it. What the devices have is put together; nothing is lost.</string>
+    <string name="sync_code_body">In Tawa on the other device open Settings. On a phone tap Scan a code; on a PC choose Enter a code, and paste the text below the picture. Give it to nobody else: whoever has it can read your records.</string>
+    <string name="sync_code_image">QR code</string>
+    <string name="sync_copy_code">Copy as text</string>
+    <string name="sync_code_label">Code</string>
+    <string name="sync_scan">Scan a code</string>
+    <string name="sync_scan_supporting">The one another device shows under Connect another device.</string>
+    <string name="sync_enter_code">Enter a code</string>
+    <string name="sync_enter_code_supporting">The text another device shows under Connect another device.</string>
+    <string name="sync_joined">Connected. The devices sync when Tawa is running on them.</string>
+    <string name="sync_not_code">This is not a code of Tawa.</string>
+    <string name="sync_no_answer">The other device did not answer. Keep its code on the screen, and check that both are online. If it is already connected to others, disconnect it first.</string>
+    <string name="sync_scan_failed">The code scanner could not start. It needs Google Play services.</string>
+    <string name="sync_status_offline">This device is connected to others. No connection right now.</string>
+    <string name="sync_status_waiting">This device is connected to others. They sync when Tawa is running on both ends.</string>
+    <string name="sync_status_connected">In sync with every device on which Tawa is running now.</string>
+    <string name="sync_status_other_version">Another device has a different version of Tawa. Update it on all of them to sync.</string>
+    <string name="sync_disconnect">Disconnect this device</string>
+    <string name="sync_disconnect_title">Disconnect this device?</string>
+    <string name="sync_disconnect_body">It keeps everything it has now, but no longer syncs. The other devices stay connected to each other.</string>
     <string name="portability_section_title">Data &amp; backup</string>
     <string name="portability_export_action">Export data</string>
     <string name="portability_import_action">Import data</string>
     <string name="portability_export_success">Backup saved.</string>
     <string name="portability_export_failed">The backup could not be written. Choose another place.</string>
     <string name="portability_import_confirm_title">Replace all data?</string>
-    <string name="portability_import_confirm_body">Importing this file replaces every practice, reminder and entry currently on this device. You can only undo it right after the import, before leaving this screen.</string>
+    <string name="portability_import_confirm_body">Importing this file replaces every practice, reminder and entry currently on this device, and on those it is in sync with. You can only undo it right after the import, before leaving this screen.</string>
     <string name="portability_import_confirm_action">Replace</string>
     <string name="portability_import_success">Import complete.</string>
     <string name="portability_import_undo">Undo</string>
@@ -252,9 +278,20 @@
     <string name="menu_mantras">Mantras</string>
     <string name="menu_statistics">Statistics</string>
     <string name="menu_settings">Settings</string>
+    <string name="menu_about">About</string>
+    <string name="about_version">Version</string>
+    <string name="about_source">Source code on GitHub</string>
+    <string name="about_feedback">Feedback or bug report</string>
+    <string name="about_feedback_supporting">On GitHub, with a free account</string>
+    <string name="about_author">Author</string>
+    <string name="about_author_name">László Répássy</string>
+    <string name="about_cookie" translatable="false">🍪 Buy me a cookie</string>
     <string name="timer_start">Start</string>
     <string name="today_start_a11y">Start the countdown for %1$s</string>
     <string name="timer_recorded_for">Recorded for %1$s</string>
+    <string name="sitting_done">Sitting complete</string>
+    <string name="sitting_stopped">Stopped early</string>
+    <string name="sitting_note">Note</string>
     <string name="timer_waiting_sitting">You sat for %1$d min. Add a timed practice to record it.</string>
     <string name="sitting_question_title">Which practice was it?</string>
     <string name="sitting_question_body">You sat for %1$d min.</string>
@@ -285,7 +322,7 @@
     <string name="mantras_count_one">Count one mantra</string>
     <string name="mantras_count_hint">Tap anywhere to count a mantra</string>
     <string name="mantras_step_back">−1 mantra</string>
-    <string name="mantras_take_back">Undo today’s last addition</string>
+    <string name="mantras_days">Daily malas</string>
     <string name="mantras_edit">Edit</string>
     <string name="mantras_new">New mantra</string>
     <string name="mantras_order">Reorder</string>

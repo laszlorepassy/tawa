@@ -2,7 +2,6 @@ package hu.repassylaszlo.tawa.core.data.dao
 
 import androidx.room.Dao
 import androidx.room.Query
-import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import kotlinx.coroutines.flow.Flow
 
 /** A counted practice as the Mantras screen lists it. */
@@ -14,12 +13,12 @@ data class MalaPractice(
     val looseMantras: Int = 0,
 )
 
-/** The malas recorded for one practice on one day; [extras] of its entries answer no reminder. */
+/** The malas recorded for one practice on one day; [extras] of them answer no reminder. */
 data class MalaDay(val practiceId: Long, val date: String, val malas: Int, val extras: Int = 0)
 
 /**
  * Mala totals and daily counts. Every completed entry with a count belongs to the practice, whether it answered a
- * reminder or was added on its own (see `EntryWriter.addExtra`).
+ * reminder or was added on its own (see `addMalas`).
  */
 @Dao
 interface MantraDao {
@@ -30,7 +29,8 @@ interface MantraDao {
     fun observePractices(): Flow<List<MalaPractice>>
 
     @Query(
-        "SELECT practiceId, date, SUM(value) AS malas, SUM(slotId < 0) AS extras FROM entries " +
+        "SELECT practiceId, date, SUM(value) AS malas, " +
+            "SUM(CASE WHEN slotId < 0 THEN value ELSE 0 END) AS extras FROM entries " +
             "WHERE status = 'COMPLETED' AND value IS NOT NULL GROUP BY practiceId, date",
     )
     fun observeDays(): Flow<List<MalaDay>>
@@ -50,11 +50,4 @@ interface MantraDao {
 
     @Query("UPDATE practices SET mantraOrder = :place WHERE id = :practiceId")
     suspend fun setOrder(practiceId: Long, place: Int)
-
-    /** The malas added last on [date] without a reminder: each extra entry has a lower slot id than the one before. */
-    @Query(
-        "SELECT * FROM entries WHERE practiceId = :practiceId AND date = :date AND slotId < 0 " +
-            "AND status = 'COMPLETED' AND value IS NOT NULL ORDER BY slotId LIMIT 1",
-    )
-    suspend fun findLastExtra(practiceId: Long, date: String): EntryEntity?
 }

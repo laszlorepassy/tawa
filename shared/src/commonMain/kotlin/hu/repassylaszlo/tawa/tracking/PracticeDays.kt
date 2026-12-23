@@ -33,6 +33,7 @@ data class DoneSitting(
     val extra: Boolean,
     val minutes: Int?,
     val interrupted: Boolean = false,
+    val note: String? = null,
 )
 
 /** Groups [entries] by day and practice, in the order they come. */
@@ -47,7 +48,7 @@ private fun practiceOfDay(entries: List<DoneEntry>): PracticeOfDay {
         name = practice.name,
         colorArgb = practice.colorArgb,
         type = practiceTypeOf(practice.practiceType),
-        sittings = entries.map { DoneSitting(it.minuteOfDay, it.slotId < 0, it.minutes, it.interrupted) },
+        sittings = entries.map { DoneSitting(it.minuteOfDay, it.slotId < 0, it.minutes, it.interrupted, it.note) },
         malas = entries.sumOf { it.value ?: 0 },
     )
 }

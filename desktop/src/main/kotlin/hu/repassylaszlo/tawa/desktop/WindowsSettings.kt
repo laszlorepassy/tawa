@@ -16,6 +16,7 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
+import hu.repassylaszlo.tawa.sync.SyncSection
 
 /** The Settings screen with the sections of the PC. */
 @Composable
@@ -30,6 +31,7 @@ fun WindowsSettingsScreen(settings: DesktopSettings, autostart: Autostart, onOpe
             }
         },
         sitting = { SittingSection(choices, settings) },
+        sync = { SyncSection() },
     )
 }
 

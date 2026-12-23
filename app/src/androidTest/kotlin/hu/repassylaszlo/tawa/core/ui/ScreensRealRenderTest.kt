@@ -59,6 +59,12 @@ class ScreensRealRenderTest {
     fun renderDarkTimer() = render("ScreenDarkTimer", dark = true) { SampleScreens.Timer() }
 
     @Test
+    fun renderRunningTimer() = render("ScreenRunningTimer") { SampleScreens.RunningTimer() }
+
+    @Test
+    fun renderDarkRunningTimer() = render("ScreenDarkRunningTimer", dark = true) { SampleScreens.RunningTimer() }
+
+    @Test
     fun renderStatistics() = render("ScreenStatistics") { SampleScreens.Statistics() }
 
     @Test
@@ -125,6 +131,12 @@ class ScreensRealRenderTest {
 
     @Test
     fun renderDarkSettings() = render("ScreenDarkSettings", dark = true) { SampleScreens.Settings(AppLanguage.SYSTEM) }
+
+    @Test
+    fun renderAbout() = render("ScreenAbout") { SampleScreens.About() }
+
+    @Test
+    fun renderHungarianAbout() = render("ScreenHungarianAbout") { InHungarian { SampleScreens.About() } }
 
     @Test
     fun renderHungarianExport() = render("ScreenHungarianExport", dialog = true) {

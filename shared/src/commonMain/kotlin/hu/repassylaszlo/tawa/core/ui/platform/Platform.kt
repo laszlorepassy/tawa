@@ -16,6 +16,10 @@ expect fun KeepScreenOn()
 @Composable
 expect fun is24HourClock(): Boolean
 
+/** The version of the installed app; empty when it runs from the source. */
+@Composable
+expect fun appVersion(): String
+
 /** The date format of [locale] with the fields of [skeleton], such as `MMMMd`, in the order the language has them. */
 expect fun localizedDateFormat(skeleton: String, locale: Locale): DateTimeFormatter
 

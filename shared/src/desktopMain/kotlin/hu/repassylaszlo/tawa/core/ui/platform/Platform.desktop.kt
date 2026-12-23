@@ -41,6 +41,9 @@ actual fun KeepScreenOn() = Unit
 @Composable
 actual fun is24HourClock(): Boolean = currentTexts().locale.language != Locale.ENGLISH.language
 
+@Composable
+actual fun appVersion(): String = System.getProperty("jpackage.app-version").orEmpty()
+
 /** Java takes the fields only in this order; Android in any. */
 private const val FIELD_ORDER = "yMEd"
 

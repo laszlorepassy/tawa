@@ -3,14 +3,14 @@
 set -e
 mkdir -p /work
 cd /src
-tar --exclude=./.git --exclude='*/build' --exclude=./.gradle --exclude=./out --exclude=./.tawa-signing -cf - . | tar -xf - -C /work
+tar --exclude=./.git --exclude='*/build' --exclude=./.gradle --exclude=./out --exclude=./relay --exclude=./.tawa-signing -cf - . | tar -xf - -C /work
 cd /work
 sed -i 's/\r$//' gradlew
 sh gradlew --no-daemon :desktop:windowsFiles
 app=desktop/build/windows
-# The Java modules the app uses, for Windows; java.naming and the like are not among them.
+# The Java modules the app uses, for Windows; java.naming and the like are not among them. TLS needs jdk.crypto.ec.
 jlink --module-path /opt/windows-jdk/jmods --output $app/runtime \
-  --add-modules java.desktop,java.logging,java.management,java.xml,jdk.unsupported,jdk.accessibility,jdk.localedata \
+  --add-modules java.desktop,java.logging,java.management,java.xml,jdk.unsupported,jdk.crypto.ec,jdk.accessibility,jdk.localedata \
   --include-locales=en,hu --strip-debug --no-header-files --no-man-pages --compress=zip-6
 # jpackage makes no Windows app on Linux, but the exe it would use is in its module.
 mkdir /tmp/jpackage

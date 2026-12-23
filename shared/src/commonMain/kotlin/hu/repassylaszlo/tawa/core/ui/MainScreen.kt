@@ -11,4 +11,5 @@ enum class MainScreen(val label: Str, val icon: ImageVector) {
     MANTRAS(Str.menu_mantras, TawaIcons.Beads),
     STATISTICS(Str.menu_statistics, TawaIcons.Bars),
     SETTINGS(Str.menu_settings, TawaIcons.Gear),
+    ABOUT(Str.menu_about, TawaIcons.Info),
 }

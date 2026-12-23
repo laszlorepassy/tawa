@@ -51,6 +51,7 @@ fun MantraCounterScreen(
     mantra: MantraStats,
     onCount: () -> Unit,
     onStepBack: () -> Unit,
+    onOpenDays: () -> Unit,
     onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
@@ -100,6 +101,7 @@ fun MantraCounterScreen(
             }
             MantraWeek(mantra.days, mantra.colorArgb)
             Detail(stringResource(Str.mantras_week, mantra.week))
+            OutlinedButton(onClick = onOpenDays) { Text(stringResource(Str.mantras_days)) }
         }
     }
 }

@@ -29,7 +29,7 @@ class MigrationTest {
 
     @Test
     fun everythingInAVersion1DatabaseSurvives() = runBlocking {
-        createVersion1().use { old ->
+        createVersion(1).use { old ->
             old.execSQL(
                 "INSERT INTO practices VALUES (4, 'Vajrasattva', 7, 'note', 0, NULL, '2026-01-01T00:00:00Z', 5, " +
                     "'COUNT', 3, 120)",
@@ -63,10 +63,49 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun everythingInAVersion2DatabaseSurvives() = runBlocking {
+        createVersion(2).use { old ->
+            old.execSQL(
+                "INSERT INTO practices (id, name, colorArgb, archived, createdAt, timerMinutes, practiceType, " +
+                    "dailyGoal, malaOffset, looseMantras) " +
+                    "VALUES (4, 'Vajrasattva', 7, 0, '2026-01-01T00:00:00Z', 5, 'COUNT', 3, 120, 12)",
+            )
+            old.execSQL("INSERT INTO reminder_slots VALUES (9, 4, 480, 1, NULL)")
+            val columns = "practiceId, date, slotId, status, value, answeredAt, source, minutes, minuteOfDay"
+            listOf(
+                "4, '2026-12-01', 9, 'COMPLETED', 2, '2026-12-01T08:03:00Z', 'NOTIFICATION', NULL, 480",
+                "4, '2026-12-01', -1, 'COMPLETED', 1, '2026-12-01T09:10:00Z', 'IN_APP', NULL, NULL",
+                "4, '2026-12-01', -2, 'COMPLETED', 5, '2026-12-01T10:20:00Z', 'IN_APP', NULL, NULL",
+                "4, '2026-12-02', -1, 'COMPLETED', 3, '2026-12-02T10:20:00Z', 'IN_APP', NULL, NULL",
+                "4, '2026-12-02', -2, 'COMPLETED', NULL, '2026-12-02T11:20:00Z', 'IN_APP', 10, 680",
+            ).forEach { old.execSQL("INSERT INTO entries ($columns) VALUES ($it)") }
+        }
+
+        val database = AppDatabase.open(context, NAME)
+        try {
+            assertEquals(12, database.practiceDao().findById(4)?.looseMantras)
+            assertEquals(
+                setOf(
+                    // One row for the malas of a day, and only the day in them.
+                    listOf("2026-12-01", 9L, 2, "2026-12-01T00:00:00Z", null),
+                    listOf("2026-12-01", -1L, 6, "2026-12-01T00:00:00Z", null),
+                    listOf("2026-12-02", -1L, 3, "2026-12-02T00:00:00Z", null),
+                    listOf("2026-12-02", -2L, null, "2026-12-02T11:20:00Z", 680),
+                ),
+                database.entryDao().findByPracticeId(4)
+                    .map { listOf(it.date, it.slotId, it.value, it.answeredAt, it.minuteOfDay) }.toSet(),
+            )
+            assertEquals(emptyList<Any>(), database.syncDao().findItems())
+        } finally {
+            database.close()
+        }
+    }
+
     /** From the exported schema, which is in the assets of the tests. */
-    private fun createVersion1(): SQLiteDatabase {
+    private fun createVersion(version: Int): SQLiteDatabase {
         val assets = InstrumentationRegistry.getInstrumentation().context.assets
-        val schema = assets.open("${AppDatabase::class.java.name}/1.json").bufferedReader().use { it.readText() }
+        val schema = assets.open("${AppDatabase::class.java.name}/$version.json").bufferedReader().use { it.readText() }
         val content = JSONObject(schema).getJSONObject("database")
         context.deleteDatabase(NAME)
         val database = context.openOrCreateDatabase(NAME, Context.MODE_PRIVATE, null)
@@ -80,7 +119,7 @@ class MigrationTest {
         content.getJSONArray("setupQueries").let { queries ->
             repeat(queries.length()) { database.execSQL(queries.getString(it)) }
         }
-        database.version = 1
+        database.version = version
         return database
     }
 

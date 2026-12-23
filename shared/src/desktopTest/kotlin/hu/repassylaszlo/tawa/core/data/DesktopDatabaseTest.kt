@@ -41,7 +41,7 @@ class DesktopDatabaseTest {
 
     @Test
     fun `everything in a version 1 database survives`() = runBlocking {
-        createVersion1 { old ->
+        createVersion(1) { old ->
             old.execSQL(
                 "INSERT INTO practices VALUES (4, 'Vajrasattva', 7, 'note', 0, NULL, '2026-01-01T00:00:00Z', 5, " +
                     "'COUNT', 3, 120)",
@@ -60,6 +60,42 @@ class DesktopDatabaseTest {
         }
     }
 
+    @Test
+    fun `everything in a version 2 database survives`() = runBlocking {
+        createVersion(2) { old ->
+            old.execSQL(
+                "INSERT INTO practices (id, name, colorArgb, archived, createdAt, timerMinutes, practiceType, " +
+                    "dailyGoal, malaOffset, looseMantras) " +
+                    "VALUES (4, 'Vajrasattva', 7, 0, '2026-01-01T00:00:00Z', 5, 'COUNT', 3, 120, 12)",
+            )
+            old.execSQL("INSERT INTO reminder_slots VALUES (9, 4, 480, 1, NULL)")
+            val columns = "practiceId, date, slotId, status, value, answeredAt, source, minutes, minuteOfDay"
+            listOf(
+                "4, '2026-12-01', 9, 'COMPLETED', 2, '2026-12-01T08:03:00Z', 'NOTIFICATION', NULL, 480",
+                "4, '2026-12-01', -1, 'COMPLETED', 1, '2026-12-01T09:10:00Z', 'IN_APP', NULL, NULL",
+                "4, '2026-12-01', -2, 'COMPLETED', 5, '2026-12-01T10:20:00Z', 'IN_APP', NULL, NULL",
+                "4, '2026-12-02', -1, 'COMPLETED', 3, '2026-12-02T10:20:00Z', 'IN_APP', NULL, NULL",
+                "4, '2026-12-02', -2, 'COMPLETED', NULL, '2026-12-02T11:20:00Z', 'IN_APP', 10, 680",
+            ).forEach { old.execSQL("INSERT INTO entries ($columns) VALUES ($it)") }
+        }
+
+        withDatabase { database ->
+            assertEquals(12, database.practiceDao().findById(4)?.looseMantras)
+            assertEquals(
+                setOf(
+                    // One row for the malas of a day, and only the day in them.
+                    listOf("2026-12-01", 9L, 2, "2026-12-01T00:00:00Z", null),
+                    listOf("2026-12-01", -1L, 6, "2026-12-01T00:00:00Z", null),
+                    listOf("2026-12-02", -1L, 3, "2026-12-02T00:00:00Z", null),
+                    listOf("2026-12-02", -2L, null, "2026-12-02T11:20:00Z", 680),
+                ),
+                database.entryDao().findByPracticeId(4)
+                    .map { listOf(it.date, it.slotId, it.value, it.answeredAt, it.minuteOfDay) }.toSet(),
+            )
+            assertEquals(emptyList(), database.syncDao().findItems())
+        }
+    }
+
     private suspend fun <T> withDatabase(block: suspend (AppDatabase) -> T): T {
         val database = AppDatabase.open(file)
         return try {
@@ -70,8 +106,8 @@ class DesktopDatabaseTest {
     }
 
     /** From the exported schema; the tests run in the folder of the module. */
-    private fun createVersion1(fill: (SQLiteConnection) -> Unit) {
-        val schema = File("schemas/${AppDatabase::class.java.name}/1.json").readText()
+    private fun createVersion(version: Int, fill: (SQLiteConnection) -> Unit) {
+        val schema = File("schemas/${AppDatabase::class.java.name}/$version.json").readText()
         val content = Json.parseToJsonElement(schema).jsonObject.getValue("database").jsonObject
         val connection = BundledSQLiteDriver().open(file.absolutePath)
         try {
@@ -82,7 +118,7 @@ class DesktopDatabaseTest {
                 }
             }
             content.getValue("setupQueries").jsonArray.forEach { connection.execSQL(it.jsonPrimitive.content) }
-            connection.execSQL("PRAGMA user_version = 1")
+            connection.execSQL("PRAGMA user_version = $version")
             fill(connection)
         } finally {
             connection.close()

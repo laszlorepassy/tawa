@@ -5,7 +5,7 @@ SDK=/opt/android-sdk
 TOOLS=$SDK/cmdline-tools/latest/bin
 mkdir -p /work
 cd /src
-tar --exclude=./.git --exclude='*/build' --exclude=./.gradle --exclude=./out --exclude=./.tawa-signing -cf - . | tar -xf - -C /work
+tar --exclude=./.git --exclude='*/build' --exclude=./.gradle --exclude=./out --exclude=./relay --exclude=./.tawa-signing -cf - . | tar -xf - -C /work
 cd /work
 sed -i 's/\r$//' gradlew
 # Compiles first, so that the Kotlin compiler and the emulator are never in memory together.

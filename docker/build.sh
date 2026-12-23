@@ -3,7 +3,7 @@
 set -e
 mkdir -p /work
 cd /src
-tar --exclude=./.git --exclude='*/build' --exclude=./.gradle --exclude=./out --exclude=./.tawa-signing -cf - . | tar -xf - -C /work
+tar --exclude=./.git --exclude='*/build' --exclude=./.gradle --exclude=./out --exclude=./relay --exclude=./.tawa-signing -cf - . | tar -xf - -C /work
 cd /work
 sed -i 's/\r$//' gradlew
 status=0

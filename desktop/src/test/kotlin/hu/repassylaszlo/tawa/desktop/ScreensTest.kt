@@ -3,9 +3,15 @@ package hu.repassylaszlo.tawa.desktop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -16,7 +22,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import com.google.zxing.BinaryBitmap
+import com.google.zxing.RGBLuminanceSource
+import com.google.zxing.common.HybridBinarizer
+import com.google.zxing.qrcode.QRCodeReader
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
@@ -24,11 +35,16 @@ import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.domain.model.PracticeType
+import java.awt.image.BufferedImage
 import java.io.File
+import java.time.Duration
+import java.time.LocalDate
 import java.time.LocalTime
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -56,14 +72,13 @@ class ScreensTest {
             await(texts.get(Str.today_section_later))
             picture("reminders")
             for (screen in MainScreen.entries.drop(1)) {
-                onNodeWithContentDescription(texts.get(Str.menu_open)).performClick()
-                waitForIdle()
-                if (screen == MainScreen.TIMER) picture("menu")
-                // The title of a screen can be the same text.
-                onAllNodes(hasText(texts.get(screen.label))).onLast().performClick()
-                waitForIdle()
+                open(screen, pictureOfMenu = screen == MainScreen.TIMER)
                 picture(screen.name.lowercase())
             }
+            onNodeWithText(texts.get(Str.about_author_name)).assertExists()
+            val feedback = onNodeWithText(texts.get(Str.about_feedback)).getBoundsInRoot()
+            assertTrue(feedback.bottom <= onNodeWithText(texts.get(Str.about_cookie)).getBoundsInRoot().top)
+            open(MainScreen.SETTINGS)
             onNodeWithText(texts.own.pause).performScrollTo().performClick()
             waitUntil(timeoutMillis = WAIT_MILLIS) { app.graph.settings.choices.value.paused }
 
@@ -99,7 +114,118 @@ class ScreensTest {
             picture("sitting")
             assertEquals("COMPLETED", runBlocking { app.entries(id) }.single().status)
             assertEquals(emptyList(), app.shown)
+
+            // Its time is up.
+            val store = app.graph.sittingStore
+            val running = checkNotNull(store.running.value)
+            store.setRunning(running.copy(endAt = running.endAt - Duration.ofMinutes(6).toMillis()))
+            await(texts.get(Str.sitting_done))
+            onNode(hasSetTextAction()).performTextInput("Nyugodt, tiszta ülés.")
+            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.single().note != null }
+            picture("sitting-done")
+            onNode(hasSetTextAction()).performTextInput(" Este.")
+            click(texts.get(Str.timer_close))
+            await(texts.get(Str.timer_start))
+            waitUntil(timeoutMillis = WAIT_MILLIS) {
+                runBlocking { app.entries(id) }.single().note == "Nyugodt, tiszta ülés. Este."
+            }
+            open(MainScreen.STATISTICS)
+            await("Nyugodt, tiszta ülés. Este.")
+            picture("statistics-note")
         }
+    }
+
+    @Test
+    fun `malas are added to an earlier day and changed there`() = runDesktopComposeUiTest(width = 460, height = 780) {
+        TestApp(folder.root, now = LocalTime.of(20, 0)).use { app ->
+            val state = DesktopState(app.graph, app.scope, inTray = false)
+            setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+            click(texts.get(Str.preset_avalokiteshvara))
+            click(texts.get(Str.onboarding_action_finish))
+            await(texts.get(Str.today_section_later))
+            val id = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single().id
+            suspend fun malas() = app.entries(id).associate { it.date to it.value }
+            open(MainScreen.MANTRAS)
+            click(texts.get(Str.mantras_add))
+            onNode(hasSetTextAction()).performTextInput("4")
+            picture("malas-of-a-day")
+            click(texts.get(Str.mala_count_day))
+            picture("day-picker")
+            val yesterday = TODAY.minusDays(1)
+            onNode(dayCell(yesterday)).performClick()
+            click(texts.get(Str.action_ok))
+            click(texts.get(Str.mala_count_save))
+            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { malas() } == mapOf(yesterday.toString() to 4) }
+
+            click(texts.get(Str.mantras_count))
+            onNodeWithText(texts.get(Str.mantras_days)).performScrollTo().performClick()
+            waitForIdle()
+            picture("mantra-days")
+            onNode(hasText("4 mála", substring = true)).performClick()
+            onNode(hasSetTextAction()).performTextReplacement("2")
+            click(texts.get(Str.mala_count_save))
+            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { malas() } == mapOf(yesterday.toString() to 2) }
+            await("2 mála")
+        }
+    }
+
+    /** The picker says the whole date of a day, in the language of the computer. */
+    private fun dayCell(date: LocalDate) = SemanticsMatcher("the day $date") { node ->
+        SemanticsActions.OnClick in node.config &&
+            node.config.getOrNull(SemanticsProperties.Text).orEmpty()
+                .any { Regex("""\b${date.dayOfMonth}\b""").containsMatchIn(it.text) && "${date.year}" in it.text }
+    }
+
+    private fun DesktopComposeUiTest.open(screen: MainScreen, pictureOfMenu: Boolean = false) {
+        onNodeWithContentDescription(texts.get(Str.menu_open)).performClick()
+        waitForIdle()
+        if (pictureOfMenu) picture("menu")
+        // The title of a screen can be the same text.
+        onAllNodes(hasText(texts.get(screen.label))).onLast().performClick()
+        waitForIdle()
+    }
+
+    @Test
+    fun `the code to connect a device can be scanned`() = runDesktopComposeUiTest(width = 460, height = 780) {
+        TestApp(folder.root, now = LocalTime.of(20, 0), relay = "ws://localhost:1").use { app ->
+            val state = DesktopState(app.graph, app.scope, inTray = false)
+            setContent { Themed(dark = true) { WindowContent(app.graph, state, BackHandlers()) } }
+            click(texts.get(Str.preset_tawa))
+            click(texts.get(Str.onboarding_action_finish))
+            val menu = hasContentDescription(texts.get(Str.menu_open))
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(menu).fetchSemanticsNodes().isNotEmpty() }
+            onNode(menu).performClick()
+            waitForIdle()
+            onAllNodes(hasText(texts.get(MainScreen.SETTINGS.label))).onLast().performClick()
+            waitForIdle()
+            onNodeWithText(texts.get(Str.sync_show_code)).performScrollTo().performClick()
+            val image = hasContentDescription(texts.get(Str.sync_code_image))
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(image).fetchSemanticsNodes().isNotEmpty() }
+            picture("sync-code")
+            val code = checkNotNull(runBlocking { app.graph.sync.pairing.first() }).code
+            onNodeWithText(code).assertExists()
+            assertEquals(code, onNode(image).captureToImage().toAwtImage().readQrCode())
+            click(texts.get(Str.timer_close))
+            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.graph.sync.pairing.first() } == null }
+
+            onNodeWithText(texts.get(Str.sync_enter_code)).performScrollTo().performClick()
+            onNode(hasSetTextAction()).performTextInput(code)
+            click(texts.get(Str.action_ok))
+            await(texts.get(Str.sync_status_offline))
+            picture("sync-paired")
+            // The message would be in the way of the last row.
+            val message = hasText(texts.get(Str.sync_joined))
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(message).fetchSemanticsNodes().isEmpty() }
+            onNodeWithText(texts.get(Str.sync_disconnect)).performScrollTo().performClick()
+            onAllNodes(hasText(texts.get(Str.sync_disconnect))).onLast().performClick()
+            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.graph.sync.pairing.first() } == null }
+        }
+    }
+
+    private fun BufferedImage.readQrCode(): String {
+        val pixels = getRGB(0, 0, width, height, null, 0, width)
+        val bitmap = BinaryBitmap(HybridBinarizer(RGBLuminanceSource(width, height, pixels)))
+        return QRCodeReader().decode(bitmap).text
     }
 
     @Test

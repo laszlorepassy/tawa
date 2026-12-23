@@ -16,6 +16,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -90,7 +91,7 @@ class SittingRecorderTest {
             entries(practiceId).map { Triple(it.slotId, it.status, it.minutes) },
         )
         assertNull(store.running.value)
-        assertEquals("TAWA", recorder.recordedFor.value)
+        assertEquals("TAWA", recorder.outcome.value?.name)
     }
 
     @Test
@@ -165,6 +166,11 @@ class SittingRecorderTest {
         fixture.entryWriter().answerInApp(practiceId, today, second.id, InAppEntryStatus.MISSED)
 
         settle(finished(slot = SittingSlot(practiceId, first.id)).copy(recorded = true))
+        val outcome = checkNotNull(recorder.outcome.value)
+        assertEquals(first.id to 5, outcome.slotId to outcome.minutes)
+        recorder.keepNote(outcome, " Calm ")
+        withTimeout(WAIT_MILLIS) { recorder.outcome.first { it?.note == "Calm" } }
+        assertEquals("Calm", entries(practiceId).single { it.slotId == first.id }.note)
         settle(finished(slot = SittingSlot(practiceId, second.id)).copy(recorded = true))
 
         assertEquals(
@@ -243,5 +249,6 @@ class SittingRecorderTest {
 
     private companion object {
         const val NOON = 720
+        const val WAIT_MILLIS = 10_000L
     }
 }

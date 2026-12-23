@@ -39,6 +39,15 @@ import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.OccurrenceResolver
 import hu.repassylaszlo.tawa.scheduling.ReminderFireHandler
 import hu.repassylaszlo.tawa.scheduling.SchedulingDaos
+import hu.repassylaszlo.tawa.sync.PairingStore
+import hu.repassylaszlo.tawa.sync.RELAY_URL
+import hu.repassylaszlo.tawa.sync.Relay
+import hu.repassylaszlo.tawa.sync.RelayAddress
+import hu.repassylaszlo.tawa.sync.Sync
+import hu.repassylaszlo.tawa.sync.SyncDaos
+import hu.repassylaszlo.tawa.sync.SyncReminders
+import hu.repassylaszlo.tawa.sync.SyncTables
+import hu.repassylaszlo.tawa.sync.SyncViewModel
 import hu.repassylaszlo.tawa.tracking.EntryWriter
 import hu.repassylaszlo.tawa.tracking.MantraCounter
 import hu.repassylaszlo.tawa.tracking.MantraWriters
@@ -55,6 +64,7 @@ class AppGraph(
     scope: CoroutineScope,
     timeProvider: TimeProvider = SystemTimeProvider(),
     keepAwake: () -> Unit = ::keepAwake,
+    relay: RelayAddress = RelayAddress(RELAY_URL),
 ) : ViewModelProvider.Factory {
     internal val database = AppDatabase.open(folder.resolve(AppDatabase.DATABASE_NAME))
     private val dataStore = PreferenceDataStoreFactory.create { folder.resolve("settings.preferences_pb") }
@@ -78,17 +88,18 @@ class AppGraph(
     )
     private val planner =
         OccurrencePlanner(schedulingDaos, database.entryDao(), alarms, timeProvider, RESOLVE_DEADLINE_HOURS)
-    private val repository = PracticeRepository(practiceDaos, database, planner, timeProvider, alarms)
-    private val entryWriter = EntryWriter(
+    internal val repository = PracticeRepository(practiceDaos, database, planner, timeProvider, alarms)
+    internal val entryWriter = EntryWriter(
         database, database.entryDao(), database.reminderOccurrenceDao(), alarms, notices, timeProvider,
     )
+    internal val counter = MantraCounter(database, database.mantraDao(), database.entryDao())
     internal val exporter = BackupExporter(portabilityDaos, timeProvider)
     internal val importer = BackupImporter(portabilityDaos, database, alarms, planner)
-    private val presetCreator =
+    internal val presetCreator =
         PresetCreator(repository, database.practiceDao(), database, timeProvider, PresetNames(texts))
     private val reminderSettings = ReminderSettingsStore(dataStore)
 
-    private val sittingStore = SittingStore(FileSittingDisk(folder))
+    internal val sittingStore = SittingStore(FileSittingDisk(folder))
     private val recorder = SittingRecorder(
         sittingStore, repository, database.entryDao(), database.reminderOccurrenceDao(), entryWriter,
     )
@@ -104,6 +115,15 @@ class AppGraph(
         timeProvider,
     )
     val answers = ReminderAnswers(schedulingDaos, entryWriter, timer, recorder)
+
+    private val syncDaos = SyncDaos(
+        database.syncDao(), database.practiceDao(), database.reminderSlotDao(), database.entryDao(),
+        database.reminderOccurrenceDao(),
+    )
+    internal val syncTables = SyncTables(
+        database, syncDaos, SyncReminders(alarms, notices, planner), timeProvider, PresetNames(texts),
+    )
+    val sync = Sync(Relay(relay), PairingStore(dataStore), syncTables, database)
 
     suspend fun followSittings() = timer.followToEnd()
 
@@ -133,10 +153,10 @@ class AppGraph(
         PracticeEditorViewModel::class.java to { PracticeEditorViewModel(repository, timeProvider) },
         SittingViewModel::class.java to { SittingViewModel(sittingStore, timer, recorder, repository) },
         MantrasViewModel::class.java to {
-            val counter = MantraCounter(database, database.mantraDao(), entryWriter)
-            MantrasViewModel(database.mantraDao(), MantraWriters(entryWriter, counter, repository), dates, timeProvider)
+            MantrasViewModel(database.mantraDao(), MantraWriters(counter, repository), dates, timeProvider)
         },
         StatisticsViewModel::class.java to { StatisticsViewModel(database.statisticsDao()) },
+        SyncViewModel::class.java to { SyncViewModel(sync) },
         DataPortabilityViewModel::class.java to {
             DataPortabilityViewModel(exporter, importer)
         },

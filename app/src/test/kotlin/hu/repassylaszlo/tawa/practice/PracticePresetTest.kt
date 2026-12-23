@@ -33,6 +33,20 @@ class PracticePresetTest {
     }
 
     @Test
+    fun `Zazen is twenty-five minutes in the morning and in the evening`() {
+        val preset = PracticePreset.ZAZEN.practices.single()
+        val practice = preset.toPractice("Zazen", CREATED_AT)
+
+        assertEquals(Str.preset_zazen, preset.nameRes)
+        assertEquals(PracticeType.TIMED, practice.practiceType)
+        assertEquals(25, practice.timerMinutes)
+        assertEquals(2, practice.dailyGoal)
+        assertEquals(listOf("06:45", "20:00"), preset.times(enabled = true))
+        assertEquals(emptyList(), preset.times(enabled = false))
+        assertEquals(listOf(null, null), preset.toSlots().map { it.timerMinutes })
+    }
+
+    @Test
     fun `the two mantras are counted, once a day, at half past eight in the evening`() {
         listOf(
             PracticePreset.AVALOKITESHVARA to Str.preset_avalokiteshvara,

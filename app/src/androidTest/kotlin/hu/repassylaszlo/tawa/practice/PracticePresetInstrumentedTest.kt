@@ -84,6 +84,18 @@ class PracticePresetInstrumentedTest {
     }
 
     @Test
+    fun bothZazenSittingsAreTwentyFiveMinutesLong() = runBlocking {
+        fixture.presetCreator.create(setOf(PracticePreset.ZAZEN))
+
+        val zazen = practices().single()
+        assertEquals("Zazen", zazen.name)
+        val slots = fixture.practiceRepository.findSlotsFor(zazen.id).filter { it.enabled }.sortedBy { it.minuteOfDay }
+        assertEquals(listOf(6 * 60 + 45, 20 * 60), slots.map { it.minuteOfDay })
+        assertEquals(listOf(25, 25), slots.map { fixture.practiceRepository.findSittingMinutes(zazen.id, it.id) })
+        assertTrue("Zazen must be armed", fixture.armedOccurrenceDates(zazen.id).isNotEmpty())
+    }
+
+    @Test
     fun ngondroArmsNoReminder() = runBlocking {
         fixture.presetCreator.create(setOf(PracticePreset.NGONDRO))
 

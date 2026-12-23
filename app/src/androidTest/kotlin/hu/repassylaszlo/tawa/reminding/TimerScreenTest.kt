@@ -2,10 +2,15 @@ package hu.repassylaszlo.tawa.reminding
 
 import android.content.Context
 import android.os.SystemClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
@@ -29,10 +34,9 @@ class TimerScreenTest {
     @Test
     fun aFreeSittingStartsAtFiveMinutes() {
         val started = mutableListOf<Int>()
-        composeTestRule.setContent { TimerScreen(null, recordedFor = "TAWA", onStart = { started += it }, onStop = {}) }
+        composeTestRule.setContent { TimerScreen(null, null, TimerActions(onStart = { started += it })) }
 
         composeTestRule.onNodeWithText("5:00").assertIsDisplayed()
-        composeTestRule.onNodeWithText(context.getString(R.string.timer_recorded_for, "TAWA")).assertIsDisplayed()
         composeTestRule.onNodeWithText(text(R.string.timer_start)).performClick()
 
         assertEquals(listOf(5), started)
@@ -49,12 +53,27 @@ class TimerScreenTest {
             startMinute = 800,
             name = "TAWA",
         )
-        composeTestRule.setContent { TimerScreen(running, recordedFor = null, onStart = {}, onStop = { stops++ }) }
+        composeTestRule.setContent { TimerScreen(running, null, TimerActions(onStop = { stops++ })) }
 
         composeTestRule.onNodeWithText("TAWA").assertIsDisplayed()
         composeTestRule.onNodeWithText(text(R.string.timer_stop)).performClick()
 
         assertEquals(1, stops)
+    }
+
+    @Test
+    fun anEndedSittingSaysSoAndKeepsWhatIsTypedEvenIfClosedAtOnce() {
+        val notes = mutableListOf<String>()
+        var outcome by mutableStateOf<SittingOutcome?>(SittingOutcome(1, "TAWA", "2026-09-01", slotId = 3, minutes = 5))
+        val actions = TimerActions(onNote = { _, note -> notes += note }, onClose = { outcome = null })
+        composeTestRule.setContent { TimerScreen(null, outcome, actions) }
+
+        composeTestRule.onNodeWithText(text(R.string.sitting_done)).assertIsDisplayed()
+        composeTestRule.onNode(hasSetTextAction()).performTextInput("Calm")
+        composeTestRule.onNodeWithText(text(R.string.timer_close)).performClick()
+
+        composeTestRule.onNodeWithText(text(R.string.timer_start)).assertIsDisplayed()
+        assertEquals("Calm", notes.last())
     }
 
     @Test

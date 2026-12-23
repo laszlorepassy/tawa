@@ -72,6 +72,11 @@ class NarrowScreenLayoutTest {
     fun timer() = onEveryPhone({ SampleScreens.Timer() })
 
     @Test
+    fun runningTimer() = onEveryPhone({ SampleScreens.RunningTimer() }) { _, phone ->
+        assertOneLine(nodes(hasText(":", substring = true)).single(), "$phone: time left")
+    }
+
+    @Test
     fun statistics() = onEveryPhone({ SampleScreens.Statistics() })
 
     @Test
@@ -96,6 +101,9 @@ class NarrowScreenLayoutTest {
 
     @Test
     fun settings() = onEveryPhone({ SampleScreens.Settings(AppLanguage.SYSTEM) })
+
+    @Test
+    fun about() = onEveryPhone({ SampleScreens.About() })
 
     @Test
     fun export() = onEveryPhone({ SampleScreens.Export() })

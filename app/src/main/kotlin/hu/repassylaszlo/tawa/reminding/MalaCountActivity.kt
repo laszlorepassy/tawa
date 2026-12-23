@@ -14,6 +14,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import hu.repassylaszlo.tawa.core.ui.localized
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.scheduling.SchedulingDaos
+import hu.repassylaszlo.tawa.sync.SyncWorker
 import hu.repassylaszlo.tawa.tracking.EntryWriter
 import hu.repassylaszlo.tawa.tracking.MalaCountDialog
 import hu.repassylaszlo.tawa.tracking.NotificationEntryStatus
@@ -83,6 +84,7 @@ class MalaCountActivity : ComponentActivity() {
         if (saving?.isActive == true) return
         saving = lifecycleScope.launch {
             entryWriter.answerOccurrence(occurrenceId, NotificationEntryStatus.COMPLETED, malas)
+            SyncWorker.enqueue(applicationContext)
             finish()
         }
     }

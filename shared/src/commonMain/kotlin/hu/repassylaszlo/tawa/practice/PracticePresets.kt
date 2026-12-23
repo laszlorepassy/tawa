@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 private const val LONGER_SITTING_MINUTES = 10
+private const val ZAZEN_MINUTES = 25
 
 /** Minutes since midnight for each `HH:mm`. */
 private fun times(vararg times: String): List<Int> = times.map { LocalTime.parse(it).get(ChronoField.MINUTE_OF_DAY) }
@@ -35,7 +36,9 @@ data class PresetPractice(
     val reminders: List<Int> = emptyList(),
     /** Times the editor lists but that do not ring until they are switched on there. */
     val disabledReminders: List<Int> = emptyList(),
-    /** The reminders whose sitting is not [DEFAULT_TIMER_MINUTES] long, with its length. */
+    /** How long a sitting is, unless [lengths] says otherwise. */
+    val timerMinutes: Int = DEFAULT_TIMER_MINUTES,
+    /** The reminders whose sitting is not [timerMinutes] long, with its length. */
     val lengths: Map<Int, Int> = emptyMap(),
 ) {
     fun toPractice(name: String, createdAt: Instant): Practice = Practice(
@@ -46,7 +49,7 @@ data class PresetPractice(
         archived = false,
         archivedAt = null,
         createdAt = createdAt,
-        timerMinutes = DEFAULT_TIMER_MINUTES,
+        timerMinutes = timerMinutes,
         practiceType = type,
         dailyGoal = dailyGoal,
     )
@@ -79,6 +82,18 @@ enum class PracticePreset(val titleRes: Str, val practices: List<PresetPractice>
             dailyGoal = 8,
             reminders = times("06:00", "07:25", "09:45", "13:20", "16:00", "18:00", "20:00", "22:00"),
             lengths = times("06:00", "22:00").associateWith { LONGER_SITTING_MINUTES },
+        ),
+    ),
+
+    /** A sitting in the morning and one in the evening. */
+    ZAZEN(
+        PresetPractice(
+            nameRes = Str.preset_zazen,
+            type = PracticeType.TIMED,
+            color = PracticeColor.INDIGO,
+            dailyGoal = 2,
+            reminders = times("06:45", "20:00"),
+            timerMinutes = ZAZEN_MINUTES,
         ),
     ),
     AVALOKITESHVARA(
@@ -114,9 +129,16 @@ class PresetNames @Inject constructor(private val texts: TextSource) {
      * any language, or switching the language would offer every preset a second time.
      */
     fun isIn(active: List<PracticeEntity>, practice: PresetPractice): Boolean {
-        val names = texts.everyLanguage().map { it.get(practice.nameRes) }
+        val names = everyName(practice)
         return active.any { it.name in names && it.practiceType == practice.type.name }
     }
+
+    /** The preset practice that has this name, in any language, and this type. */
+    fun find(name: String, type: String): PresetPractice? =
+        PracticePreset.entries.flatMap { it.practices }.find { it.type.name == type && name in everyName(it) }
+
+    private fun everyName(practice: PresetPractice): List<String> =
+        texts.everyLanguage().map { it.get(practice.nameRes) }
 }
 
 /**

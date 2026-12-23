@@ -12,7 +12,8 @@ data class MantraDay(val date: LocalDate, val malas: Int)
 
 /**
  * One mantra practice on the Mantras screen: [total] whole malas and [looseMantras] of the next one. [days] is the last
- * week, oldest first, today last; [todayExtras] of today's entries can be taken back here.
+ * week, oldest first, today last; [todayExtras] of today's malas were said without a reminder. [history] is the last
+ * week and every earlier day with malas, newest first.
  */
 data class MantraStats(
     val practiceId: Long,
@@ -22,8 +23,10 @@ data class MantraStats(
     val days: List<MantraDay>,
     val looseMantras: Int = 0,
     val todayExtras: Int = 0,
+    val history: List<MantraDay> = days.asReversed(),
 ) {
     val mantras: Long get() = total.toLong() * MANTRAS_PER_MALA + looseMantras
+    val lastDay: LocalDate get() = days.last().date
     val today: Int get() = days.last().malas
     val week: Int get() = days.sumOf { it.malas }
     val canStepBack: Boolean get() = looseMantras > 0 || todayExtras > 0
@@ -34,17 +37,21 @@ fun mantraStats(practices: List<MalaPractice>, recorded: List<MalaDay>, today: L
     val byPractice = recorded.groupBy { it.practiceId }
     return practices.map { practice ->
         val malas = byPractice[practice.id].orEmpty().associateBy { it.date }
+        val days = (MANTRA_STATS_DAYS - 1 downTo 0).map { back ->
+            val date = today.minusDays(back.toLong())
+            MantraDay(date, malas[date.toString()]?.malas ?: 0)
+        }
+        val earlier = malas.values.map { MantraDay(LocalDate.parse(it.date), it.malas) }
+            .filter { it.malas > 0 && it.date < days.first().date }
         MantraStats(
             practiceId = practice.id,
             name = practice.name,
             colorArgb = practice.colorArgb,
             total = (practice.malaOffset + malas.values.sumOf { it.malas }).coerceAtLeast(0),
-            days = (MANTRA_STATS_DAYS - 1 downTo 0).map { back ->
-                val date = today.minusDays(back.toLong())
-                MantraDay(date, malas[date.toString()]?.malas ?: 0)
-            },
+            days = days,
             looseMantras = practice.looseMantras,
             todayExtras = malas[today.toString()]?.extras ?: 0,
+            history = days.asReversed() + earlier.sortedByDescending { it.date },
         )
     }
 }

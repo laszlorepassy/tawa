@@ -1,0 +1,17 @@
+name: Idea or feedback / Ötlet vagy visszajelzés
+description: What would make Tawa better, or how you use it. / Mitől lenne jobb a Tawa, vagy hogyan használod.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for writing! You can write in English or Hungarian. You need a free GitHub account to send this, and everyone can read it, so leave out anything personal.
+
+        Köszönöm, hogy írsz! Magyarul is írhatsz. A beküldéshez ingyenes GitHub-fiók kell, és bárki elolvashatja, ezért személyes adatot ne írj bele.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea or feedback / Az ötleted vagy a visszajelzésed
+      description: If something is missing, what would you use it for? / Ha hiányzik valami, mire használnád?
+    validations:
+      required: true

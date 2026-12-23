@@ -132,6 +132,7 @@ dependencies {
 
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.play.services.code.scanner)
 
     testImplementation(libs.junit)
     // Not chosen by itself in an Android module.

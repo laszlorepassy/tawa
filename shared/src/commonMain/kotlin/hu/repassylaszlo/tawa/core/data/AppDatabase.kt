@@ -13,10 +13,12 @@ import hu.repassylaszlo.tawa.core.data.dao.PracticeDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderSlotDao
 import hu.repassylaszlo.tawa.core.data.dao.StatisticsDao
+import hu.repassylaszlo.tawa.core.data.dao.SyncDao
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
+import hu.repassylaszlo.tawa.core.data.entity.SyncItemEntity
 
 @Database(
     entities = [
@@ -24,8 +26,9 @@ import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
         ReminderSlotEntity::class,
         EntryEntity::class,
         ReminderOccurrenceEntity::class,
+        SyncItemEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -36,6 +39,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun reminderOccurrenceDao(): ReminderOccurrenceDao
     abstract fun statisticsDao(): StatisticsDao
     abstract fun mantraDao(): MantraDao
+    abstract fun syncDao(): SyncDao
 
     companion object {
         const val DATABASE_NAME = "tawa.db"
@@ -50,7 +54,7 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
 
 /** Every migration, so that an update keeps the data. */
 internal fun RoomDatabase.Builder<AppDatabase>.addAllMigrations(): RoomDatabase.Builder<AppDatabase> =
-    addMigrations(MIGRATION_1_2)
+    addMigrations(MIGRATION_1_2, MIGRATION_2_3)
 
 /**
  * For the Mantras screen, the order of the mantras and the single ones counted towards the next mala; for the reminder
@@ -61,5 +65,37 @@ private val MIGRATION_1_2 = object : Migration(1, 2) {
         connection.execSQL("ALTER TABLE practices ADD COLUMN mantraOrder INTEGER")
         connection.execSQL("ALTER TABLE practices ADD COLUMN looseMantras INTEGER NOT NULL DEFAULT 0")
         connection.execSQL("ALTER TABLE reminder_slots ADD COLUMN timerMinutes INTEGER")
+    }
+}
+
+private const val WITH_SYNC = 3
+
+private const val IS_MALA_DAY = "slotId < 0 AND value IS NOT NULL"
+private const val SAME_DAY = "other.practiceId = entries.practiceId AND other.date = entries.date " +
+    "AND other.slotId < 0 AND other.value IS NOT NULL"
+
+/**
+ * The journal of the sync with other devices, empty until there is one; the notes on sittings; and malas by day only:
+ * one row for those of a day without a reminder, and no time in any of them.
+ */
+private val MIGRATION_2_3 = object : Migration(2, WITH_SYNC) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE IF NOT EXISTS `sync_items` (`kind` TEXT NOT NULL, `practice` TEXT NOT NULL, " +
+                "`uid` TEXT NOT NULL, `atEpochMs` INTEGER NOT NULL, `content` TEXT, `aliasOf` TEXT, " +
+                "`localId` INTEGER, PRIMARY KEY(`kind`, `practice`, `uid`))",
+        )
+        connection.execSQL("ALTER TABLE entries ADD COLUMN note TEXT")
+        connection.execSQL(
+            "UPDATE entries SET value = (SELECT SUM(other.value) FROM entries AS other WHERE $SAME_DAY) " +
+                "WHERE $IS_MALA_DAY AND slotId = (SELECT MAX(other.slotId) FROM entries AS other WHERE $SAME_DAY)",
+        )
+        connection.execSQL(
+            "DELETE FROM entries WHERE $IS_MALA_DAY AND EXISTS " +
+                "(SELECT 1 FROM entries AS other WHERE $SAME_DAY AND other.slotId > entries.slotId)",
+        )
+        connection.execSQL(
+            "UPDATE entries SET answeredAt = date || 'T00:00:00Z', minuteOfDay = NULL WHERE value IS NOT NULL",
+        )
     }
 }

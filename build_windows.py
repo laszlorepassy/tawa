@@ -13,7 +13,9 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out" / "windows"
 RT_ICON = 3
 RT_GROUP_ICON = 14
+RT_VERSION = 16
 ENGLISH_US = 1033
+UTF16 = 1200
 
 
 def docker(step, version):
@@ -53,13 +55,10 @@ def resource_names(kernel, exe, kind):
     return found
 
 
-def set_icon(exe, ico):
-    """Puts the app's icon in place of Java's, with Windows' own functions for it."""
-    data = ico.read_bytes()
-    count = struct.unpack_from("<3H", data)[2]
-    entries = [struct.unpack_from("<4B2H2I", data, 6 + 16 * i) for i in range(count)]
+def replace_resources(exe, kinds, new):
+    """Puts the new (kind, name, content) resources in place of all of these kinds, with Windows' functions."""
     kernel = ctypes.WinDLL("kernel32", use_last_error=True)
-    old = [(kind, *item) for kind in (RT_ICON, RT_GROUP_ICON) for item in resource_names(kernel, exe, kind)]
+    old = [(kind, *item) for kind in kinds for item in resource_names(kernel, exe, kind)]
     kernel.BeginUpdateResourceW.restype = wintypes.HANDLE
     kernel.UpdateResourceW.argtypes = [
         wintypes.HANDLE, ctypes.c_void_p, ctypes.c_void_p, wintypes.WORD, ctypes.c_char_p, wintypes.DWORD]
@@ -75,14 +74,63 @@ def set_icon(exe, ico):
 
     for kind, name, language in old:
         update(kind, name, language, None)
+    for kind, name, content in new:
+        update(kind, name, ENGLISH_US, content)
+    if not kernel.EndUpdateResourceW(handle, False):
+        raise ctypes.WinError(ctypes.get_last_error())
+
+
+def set_icon(exe, ico):
+    """Puts the app's icon in place of Java's."""
+    data = ico.read_bytes()
+    count = struct.unpack_from("<3H", data)[2]
+    entries = [struct.unpack_from("<4B2H2I", data, 6 + 16 * i) for i in range(count)]
+    icons = []
     group = struct.pack("<3H", 0, 1, count)
     for number, entry in enumerate(entries, start=1):
         size, offset = entry[6], entry[7]
-        update(RT_ICON, number, ENGLISH_US, data[offset:offset + size])
+        icons.append((RT_ICON, number, data[offset:offset + size]))
         group += struct.pack("<4B2HIH", *entry[:7], number)
-    update(RT_GROUP_ICON, 1, ENGLISH_US, group)
-    if not kernel.EndUpdateResourceW(handle, False):
-        raise ctypes.WinError(ctypes.get_last_error())
+    replace_resources(exe, (RT_ICON, RT_GROUP_ICON), [*icons, (RT_GROUP_ICON, 1, group)])
+
+
+def version_block(key, value=b"", children=()):
+    """One block of the version info (VS_VERSIONINFO and what is in it); a text value is a str, any other is bytes."""
+    def padded(content):
+        return content + bytes(-len(content) % 4)
+
+    is_text = isinstance(value, str)
+    content = (value + "\0").encode("utf-16-le") if is_text else value
+    # The length of a text is counted in characters. The header is 6 bytes, and it counts in the alignment.
+    length = len(content) // 2 if is_text else len(content)
+    body = padded(bytes(6) + (key + "\0").encode("utf-16-le")) + content
+    for child in children:
+        body = padded(body) + child
+    return struct.pack("<3H", len(body), length, int(is_text)) + body[6:]
+
+
+def set_version_info(exe, version):
+    """Puts the app's name and version in place of Java's: Windows shows these, for example among the startup apps."""
+    texts = {
+        "CompanyName": "Répássy László",
+        "FileDescription": "Tawa",
+        "FileVersion": version,
+        "InternalName": "Tawa",
+        "LegalCopyright": "Copyright © 2026 Laszlo Repassy",
+        "OriginalFilename": "Tawa.exe",
+        "ProductName": "Tawa",
+        "ProductVersion": version,
+    }
+    year, month, day = map(int, version.split("-"))
+    number = (year << 16 | month, day << 16)
+    # VS_FIXEDFILEINFO: signature, structure version, file and product version, flags, Windows (NT), application.
+    fixed = struct.pack("<13I", 0xFEEF04BD, 0x10000, *number, *number, 0x3F, 0, 0x40004, 1, 0, 0, 0)
+    strings = version_block("StringFileInfo", children=[
+        version_block(f"{ENGLISH_US:04x}{UTF16:04x}", children=[version_block(*text) for text in texts.items()])])
+    languages = version_block("VarFileInfo", children=[
+        version_block("Translation", struct.pack("<2H", ENGLISH_US, UTF16))])
+    info = version_block("VS_VERSION_INFO", fixed, [strings, languages])
+    replace_resources(exe, (RT_VERSION,), [(RT_VERSION, 1, info)])
 
 
 def main():
@@ -90,6 +138,7 @@ def main():
     docker("app", version)
     # Has to be done before the exe is packed; the container has no tool for it.
     set_icon(OUT / "Tawa" / "Tawa.exe", OUT / "Tawa" / "tawa.ico")
+    set_version_info(OUT / "Tawa" / "Tawa.exe", version)
     docker("installer", version)
     for made in (OUT / "Tawa" / "Tawa.exe", OUT / "Tawa-setup.exe"):
         print(f"{made} ({made.stat().st_size / 1e6:.1f} MB)")

@@ -20,6 +20,7 @@ data class DoneEntry(
     val value: Int?,
     val minutes: Int?,
     val interrupted: Boolean = false,
+    val note: String? = null,
 )
 
 /** What was done on each day. */
@@ -29,7 +30,7 @@ interface StatisticsDao {
     @Query(
         "SELECT entries.practiceId, practices.name, practices.colorArgb, practices.practiceType, entries.date, " +
             "entries.slotId, COALESCE(entries.minuteOfDay, reminder_slots.minuteOfDay) AS minuteOfDay, " +
-            "entries.value, entries.minutes, " +
+            "entries.value, entries.minutes, entries.note, " +
             "entries.status = 'SKIPPED' AS interrupted FROM entries " +
             "JOIN practices ON practices.id = entries.practiceId " +
             "LEFT JOIN reminder_slots ON reminder_slots.id = entries.slotId " +

@@ -49,8 +49,8 @@ data class BackupSlot(
 
 /**
  * [slotId] is `null` for a practice saved without a reminder time, and negative for an extra sitting or extra
- * malas (`EntryWriter.addExtra`). [minuteOfDay] is the reminder time when it was answered; without it the
- * slot's own time is taken.
+ * malas (`EntryWriter.addExtra`, `addMalas`). Malas have no time, only their day. [minuteOfDay] is the reminder time
+ * when it was answered; without it the slot's own time is taken.
  */
 @Serializable
 data class BackupEntry(
@@ -62,4 +62,6 @@ data class BackupEntry(
     val source: String,
     val minutes: Int? = null,
     val minuteOfDay: Int? = null,
+    /** As in `EntryEntity`. Files of earlier versions do not have it. */
+    val note: String? = null,
 )

@@ -8,7 +8,10 @@ import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
@@ -24,9 +27,9 @@ private const val NO_OCCURRENCE_ID = -1L
 private const val STATE_END = "timerEnd"
 
 /**
- * A plain countdown, opened by the reminder notification's "Yes" action. Its length is that of the answered
- * reminder time, read when the answer arrives. Only Stop ends the sitting: left with Back, it runs on and is on the
- * Timer screen.
+ * A plain countdown, opened by the reminder notification's "Yes" action, then what was recorded of the sitting. Its
+ * length is that of the answered reminder time, read when the answer arrives. Only Stop ends the sitting: left with
+ * Back, it runs on and is on the Timer screen.
  */
 @AndroidEntryPoint
 class TimerActivity : ComponentActivity() {
@@ -35,6 +38,8 @@ class TimerActivity : ComponentActivity() {
     @Inject lateinit var sittingTimer: SittingTimer
 
     @Inject lateinit var sittingRecorder: SittingRecorder
+
+    @Inject lateinit var sittingStore: SittingStore
 
     /** `0` until the sitting's length has been read. */
     private var endAt = 0L
@@ -71,6 +76,7 @@ class TimerActivity : ComponentActivity() {
         starting = lifecycleScope.launch {
             // A sitting started in the app that has just run out must not be lost to this one.
             sittingRecorder.settle()
+            sittingRecorder.forgetOutcome()
             // Either is null when it was deleted while the notification was showing.
             val occurrence = schedulingDaos.reminderOccurrenceDao
                 .findById(intent.getLongExtra(ActionIntentContract.EXTRA_OCCURRENCE_ID, NO_OCCURRENCE_ID))
@@ -104,11 +110,27 @@ class TimerActivity : ComponentActivity() {
         finish()
     }
 
+    private fun closeAndLeave() {
+        sittingRecorder.forgetOutcome()
+        finish()
+    }
+
     private fun showCountdown() {
         val target = endAt
+        // 0 for one that is over, which has an empty ring.
+        val minutes = sittingStore.running.value?.takeIf { it.endAt == target }?.minutes ?: 0
         setContent {
             TawaTheme {
-                Surface(Modifier.fillMaxSize()) { Countdown(endAt = target, onLeave = ::stopAndLeave) }
+                Surface(Modifier.fillMaxSize()) {
+                    val running by sittingStore.running.collectAsState()
+                    val outcome by sittingRecorder.outcome.collectAsState()
+                    val ended = outcome.takeIf { running == null }
+                    if (ended == null) {
+                        Countdown(target, minutes, ::stopAndLeave, Modifier.safeDrawingPadding())
+                    } else {
+                        SittingDone(ended, sittingRecorder::keepNote, ::closeAndLeave, Modifier.safeDrawingPadding())
+                    }
+                }
             }
         }
     }

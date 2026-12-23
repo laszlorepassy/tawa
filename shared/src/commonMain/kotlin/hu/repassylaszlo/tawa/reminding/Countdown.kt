@@ -1,8 +1,15 @@
 package hu.repassylaszlo.tawa.reminding
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -14,6 +21,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.time.elapsedMillis
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
@@ -23,6 +32,10 @@ import kotlinx.coroutines.delay
 private const val TICK_MILLIS = 250L
 private const val MILLIS_PER_SECOND = 1000L
 private const val SECONDS_PER_MINUTE = 60
+private val RING_SIZE = 280.dp
+
+/** Under this height the name, the ring and the button do not fit below each other. */
+private val LOW_SCREEN = 400.dp
 
 /** `m:ss`, rounded up so the countdown reads its full length first and never shows 0:00 while running. */
 fun countdownText(leftMillis: Long): String {
@@ -34,11 +47,11 @@ fun countdownText(leftMillis: Long): String {
 fun countdownText(minutes: Int): String = countdownText(minutes * SECONDS_PER_MINUTE * MILLIS_PER_SECOND)
 
 /**
- * The time left until [endAt] (on the `elapsedRealtime` clock) and the button that leaves it: Stop while it
- * runs, Close after.
+ * The time left until [endAt] (on the `elapsedRealtime` clock) in a ring that empties over the [minutes] of the
+ * sitting, and the button that leaves it: Stop while it runs, Close after. On a low, wide screen they are side by side.
  */
 @Composable
-fun Countdown(endAt: Long, onLeave: () -> Unit, modifier: Modifier = Modifier, name: String? = null) {
+fun Countdown(endAt: Long, minutes: Int, onLeave: () -> Unit, modifier: Modifier = Modifier, name: String? = null) {
     var left by remember(endAt) { mutableLongStateOf(millisUntil(endAt)) }
     LaunchedEffect(endAt) {
         while (left > 0) {
@@ -46,22 +59,47 @@ fun Countdown(endAt: Long, onLeave: () -> Unit, modifier: Modifier = Modifier, n
             left = millisUntil(endAt)
         }
     }
-    Column(
-        modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xxl, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        if (name != null) {
-            Text(name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Text(
-            text = if (left > 0) countdownText(left) else stringResource(Str.timer_done),
-            style = MaterialTheme.typography.displayLarge,
-        )
-        Button(onClick = onLeave) {
-            Text(stringResource(if (left > 0) Str.timer_stop else Str.timer_close))
+    val text = if (left > 0) countdownText(left) else stringResource(Str.timer_done)
+    val leave = stringResource(if (left > 0) Str.timer_stop else Str.timer_close)
+    val ring = Modifier.sizeIn(maxWidth = RING_SIZE, maxHeight = RING_SIZE).aspectRatio(1f)
+    BoxWithConstraints(modifier.fillMaxSize().padding(Spacing.lg), contentAlignment = Alignment.Center) {
+        if (maxHeight < LOW_SCREEN && maxWidth > maxHeight) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Spacing.xxl),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CountdownRing(countdownFraction(left, minutes), text, Modifier.weight(1f, fill = false).then(ring))
+                Column(
+                    modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.xl),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    SittingName(name)
+                    Button(onClick = onLeave) { Text(leave) }
+                }
+            }
+        } else {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Spacing.xxl),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                SittingName(name)
+                CountdownRing(countdownFraction(left, minutes), text, Modifier.weight(1f, fill = false).then(ring))
+                Button(onClick = onLeave) { Text(leave) }
+            }
         }
     }
+}
+
+@Composable
+private fun SittingName(name: String?) {
+    if (name == null) return
+    Text(
+        text = name,
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }
 
 private fun millisUntil(endAt: Long): Long = (endAt - elapsedMillis()).coerceAtLeast(0L)

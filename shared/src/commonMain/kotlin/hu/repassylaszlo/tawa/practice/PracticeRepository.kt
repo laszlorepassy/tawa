@@ -5,6 +5,7 @@ import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.PracticeDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderSlotDao
+import hu.repassylaszlo.tawa.core.data.dao.addMalas
 import hu.repassylaszlo.tawa.core.data.dao.nextExtraSlotId
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.inTransaction
@@ -16,6 +17,7 @@ import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -106,6 +108,11 @@ class PracticeRepository @Inject constructor(
             daos.entryDao.findBySlot(practiceId, slotId)
                 .filter { it.status == EntryStatus.COMPLETED.name }
                 .forEach { entry ->
+                    val malas = entry.value
+                    if (malas != null) {
+                        daos.entryDao.addMalas(practiceId, LocalDate.parse(entry.date), malas)
+                        return@forEach
+                    }
                     val extraId = daos.entryDao.nextExtraSlotId(practiceId, entry.date)
                     daos.entryDao.insert(
                         entry.copy(id = 0, slotId = extraId, minuteOfDay = entry.minuteOfDay ?: time),

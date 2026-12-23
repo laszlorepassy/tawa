@@ -33,14 +33,20 @@ import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.practice.TimerLengthField
 import hu.repassylaszlo.tawa.tracking.ExactAlarmNotice
 
-/** The Timer screen: the running sitting, or the length and Start of a free one. */
+/** The Timer screen: the running sitting, the one that has just ended, or the length and Start of a free one. */
 @Composable
 fun TimerRoute(viewModel: SittingViewModel) {
     val running by viewModel.running.collectAsState()
-    val recordedFor by viewModel.recordedFor.collectAsState()
+    val outcome by viewModel.outcome.collectAsState()
     val unassigned by viewModel.unassigned.collectAsState()
     val practices by viewModel.timedPractices.collectAsState()
-    TimerScreen(running, recordedFor, onStart = viewModel::startFree, onStop = viewModel::stop) {
+    val actions = TimerActions(
+        onStart = viewModel::startFree,
+        onStop = viewModel::stop,
+        onNote = viewModel::keepNote,
+        onClose = viewModel::closeOutcome,
+    )
+    TimerScreen(running, outcome, actions) {
         ExactAlarmNotice()
         if (practices?.isEmpty() == true) {
             unassigned.firstOrNull()?.let { WaitingSitting(it.minutes, onDrop = { viewModel.assign(null) }) }
@@ -62,20 +68,29 @@ fun WaitingSitting(minutes: Int, onDrop: () -> Unit) {
     }
 }
 
+/** [TimerScreen]'s callbacks. [onClose] leaves the ended sitting. */
+data class TimerActions(
+    val onStart: (Int) -> Unit = {},
+    val onStop: () -> Unit = {},
+    val onNote: (SittingOutcome, String) -> Unit = { _, _ -> },
+    val onClose: () -> Unit = {},
+)
+
 /** [notices] come above the length of the next sitting. */
 @Composable
 fun TimerScreen(
     running: Sitting?,
-    recordedFor: String?,
-    onStart: (Int) -> Unit,
-    onStop: () -> Unit,
+    outcome: SittingOutcome?,
+    actions: TimerActions,
     notices: @Composable () -> Unit = {},
 ) {
     var minutes by rememberSaveable { mutableIntStateOf(DEFAULT_TIMER_MINUTES) }
     Scaffold(topBar = { MenuTopBar(stringResource(Str.menu_timer)) }) { padding ->
         if (running != null) {
             KeepScreenOn()
-            Countdown(running.endAt, onLeave = onStop, modifier = Modifier.padding(padding), name = running.name)
+            Countdown(running.endAt, running.minutes, actions.onStop, Modifier.padding(padding), running.name)
+        } else if (outcome != null) {
+            SittingDone(outcome, actions.onNote, actions.onClose, Modifier.padding(padding))
         } else {
             Column(
                 modifier = Modifier
@@ -87,16 +102,9 @@ fun TimerScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 notices()
-                recordedFor?.let { name ->
-                    Text(
-                        text = stringResource(Str.timer_recorded_for, name),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
                 Text(countdownText(minutes), style = MaterialTheme.typography.displayLarge)
                 TimerLengthField(minutes) { minutes = it }
-                PrimaryPillButton(stringResource(Str.timer_start), onClick = { onStart(minutes) })
+                PrimaryPillButton(stringResource(Str.timer_start), onClick = { actions.onStart(minutes) })
             }
         }
     }
