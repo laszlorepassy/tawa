@@ -21,11 +21,11 @@
 
 ## Letöltés
 
-- **Android** 12 vagy újabb: [**tawa.apk 2026-12-23**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa.apk). Nyisd meg a telefonon, és engedélyezd a telepítést.
-- **Windows** 11: [**Tawa-setup.exe 2026-12-23**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe). Futtasd; ha a Windows figyelmeztet, válaszd a *További információ*, majd a *Futtatás mindenképpen* lehetőséget.
-- **Linux**, 64 bites Intel vagy AMD: [**Tawa-x86_64.AppImage 2026-12-23**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). Engedélyezd, hogy programként fusson, majd kattints rá duplán.
+- **Android** 12 vagy újabb: [**tawa-2026-12-23.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-23.apk). Nyisd meg a telefonon, és engedélyezd a telepítést.
+- **Windows** 11: [**Tawa-setup-2026-12-23.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-23.exe). Futtasd; ha a Windows figyelmeztet, válaszd a *További információ*, majd a *Futtatás mindenképpen* lehetőséget.
+- **Linux**, 64 bites Intel vagy AMD: [**Tawa-2026-12-23-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-23-x86_64.AppImage). Engedélyezd, hogy programként fusson, majd kattints rá duplán.
 
-Ezek a linkek mindig a legújabb változatot adják. A részletes lépések a [Telepítés](#telepítés) részben vannak.
+Ezek a linkek a legújabb változatot adják; a fájlnévben lévő dátum a verzió. A részletes lépések a [Telepítés](#telepítés) részben vannak.
 
 <p align="center">
   <img src="docs/screenshots/reminders.png" width="24%" alt="Emlékeztetők: a mai gyakorlások, az időpontjaik, és hogy mennyi van meg a napi célokból">
@@ -69,7 +69,7 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 Android 12 vagy újabb kell hozzá.
 
-1. Töltsd le a telefonra a [tawa.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa.apk) fájlt.
+1. Töltsd le a telefonra a [tawa-2026-12-23.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-23.apk) fájlt.
 2. Nyisd meg, és ha az Android kéri, engedélyezd a telepítést ebből a forrásból.
 3. Jelöld ki a gyakorlásokat, ha szeretnél ilyeneket, majd engedélyezd az értesítéseket és a pontos ébresztéseket.
 
@@ -77,14 +77,14 @@ Az új változat a régire települ, az adataid megmaradnak. Az app nem frissít
 
 ### Windows
 
-Töltsd le és futtasd a [Tawa-setup.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe) fájlt. A Windows 11-es appot az aktuális felhasználónak telepíti, rendszergazdai jog nem kell hozzá. Mivel nincs aláírva, a Windows figyelmeztethet: *További információ*, majd *Futtatás mindenképpen*. Az újabb a régire települ, és megmaradnak az adataid, amelyek a `%LOCALAPPDATA%\Tawa` mappában vannak. Eltávolításkor, a Windows beállításaiban, megkérdezi, hogy ezt is törölje-e.
+Töltsd le és futtasd a [Tawa-setup-2026-12-23.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-23.exe) fájlt. A Windows 11-es appot az aktuális felhasználónak telepíti, rendszergazdai jog nem kell hozzá. Mivel nincs aláírva, a Windows figyelmeztethet: *További információ*, majd *Futtatás mindenképpen*. Az újabb a régire települ, és megmaradnak az adataid, amelyek a `%LOCALAPPDATA%\Tawa` mappában vannak. Eltávolításkor, a Windows beállításaiban, megkérdezi, hogy ezt is törölje-e.
 
 ### Linux
 
-Töltsd le a [Tawa-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage) fájlt. Egyetlen fájl, minden benne van, telepíteni nem kell. Az utóbbi évek bármelyik asztali Linuxán fut, 64 bites Intel vagy AMD processzoron.
+Töltsd le a [Tawa-2026-12-23-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-23-x86_64.AppImage) fájlt. Egyetlen fájl, minden benne van, telepíteni nem kell. Az utóbbi évek bármelyik asztali Linuxán fut, 64 bites Intel vagy AMD processzoron.
 
 1. Tedd olyan helyre, ahol maradhat, például a saját mappádon belül egy `Applications` mappába.
-2. Engedélyezd a futtatását: a fájl tulajdonságainál vagy a `chmod +x Tawa-x86_64.AppImage` paranccsal.
+2. Engedélyezd a futtatását: a fájl tulajdonságainál vagy a `chmod +x Tawa-2026-12-23-x86_64.AppImage` paranccsal.
 3. Kattints rá duplán.
 
 Új változatnál lépj ki a Tawából, tedd az új fájlt a régi helyére, engedélyezd a futtatását, és indítsd el. Az adataid megmaradnak: a `~/.local/share/tawa` mappában vannak. A Tawa eltávolításához kapcsold ki az *Indítás bejelentkezéskor* kapcsolót a *Beállítások* képernyőn, lépj ki, majd töröld a fájlt és ezt a mappát. Ha a fájl a FUSE hiánya miatt nem indul el, például egyes konténerekben, indítsd az `--appimage-extract-and-run` kapcsolóval.
@@ -217,7 +217,7 @@ Egyszer kell futtatni: jelszót kér, és elkészíti a kulcsot a felhasználói
 python publish.py
 ```
 
-Kell hozzá a kiadási kulcs és a bejelentkezett `gh` CLI. Nem véglegesített módosításokkal nem indul el; feltölti az aktuális ágat, elkészíti a kiadást, a windowsos telepítőt és az AppImage-et, és lefuttatja az egységteszteket. Ezután a `latest` kiadásba tölti őket `tawa.apk`, `Tawa-setup.exe` és `Tawa-x86_64.AppImage` néven, a korábbiak helyére. A nevek sosem változnak, így a fenti letöltési linkek mindig működnek; a dátum a kiadás címében van. A `latest` címkét is áthelyezi arra a commitra, amelyből a fájlok készültek, így a kiadás forráscsomagjai ezeknek a fájloknak a forrását adják.
+Kell hozzá a kiadási kulcs és a bejelentkezett `gh` CLI. Nem véglegesített módosításokkal nem indul el; feltölti az aktuális ágat, elkészíti a kiadást, a windowsos telepítőt és az AppImage-et, és lefuttatja az egységteszteket. Ezután a `latest` kiadásba tölti őket `tawa-<dátum>.apk`, `Tawa-setup-<dátum>.exe` és `Tawa-<dátum>-x86_64.AppImage` néven, a korábbiak helyére. Mivel a nevek minden kiadásnál változnak, utána beírja az újakat a fenti letöltési linkekbe, majd commitolja és pusholja a README-ket. A `latest` címkét is áthelyezi arra a commitra, amelyből a fájlok készültek, így a kiadás forráscsomagjai ezeknek a fájloknak a forrását adják.
 
 A GitHub Actions munkafolyamat csak tartalék az APK-hoz, kézzel indítható. A címkét nem mozdítja, és a kiadás leírása ilyenkor megnevezi az APK commitját. Két titkos értéket kell hozzá megadni a tárolóban: `RELEASE_KEYSTORE_BASE64` (a `release.jks` base64 kódolással) és `RELEASE_KEYSTORE_PASSWORD`.
 

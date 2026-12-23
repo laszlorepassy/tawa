@@ -21,11 +21,11 @@
 
 ## Download
 
-- **Android** 12 or newer: [**tawa.apk 2026-12-23**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa.apk). Open it on the phone and allow the installation.
-- **Windows** 11: [**Tawa-setup.exe 2026-12-23**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe). Run it; if Windows warns, choose *More info*, then *Run anyway*.
-- **Linux**, 64-bit Intel or AMD: [**Tawa-x86_64.AppImage 2026-12-23**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). Allow it to run as a program, then double-click it.
+- **Android** 12 or newer: [**tawa-2026-12-23.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-23.apk). Open it on the phone and allow the installation.
+- **Windows** 11: [**Tawa-setup-2026-12-23.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-23.exe). Run it; if Windows warns, choose *More info*, then *Run anyway*.
+- **Linux**, 64-bit Intel or AMD: [**Tawa-2026-12-23-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-23-x86_64.AppImage). Allow it to run as a program, then double-click it.
 
-These links always give the latest version. The steps in detail are under [Install](#install).
+These links give the latest version; the date in the file name is the version. The steps in detail are under [Install](#install).
 
 <p align="center">
   <img src="docs/screenshots/reminders.png" width="24%" alt="Reminders: today's practices, their times and the progress towards each goal">
@@ -69,7 +69,7 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 You need Android 12 or newer.
 
-1. On the phone, download [tawa.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa.apk).
+1. On the phone, download [tawa-2026-12-23.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-23.apk).
 2. Open the file and allow installation from this source when Android asks.
 3. Tick the practices you want, if any, then allow notifications and exact alarms.
 
@@ -77,14 +77,14 @@ A new version installs over the old one and keeps your data. The app does not up
 
 ### Windows
 
-Download [Tawa-setup.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe) and run it. It installs the Windows 11 app for the current user, without administrator rights. As it is not signed, Windows may warn about it: *More info*, then *Run anyway*. A newer one installs over the old one and keeps your data, which is in `%LOCALAPPDATA%\Tawa`. Uninstalling, in the Windows settings, asks whether to delete that too.
+Download [Tawa-setup-2026-12-23.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-23.exe) and run it. It installs the Windows 11 app for the current user, without administrator rights. As it is not signed, Windows may warn about it: *More info*, then *Run anyway*. A newer one installs over the old one and keeps your data, which is in `%LOCALAPPDATA%\Tawa`. Uninstalling, in the Windows settings, asks whether to delete that too.
 
 ### Linux
 
-Download [Tawa-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). It is a single file that has everything in it and needs no installation. It runs on any desktop Linux of recent years on a 64-bit Intel or AMD processor.
+Download [Tawa-2026-12-23-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-23-x86_64.AppImage). It is a single file that has everything in it and needs no installation. It runs on any desktop Linux of recent years on a 64-bit Intel or AMD processor.
 
 1. Put it where it can stay, for example in a folder `Applications` in your home folder.
-2. Allow it to run: in the properties of the file, or with `chmod +x Tawa-x86_64.AppImage`.
+2. Allow it to run: in the properties of the file, or with `chmod +x Tawa-2026-12-23-x86_64.AppImage`.
 3. Double-click it.
 
 For a new version, quit Tawa, put the new file in the place of the old one, allow it to run and start it. Your data stays: it is in `~/.local/share/tawa`. To remove Tawa, turn off *Start at login* in *Settings*, quit it, and delete the file and that folder. If the file does not start for lack of FUSE, as in some containers, start it with `--appimage-extract-and-run`.
@@ -217,7 +217,7 @@ Run once, it asks for a password and makes the key in the `.tawa-signing` folder
 python publish.py
 ```
 
-This needs the release key and the `gh` CLI, signed in. It refuses to run with uncommitted changes, pushes the current branch, builds the release, the Windows installer and the AppImage, and runs the unit tests. Then it uploads them to the `latest` release as `tawa.apk`, `Tawa-setup.exe` and `Tawa-x86_64.AppImage`, in place of the earlier ones. The names never change, so that the download links above always work; the date is in the title of the release. It also moves the `latest` tag to the commit they were built from, so the source archives of the release are the source of these files.
+This needs the release key and the `gh` CLI, signed in. It refuses to run with uncommitted changes, pushes the current branch, builds the release, the Windows installer and the AppImage, and runs the unit tests. Then it uploads them to the `latest` release as `tawa-<date>.apk`, `Tawa-setup-<date>.exe` and `Tawa-<date>-x86_64.AppImage`, in place of the earlier ones. As the names change with every release, it then puts the new ones into the download links above, and commits and pushes the READMEs. It also moves the `latest` tag to the commit they were built from, so the source archives of the release are the source of these files.
 
 The GitHub Actions workflow is a backup for the APK only, started by hand. It leaves the tag alone, and the notes of the release then name the commit of the APK. It needs two repository secrets: `RELEASE_KEYSTORE_BASE64` (`release.jks` in base64) and `RELEASE_KEYSTORE_PASSWORD`.
 
