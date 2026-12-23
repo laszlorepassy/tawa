@@ -78,6 +78,10 @@ class ScreensTest {
             onNodeWithText(texts.get(Str.about_author_name)).assertExists()
             val feedback = onNodeWithText(texts.get(Str.about_feedback)).getBoundsInRoot()
             assertTrue(feedback.bottom <= onNodeWithText(texts.get(Str.about_cookie)).getBoundsInRoot().top)
+            click(texts.get(Str.about_licences))
+            onNodeWithText("Copyright (c) 2026 Laszlo Repassy", substring = true).assertExists()
+            picture("licences")
+            onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
             open(MainScreen.SETTINGS)
             onNodeWithText(texts.own.pause).performScrollTo().performClick()
             waitUntil(timeoutMillis = WAIT_MILLIS) { app.graph.settings.choices.value.paused }

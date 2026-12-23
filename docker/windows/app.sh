@@ -16,6 +16,12 @@ jlink --module-path /opt/windows-jdk/jmods --output $app/runtime \
 mkdir /tmp/jpackage
 (cd /tmp/jpackage && jmod extract /opt/windows-jdk/jmods/jdk.jpackage.jmod)
 cp /tmp/jpackage/classes/jdk/jpackage/internal/resources/jpackageapplauncherw.exe $app/Tawa.exe
+# The licences of the exe, and of the locale data, whose module jlink leaves the legal folder out of.
+cp -r /tmp/jpackage/legal $app/runtime/legal/jdk.jpackage
+mkdir /tmp/localedata
+(cd /tmp/localedata && jmod extract /opt/windows-jdk/jmods/jdk.localedata.jmod)
+rm -rf $app/runtime/legal/jdk.localedata
+cp -r /tmp/localedata/legal $app/runtime/legal/jdk.localedata
 {
   echo "[Application]"
   echo "app.mainclass=hu.repassylaszlo.tawa.desktop.MainKt"

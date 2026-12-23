@@ -293,5 +293,9 @@ Tawa was inspired by [Constanza](https://github.com/jorgejiro/constanza-android)
 
 ## Licence
 
-[MIT](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md). The ring of the timer follows that of
-[Zazen](https://github.com/tupini07/zazen) by Andrea, MIT too.
+[MIT](LICENSE). Tawa is built with [Kotlin](https://kotlinlang.org),
+[Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/), Jetpack Compose, Room, SQLite, Hilt, OkHttp,
+ZXing and others. The ring of the timer follows that of [Zazen](https://github.com/tupini07/zazen) by Andrea.
+[Third-party notices](THIRD_PARTY_NOTICES.md) lists them all with their licences. Two parts of the finished apps are not
+under a licence like MIT: the QR code scanner of the Android app is Google's and not open source, and the Windows app
+comes with a Java runtime under the GPL with the Classpath Exception.

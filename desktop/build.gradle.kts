@@ -167,6 +167,10 @@ tasks.register<Sync>("windowsFiles") {
         }
     }
     from(drawIcon.map { it.directory.file("tawa/tawa.ico") })
+    // Windows opens a .txt by a double click. Those of the Java runtime are in its own `legal` folder.
+    from(listOf("$rootDir/LICENSE", "$rootDir/THIRD_PARTY_NOTICES.md")) {
+        rename { "${it.substringBefore('.')}.txt" }
+    }
     into(layout.buildDirectory.dir("windows"))
 }
 

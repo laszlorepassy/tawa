@@ -234,6 +234,8 @@
     <string name="about_source">Forráskód a GitHubon</string>
     <string name="about_feedback">Visszajelzés vagy hibajelzés</string>
     <string name="about_feedback_supporting">A GitHubon, ingyenes fiókkal</string>
+    <string name="about_licences">Licencek</string>
+    <string name="about_licences_supporting">Az alkalmazásé és azoké, amikre épül</string>
     <string name="about_author">Szerző</string>
     <string name="about_author_name">Répássy László</string>
     <string name="timer_start">Indítás</string>

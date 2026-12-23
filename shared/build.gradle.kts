@@ -90,6 +90,12 @@ val copyDesktopResources = tasks.register<Sync>("copyDesktopResources") {
     into(layout.buildDirectory.dir("generated/desktopResources"))
 }
 
+/** The app shows them under About. They have to go with it wherever it goes. */
+val copyLicences = tasks.register<Sync>("copyLicences") {
+    from("$rootDir/LICENSE", "$rootDir/THIRD_PARTY_NOTICES.md")
+    into(layout.buildDirectory.dir("generated/licences/tawa"))
+}
+
 kotlin {
     android {
         namespace = "hu.repassylaszlo.tawa.shared"
@@ -124,6 +130,7 @@ kotlin {
         commonMain {
             kotlin.srcDir(generateTexts.map { it.commonDirectory })
             kotlin.srcDir(generateRelayUrl)
+            resources.srcDir(files(layout.buildDirectory.dir("generated/licences")).builtBy(copyLicences))
         }
         androidMain {
             kotlin.srcDir(generateTexts.map { it.androidDirectory })
