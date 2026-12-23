@@ -5,7 +5,7 @@
 <h1 align="center">Tawa</h1>
 
 <p align="center">
-  <strong>Segítő a napi meditációhoz: emlékeztetők, időzítő az ülésekhez és málaszámláló.</strong><br>
+  <strong>Segítő a napi meditációhoz: emlékeztetők, időzítő az ülésekhez és málászámláló.</strong><br>
   Androidra, Windowsra és Linuxra. Ingyenes, nyílt forráskódú, nincs benne reklám, és fiók sem kell hozzá.
 </p>
 
@@ -51,7 +51,7 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 ### Mantrák
 
-- **Minden gyűjtés külön színes kártyán**, az összeggel (1 mála = 108 mantra), a mai nappal és az utolsó 7 nappal. Egy koppintás egy málát ad hozzá; a *Több mála* gombbal korábbi napra is beírhatsz.
+- **Minden gyűjtés külön színes kártyán**, az összeggel (1 málá = 108 mantra), a mai nappal és az utolsó 7 nappal. Egy koppintás egy málát ad hozzá; a *Több málá* gombbal korábbi napra is beírhatsz.
 - **A számláló képernyő** egyesével számolja a mantrákat, bárhová koppintasz. A *Napi málák* sorolja fel a napokat, és mindegyik javítható.
 - **Saját mantrák**, színnel és sorrenddel, emlékeztetővel vagy anélkül. A máshol elkezdett számolást is folytathatod.
 
@@ -126,7 +126,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 
 - Az eszközről semmit nem töröl, és a többi nem kap róla értesítést.
 - A kódot nem érvényteleníti. Akinél megvan a kód, az újra csatlakozhat vele, és elolvashatja a bejegyzéseket. Ha egy eszköz elveszett, vagy a kód máshoz került, válaszd le az összes eszközödet, és kapcsold össze őket újra: így új kód készül. Ami az elveszett eszközön már rajta van, az ott marad.
-- Újracsatlakoztatáskor az eszköz újnak számít. Ha közben rajta is és a többin is változott ugyanannak a napnak a málaszáma, arra a napra a nagyobb szám marad meg.
+- Újracsatlakoztatáskor az eszköz újnak számít. Ha közben rajta is és a többin is változott ugyanannak a napnak a málászáma, arra a napra a nagyobb szám marad meg.
 - Ha egy eszköz leválasztása alatt töröltél egy gyakorlást, az visszajön, amikor az eszközt újra csatlakoztatod.
 
 </details>

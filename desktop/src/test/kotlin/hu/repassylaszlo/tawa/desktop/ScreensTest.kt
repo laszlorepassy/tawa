@@ -176,11 +176,11 @@ class ScreensTest {
             onNodeWithText(texts.get(Str.mantras_days)).performScrollTo().performClick()
             waitForIdle()
             picture("mantra-days")
-            onNode(hasText("4 mála", substring = true)).performClick()
+            onNode(hasText("4 málá", substring = true)).performClick()
             onNode(hasSetTextAction()).performTextReplacement("2")
             click(texts.get(Str.mala_count_save))
             waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { malas() } == mapOf(yesterday.toString() to 2) }
-            await("2 mála")
+            await("2 málá")
         }
     }
 

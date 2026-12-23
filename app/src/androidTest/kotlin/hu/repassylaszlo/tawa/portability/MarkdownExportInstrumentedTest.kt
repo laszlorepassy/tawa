@@ -76,7 +76,7 @@ class MarkdownExportInstrumentedTest {
 
         context.appLanguage = AppLanguage.HUNGARIAN
         val hungarian = export()
-        assertTrue(hungarian, "7 mála" in hungarian && "1 ülés (25 perc)" in hungarian && "Összesen" in hungarian)
+        assertTrue(hungarian, "7 málá" in hungarian && "1 ülés (25 perc)" in hungarian && "Összesen" in hungarian)
         assertTrue(hungarian, "Gyakorlás, 2026. szeptember 7" in hungarian)
     }
 

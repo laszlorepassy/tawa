@@ -102,9 +102,9 @@
     <string name="today_collapse">Időpontok elrejtése</string>
     <string name="today_progress">%1$d/%2$d</string>
     <string name="today_goal_progress">%1$d/%2$d</string>
-    <string name="today_goal_progress_malas">%1$d/%2$d mála</string>
+    <string name="today_goal_progress_malas">%1$d/%2$d málá</string>
     <string name="today_goal_progress_next">%1$s · következő: %2$s</string>
-    <string name="mala_count_label">Mála</string>
+    <string name="mala_count_label">Málá</string>
     <string name="mala_count_day">Nap</string>
     <string name="mala_count_save">Mentés</string>
     <string name="today_slot_pending">Hátravan</string>
@@ -175,7 +175,7 @@
     <string name="markdown_day">Nap</string>
     <string name="markdown_total">Összesen</string>
     <string name="markdown_sittings_heading">Időzített ülések</string>
-    <string name="markdown_malas_heading">Mantrák (mála)</string>
+    <string name="markdown_malas_heading">Mantrák (málá)</string>
     <plurals name="markdown_sittings">
         <item quantity="one">%1$d ülés</item>
         <item quantity="other">%1$d ülés</item>
@@ -198,8 +198,8 @@
     <string name="onboarding_exact_alarm_denied_body">Az emlékeztetők és az ülést záró hang ezen a készüléken néhány percet késhetnek, amíg nem engedélyezed a pontos ébresztéseket.</string>
     <string name="onboarding_exact_alarm_denied_action">Beállítások megnyitása</string>
     <plurals name="markdown_malas">
-        <item quantity="one">%1$d mála</item>
-        <item quantity="other">%1$d mála</item>
+        <item quantity="one">%1$d málá</item>
+        <item quantity="other">%1$d málá</item>
     </plurals>
     <string name="timer_done">Letelt az idő</string>
     <string name="timer_stop">Leállítás</string>
@@ -211,9 +211,9 @@
     <string name="timer_channel_sounding_name">A meditáció vége, ha a Tawa be van zárva</string>
     <string name="practice_editor_practice_label">Gyakorlás</string>
     <string name="practice_type_timed">Időzített ülés</string>
-    <string name="practice_type_count">Mantra (mála)</string>
+    <string name="practice_type_count">Mantra (málá)</string>
     <string name="practice_editor_goal_sittings">Napi cél (ülés)</string>
-    <string name="practice_editor_goal_malas">Napi cél (mála)</string>
+    <string name="practice_editor_goal_malas">Napi cél (málá)</string>
     <string name="settings_sitting_section_title">Ülés</string>
     <string name="settings_sitting_signal">Kezdő és záró jelzés</string>
     <string name="settings_sitting_signal_chime">Hang</string>
@@ -251,23 +251,23 @@
     <string name="stats_interrupted">megszakítva</string>
     <string name="stats_done">Megvolt</string>
     <plurals name="mantras_malas">
-        <item quantity="one">%1$s mála</item>
-        <item quantity="other">%1$s mála</item>
+        <item quantity="one">%1$s málá</item>
+        <item quantity="other">%1$s málá</item>
     </plurals>
     <plurals name="mantras_added">
-        <item quantity="one">%1$d mála hozzáadva</item>
-        <item quantity="other">%1$d mála hozzáadva</item>
+        <item quantity="one">%1$d málá hozzáadva</item>
+        <item quantity="other">%1$d málá hozzáadva</item>
     </plurals>
     <string name="mantras_mantras">%1$s mantra</string>
     <string name="mantras_today">Mai málák: %1$d</string>
     <string name="mantras_week">Utolsó 7 nap: %1$d</string>
-    <string name="mantras_add">Több mála</string>
+    <string name="mantras_add">Több málá</string>
     <string name="mantras_undo">Visszavonás</string>
     <string name="mantras_set_total">Jelenlegi állás beállítása</string>
     <string name="mantras_total_label">Málák eddig</string>
     <string name="mantras_total_supporting">%1$s mantra. A napi számok nem változnak.</string>
     <string name="mantras_empty">Még nincs mantra. A + gombbal vehetsz fel egyet.</string>
-    <string name="mantras_add_one">+1 mála</string>
+    <string name="mantras_add_one">+1 málá</string>
     <string name="mantras_count">Számlálás</string>
     <string name="mantras_count_one">Egy mantra számlálása</string>
     <string name="mantras_count_hint">Koppints bárhová egy mantra számlálásához</string>
