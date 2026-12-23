@@ -111,7 +111,8 @@ You need Windows, Python, WSL Debian and Docker inside it. In the project folder
 python build.py
 ```
 
-The result is `out\tawa.apk`, the signed release, or `out\tawa-debug.apk` while there is no release key. Other Gradle
+It makes both installers: `out\tawa.apk`, the signed release (`out\tawa-debug.apk` while there is no release key), and
+`out\windows\Tawa-setup.exe` (see [The Windows app](#the-windows-app)). `publish.py` uploads only the APK. Other Gradle
 tasks can be given as arguments. The version name is the day of the build.
 
 The first run downloads the JDK, the Android SDK (accepting its licence terms) and the dependencies; this is a few GB

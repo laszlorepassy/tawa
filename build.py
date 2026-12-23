@@ -1,11 +1,13 @@
 """Builds the app in Docker (WSL Debian). Extra arguments are Gradle tasks.
 
-Without them it makes out/tawa.apk, the release signed with the key of make_release_key.py, or
-out/tawa-debug.apk while there is no key."""
+Without them it makes both installers: out/tawa.apk, the release signed with the key of make_release_key.py
+(out/tawa-debug.apk while there is no key), and out/windows/Tawa-setup.exe (see build_windows.py)."""
 import os
 import subprocess
 import sys
 from pathlib import Path
+
+import build_windows
 
 ROOT = Path(__file__).resolve().parent
 SIGNING = Path(os.environ.get("TAWA_SIGNING") or Path.home() / ".tawa-signing")
@@ -29,5 +31,19 @@ def build(tasks):
     return subprocess.run(command).returncode
 
 
+def main(tasks):
+    """Returns the exit code."""
+    if tasks:
+        return build(tasks)
+    code = build([":app:assembleRelease" if has_key() else ":app:assembleDebug"])
+    if code != 0:
+        return code
+    try:
+        build_windows.main()
+    except subprocess.CalledProcessError as error:
+        return error.returncode
+    return 0
+
+
 if __name__ == "__main__":
-    sys.exit(build(sys.argv[1:] or [":app:assembleRelease" if has_key() else ":app:assembleDebug"]))
+    sys.exit(main(sys.argv[1:]))
