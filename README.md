@@ -288,6 +288,10 @@ python test.py --screens
 The report is `out/androidTest/report/index.html`. The first run downloads the emulator and the system
 image (about 1.2 GB); they stay in the `tawa-sdk` Docker volume. Publishing does not run these tests.
 
+## Inspiration
+
+Tawa was inspired by [Constanza](https://github.com/jorgejiro/constanza-android), a habit tracker.
+
 ## Licence
 
 [MIT](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md). The ring of the timer follows that of
