@@ -19,6 +19,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -27,21 +28,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Dimens
-import hu.repassylaszlo.tawa.core.ui.theme.Hsv
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.core.ui.theme.customColor
 import hu.repassylaszlo.tawa.core.ui.theme.hsvOf
-import hu.repassylaszlo.tawa.core.ui.theme.practiceBandColor
-import hu.repassylaszlo.tawa.core.ui.theme.practiceBandPositionOf
 import hu.repassylaszlo.tawa.core.ui.theme.practiceColor
+import hu.repassylaszlo.tawa.core.ui.theme.practiceColorOn
 
-/** Stops around the hue wheel, enough to hide the seams. */
-const val SPECTRUM_STOPS = 12
+/** Stops around the hue wheel, enough for the colours between them to be the right ones too. */
+const val SPECTRUM_STOPS = 72
 
 const val FULL_TURN_DEGREES = 360f
 private const val HEX_RGB_MASK = 0x00FFFFFF
@@ -50,22 +51,26 @@ private const val HEX_RGB_MASK = 0x00FFFFFF
 const val PRACTICE_COLOR_CUSTOM_DIALOG_TEST_TAG = "practice_color_custom_dialog"
 const val PRACTICE_COLOR_CUSTOM_PREVIEW_TEST_TAG = "practice_color_custom_preview"
 const val PRACTICE_COLOR_HUE_SLIDER_TEST_TAG = "practice_color_hue_slider"
-const val PRACTICE_COLOR_SATURATION_SLIDER_TEST_TAG = "practice_color_saturation_slider"
-const val PRACTICE_COLOR_BRIGHTNESS_SLIDER_TEST_TAG = "practice_color_brightness_slider"
 const val PRACTICE_COLOR_CUSTOM_CONFIRM_TEST_TAG = "practice_color_custom_confirm"
 
-/** The hue wheel as gradient stops, red at both ends so that a sweep closes without a seam. */
-fun hueSpectrum(): List<Color> =
-    List(SPECTRUM_STOPS + 1) { Color(Hsv(it * FULL_TURN_DEGREES / SPECTRUM_STOPS, 1f, 1f).toArgb()) }
+/**
+ * The colours the dialog offers, painted as the app paints them on the present theme, so that none is shown that cannot
+ * be chosen. Red is at both ends: a sweep closes without a seam.
+ */
+@Composable
+fun hueSpectrum(): List<Color> {
+    val ground = MaterialTheme.colorScheme.surfaceContainer
+    return remember(ground) { hueSpectrumOn(ground) }
+}
 
-/** The free colour picker: a slider each for hue, saturation and brightness, and a preview dot. */
+internal fun hueSpectrumOn(ground: Color): List<Color> =
+    List(SPECTRUM_STOPS + 1) { practiceColorOn(customColor(it * FULL_TURN_DEGREES / SPECTRUM_STOPS), ground) }
+
+/** The picker of a custom colour: a slider for the hue and a preview dot. Until it is moved, the colour stays. */
 @Composable
 fun CustomColorDialog(initialArgb: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
-    val initial = remember(initialArgb) { hsvOf(initialArgb) }
-    var hue by rememberSaveable { mutableFloatStateOf(initial.hue) }
-    var saturation by rememberSaveable { mutableFloatStateOf(initial.saturation) }
-    var bandPosition by rememberSaveable { mutableFloatStateOf(practiceBandPositionOf(initialArgb)) }
-    val committed = practiceBandColor(hue, saturation, bandPosition)
+    var hue by rememberSaveable { mutableFloatStateOf(hsvOf(initialArgb).hue) }
+    var chosen by rememberSaveable { mutableIntStateOf(initialArgb) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -73,43 +78,22 @@ fun CustomColorDialog(initialArgb: Int, onConfirm: (Int) -> Unit, onDismiss: () 
         title = { Text(stringResource(Str.practice_editor_color_custom_title)) },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
-                CustomColorPreview(argb = committed)
+                CustomColorPreview(argb = chosen)
                 GradientSlider(
                     label = stringResource(Str.practice_editor_color_hue),
                     fraction = hue / FULL_TURN_DEGREES,
-                    trackColors = remember { hueSpectrum() },
+                    trackColors = hueSpectrum(),
                     testTag = PRACTICE_COLOR_HUE_SLIDER_TEST_TAG,
-                    onFractionChange = { hue = it * FULL_TURN_DEGREES },
-                )
-                GradientSlider(
-                    label = stringResource(Str.practice_editor_color_saturation),
-                    fraction = saturation,
-                    trackColors = remember(hue, bandPosition) {
-                        listOf(
-                            Color(practiceBandColor(hue, 0f, bandPosition)),
-                            Color(practiceBandColor(hue, 1f, bandPosition)),
-                        )
+                    onFractionChange = {
+                        hue = it * FULL_TURN_DEGREES
+                        chosen = customColor(hue)
                     },
-                    testTag = PRACTICE_COLOR_SATURATION_SLIDER_TEST_TAG,
-                    onFractionChange = { saturation = it },
-                )
-                GradientSlider(
-                    label = stringResource(Str.practice_editor_color_brightness),
-                    fraction = bandPosition,
-                    trackColors = remember(hue, saturation) {
-                        listOf(
-                            Color(practiceBandColor(hue, saturation, 0f)),
-                            Color(practiceBandColor(hue, saturation, 1f)),
-                        )
-                    },
-                    testTag = PRACTICE_COLOR_BRIGHTNESS_SLIDER_TEST_TAG,
-                    onFractionChange = { bandPosition = it },
                 )
             }
         },
         confirmButton = {
             TextButton(
-                onClick = { onConfirm(committed) },
+                onClick = { onConfirm(chosen) },
                 modifier = Modifier.testTag(PRACTICE_COLOR_CUSTOM_CONFIRM_TEST_TAG),
             ) {
                 Text(stringResource(Str.practice_editor_color_custom_confirm))
@@ -123,6 +107,7 @@ fun CustomColorDialog(initialArgb: Int, onConfirm: (Int) -> Unit, onDismiss: () 
 
 @Composable
 private fun CustomColorPreview(argb: Int) {
+    val shown = practiceColor(argb)
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -134,18 +119,18 @@ private fun CustomColorPreview(argb: Int) {
             modifier = Modifier
                 .size(Dimens.PickerPreview)
                 .clip(CircleShape)
-                .background(practiceColor(argb)),
+                .background(shown),
         )
-        // A hex code, not a translatable phrase: the same six digits in every locale.
+        // Of the colour beside it, which the light theme makes darker. Hex digits are the same in every language.
         Text(
-            text = "#%06X".format(argb and HEX_RGB_MASK),
+            text = "#%06X".format(shown.toArgb() and HEX_RGB_MASK),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }
 
-/** One axis of the picker; [fraction] is `0f..1f`. */
+/** [fraction] is `0f..1f`. */
 @Composable
 private fun GradientSlider(
     label: String,

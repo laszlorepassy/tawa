@@ -20,7 +20,12 @@ import hu.repassylaszlo.tawa.sync.SyncSection
 
 /** The Settings screen with the sections of the PC. */
 @Composable
-fun WindowsSettingsScreen(settings: DesktopSettings, autostart: Autostart, onOpenPresets: () -> Unit) {
+fun WindowsSettingsScreen(
+    settings: DesktopSettings,
+    autostart: Autostart,
+    onQuit: (() -> Unit)?,
+    onOpenPresets: () -> Unit,
+) {
     val choices by settings.choices.collectAsState()
     SettingsScreen(
         general = {
@@ -28,6 +33,7 @@ fun WindowsSettingsScreen(settings: DesktopSettings, autostart: Autostart, onOpe
                 GeneralSectionContent(choices.language, settings::setLanguage, onOpenPresets)
                 ThemeRow(choices.theme, settings::setTheme)
                 WindowsSection(choices, settings, autostart)
+                if (onQuit != null) QuitRow(onQuit)
             }
         },
         sitting = { SittingSection(choices, settings) },
@@ -67,7 +73,7 @@ private fun WindowsSection(choices: DesktopChoices, settings: DesktopSettings, a
     val texts = ownTexts()
     SectionHeader(texts.windowsSection)
     if (autostart.isAvailable) {
-        // Windows' own settings can turn it off too, so it is read each time the screen opens.
+        // The system's own settings can turn it off too, so it is read each time the screen opens.
         var starts by remember { mutableStateOf(autostart.isOn()) }
         SettingsSwitchRow(
             title = texts.autostart,
@@ -93,6 +99,13 @@ private fun WindowsSection(choices: DesktopChoices, settings: DesktopSettings, a
         checked = choices.reminderGong,
         onCheckedChange = settings::setReminderGong,
     )
+    SettingsRowDivider()
+}
+
+/** Where the desktop has no place for the tray icon. */
+@Composable
+private fun QuitRow(onQuit: () -> Unit) {
+    SettingsNavigationRow(title = ownTexts().quit, subtitle = ownTexts().quitSupporting, onClick = onQuit)
     SettingsRowDivider()
 }
 

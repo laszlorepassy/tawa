@@ -18,7 +18,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -142,7 +141,7 @@ private fun ColorSwatch(argb: Int, selected: Boolean, label: String, testTag: St
  */
 @Composable
 private fun CustomColorSwatch(argb: Int, selected: Boolean, onClick: () -> Unit) {
-    val spectrum = remember { hueSpectrum() }
+    val spectrum = hueSpectrum()
     SwatchBox(
         selected = selected,
         label = stringResource(Str.practice_color_custom),

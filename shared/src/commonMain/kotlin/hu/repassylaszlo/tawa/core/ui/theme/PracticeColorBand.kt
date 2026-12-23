@@ -5,39 +5,23 @@ import androidx.compose.ui.graphics.Color
 @Suppress("MagicNumber")
 private val BandGround = Color(0xFF141416)
 
-/** The darkest contrast [practiceBandColor] will produce against [BandGround]. */
-internal const val PRACTICE_BAND_FLOOR = 3.6
+/** The least contrast of a custom colour against [BandGround]. */
+internal const val CUSTOM_COLOR_FLOOR = 3.6
 
 /**
- * The lightest contrast [practiceBandColor] will produce against [BandGround]: a little above the lightest preset
- * ([PracticeColor.LIME], 8.37:1).
+ * The custom colour of [hue]: the pure one of the colour wheel, such as lemon yellow at 60 degrees. Only where that is
+ * too dark to be seen on a dark ground, around blue, is it made lighter.
  */
-internal const val PRACTICE_BAND_CEILING = 9.0
-
-private const val MIN_POSITION = 0f
-private const val MAX_POSITION = 1f
-
-/**
- * The colour at [hue] and [saturation] whose contrast against [BandGround] is at [bandPosition] between
- * [PRACTICE_BAND_FLOOR] and [PRACTICE_BAND_CEILING]. The custom colour picker's third slider, so every colour it offers
- * is legible.
- */
-fun practiceBandColor(hue: Float, saturation: Float, bandPosition: Float): Int {
-    val clamped = bandPosition.coerceIn(MIN_POSITION, MAX_POSITION)
-    val target = PRACTICE_BAND_FLOOR + clamped * (PRACTICE_BAND_CEILING - PRACTICE_BAND_FLOOR)
-    return solveForContrast(hue, saturation, target, BandGround)
-}
-
-/** The slider position that gives a colour back. */
-fun practiceBandPositionOf(argb: Int): Float {
-    val ratio = contrastRatio(Color(argb), BandGround)
-    val position = (ratio - PRACTICE_BAND_FLOOR) / (PRACTICE_BAND_CEILING - PRACTICE_BAND_FLOOR)
-    return position.toFloat().coerceIn(MIN_POSITION, MAX_POSITION)
+fun customColor(hue: Float): Int {
+    val pure = Hsv(hue, MAX_SATURATION, MAX_VALUE).toArgb()
+    if (contrastRatio(Color(pure), BandGround) >= CUSTOM_COLOR_FLOOR) return pure
+    return solveForContrast(hue, MAX_SATURATION, CUSTOM_COLOR_FLOOR, BandGround)
 }
 
 private const val MIN_VALUE = 0f
 private const val MAX_VALUE = 1f
 private const val MIN_SATURATION = 0f
+private const val MAX_SATURATION = 1f
 
 /** Bisection steps; more than enough for the width of one colour byte. */
 private const val BISECTION_STEPS = 40

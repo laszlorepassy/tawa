@@ -92,7 +92,7 @@ val copyDesktopResources = tasks.register<Sync>("copyDesktopResources") {
 
 /** The app shows them under About. They have to go with it wherever it goes. */
 val copyLicences = tasks.register<Sync>("copyLicences") {
-    from("$rootDir/LICENSE", "$rootDir/THIRD_PARTY_NOTICES.md")
+    from("$rootDir/NOTICE.md", "$rootDir/LICENSE", "$rootDir/THIRD_PARTY_NOTICES.md")
     into(layout.buildDirectory.dir("generated/licences/tawa"))
 }
 

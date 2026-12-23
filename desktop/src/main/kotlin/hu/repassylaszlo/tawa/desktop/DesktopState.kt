@@ -29,6 +29,9 @@ class DesktopState(private val graph: AppGraph, private val scope: CoroutineScop
     var asking by mutableStateOf<Notice?>(null)
         private set
 
+    /** Set while there is no tray icon to quit from: Settings offers it then. */
+    var quit by mutableStateOf<(() -> Unit)?>(null)
+
     val actions = ReminderActions(onYes = ::accept, onNo = ::decline, onLater = ::postpone)
 
     fun openWindow() {

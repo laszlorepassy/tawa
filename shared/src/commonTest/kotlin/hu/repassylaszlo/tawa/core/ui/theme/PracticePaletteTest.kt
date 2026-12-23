@@ -151,14 +151,13 @@ class PracticePaletteTest {
         }
     }
 
-    /** No preset is lighter than the ceiling of the custom band. */
     @Test
     fun `every preset stays under the muted ceiling`() {
         PracticePalette.ORDERED.forEach { practiceColor ->
             val ratio = contrastRatio(Color(practiceColor.argb), DarkColors.background)
             assertTrue(
-                ratio <= PRACTICE_BAND_CEILING,
-                "${practiceColor.name} measured %.2f:1, above the %.1f:1 muted ceiling".format(ratio, PRACTICE_BAND_CEILING),
+                ratio <= MUTED_CEILING,
+                "${practiceColor.name} measured %.2f:1, above the %.1f:1 muted ceiling".format(ratio, MUTED_CEILING),
             )
         }
     }
@@ -230,6 +229,9 @@ class PracticePaletteTest {
 
         /** WCAG 2.1 SC 1.4.11, non-text contrast. */
         const val NON_TEXT_FLOOR = 3.0
+
+        /** A little above the lightest preset ([PracticeColor.LIME], 8.37:1). */
+        const val MUTED_CEILING = 9.0
 
         /** Six cells fit in a row on a 360dp phone, and one is the custom wheel. */
         const val VISIBLE_ROW_SIZE = 5

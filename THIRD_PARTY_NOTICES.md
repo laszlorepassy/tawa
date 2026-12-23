@@ -1,18 +1,21 @@
 # Third-party notices
 
-Tawa itself is under the MIT licence, in the file LICENSE. It is written in [Kotlin](https://kotlinlang.org), with
+Tawa itself is under the GNU General Public License, version 3 or later: see the files NOTICE.md and LICENSE. It is
+written in [Kotlin](https://kotlinlang.org), with
 [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/) and Jetpack Compose for the screens, and Room
 and SQLite for the data. This file names what it is built on, with the licence of each. The texts of the licences are at
 the end.
 
-The app shows this file under About, Licences. The Windows app has it in its folder too, as `THIRD_PARTY_NOTICES.txt`.
+The app shows this file under About, Licences. The Windows and Linux apps have it among their files too, as
+`THIRD_PARTY_NOTICES.txt`. An AppImage shows its files with `--appimage-extract`.
 
 ## Code Tawa is derived from
 
 ### Constanza
 
 The Android app started from the code of [Constanza](https://github.com/jorgejiro/constanza-android), and some of that
-is still in it, also in what the Windows app shares with it. The icons in `TawaIcons.kt` come from there as well.
+is still in it, also in what the Windows and Linux apps share with it. The icons in `TawaIcons.kt` come from there as
+well. What is from Constanza stays under its MIT licence:
 
 ```
 MIT License
@@ -40,7 +43,8 @@ SOFTWARE.
 
 ### Zazen
 
-The ring of the timer, `CountdownRing.kt`, follows that of [Zazen](https://github.com/tupini07/zazen).
+The ring of the timer, `CountdownRing.kt`, follows that of [Zazen](https://github.com/tupini07/zazen), which is
+under the MIT licence:
 
 ```
 MIT License
@@ -66,7 +70,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Libraries in both apps
+## Libraries in every app
 
 All under the Apache License 2.0, unless something else is said.
 
@@ -181,7 +185,8 @@ None
 ### Google's QR code scanner: not open source
 
 The Android app scans QR codes with the code scanner of Google Play services. The libraries for it are in the APK, but
-they are proprietary, and the MIT licence of Tawa does not cover them. They are under Google's own terms:
+they are proprietary, and the licence of Tawa does not cover them. NOTICE.md has the permission to distribute Tawa with
+them. They are under Google's own terms:
 
 - [ML Kit Terms of Service](https://developers.google.com/ml-kit/terms): play-services-code-scanner 16.1.0, ML Kit
   common 18.9.0, vision-common 17.0.0 and barcode-scanning-common 17.0.0.
@@ -194,7 +199,7 @@ kotlinx.atomicfu, SafeParcelable and TensorFlow Lite Support; Animal Sniffer and
 (MIT); JSR 305 (BSD 3-Clause). The full lists are the `third_party_licenses.txt` files in the libraries, on [Google's
 Maven repository](https://maven.google.com).
 
-## Libraries in the Windows app only
+## Libraries in the Windows and Linux apps only
 
 All under the Apache License 2.0, unless something else is said.
 
@@ -216,20 +221,22 @@ All under the Apache License 2.0, unless something else is said.
 
 Skiko has [Skia](https://skia.org) in it (BSD 3-Clause), and Skia has these:
 
-- [D3D12 Memory Allocator](https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator) (MIT)
+- [D3D12 Memory Allocator](https://github.com/GPUOpen-LibrariesAndSDKs/D3D12MemoryAllocator) (MIT), on Windows only
 - [Expat](https://libexpat.github.io) (MIT)
+- [FreeType](https://freetype.org) (FreeType License), on Linux only. Portions of this software are copyright © The
+  FreeType Project. All rights reserved. The licence is in the `legal` folder of the AppImage.
 - [HarfBuzz](https://harfbuzz.github.io) (Old MIT)
 - [ICU](https://icu.unicode.org) (Unicode License V3)
 - [libjpeg-turbo](https://libjpeg-turbo.org) (IJG and BSD 3-Clause)
 - [libpng](http://www.libpng.org/pub/png/libpng.html) (PNG Reference Library License)
 - [libwebp](https://chromium.googlesource.com/webm/libwebp) (BSD 3-Clause)
-- [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) (Apache License 2.0)
+- [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) (Apache License 2.0), on Windows only
 - [Wuffs](https://github.com/google/wuffs) (Apache License 2.0)
 - [zlib](https://zlib.net) (zlib licence)
 
-## The Java runtime of the Windows app
+## The Java runtime of the Windows and Linux apps
 
-The `runtime` folder of the Windows app is made with `jlink` from
+The `runtime` folder of each is made with `jlink` from
 [Eclipse Temurin](https://adoptium.net) 21.0.13.1+2, a build of OpenJDK, and `Tawa.exe` is its application launcher.
 They are under the GNU General Public License, version 2, with the Classpath Exception, which lets programs under other
 licences run on them. The runtime is a separate program: its licence does not extend to Tawa. OpenJDK is
@@ -239,9 +246,23 @@ The licence and the notices of the parts of the runtime are in the `runtime/lega
 is on the page of [the release](https://github.com/adoptium/temurin21-binaries/releases/tag/jdk-21.0.13.1%2B2), as
 `OpenJDK21U-jdk-sources_21.0.13.1_2.tar.gz`.
 
-The runtime also has the Microsoft Visual C++ and Universal C runtime libraries in it (`vcruntime140.dll`,
+On Windows the runtime also has the Microsoft Visual C++ and Universal C runtime libraries in it (`vcruntime140.dll`,
 `msvcp140.dll`, `ucrtbase.dll` and others), as Temurin distributes them. They are proprietary, under Microsoft's terms
 for redistributable code.
+
+## The AppImage
+
+The Linux app is one file: the [AppImage runtime](https://github.com/AppImage/type2-runtime) 20251108 by probonopd and
+others (MIT), unchanged, with the app after it. It is a separate program, which opens the file and starts Tawa. In it
+are:
+
+- [libfuse](https://github.com/libfuse/libfuse) 3.15.0 with a patch of the AppImage project (LGPL 2.1)
+- [squashfuse](https://github.com/vasi/squashfuse) 0.5.2 (BSD 2-Clause)
+- [Zstandard](https://github.com/facebook/zstd) (BSD 3-Clause), [zlib](https://zlib.net) (zlib licence),
+  [mimalloc](https://github.com/microsoft/mimalloc) (MIT) and [musl](https://musl.libc.org) (MIT)
+
+Their licences are in the `legal` folder of the AppImage. The source code and the way to build it anew, also with
+another libfuse, are at https://github.com/AppImage/type2-runtime/tree/20251108.
 
 ## The Windows installer
 

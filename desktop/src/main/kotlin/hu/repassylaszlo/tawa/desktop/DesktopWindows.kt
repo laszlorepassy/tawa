@@ -9,6 +9,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,6 +25,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ApplicationScope
@@ -31,6 +33,7 @@ import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.isTraySupported
 import androidx.compose.ui.window.rememberWindowState
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -41,6 +44,7 @@ import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.platform.LocalBackHandlers
 import hu.repassylaszlo.tawa.core.ui.platform.LocalMessageBar
 import hu.repassylaszlo.tawa.core.ui.platform.LocalViewModelFactory
+import hu.repassylaszlo.tawa.core.ui.platform.isLinux
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.tracking.MalaCountDialog
@@ -49,6 +53,7 @@ import java.awt.EventQueue
 import java.awt.Frame
 import java.awt.GraphicsEnvironment
 import java.awt.SystemTray
+import java.awt.Toolkit
 import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.util.Locale
@@ -73,13 +78,18 @@ private const val MINUTE_MILLIS = 60_000L
 
 @Suppress("InjectDispatcher") // The one place that chooses it.
 fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    val graph = AppGraph(folder, scope)
-    graph.autostart.refresh()
-    val state = DesktopState(graph, scope, inTray)
     val icon = BitmapPainter(
         ImageIO.read(DesktopState::class.java.getResourceAsStream("/tawa/tawa.png")).toComposeImageBitmap(),
     )
+    // On Linux Java names the windows after the class at the bottom of this call. tawa.desktop has that name, by which
+    // the desktop finds the icon. The picture above comes first: with it Skiko sets the scale of the screen.
+    if (isLinux) Toolkit.getDefaultToolkit()
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    val graph = AppGraph(folder, scope)
+    graph.autostart.refresh()
+    // Before the first window is drawn.
+    if (isLinux) LinuxTheme.refresh()
+    val state = DesktopState(graph, scope, inTray)
     // Not after quit(), which leaves nothing running to keep.
     Runtime.getRuntime().addShutdownHook(Thread { graph.keepSitting() })
     application {
@@ -107,9 +117,16 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
         // For the date and time fields of the libraries.
         remember(texts) { Locale.setDefault(texts.locale) }
         CompositionLocalProvider(LocalTexts provides texts) {
-            TawaTray(icon, choices.paused, state, graph.settings, quit)
+            val hasTray = rememberHasTray()
+            SideEffect { state.quit = quit.takeUnless { hasTray } }
+            if (hasTray) TawaTray(icon, choices.paused, state, graph.settings, quit)
             if (state.hasWindow) MainWindow(graph, state, icon, choices.theme)
             val notices by graph.notices.shown.collectAsState()
+            if (isLinux) {
+                LaunchedEffect(state.frontSignal, notices.isEmpty()) {
+                    withContext(Dispatchers.IO) { LinuxTheme.refresh() }
+                }
+            }
             if (notices.isNotEmpty() && !presenting) {
                 ReminderPopup(notices, state.actions) { content -> ChosenTheme(choices.theme, content) }
             }
@@ -133,6 +150,19 @@ private fun watchReminders(graph: AppGraph): Boolean {
         }
     }
     return presenting
+}
+
+/** Some Linux desktops have no place for tray icons, and at login that place may come later than the app. */
+@Composable
+private fun rememberHasTray(): Boolean {
+    var hasTray by remember { mutableStateOf(isTraySupported) }
+    LaunchedEffect(Unit) {
+        while (!hasTray) {
+            delay(TICK_MILLIS.milliseconds)
+            hasTray = isTraySupported
+        }
+    }
+    return hasTray
 }
 
 @Composable
@@ -206,7 +236,9 @@ fun WindowContent(graph: AppGraph, state: DesktopState, handlers: BackHandlers) 
     val owner = remember { AppViewModels() }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
+    val links = if (isLinux) XdgUriHandler else LocalUriHandler.current
     CompositionLocalProvider(
+        LocalUriHandler provides links,
         LocalViewModelStoreOwner provides owner,
         LocalViewModelFactory provides graph,
         LocalBackHandlers provides handlers,
@@ -216,7 +248,7 @@ fun WindowContent(graph: AppGraph, state: DesktopState, handlers: BackHandlers) 
             Box {
                 TawaApp(
                     settings = { onOpenPresets ->
-                        WindowsSettingsScreen(graph.settings, graph.autostart, onOpenPresets)
+                        WindowsSettingsScreen(graph.settings, graph.autostart, state.quit, onOpenPresets)
                     },
                     openTimerSignal = state.timerSignal,
                 )
@@ -237,7 +269,7 @@ fun WindowContent(graph: AppGraph, state: DesktopState, handlers: BackHandlers) 
 @Composable
 private fun ChosenTheme(theme: ThemeChoice, content: @Composable () -> Unit) = TawaTheme(
     darkTheme = when (theme) {
-        ThemeChoice.SYSTEM -> isSystemInDarkTheme()
+        ThemeChoice.SYSTEM -> isSystemInDarkTheme() || LinuxTheme.isDark
         ThemeChoice.LIGHT -> false
         ThemeChoice.DARK -> true
     },

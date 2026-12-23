@@ -1,6 +1,10 @@
 package hu.repassylaszlo.tawa.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import hu.repassylaszlo.tawa.practice.FULL_TURN_DEGREES
+import hu.repassylaszlo.tawa.practice.SPECTRUM_STOPS
+import hu.repassylaszlo.tawa.practice.hueSpectrumOn
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -9,139 +13,58 @@ private val GROUND = Color(0xFF141416)
 
 class PracticeColorBandTest {
     @Test
-    fun `practiceBandColor spans the whole band for saturated red`() =
-        assertBandBoundary(hue = 12f, saturation = 1f)
+    fun `lemon yellow and the other pure colours can be chosen`() {
+        mapOf(0f to 0xFFFF0000, 60f to 0xFFFFFF00, 120f to 0xFF00FF00, 180f to 0xFF00FFFF, 300f to 0xFFFF00FF)
+            .forEach { (hue, argb) -> assertEquals(argb.toInt(), customColor(hue), "hue $hue") }
+    }
 
     @Test
-    fun `practiceBandColor spans the whole band for saturated blue`() =
-        assertBandBoundary(hue = 212f, saturation = 1f)
+    fun `a blue is only made lighter`() {
+        val blue = hsvOf(customColor(BLUE))
+        assertEquals(BLUE, blue.hue, HUE_TOLERANCE)
+        assertEquals(1f, blue.value)
+    }
 
     @Test
-    fun `practiceBandColor spans the whole band for saturated green`() =
-        assertBandBoundary(hue = 120f, saturation = 1f)
+    fun `every custom colour can be seen on a dark ground and is painted there as it is`() {
+        for (hue in 0 until FULL_TURN_DEGREES.toInt()) {
+            val argb = customColor(hue.toFloat())
+            val ratio = contrastRatio(Color(argb), GROUND)
+            assertTrue(ratio >= CUSTOM_COLOR_FLOOR - RATIO_TOLERANCE, "hue $hue measured %.3f:1".format(ratio))
+            assertEquals(Color(argb), practiceColorOn(argb, DarkColors.surfaceContainer), "hue $hue")
+        }
+    }
 
+    /** A gradient is a straight line between its stops, so the colours between two have to be close to it. */
     @Test
-    fun `practiceBandColor spans the whole band for yellow`() =
-        assertBandBoundary(hue = 50f, saturation = 1f)
-
-    @Test
-    fun `practiceBandColor spans the whole band for pure grey`() =
-        assertBandBoundary(hue = 0f, saturation = 0f)
-
-    @Test
-    fun `every custom colour clears 3 to 1 on every surface and stays under the ceiling`() {
-        val surfaces = listOf(GROUND, DarkColors.background, DarkColors.surfaceContainer)
-        val samples = (0 until HUE_STEPS).flatMap { hueStep ->
-            (0..SAT_STEPS).flatMap { satStep ->
-                listOf(0f, 0.1f, 0.5f, 1f).map { position ->
-                    Triple(hueStep * FULL_TURN / HUE_STEPS, satStep.toFloat() / SAT_STEPS, position)
-                }
+    fun `the strip shows the colour each place of the slider gives`() {
+        for (scheme in listOf(LightColors, DarkColors)) {
+            val stops = hueSpectrumOn(scheme.surfaceContainer)
+            assertEquals(stops.first(), stops.last())
+            for (step in 0 until SPECTRUM_STOPS * STEPS_BETWEEN) {
+                val place = step.toFloat() / STEPS_BETWEEN
+                val index = place.toInt()
+                val hue = place * FULL_TURN_DEGREES / SPECTRUM_STOPS
+                val given = practiceColorOn(customColor(hue), scheme.surfaceContainer)
+                val from = stops[index]
+                val to = stops[index + 1]
+                fun off(channel: (Color) -> Float) =
+                    abs(channel(from) + (channel(to) - channel(from)) * (place - index) - channel(given))
+                val worst = maxOf(off { it.red }, off { it.green }, off { it.blue })
+                assertTrue(worst <= CHANNEL_TOLERANCE, "at hue $hue the strip is off by $worst")
             }
         }
-        samples.forEach { (hue, saturation, position) ->
-            val color = Color(practiceBandColor(hue, saturation, position))
-            surfaces.forEach { surface ->
-                val ratio = contrastRatio(color, surface)
-                assertTrue(
-                    ratio >= NON_TEXT_FLOOR,
-                    "hue=$hue sat=$saturation pos=$position measured %.3f:1 on $surface".format(ratio),
-                )
-            }
-            val onBackground = contrastRatio(color, GROUND)
-            assertTrue(
-                onBackground <= PRACTICE_BAND_CEILING + RATIO_TOLERANCE,
-                "hue=$hue sat=$saturation pos=$position measured %.3f:1, above the ceiling"
-                    .format(onBackground),
-            )
-        }
-    }
-
-    /** Otherwise editing a preset would snap its slider to an end. */
-    @Test
-    fun `every preset sits inside the custom band`() {
-        PracticePalette.ORDERED.forEach { practiceColor ->
-            val ratio = contrastRatio(Color(practiceColor.argb), GROUND)
-            assertTrue(
-                ratio in PRACTICE_BAND_FLOOR..PRACTICE_BAND_CEILING,
-                "${practiceColor.name} measured %.2f:1, outside the custom band".format(ratio),
-            )
-        }
-    }
-
-    @Test
-    fun `practiceBandColor sweep has no dead zone`() {
-        assertDistinctSweep(hue = 12f, saturation = 1f)
-        assertDistinctSweep(hue = 212f, saturation = 1f)
-    }
-
-    @Test
-    fun `practiceBandColor round-trips through practiceBandPositionOf for every preset`() {
-        PracticePalette.ORDERED.forEach { practiceColor ->
-            val hsv = hsvOf(practiceColor.argb)
-            val reconstructed = practiceBandColor(hsv.hue, hsv.saturation, practiceBandPositionOf(practiceColor.argb))
-
-            val originalRatio = contrastRatio(Color(practiceColor.argb), GROUND)
-            val reconstructedRatio = contrastRatio(Color(reconstructed), GROUND)
-
-            assertTrue(
-                kotlin.math.abs(originalRatio - reconstructedRatio) <= ROUND_TRIP_RATIO_TOLERANCE,
-                "${practiceColor.name}: reconstructed %.3f:1, the preset measures %.3f:1"
-                    .format(reconstructedRatio, originalRatio),
-            )
-        }
-    }
-
-    @Test
-    fun `practiceBandPositionOf coerces pure black to 0 and pure white to 1`() {
-        assertEquals(0f, practiceBandPositionOf(OPAQUE or 0x000000))
-        assertEquals(1f, practiceBandPositionOf(OPAQUE or 0xFFFFFF))
-    }
-
-    private fun assertBandBoundary(hue: Float, saturation: Float) {
-        val floorRatio = contrastRatio(Color(practiceBandColor(hue, saturation, 0f)), GROUND)
-        val ceilingRatio = contrastRatio(Color(practiceBandColor(hue, saturation, 1f)), GROUND)
-
-        assertTrue(
-            kotlin.math.abs(floorRatio - PRACTICE_BAND_FLOOR) <= RATIO_TOLERANCE,
-            "hue=$hue sat=$saturation at position 0f measured %.3f:1, expected close to $PRACTICE_BAND_FLOOR:1"
-                .format(floorRatio),
-        )
-        assertTrue(
-            kotlin.math.abs(ceilingRatio - PRACTICE_BAND_CEILING) <= RATIO_TOLERANCE,
-            "hue=$hue sat=$saturation at position 1f measured %.3f:1, expected close to $PRACTICE_BAND_CEILING:1"
-                .format(ceilingRatio),
-        )
-    }
-
-    private fun assertDistinctSweep(hue: Float, saturation: Float) {
-        val results = (0..SWEEP_STEPS).map { step -> practiceBandColor(hue, saturation, step.toFloat() / SWEEP_STEPS) }
-        val distinctCount = results.toSet().size
-        assertTrue(
-            distinctCount >= MIN_DISTINCT_SWEEP_COUNT,
-            "hue=$hue sat=$saturation produced only $distinctCount distinct colours " +
-                "across ${SWEEP_STEPS + 1} positions",
-        )
     }
 
     private companion object {
-        const val OPAQUE = 0xFF shl 24
-
-        /** WCAG 2.1 SC 1.4.11, non-text contrast. */
-        const val NON_TEXT_FLOOR = 3.0
+        const val BLUE = 240f
+        const val HUE_TOLERANCE = 1f
 
         /** 8-bit rounding slack around a solved target ratio. */
         const val RATIO_TOLERANCE = 0.1
+        const val STEPS_BETWEEN = 5
 
-        const val HUE_STEPS = 24
-        const val SAT_STEPS = 4
-        const val FULL_TURN = 360f
-
-        /** 101 positions (`0f` to `1f` in steps of `0.01`), matching the slider's own resolution. */
-        const val SWEEP_STEPS = 100
-
-        /** 8-bit rounding may merge a few neighbouring positions. */
-        const val MIN_DISTINCT_SWEEP_COUNT = 60
-
-        const val ROUND_TRIP_RATIO_TOLERANCE = 0.2
+        /** Too small to be seen. */
+        const val CHANNEL_TOLERANCE = 0.03f
     }
 }

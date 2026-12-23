@@ -7,6 +7,7 @@ import com.sun.jna.platform.win32.WinDef.RECT
 import com.sun.jna.platform.win32.WinUser
 import com.sun.jna.ptr.IntByReference
 import com.sun.jna.win32.StdCallLibrary
+import hu.repassylaszlo.tawa.core.ui.platform.isLinux
 import java.awt.Rectangle
 
 private const val QUNS_BUSY = 2
@@ -56,6 +57,7 @@ fun coversAMonitor(windows: List<DeskWindow>, monitors: List<Rectangle>): Boolea
  * the slides when they are on the projector and the presenter's view is on the PC.
  */
 fun isPresenting(): Boolean {
+    if (isLinux) return isPresentingOnLinux()
     val state = IntByReference()
     val known = Shell.INSTANCE.SHQueryUserNotificationState(state) == 0
     if (known && state.value in setOf(QUNS_BUSY, QUNS_RUNNING_D3D_FULL_SCREEN, QUNS_PRESENTATION_MODE)) return true

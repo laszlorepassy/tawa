@@ -2,6 +2,7 @@ package hu.repassylaszlo.tawa.desktop
 
 import com.sun.jna.platform.win32.Kernel32
 import com.sun.jna.platform.win32.WinBase
+import hu.repassylaszlo.tawa.core.ui.platform.isLinux
 import hu.repassylaszlo.tawa.reminding.SittingDisk
 import hu.repassylaszlo.tawa.reminding.SittingSignal
 import hu.repassylaszlo.tawa.reminding.SittingSignals
@@ -15,11 +16,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Well under the shortest time after which Windows turns the screen off. */
+/** Well under the shortest time after which the system turns the screen off. */
 private val AWAKE_PERIOD = 25.seconds
 
-/** Tells Windows that the PC is in use, once. */
+/** Tells the system that the PC is in use, once. */
 fun keepAwake() {
+    if (isLinux) return keepLinuxAwake()
     Kernel32.INSTANCE.SetThreadExecutionState(WinBase.ES_SYSTEM_REQUIRED or WinBase.ES_DISPLAY_REQUIRED)
 }
 

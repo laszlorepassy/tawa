@@ -25,7 +25,9 @@ import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 @Composable
 fun LicencesScreen(onBack: () -> Unit) {
     BackHandler(onBack = onBack)
-    val paragraphs = remember { listOf("LICENSE", "THIRD_PARTY_NOTICES.md").flatMap { paragraphsOf(licenceFile(it)) } }
+    val paragraphs = remember {
+        listOf("NOTICE.md", "LICENSE", "THIRD_PARTY_NOTICES.md").flatMap { paragraphsOf(licenceFile(it)) }
+    }
     Scaffold(
         topBar = {
             ScreenTopBar(

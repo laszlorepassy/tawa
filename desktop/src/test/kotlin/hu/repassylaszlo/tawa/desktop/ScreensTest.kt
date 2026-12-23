@@ -18,9 +18,11 @@ import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runDesktopComposeUiTest
@@ -35,6 +37,8 @@ import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.domain.model.PracticeType
+import hu.repassylaszlo.tawa.practice.CustomColorDialog
+import hu.repassylaszlo.tawa.practice.PRACTICE_COLOR_HUE_SLIDER_TEST_TAG
 import java.awt.image.BufferedImage
 import java.io.File
 import java.time.Duration
@@ -50,6 +54,13 @@ import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
 private const val WAIT_MILLIS = 10_000L
+
+/** A colour of the earlier picker, which had more sliders. */
+private const val BROWN = 0xFF8A6A4F.toInt()
+private const val LEMON_YELLOW = 0xFFFFFF00.toInt()
+
+/** 60 of 360 degrees. */
+private const val YELLOW_PLACE = 1f / 6
 
 /** Goes through the app as its user would, and leaves pictures of the screens in `out/desktopScreens`. */
 @OptIn(ExperimentalTestApi::class)
@@ -79,7 +90,7 @@ class ScreensTest {
             val feedback = onNodeWithText(texts.get(Str.about_feedback)).getBoundsInRoot()
             assertTrue(feedback.bottom <= onNodeWithText(texts.get(Str.about_cookie)).getBoundsInRoot().top)
             click(texts.get(Str.about_licences))
-            onNodeWithText("Copyright (c) 2026 Laszlo Repassy", substring = true).assertExists()
+            onNodeWithText("Copyright (C) 2026 Laszlo Repassy", substring = true).assertExists()
             picture("licences")
             onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
             open(MainScreen.SETTINGS)
@@ -245,6 +256,24 @@ class ScreensTest {
             onAllNodes(hasText(label)).onFirst().performClick()
         }
         assertEquals(listOf("yes", "no", "later"), answers)
+    }
+
+    @Test
+    fun `lemon yellow can be chosen as a custom colour`() {
+        for (dark in listOf(true, false)) {
+            runDesktopComposeUiTest(width = 460, height = 420) {
+                val chosen = mutableListOf<Int>()
+                setContent { Themed(dark) { CustomColorDialog(BROWN, chosen::add, onDismiss = {}) } }
+                val confirm = onNodeWithText(texts.get(Str.practice_editor_color_custom_confirm))
+                confirm.performClick()
+                onNodeWithTag(PRACTICE_COLOR_HUE_SLIDER_TEST_TAG)
+                    .performSemanticsAction(SemanticsActions.SetProgress) { it(YELLOW_PLACE) }
+                waitForIdle()
+                picture(if (dark) "custom-colour-dark" else "custom-colour")
+                confirm.performClick()
+                assertEquals(listOf(BROWN, LEMON_YELLOW), chosen)
+            }
+        }
     }
 
     @Composable

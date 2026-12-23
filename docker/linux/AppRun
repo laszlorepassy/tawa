@@ -1,0 +1,8 @@
+#!/bin/sh
+# Starts the app inside the AppImage. $APPIMAGE is the path of the AppImage itself, for the start at login.
+here=$(dirname "$(readlink -f "$0")")
+# It waits in the tray all day, so it should be small.
+exec "$here/runtime/bin/tawa" \
+  "-Djpackage.app-version=$(cat "$here/version")" ${APPIMAGE:+"-Dtawa.appimage=$APPIMAGE"} \
+  -XX:+UseSerialGC -Xms16m -Xmx384m -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 \
+  -cp "$here/app/*" hu.repassylaszlo.tawa.desktop.MainKt "$@"

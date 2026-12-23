@@ -1,0 +1,10 @@
+#!/bin/sh
+# Usage (WSL, as a user allowed to use Docker): sh docker/linux/run.sh VERSION
+# Makes out/linux/Tawa.AppImage. build_linux.py runs it.
+set -e
+cd "$(dirname "$0")/../.."
+mkdir -p out/linux
+docker build -q -t tawa-build docker > /dev/null
+docker build -q -t tawa-linux docker/linux > /dev/null
+docker run --rm -v "$PWD":/src:ro -v "$PWD/out/linux":/out -v tawa-gradle:/root/.gradle \
+  tawa-linux sh -c 'sed "s/\r$//" /src/docker/linux/app.sh > /tmp/b.sh && sh /tmp/b.sh "$1"' sh "$1"

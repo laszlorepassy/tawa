@@ -140,8 +140,6 @@ class PracticeColorPickerComposeTest {
         composeTestRule.onNodeWithTag(PRACTICE_COLOR_CUSTOM_PREVIEW_TEST_TAG).assertExists()
 
         setSlider(PRACTICE_COLOR_HUE_SLIDER_TEST_TAG)
-        setSlider(PRACTICE_COLOR_SATURATION_SLIDER_TEST_TAG)
-        setSlider(PRACTICE_COLOR_BRIGHTNESS_SLIDER_TEST_TAG)
         composeTestRule.onNodeWithTag(PRACTICE_COLOR_CUSTOM_CONFIRM_TEST_TAG).performClick()
         composeTestRule.waitForIdle()
 

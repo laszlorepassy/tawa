@@ -65,8 +65,6 @@
     <string name="practice_editor_color_custom_title">Custom colour</string>
     <string name="practice_editor_color_custom_confirm">Use this colour</string>
     <string name="practice_editor_color_hue">Hue</string>
-    <string name="practice_editor_color_saturation">Saturation</string>
-    <string name="practice_editor_color_brightness">Brightness</string>
     <string name="practice_editor_save">Save</string>
 
     <string name="practice_editor_discard_title">Discard changes?</string>
@@ -284,7 +282,7 @@
     <string name="about_feedback">Feedback or bug report</string>
     <string name="about_feedback_supporting">On GitHub, with a free account</string>
     <string name="about_licences">Licences</string>
-    <string name="about_licences_supporting">Of the app and of what it is built on</string>
+    <string name="about_licences_supporting">GNU GPL 3 or later, and those of what it is built on</string>
     <string name="about_author">Author</string>
     <string name="about_author_name">László Répássy</string>
     <string name="about_cookie" translatable="false">🍪 Buy me a cookie</string>

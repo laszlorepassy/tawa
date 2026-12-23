@@ -3,6 +3,7 @@ package hu.repassylaszlo.tawa.desktop
 import com.sun.jna.Native
 import com.sun.jna.win32.StdCallLibrary
 import hu.repassylaszlo.tawa.core.time.SystemTimeProvider
+import hu.repassylaszlo.tawa.core.ui.platform.isLinux
 import java.io.PrintWriter
 import java.io.StringWriter
 import java.time.format.DateTimeFormatter
@@ -16,8 +17,8 @@ private interface Foreground : StdCallLibrary {
 }
 
 /**
- * `--tray` starts without a window, as Windows does; `--quit` closes the running app, for the installer. A second
- * start only opens the window of the first.
+ * `--tray` starts without a window, as the start at login does; `--quit` closes the running app, for the installer. A
+ * second start only opens the window of the first.
  */
 fun main(args: Array<String>) {
     val folder = DataFolder.find()
@@ -29,7 +30,7 @@ fun main(args: Array<String>) {
     val instance = SingleInstance.claim(folder)
     if (instance == null) {
         // Windows lets only the program the user has just started put a window in front, unless that passes it on.
-        Native.load("user32", Foreground::class.java).AllowSetForegroundWindow(ANY_PROCESS)
+        if (!isLinux) Native.load("user32", Foreground::class.java).AllowSetForegroundWindow(ANY_PROCESS)
         SingleInstance.send(folder, if (inTray) Request.STAY else Request.SHOW)
         return
     }

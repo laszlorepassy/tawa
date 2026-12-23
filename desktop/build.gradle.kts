@@ -13,8 +13,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.w3c.dom.Element
 
-// The Windows app: the screens and the logic of :shared with a window, a tray icon and reminder pop-ups.
-// build_windows.py packs it with a Java runtime.
+// The Windows and Linux app: the screens and the logic of :shared with a window, a tray icon and reminder pop-ups.
+// build_windows.py and build_linux.py pack it with a Java runtime.
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.compose.multiplatform)
@@ -155,23 +155,49 @@ tasks.test {
     systemProperty("tawa.screens", layout.buildDirectory.dir("screens").get().asFile.path)
 }
 
-/** Everything of the app but its Java runtime and its exe. */
-tasks.register<Sync>("windowsFiles") {
+/** The libraries of the Windows app, but for the ones that draw on Windows. */
+val linuxClasspath: Configuration by configurations.creating {
+    val windows = configurations.runtimeClasspath.get()
+    extendsFrom(*windows.extendsFrom.toTypedArray())
+    attributes { addAllLater(windows.attributes) }
+    exclude("org.jetbrains.compose.desktop", "desktop-jvm-windows-x64")
+    exclude("org.jetbrains.skiko", "skiko-awt-runtime-windows-x64")
+    isCanBeConsumed = false
+}
+
+dependencies {
+    linuxClasspath(libs.compose.mp.desktop.linux)
+}
+
+/** The jars of the app and the licences. */
+fun Sync.appFiles(classpath: Provider<Configuration>) {
     into("app") {
         from(tasks.jar)
-        from(configurations.runtimeClasspath)
+        from(classpath)
         // Google's and JetBrains' libraries have jars of the same name. In Gradle's cache the folder of the version is
         // in that of the module, and that is in that of the group.
         eachFile {
             if ("files-2.1" in file.path) name = "${file.parentFile.parentFile.parentFile.parentFile.name}.$name"
         }
     }
-    from(drawIcon.map { it.directory.file("tawa/tawa.ico") })
     // Windows opens a .txt by a double click. Those of the Java runtime are in its own `legal` folder.
-    from(listOf("$rootDir/LICENSE", "$rootDir/THIRD_PARTY_NOTICES.md")) {
+    from(listOf("$rootDir/NOTICE.md", "$rootDir/LICENSE", "$rootDir/THIRD_PARTY_NOTICES.md")) {
         rename { "${it.substringBefore('.')}.txt" }
     }
+}
+
+/** Everything of the app but its Java runtime and its exe. */
+tasks.register<Sync>("windowsFiles") {
+    appFiles(configurations.runtimeClasspath)
+    from(drawIcon.map { it.directory.file("tawa/tawa.ico") })
     into(layout.buildDirectory.dir("windows"))
+}
+
+/** Everything of the AppImage but its Java runtime and what docker/linux adds. */
+tasks.register<Sync>("linuxFiles") {
+    appFiles(provider { linuxClasspath })
+    from(drawIcon.map { it.directory.file("tawa/tawa.png") })
+    into(layout.buildDirectory.dir("linux"))
 }
 
 detekt {

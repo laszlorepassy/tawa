@@ -1,12 +1,14 @@
 """Builds the app in Docker (WSL Debian). Extra arguments are Gradle tasks.
 
-Without them it makes both installers: out/tawa.apk, the release signed with the key of make_release_key.py
-(out/tawa-debug.apk while there is no key), and out/windows/Tawa-setup.exe (see build_windows.py)."""
+Without them it makes all three apps: out/tawa.apk, the release signed with the key of make_release_key.py
+(out/tawa-debug.apk while there is no key), out/windows/Tawa-setup.exe (see build_windows.py) and
+out/linux/Tawa.AppImage (see build_linux.py)."""
 import os
 import subprocess
 import sys
 from pathlib import Path
 
+import build_linux
 import build_windows
 
 ROOT = Path(__file__).resolve().parent
@@ -40,6 +42,7 @@ def main(tasks):
         return code
     try:
         build_windows.main()
+        build_linux.main()
     except subprocess.CalledProcessError as error:
         return error.returncode
     return 0

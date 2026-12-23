@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Tawa
+Comment=A helper for daily meditation
+Comment[hu]=Segítő a napi meditációhoz
+Exec=tawa
+Icon=tawa
+Categories=Utility;
+StartupWMClass=hu-repassylaszlo-tawa-desktop-MainKt
+Terminal=false

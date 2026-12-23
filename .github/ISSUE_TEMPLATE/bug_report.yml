@@ -20,7 +20,8 @@ body:
       options:
         - Android
         - Windows
-        - Both
+        - Linux
+        - More than one of these
     validations:
       required: true
   - type: input
@@ -33,7 +34,7 @@ body:
     id: device
     attributes:
       label: Device and system
-      placeholder: Pixel 9, Android 17
+      placeholder: Pixel 9, Android 17, or a laptop with Ubuntu 26.04 and GNOME
   - type: textarea
     id: more
     attributes:

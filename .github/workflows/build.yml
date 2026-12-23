@@ -1,6 +1,7 @@
 name: Build APK
 
-# Backup for publish.py, started by hand: builds, tests and puts tawa-<today>.apk on the "latest" release.
+# Backup for publish.py, started by hand: builds, tests and puts tawa.apk on the "latest" release.
+# It leaves the tag of the release and the Windows and Linux files alone, and says in the notes what the APK is from.
 on:
   workflow_dispatch:
 
@@ -47,11 +48,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          apk="tawa-$(TZ=Europe/Budapest date +%F).apk"
-          cp app/build/outputs/apk/release/app-release.apk "$apk"
+          cp app/build/outputs/apk/release/app-release.apk tawa.apk
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "Latest build" --notes ""
-          gh release upload latest "$apk" --clobber
-          for old in $(gh release view latest --json assets --jq ".assets[].name"); do
-            case "$old" in "$apk") ;; *.apk) gh release delete-asset latest "$old" --yes ;; esac
-          done
-          gh release edit latest --notes "Built from ${GITHUB_SHA::7} on $(date -u +'%Y-%m-%d %H:%M') UTC."
+          gh release upload latest tawa.apk --clobber
+          notes=$(gh release view latest --json body --jq .body | grep -v '^tawa.apk: ' || true)
+          gh release edit latest --latest --notes "$notes
+
+          tawa.apk: built from $GITHUB_SHA on $(date -u +'%Y-%m-%d %H:%M') UTC."

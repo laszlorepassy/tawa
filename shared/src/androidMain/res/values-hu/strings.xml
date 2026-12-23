@@ -54,8 +54,6 @@
     <string name="practice_editor_color_custom_title">Egyéni szín</string>
     <string name="practice_editor_color_custom_confirm">Ezt a színt kérem</string>
     <string name="practice_editor_color_hue">Árnyalat</string>
-    <string name="practice_editor_color_saturation">Telítettség</string>
-    <string name="practice_editor_color_brightness">Fényerő</string>
     <string name="practice_editor_save">Mentés</string>
     <string name="practice_editor_discard_title">Elveted a módosításokat?</string>
     <string name="practice_editor_discard_body">A módosítások még nincsenek mentve. Ha most kilépsz, elvesznek.</string>
@@ -235,7 +233,7 @@
     <string name="about_feedback">Visszajelzés vagy hibajelzés</string>
     <string name="about_feedback_supporting">A GitHubon, ingyenes fiókkal</string>
     <string name="about_licences">Licencek</string>
-    <string name="about_licences_supporting">Az alkalmazásé és azoké, amikre épül</string>
+    <string name="about_licences_supporting">GNU GPL 3 vagy későbbi, és azoké, amikre épül</string>
     <string name="about_author">Szerző</string>
     <string name="about_author_name">Répássy László</string>
     <string name="timer_start">Indítás</string>

@@ -28,7 +28,7 @@ data class DesktopChoices(
     val paused: Boolean = false,
 )
 
-/** The settings only the Windows app has, in the same store as the shared ones. */
+/** The settings only the desktop app has, in the same store as the shared ones. */
 class DesktopSettings(private val dataStore: DataStore<Preferences>, private val scope: CoroutineScope) {
     /** Read before the first window is drawn, so that it does not change its look at once. */
     val choices: StateFlow<DesktopChoices> = runBlocking { dataStore.data.first() }.let { first ->

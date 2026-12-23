@@ -134,7 +134,7 @@ class AppGraph(
         database.close()
     }
 
-    /** Windows is shutting down, so there is only time to put the sitting away. */
+    /** The system is shutting down, so there is only time to put the sitting away. */
     fun keepSitting() = timer.keepForRestart()
 
     private val viewModels: Map<Class<*>, () -> ViewModel> = mapOf(

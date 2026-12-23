@@ -16,6 +16,9 @@ import java.io.IOException
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+/** The desktop app runs on Windows and on Linux. */
+val isLinux: Boolean = System.getProperty("os.name") == "Linux"
+
 val LocalBackHandlers = staticCompositionLocalOf { BackHandlers() }
 
 /** Shows a message in the app's window; the window provides it. */
@@ -37,7 +40,7 @@ actual fun BackHandler(enabled: Boolean, onBack: () -> Unit) {
 @Composable
 actual fun KeepScreenOn() = Unit
 
-/** Java does not know Windows' own setting, so the language decides. */
+/** Java does not know the system's own setting, so the language decides. */
 @Composable
 actual fun is24HourClock(): Boolean = currentTexts().locale.language != Locale.ENGLISH.language
 
@@ -66,10 +69,15 @@ actual fun rememberSavePicker(mimeType: String, onPicked: (PickedFile) -> Unit):
 actual fun rememberOpenPicker(mimeType: String, onPicked: (PickedFile) -> Unit): () -> Unit =
     { pickFile(FileDialog.LOAD, if (mimeType == "application/json") "*.json" else "*.*", onPicked) }
 
-/** Windows' own dialog. It blocks, but goes on drawing the windows meanwhile. */
+/** The system's own dialog. It blocks, but goes on drawing the windows meanwhile. */
 private fun pickFile(mode: Int, name: String, onPicked: (PickedFile) -> Unit) = EventQueue.invokeLater {
     val dialog = FileDialog(null as Frame?, "Tawa", mode)
-    dialog.file = name
+    if (isLinux && mode == FileDialog.LOAD) {
+        // There a pattern is not understood as a name, but this is, which Windows ignores.
+        dialog.setFilenameFilter { _, file -> file.endsWith(name.removePrefix("*")) || name == "*.*" }
+    } else {
+        dialog.file = name
+    }
     dialog.isVisible = true
     dialog.files.firstOrNull()?.let { onPicked(DiskFile(it)) }
 }

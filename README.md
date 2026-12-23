@@ -6,17 +6,26 @@
 
 <p align="center">
   <strong>A helper for daily meditation: reminders, a sitting timer and a mala counter.</strong><br>
-  For Android and Windows. Free, open source, without ads or an account.
+  For Android, Windows and Linux. Free, open source, without ads or an account.
 </p>
 
 <p align="center">
-  <a href="https://github.com/laszlorepassy/tawa/releases/latest"><strong>Download for Android</strong></a>
+  <strong><a href="README.hu.md">Magyarul</a></strong>
+  · <a href="#download">Download</a>
   · <a href="#install">Install</a>
   · <a href="#sync">Sync</a>
   · <a href="#privacy">Privacy</a>
   · <a href="#feedback">Feedback</a>
   · <a href="#for-developers">For developers</a>
 </p>
+
+## Download
+
+- **Android** 12 or newer: [**tawa.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa.apk). Open it on the phone and allow the installation.
+- **Windows** 11: [**Tawa-setup.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe). Run it; if Windows warns, choose *More info*, then *Run anyway*.
+- **Linux**, 64-bit Intel or AMD: [**Tawa-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). Allow it to run as a program, then double-click it.
+
+These links always give the latest version. The steps in detail are under [Install](#install).
 
 <p align="center">
   <img src="docs/screenshots/reminders.png" width="24%" alt="Reminders: today's practices, their times and the progress towards each goal">
@@ -76,34 +85,57 @@ time you let pass is not counted as a failure, and once the goal is met the rest
 
 You need Android 12 or newer.
 
-1. On the phone, open [the latest release](https://github.com/laszlorepassy/tawa/releases/latest) and download
-   `tawa-YYYY-MM-DD.apk`; the date is the day it was built, and also the app's version.
+1. On the phone, download [tawa.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa.apk).
 2. Open the file and allow installation from this source when Android asks.
 3. Tick the practices you want, if any, then allow notifications and exact alarms.
 
-A new version installs over the old one and keeps your data. The app does not update itself: look at the releases page
-now and then. A build signed with another key, for example your own, cannot replace it: save a backup, then uninstall
-the old one, along with its data.
+A new version installs over the old one and keeps your data. The app does not update itself: look at [the releases
+page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the day it was built; yours is
+in *About*. A build signed with another key, for example your own, cannot replace it: save a backup, then uninstall the
+old one, along with its data.
 
 ### Windows
 
-Download `Tawa-setup-YYYY-MM-DD.exe` from [the latest release](https://github.com/laszlorepassy/tawa/releases/latest)
-and run it. It installs the Windows 11 app for the current user, without administrator rights. As it is not signed, Windows may warn about it: *More info*, then *Run
-anyway*. A newer one installs over the old one and keeps your data, which is in `%LOCALAPPDATA%\Tawa`. Uninstalling, in
-the Windows settings, asks whether to delete that too.
+Download [Tawa-setup.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe) and run it. It
+installs the Windows 11 app for the current user, without administrator rights. As it is not signed, Windows may warn
+about it: *More info*, then *Run anyway*. A newer one installs over the old one and keeps your data, which is in
+`%LOCALAPPDATA%\Tawa`. Uninstalling, in the Windows settings, asks whether to delete that too.
 
-## Tawa on Windows
+### Linux
 
-The Windows app has the same screens. It keeps its own records, and can sync them with other devices. Without that,
+Download [Tawa-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage).
+It is a single file that has everything in it and needs no installation. It runs on any desktop Linux of recent years on
+a 64-bit Intel or AMD processor.
+
+1. Put it where it can stay, for example in a folder `Applications` in your home folder.
+2. Allow it to run: in the properties of the file, or with `chmod +x Tawa-x86_64.AppImage`.
+3. Double-click it.
+
+For a new version, quit Tawa, put the new file in the place of the old one, allow it to run and start it. Your data
+stays: it is in `~/.local/share/tawa`. To remove Tawa, turn off *Start at login* in *Settings*, quit it, and delete the
+file and that folder. If the file does not start for lack of FUSE, as in some containers, start it with
+`--appimage-extract-and-run`.
+
+## Tawa on Windows and Linux
+
+The app for PCs has the same screens. It keeps its own records, and can sync them with other devices. Without that,
 *Export data* and *Import data* (in *Settings*) carry everything over in a file, in either direction.
 
 - It waits as an icon next to the clock, also after its window is closed. Clicking the icon opens it; the menu of the
-  icon pauses the reminders or quits. Reminders only come while it runs, so *Settings* can start it with Windows.
+  icon pauses the reminders or quits. Reminders only come while it runs, so *Settings* can start it with Windows, or
+  at login on Linux.
 - A reminder pops up in the bottom right corner with a chime and with *Yes*, *No* and *Later*. *Later* leaves it open
   on the *Reminders* screen.
 - While something is shown full screen, on the projector for example, nothing pops up or chimes. Of the reminders
   missed then, or while the PC was asleep, only the latest comes.
 - There is no vibration or Do Not Disturb. A sitting ends if you quit the app; closing the window does not matter.
+
+On Linux a few things depend on the desktop:
+
+- Some, such as GNOME without an extension, have no place for the icon. Tawa then still runs after its window is
+  closed: start it again to open the window, and quit it with *Quit* in *Settings*, under *Linux*.
+- Under Wayland, Tawa only notices full screen windows of programs that run through X11. For slides or films in others,
+  use *Pause reminders*. The desktop may also place the reminders elsewhere than in the corner.
 
 ## Sync
 
@@ -125,8 +157,8 @@ all of them. Two devices that are each already connected to others cannot be joi
 - A reminder time has one answer a day. If you answered it on two devices before they met, the later answer stays.
 - A ready-made practice, or one with the same name and type, that several devices had when they were connected becomes
   one, with the reminder times of all. A ready-made practice's times that you changed replace the original ones.
-- If the devices had different earlier counts for the same mantras (*Continue a count*), the largest one stays; they are
-  not added.
+- If the devices had different earlier counts for the same mantras (*Set current total*), the largest one stays; they
+  are not added.
 - Reminders come on every device. One answered on one goes from the screen of the others only while they are connected.
 
 </details>
@@ -194,7 +226,7 @@ If you like Tawa, you can [buy me a cookie](https://paypal.me/repassyl) 🍪.
 ## For developers
 
 Kotlin, Compose Multiplatform and Room. The code is in `shared` (the screens, the logic and the database of both apps),
-`domain` (the model), `app` (Android), `desktop` (Windows) and `relay` (the server of the sync).
+`domain` (the model), `app` (Android), `desktop` (Windows and Linux) and `relay` (the server of the sync).
 
 ### Building
 
@@ -204,9 +236,9 @@ You need Windows, Python, WSL Debian and Docker inside it. In the project folder
 python build.py
 ```
 
-It makes both installers: `out\tawa.apk`, the signed release (`out\tawa-debug.apk` while there is no release key), and
-`out\windows\Tawa-setup.exe` (see [The Windows app](#the-windows-app)). Other Gradle tasks can
-be given as arguments. The version name is the day of the build.
+It makes all three apps: `out\tawa.apk`, the signed release (`out\tawa-debug.apk` while there is no release key),
+`out\windows\Tawa-setup.exe` (see [The Windows app](#the-windows-app)) and `out\linux\Tawa.AppImage` (see
+[The Linux app](#the-linux-app)). Other Gradle tasks can be given as arguments. The version name is the day of the build.
 
 The first run downloads the JDK, the Android SDK (accepting its licence terms) and the dependencies; this is a few GB
 and takes several minutes. The Gradle cache stays in the `tawa-gradle` Docker volume.
@@ -224,6 +256,17 @@ icon into the exe.
 
 To try a build without touching your own data, set `TAWA_DATA_DIR` to an empty folder before starting `Tawa.exe`. Such
 a run cannot be set to start with Windows. Errors are written to `errors.log` in the data folder.
+
+### The Linux app
+
+```sh
+python build_linux.py
+```
+
+This makes `out\linux\Tawa.AppImage`. It is the desktop app with the drawing library for Linux, a Java runtime that
+`jlink` takes from the JDK of the Docker image, and the
+[AppImage runtime](https://github.com/AppImage/type2-runtime), which is downloaded in a fixed version with its checksum.
+`docker/linux` has the steps. `TAWA_DATA_DIR` works as on Windows.
 
 ### The sync relay
 
@@ -248,10 +291,13 @@ python publish.py
 ```
 
 This needs the release key and the `gh` CLI, signed in. It refuses to run with uncommitted changes, pushes the current
-branch, builds the release and the Windows installer, runs the unit tests and uploads them as `tawa-YYYY-MM-DD.apk` and
-`Tawa-setup-YYYY-MM-DD.exe` in place of the earlier ones, so a published build always has its source on GitHub.
+branch, builds the release, the Windows installer and the AppImage, and runs the unit tests. Then it uploads them to the
+`latest` release as `tawa.apk`, `Tawa-setup.exe` and `Tawa-x86_64.AppImage`, in place of the earlier ones. The names
+never change, so that the download links above always work; the date is in the title of the release. It also moves the
+`latest` tag to the commit they were built from, so the source archives of the release are the source of these files.
 
-The GitHub Actions workflow is a backup for the APK only, started by hand.
+The GitHub Actions workflow is a backup for the APK only, started by hand. It leaves the tag alone, and the notes of the
+release then name the commit of the APK.
 It needs two repository secrets:
 `RELEASE_KEYSTORE_BASE64` (`release.jks` in base64) and `RELEASE_KEYSTORE_PASSWORD`.
 
@@ -268,7 +314,7 @@ The unit tests:
 python build.py :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :domain:test :desktop:test
 ```
 
-Those of `:desktop` also go through the screens of the Windows app and leave pictures of them in `out/desktopScreens`.
+Those of `:desktop` also go through the screens of the desktop app and leave pictures of them in `out/desktopScreens`.
 
 The instrumented tests run on an Android 17 emulator in Docker (needs `/dev/kvm` in WSL):
 
@@ -293,9 +339,13 @@ Tawa was inspired by [Constanza](https://github.com/jorgejiro/constanza-android)
 
 ## Licence
 
-[MIT](LICENSE). Tawa is built with [Kotlin](https://kotlinlang.org),
+Tawa is free software under the [GNU General Public License](LICENSE), version 3 or later: anyone may use, change and
+share it, and what is made from it has to stay just as free, with its source code open. [The notice](NOTICE.md) has an
+additional permission for Google's QR code scanner in the Android app.
+
+It is built with [Kotlin](https://kotlinlang.org),
 [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/), Jetpack Compose, Room, SQLite, Hilt, OkHttp,
 ZXing and others. The ring of the timer follows that of [Zazen](https://github.com/tupini07/zazen) by Andrea.
-[Third-party notices](THIRD_PARTY_NOTICES.md) lists them all with their licences. Two parts of the finished apps are not
-under a licence like MIT: the QR code scanner of the Android app is Google's and not open source, and the Windows app
-comes with a Java runtime under the GPL with the Classpath Exception.
+[Third-party notices](THIRD_PARTY_NOTICES.md) lists them all with their licences. What came from Constanza and
+Zazen stays under the MIT licence. The QR code scanner of the Android app is Google's and not open source, and the
+Windows and Linux apps come with a Java runtime under the GPL 2 with the Classpath Exception.
