@@ -5,7 +5,7 @@
 <h1 align="center">Tawa</h1>
 
 <p align="center">
-  <strong>A quiet companion for daily meditation: reminders, a sitting timer and a mala counter.</strong><br>
+  <strong>A helper for daily meditation: reminders, a sitting timer and a mala counter.</strong><br>
   For Android and Windows. Free, open source, without ads or an account.
 </p>
 
@@ -290,6 +290,5 @@ image (about 1.2 GB); they stay in the `tawa-sdk` Docker volume. Publishing does
 
 ## Licence
 
-[MIT](LICENSE). The Android app started from [Constanza](https://github.com/jorgejiro/constanza-android), a habit tracker
-by Jorge (jorgejiro), also under the MIT licence ([notice](THIRD_PARTY_NOTICES.md)). The ring of the timer follows that of
+[MIT](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.md). The ring of the timer follows that of
 [Zazen](https://github.com/tupini07/zazen) by Andrea, MIT too.
