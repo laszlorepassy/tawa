@@ -21,9 +21,9 @@
 
 ## Letöltés
 
-- **Android** 12 vagy újabb: [**tawa.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa.apk). Nyisd meg a telefonon, és engedélyezd a telepítést.
-- **Windows** 11: [**Tawa-setup.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe). Futtasd; ha a Windows figyelmeztet, válaszd a *További információ*, majd a *Futtatás mindenképpen* lehetőséget.
-- **Linux**, 64 bites Intel vagy AMD: [**Tawa-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). Engedélyezd, hogy programként fusson, majd kattints rá duplán.
+- **Android** 12 vagy újabb: [**tawa.apk 2026-12-23**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa.apk). Nyisd meg a telefonon, és engedélyezd a telepítést.
+- **Windows** 11: [**Tawa-setup.exe 2026-12-23**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe). Futtasd; ha a Windows figyelmeztet, válaszd a *További információ*, majd a *Futtatás mindenképpen* lehetőséget.
+- **Linux**, 64 bites Intel vagy AMD: [**Tawa-x86_64.AppImage 2026-12-23**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). Engedélyezd, hogy programként fusson, majd kattints rá duplán.
 
 Ezek a linkek mindig a legújabb változatot adják. A részletes lépések a [Telepítés](#telepítés) részben vannak.
 

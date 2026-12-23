@@ -2,7 +2,9 @@
 on the "latest" release of the GitHub repository, and moves the tag of that release to the commit they were built from.
 
 The names of the files never change, so https://github.com/laszlorepassy/tawa/releases/latest/download/<name> is always
-the newest one. The date of the build, which is the version, is in the title of the release."""
+the newest one. The date of the build, which is the version, is in the title of the release and next to the download links of the READMEs, which are
+committed and pushed after the upload."""
+import re
 import shutil
 import subprocess
 import sys
@@ -30,6 +32,19 @@ def output(*command):
 
 def gh(*arguments, **options):
     return subprocess.run(["gh", *arguments, "--repo", REPO], cwd=ROOT, **options)
+
+READMES = ("README.md", "README.hu.md")
+
+
+def date_readmes(version):
+    """Writes the version into the text of the download links, commits and pushes it."""
+    for name in READMES:
+        path = ROOT / name
+        link = rf"\[\*\*({'|'.join(map(re.escape, NAMES))})(?: \d{{4}}-\d{{2}}-\d{{2}})?\*\*\]"
+        path.write_bytes(re.sub(link, rf"[**\1 {version}**]", path.read_bytes().decode("utf-8")).encode("utf-8"))
+    if output("git", "status", "--porcelain", "--", *READMES):
+        subprocess.run(["git", "commit", "-m", f"READMEs: version {version}", "--", *READMES], cwd=ROOT, check=True)
+        subprocess.run(["git", "push", "origin", "HEAD"], cwd=ROOT, check=True)
 
 
 def main():
@@ -77,6 +92,7 @@ def main():
             gh("release", "delete-asset", TAG, old, "--yes", check=True)
     gh("release", "edit", TAG, "--title", title, "--notes", notes, "--latest", "--draft=false", "--prerelease=false",
        check=True, capture_output=True)
+    date_readmes(version)
     print(f"Published: https://github.com/{REPO}/releases/tag/{TAG}")
 
 

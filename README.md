@@ -21,9 +21,9 @@
 
 ## Download
 
-- **Android** 12 or newer: [**tawa.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa.apk). Open it on the phone and allow the installation.
-- **Windows** 11: [**Tawa-setup.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe). Run it; if Windows warns, choose *More info*, then *Run anyway*.
-- **Linux**, 64-bit Intel or AMD: [**Tawa-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). Allow it to run as a program, then double-click it.
+- **Android** 12 or newer: [**tawa.apk 2026-12-23**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa.apk). Open it on the phone and allow the installation.
+- **Windows** 11: [**Tawa-setup.exe 2026-12-23**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup.exe). Run it; if Windows warns, choose *More info*, then *Run anyway*.
+- **Linux**, 64-bit Intel or AMD: [**Tawa-x86_64.AppImage 2026-12-23**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). Allow it to run as a program, then double-click it.
 
 These links always give the latest version. The steps in detail are under [Install](#install).
 
