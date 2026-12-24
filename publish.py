@@ -20,6 +20,7 @@ TASKS = [
     ":app:testDebugUnitTest",
     ":shared:desktopTest",
     ":shared:testAndroidHostTest",
+    ":desktop:test",
     ":domain:test",
 ]
 READMES = ("README.md", "README.hu.md")

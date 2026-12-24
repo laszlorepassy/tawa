@@ -42,7 +42,7 @@ jobs:
         run: >
           sh gradlew --no-daemon -PtawaVersionCode=$(($(date +%s) / 60))
           :app:assembleRelease :app:testDebugUnitTest
-          :shared:desktopTest :shared:testAndroidHostTest :domain:test
+          :shared:desktopTest :shared:testAndroidHostTest :desktop:test :domain:test
 
       - name: Publish the APK
         env:
