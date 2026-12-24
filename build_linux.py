@@ -9,9 +9,11 @@ ROOT = Path(__file__).resolve().parent
 APP_IMAGE = ROOT / "out" / "linux" / "Tawa.AppImage"
 
 
-def main(version=None):
+def main(version=None, build_time=""):
+    """Only publish.py gives a build time."""
     version = version or datetime.date.today().isoformat()
-    command = ["wsl", "-d", "Debian", "-u", "root", "--cd", str(ROOT), "--", "sh", "docker/linux/run.sh", version]
+    command = ["wsl", "-d", "Debian", "-u", "root", "--cd", str(ROOT), "--",
+               "sh", "docker/linux/run.sh", version, build_time]
     subprocess.run(command, check=True)
     print(f"{APP_IMAGE} ({APP_IMAGE.stat().st_size / 1e6:.1f} MB)")
 

@@ -3,6 +3,7 @@
 here=$(dirname "$(readlink -f "$0")")
 # It waits in the tray all day, so it should be small.
 exec "$here/runtime/bin/tawa" \
-  "-Djpackage.app-version=$(cat "$here/version")" ${APPIMAGE:+"-Dtawa.appimage=$APPIMAGE"} \
+  "-Djpackage.app-version=$(cat "$here/version")" "-Dtawa.build-time=$(cat "$here/build-time")" \
+  ${APPIMAGE:+"-Dtawa.appimage=$APPIMAGE"} \
   -XX:+UseSerialGC -Xms16m -Xmx384m -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 \
   -cp "$here/app/*" hu.repassylaszlo.tawa.desktop.MainKt "$@"

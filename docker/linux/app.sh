@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run inside the container: /src = repository (read-only), /out = result folder, $1 = the version.
+# Run inside the container: /src = repository (read-only), /out = result folder, $1 = the version, $2 = the build time or empty.
 set -e
 mkdir -p /work
 cd /src
@@ -22,6 +22,7 @@ cp -r /tmp/localedata/legal $app/runtime/legal/jdk.localedata
 cp docker/linux/AppRun docker/linux/tawa.desktop $app/
 cp -r docker/linux/legal $app/legal
 printf %s "$1" > $app/version
+printf %s "$2" > $app/build-time
 ln -s tawa.png $app/.DirIcon
 chmod -R u=rwX,go=rX $app
 chmod 755 $app/AppRun

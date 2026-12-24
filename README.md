@@ -74,7 +74,7 @@ You need Android 12 or newer.
 2. Open the file and allow installation from this source when Android asks.
 3. Tick the practices you want, if any, then allow notifications and exact alarms.
 
-A new version installs over the old one and keeps your data. The app does not update itself, but it says when there is a new version, and *Download* in that notice leads to this page. With *Look for new versions* turned off in *Settings*, look at [the releases page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the day it was built; yours is in *About*.
+A new version installs over the old one and keeps your data. The app does not update itself, but it says when there is a new version, and *Download* in that notice leads to this page. With *Look for new versions* turned off in *Settings*, look at [the releases page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the date of the release; yours is in *About*. If a release is corrected on the same day, the date stays, but the notice comes for it too.
 
 ### Windows
 
@@ -137,7 +137,7 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 - **Everything stays with you.** Tawa has no account, ads or analytics. Your practices and records stay on your phone or PC, unless you export or share a file or turn on sync.
 - **Sync is encrypted end to end.** The records go to your other devices through a small relay that the author runs on Cloudflare. They are encrypted with a key that only the code holds, so the relay cannot read them, and it stores nothing. As with any server, it sees the internet address of the devices and when they are connected. Its source is [here](relay/relay.js), and you can [run your own](relay/README.md).
 - **Keep the code to yourself:** it is all one needs to read your records.
-- **Looking for a new version:** once a day at most, when you open it, Tawa asks GitHub for the title of the latest release. It sends nothing about you, your records or your version, but as with any website, GitHub sees your internet address. *Look for new versions* in *Settings* turns this off.
+- **Looking for a new version:** at every start, and then every two hours at most, Tawa asks GitHub for the title and the notes of the latest release. A phone app does this only while you use it, the desktop app also while it runs in the tray. It sends nothing about you, your records or your version, but as with any website, GitHub sees your internet address. *Look for new versions* in *Settings* turns this off.
 - Malas are kept by day only: no time of day is saved for them, on the device, in a backup or in the sync.
 - The QR code is read by the scanner of Google Play services, so the app needs no camera permission.
 - Android's automatic cloud backup and the transfer to a new phone are switched off for the app. If you lose the phone or uninstall Tawa, the records are gone unless you saved a backup elsewhere (*Settings*, then *Export data*).
@@ -150,7 +150,7 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 | Exact alarms | Reminders and the end signal on time, with the phone locked too. Without it they may be a few minutes late. |
 | Do Not Disturb access | Only for the optional setting above; asked for when you turn it on. |
 | Vibration, start at boot | Granted by Android without asking: the vibration signal, and the reminders after a restart. |
-| Internet | Granted without asking: for looking for a new version once a day at most, which can be turned off, and for sync, once you connect another device. |
+| Internet | Granted without asking: for looking for a new version at every start and then every two hours at most, which can be turned off, and for sync, once you connect another device. |
 | Foreground service, keeping the phone awake | Granted without asking: the end chime with the phone locked. A sitting shows its countdown as a notification for this. |
 
 ## Good to know
@@ -220,6 +220,8 @@ A build signed with another key, for example your own, cannot replace the releas
 ```sh
 python publish.py
 ```
+
+The version is the date of the day, or the one you give: `python publish.py 2026-12-25`. The apps offer only what is newer than they are: a later date, or on the same date a later build. For this the time of the build is in the apps, and in the last line of the notes of the release.
 
 This needs the release key and the `gh` CLI, signed in. It refuses to run with uncommitted changes, pushes the current branch, builds the release, the Windows installer and the AppImage, and runs the unit tests. Then it uploads them to the `latest` release as `tawa-<date>.apk`, `Tawa-setup-<date>.exe` and `Tawa-<date>-x86_64.AppImage`, in place of the earlier ones. As the names change with every release, it then puts the new ones into the download links above, and commits and pushes the READMEs. It also moves the `latest` tag to the commit they were built from, so the source archives of the release are the source of these files.
 

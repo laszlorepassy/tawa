@@ -1,13 +1,17 @@
 """Pushes the committed state, builds and tests it, then puts the signed release, the Windows installer and the Linux app
 on the "latest" release of the GitHub repository, and moves the tag of that release to the commit they were built from.
 
-The version, the date of the build, is in the title of the release and in the names of the files. So the links of the
-READMEs change with every release: they are rewritten, committed and pushed after the upload."""
+python publish.py             the version is the date of today
+python publish.py 2026-12-25  the version is this date
+
+The version is in the title of the release and in the names of the files. So the links of the READMEs change with every
+release: they are rewritten, committed and pushed after the upload. The time of the build is in the three apps and in the
+notes of the release: by it the apps notice a newer build of the same version."""
 import re
 import shutil
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 import build_linux
 import build_windows
@@ -38,6 +42,29 @@ def file_names(version):
     return f"tawa-{version}.apk", f"Tawa-setup-{version}.exe", f"Tawa-{version}-x86_64.AppImage"
 
 
+def version_in(arguments):
+    """The date to publish as."""
+    if not arguments:
+        return f"{datetime.now():%Y-%m-%d}"
+    try:
+        version = f"{datetime.strptime(arguments[0], '%Y-%m-%d'):%Y-%m-%d}"
+    except ValueError:
+        version = None
+    if arguments != [version]:
+        sys.exit("Usage: python publish.py [YYYY-MM-DD]")
+    return version
+
+
+def release_notes(version, commit, built):
+    """The apps read the last line, see UpdateCheck.kt."""
+    return (f"Version {version}, built locally from {commit} on {built.astimezone():%Y-%m-%d %H:%M}.\n\n"
+            f"Build time: {build_time(built)}")
+
+
+def build_time(built):
+    return f"{built:%Y-%m-%dT%H:%M:%SZ}"
+
+
 def date_readmes(version):
     """Puts the version into the file names of the download links, commits and pushes it."""
     apk, setup, app_image = file_names(version)
@@ -58,7 +85,8 @@ def date_readmes(version):
         subprocess.run(["git", "push", "origin", "HEAD"], cwd=ROOT, check=True)
 
 
-def main():
+def main(arguments):
+    version = version_in(arguments)
     if not has_key():
         sys.exit(f"No release key in {SIGNING}, nothing published. Run make_release_key.py first.")
     if output("git", "status", "--porcelain"):
@@ -66,23 +94,23 @@ def main():
     if subprocess.run(["git", "push", "origin", "HEAD"], cwd=ROOT).returncode != 0:
         sys.exit("Push failed, nothing published.")
     commit = output("git", "rev-parse", "HEAD")
-    version = f"{datetime.now():%Y-%m-%d}"
+    built = datetime.now(timezone.utc)  # One for all: an app offers the build of the release only if it is later.
     names = file_names(version)
     apk = ROOT / "out/tawa.apk"  # What build.py makes.
     apk.unlink(missing_ok=True)
-    if build([*TASKS, f"-PtawaVersionName={version}"]) != 0 or not apk.exists():
+    if build([*TASKS, f"-PtawaVersionName={version}", f"-PtawaBuildTime={build_time(built)}"]) != 0 or not apk.exists():
         sys.exit("Build failed, nothing published.")
     setup = ROOT / "out/windows/Tawa-setup.exe"
     setup.unlink(missing_ok=True)
     try:
-        build_windows.main(version)
+        build_windows.main(version, build_time(built))
     except subprocess.CalledProcessError:
         sys.exit("The Windows build failed, nothing published.")
     if not setup.exists():
         sys.exit("No Windows installer was made, nothing published.")
     build_linux.APP_IMAGE.unlink(missing_ok=True)
     try:
-        build_linux.main(version)
+        build_linux.main(version, build_time(built))
     except subprocess.CalledProcessError:
         sys.exit("The Linux build failed, nothing published.")
 
@@ -94,7 +122,7 @@ def main():
     subprocess.run(["git", "tag", "--force", TAG, commit], cwd=ROOT, check=True)
     subprocess.run(["git", "push", "--force", "origin", f"refs/tags/{TAG}"], cwd=ROOT, check=True)
     title = f"Tawa {version}"  # The apps read the latest version from it, see UpdateCheck.kt.
-    notes = f"Version {version}, built locally from {commit} on {datetime.now():%Y-%m-%d %H:%M}."
+    notes = release_notes(version, commit, built)
     if gh("release", "view", TAG, capture_output=True).returncode != 0:
         gh("release", "create", TAG, "--verify-tag", "--title", title, "--notes", notes, check=True)
     gh("release", "upload", TAG, *[str(file) for file in files], "--clobber", check=True)
@@ -110,4 +138,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

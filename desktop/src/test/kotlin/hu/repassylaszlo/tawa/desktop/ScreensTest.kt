@@ -12,6 +12,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
@@ -22,6 +23,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -39,6 +41,7 @@ import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.CustomColorDialog
 import hu.repassylaszlo.tawa.practice.PRACTICE_COLOR_HUE_SLIDER_TEST_TAG
+import hu.repassylaszlo.tawa.update.Release
 import java.awt.image.BufferedImage
 import java.io.File
 import java.time.Duration
@@ -195,11 +198,29 @@ class ScreensTest {
     }
 
     @Test
+    fun `a later build of the installed version is called a corrected one`() = runDesktopComposeUiTest {
+        val properties = mapOf("jpackage.app-version" to "$TODAY", "tawa.build-time" to "2026-12-23T08:00:00Z")
+        properties.forEach(System::setProperty)
+        try {
+            val release = Release("Tawa $TODAY", "Build time: 2026-12-23T11:00:00Z")
+            TestApp(folder.root, now = LocalTime.of(20, 0), release = { release }).use { app ->
+                val state = DesktopState(app.graph, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                click(texts.get(Str.preset_tawa))
+                click(texts.get(Str.onboarding_action_finish))
+                await(texts.get(Str.update_banner_same_version, TODAY.toString()))
+            }
+        } finally {
+            properties.keys.forEach(System::clearProperty)
+        }
+    }
+
+    @Test
     fun `a new version is told about until the notice is closed`() = runDesktopComposeUiTest(width = 460, height = 780) {
         val property = "jpackage.app-version"
         System.setProperty(property, TODAY.minusDays(3).toString())
         try {
-            TestApp(folder.root, now = LocalTime.of(20, 0), release = { "Tawa $TODAY" }).use { app ->
+            TestApp(folder.root, now = LocalTime.of(20, 0), release = { Release("Tawa $TODAY") }).use { app ->
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 click(texts.get(Str.preset_tawa))
@@ -256,6 +277,7 @@ class ScreensTest {
             waitForIdle()
             onAllNodes(hasText(texts.get(MainScreen.SETTINGS.label))).onLast().performClick()
             waitForIdle()
+            onNode(hasScrollToNodeAction()).performScrollToNode(hasText(texts.get(Str.sync_show_code)))
             onNodeWithText(texts.get(Str.sync_show_code)).performScrollTo().performClick()
             val image = hasContentDescription(texts.get(Str.sync_code_image))
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(image).fetchSemanticsNodes().isNotEmpty() }

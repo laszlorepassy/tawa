@@ -74,7 +74,7 @@ Android 12 vagy újabb kell hozzá.
 2. Nyisd meg, és ha az Android kéri, engedélyezd a telepítést ebből a forrásból.
 3. Jelöld ki a gyakorlásokat, ha szeretnél ilyeneket, majd engedélyezd az értesítéseket és a pontos ébresztéseket.
 
-Az új változat a régire települ, az adataid megmaradnak. Az app nem frissíti magát, de szól, ha van új változat, és az értesítőben a *Letöltés* erre az oldalra vezet. Ha a *Beállítások* képernyőn kikapcsolod az *Új változat keresése* kapcsolót, időnként nézd meg a [kiadások oldalát](https://github.com/laszlorepassy/tawa/releases/latest). A verzió az a nap, amikor az app készült; a tiédet a *Névjegy* mutatja.
+Az új változat a régire települ, az adataid megmaradnak. Az app nem frissíti magát, de szól, ha van új változat, és az értesítőben a *Letöltés* erre az oldalra vezet. Ha a *Beállítások* képernyőn kikapcsolod az *Új változat keresése* kapcsolót, időnként nézd meg a [kiadások oldalát](https://github.com/laszlorepassy/tawa/releases/latest). A verzió a kiadás dátuma; a tiédet a *Névjegy* mutatja. Ha egy kiadás még aznap javítást kap, a dátuma nem változik, de az app erről is szól.
 
 ### Windows
 
@@ -137,7 +137,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 - **Minden nálad marad.** A Tawában nincs fiók, reklám vagy statisztikai adatgyűjtés. A gyakorlásaid és a bejegyzéseid a telefonodon vagy a számítógépeden maradnak, hacsak nem exportálsz vagy osztasz meg egy fájlt, vagy nem kapcsolod be a szinkronizálást.
 - **A szinkronizálás végpontok között titkosított.** A bejegyzések egy kis közvetítőn át jutnak el a többi eszközödre, amelyet a szerző a Cloudflare-nél futtat. A titkosítás kulcsa csak a kódban van benne, ezért a közvetítő nem tudja elolvasni őket, és nem is tárol semmit. Mint minden kiszolgáló, látja az eszközök internetcímét, és hogy mikor csatlakoznak. A forráskódja [itt van](relay/relay.js), és [sajátot is futtathatsz](relay/README.md) (a leírás angol).
 - **A kódot ne add oda másnak:** ennyi elég a bejegyzéseid elolvasásához.
-- **Új változat keresése:** a Tawa naponta legfeljebb egyszer, amikor megnyitod, lekéri a GitHubról a legutóbbi kiadás címét. Rólad, a bejegyzéseidről és a nálad lévő verzióról semmit nem küld, de mint minden webhely, a GitHub is látja az internetcímedet. A *Beállítások* képernyőn az *Új változat keresése* kapcsolóval kikapcsolható.
+- **Új változat keresése:** a Tawa minden indításkor, azután legfeljebb kétóránként lekéri a GitHubról a legutóbbi kiadás címét és leírását. Telefonon csak akkor, amikor használod, számítógépen akkor is, amíg a tálcán fut. Rólad, a bejegyzéseidről és a nálad lévő verzióról semmit nem küld, de mint minden webhely, a GitHub is látja az internetcímedet. A *Beállítások* képernyőn az *Új változat keresése* kapcsolóval kikapcsolható.
 - A málákat csak naponként tárolja: az időpontjukat sem az eszközre, sem a biztonsági mentésbe, sem a szinkronizálásba nem menti.
 - A QR-kódot a Google Play-szolgáltatások kódolvasója olvassa be, ezért az appnak nem kell kameraengedély.
 - Az Android automatikus felhőmentése és az új telefonra való átvitel ki van kapcsolva az appnál. Ha elveszted a telefont, vagy eltávolítod a Tawát, a bejegyzések elvesznek, hacsak nem mentetted el őket máshová (*Beállítások*, majd *Adatok exportálása*).
@@ -150,7 +150,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 | Pontos ébresztések | Hogy az emlékeztetők és a záró jelzés időben jöjjenek, zárolt telefonon is. Enélkül néhány percet késhetnek. |
 | „Ne zavarjanak” hozzáférés | Csak a fenti, választható beállításhoz; akkor kéri, amikor bekapcsolod. |
 | Rezgés, indulás a rendszerrel | Az Android kérdés nélkül megadja: a rezgő jelzéshez, és hogy újraindítás után is jöjjenek az emlékeztetők. |
-| Internet | Kérdés nélkül megadja: az új változat kereséséhez, naponta legfeljebb egyszer (kikapcsolható), és a szinkronizáláshoz, ha csatlakoztatsz másik eszközt. |
+| Internet | Kérdés nélkül megadja: az új változat kereséséhez, minden indításkor, azután legfeljebb kétóránként (kikapcsolható), és a szinkronizáláshoz, ha csatlakoztatsz másik eszközt. |
 | Előtérben futó szolgáltatás, a telefon ébren tartása | Kérdés nélkül megadja: hogy a záró hang zárolt telefonon is megszólaljon. Ezért látszik ülés közben értesítésként a visszaszámlálás. |
 
 ## Jó tudni
@@ -220,6 +220,8 @@ Más kulccsal aláírt változat, például amit magad fordítasz, nem települ 
 ```sh
 python publish.py
 ```
+
+A verzió a mai dátum, vagy amit megadsz: `python publish.py 2026-12-25`. Az appok csak a náluk újabbat ajánlják fel: a későbbi dátumot, vagy azonos dátumnál a később készült kiadást. Ehhez a készítés ideje benne van az appokban és a kiadás leírásának utolsó sorában.
 
 Kell hozzá a kiadási kulcs és a bejelentkezett `gh` CLI. Nem véglegesített módosításokkal nem indul el; feltölti az aktuális ágat, elkészíti a kiadást, a windowsos telepítőt és az AppImage-et, és lefuttatja az egységteszteket. Ezután a `latest` kiadásba tölti őket `tawa-<dátum>.apk`, `Tawa-setup-<dátum>.exe` és `Tawa-<dátum>-x86_64.AppImage` néven, a korábbiak helyére. Mivel a nevek minden kiadásnál változnak, utána beírja az újakat a fenti letöltési linkekbe, majd commitolja és pusholja a README-ket. A `latest` címkét is áthelyezi arra a commitra, amelyből a fájlok készültek, így a kiadás forráscsomagjai ezeknek a fájloknak a forrását adják.
 

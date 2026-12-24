@@ -4,14 +4,17 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import hu.repassylaszlo.tawa.core.time.TimeProvider
+import hu.repassylaszlo.tawa.domain.AppBuild
 import hu.repassylaszlo.tawa.domain.UpdateCheck
-import hu.repassylaszlo.tawa.domain.releasedVersion
-import hu.repassylaszlo.tawa.domain.versionOf
-import java.time.LocalDate
+import hu.repassylaszlo.tawa.domain.buildOf
+import hu.repassylaszlo.tawa.domain.releasedBuild
+import java.time.Instant
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** Looks for newer versions of the app, and keeps what it found in the app's shared store. It downloads nothing. */
@@ -22,40 +25,55 @@ class Updates @Inject constructor(
 ) {
     val check: Flow<UpdateCheck> = dataStore.data.map(::checkIn)
 
-    /** Asks for the latest release, if it has not done so today. A failure changes nothing: it tries again tomorrow. */
-    suspend fun look(installed: LocalDate?) {
-        val today = timeProvider.today()
-        var isDue = false
-        // Written before asking, so that two calls cannot both ask.
-        dataStore.edit {
-            isDue = checkIn(it).isDue(installed, today)
-            if (isDue) it[LAST_DAY_KEY] = today.toString()
-        }
-        if (!isDue) return
-        val latest = release.title()?.let(::releasedVersion) ?: return
+    /** Until it first asks: an app that has just been started has its own [Updates]. */
+    @Volatile
+    private var isStarting = true
+
+    /**
+     * Asks for the latest release if it is time to, so it may be called at any time. A failure changes nothing: it
+     * tries again when it is next due.
+     */
+    suspend fun look(installed: AppBuild?) {
+        if (!isDueNow(installed)) return
+        val latest = release.read()?.let { releasedBuild(it.title, it.notes) } ?: return
         dataStore.edit { it[LATEST_KEY] = latest.toString() }
+    }
+
+    /** Of the calls at the same time, only one gets `true`, and this counts as a look. */
+    private suspend fun isDueNow(installed: AppBuild?): Boolean {
+        val now = timeProvider.now()
+        var isDue = check.first().isDue(installed, now, isStarting)
+        // Looked at again where it is written, but not written when there is nothing to do.
+        if (isDue) dataStore.edit {
+            isDue = checkIn(it).isDue(installed, now, isStarting)
+            if (isDue) {
+                it[LAST_LOOK_KEY] = now.toEpochMilli()
+                isStarting = false
+            }
+        }
+        return isDue
     }
 
     suspend fun setOn(isOn: Boolean) {
         dataStore.edit { it[ON_KEY] = isOn }
     }
 
-    /** Closes the notice about [version]. */
-    suspend fun dismiss(version: LocalDate) {
-        dataStore.edit { it[DISMISSED_KEY] = version.toString() }
+    /** Closes the notice about [build]. */
+    suspend fun dismiss(build: AppBuild) {
+        dataStore.edit { it[DISMISSED_KEY] = build.toString() }
     }
 
     private companion object {
         val ON_KEY = booleanPreferencesKey("update_check")
-        val LAST_DAY_KEY = stringPreferencesKey("update_last_day")
+        val LAST_LOOK_KEY = longPreferencesKey("update_last_look")
         val LATEST_KEY = stringPreferencesKey("update_latest")
         val DISMISSED_KEY = stringPreferencesKey("update_dismissed")
 
         fun checkIn(stored: Preferences) = UpdateCheck(
             isOn = stored[ON_KEY] ?: true,
-            lastDay = stored[LAST_DAY_KEY]?.let(::versionOf),
-            latest = stored[LATEST_KEY]?.let(::versionOf),
-            dismissed = stored[DISMISSED_KEY]?.let(::versionOf),
+            lastLook = stored[LAST_LOOK_KEY]?.let(Instant::ofEpochMilli),
+            latest = stored[LATEST_KEY]?.let(::buildOf),
+            dismissed = stored[DISMISSED_KEY]?.let(::buildOf),
         )
     }
 }

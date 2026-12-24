@@ -31,6 +31,11 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/Theme.Tawa">
 
+        <!-- Tells the builds of the same version apart, see UpdateCheck.kt. Empty but in a published build. -->
+        <meta-data
+            android:name="hu.repassylaszlo.tawa.BUILD_TIME"
+            android:value="${tawaBuildTime}" />
+
         <!-- WorkManager would start before Hilt has made the worker factory: TawaApplication initializes it. -->
         <provider
             android:name="androidx.startup.InitializationProvider"

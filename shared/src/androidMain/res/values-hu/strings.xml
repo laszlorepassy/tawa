@@ -127,8 +127,9 @@
     <string name="settings_language_system">A rendszer nyelve</string>
     <string name="settings_presets_supporting">Előre összeállított gyakorlások felvétele.</string>
     <string name="settings_update_check">Új változat keresése</string>
-    <string name="settings_update_check_supporting">Naponta legfeljebb egyszer megnézi a GitHubon, és szól, ha van. Semmit nem tölt le.</string>
+    <string name="settings_update_check_supporting">Minden indításkor, azután legfeljebb kétóránként megnézi a GitHubon, és szól, ha van. Semmit nem tölt le.</string>
     <string name="update_banner">Megjelent a Tawa új változata: %1$s.</string>
+    <string name="update_banner_same_version">Megjelent a Tawa javított kiadása: %1$s.</string>
     <string name="update_banner_action">Letöltés</string>
     <string name="sync_section_title">Szinkronizálás</string>
     <string name="sync_show_code">Másik eszköz csatlakoztatása</string>

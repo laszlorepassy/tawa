@@ -17,17 +17,20 @@ import okhttp3.Response
 private const val LATEST_RELEASE_URL = "https://api.github.com/repos/laszlorepassy/tawa/releases/latest"
 private const val TIMEOUT_SECONDS = 20L
 
+/** What the app reads of a release. */
+data class Release(val title: String, val notes: String = "")
+
 /** Where the app hears of new versions. */
 fun interface LatestRelease {
-    /** The title of the latest release; `null` if it could not be read, for whatever reason. */
-    suspend fun title(): String?
+    /** `null` if it could not be read, for whatever reason. */
+    suspend fun read(): Release?
 }
 
 /** Asks GitHub. The request says nothing about the device, its user or the installed version. */
 class GitHubRelease(private val url: String = LATEST_RELEASE_URL) : LatestRelease {
     private val client by lazy { OkHttpClient.Builder().callTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS).build() }
 
-    override suspend fun title(): String? = suspendCancellableCoroutine { waiting ->
+    override suspend fun read(): Release? = suspendCancellableCoroutine { waiting ->
         // GitHub refuses a request without a User-Agent.
         val request = Request.Builder().url(url)
             .header("User-Agent", "Tawa")
@@ -39,15 +42,18 @@ class GitHubRelease(private val url: String = LATEST_RELEASE_URL) : LatestReleas
             object : Callback {
                 override fun onFailure(call: Call, e: IOException) = waiting.resume(null)
 
-                override fun onResponse(call: Call, response: Response) = waiting.resume(response.use(::titleIn))
+                override fun onResponse(call: Call, response: Response) = waiting.resume(response.use(::releaseIn))
             },
         )
     }
 }
 
-private fun titleIn(response: Response): String? = try {
+private fun releaseIn(response: Response): Release? = try {
     if (response.isSuccessful) {
-        Json.parseToJsonElement(response.body.string()).jsonObject["name"]?.jsonPrimitive?.contentOrNull
+        val release = Json.parseToJsonElement(response.body.string()).jsonObject
+        release["name"]?.jsonPrimitive?.contentOrNull?.let { title ->
+            Release(title, release["body"]?.jsonPrimitive?.contentOrNull.orEmpty())
+        }
     } else {
         null
     }

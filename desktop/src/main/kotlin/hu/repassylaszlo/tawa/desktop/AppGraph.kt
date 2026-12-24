@@ -14,6 +14,7 @@ import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.core.ui.FirstRunGateViewModel
 import hu.repassylaszlo.tawa.core.ui.LanguageLocale
 import hu.repassylaszlo.tawa.core.ui.MarkdownTextsFactory
+import hu.repassylaszlo.tawa.core.ui.platform.runningBuild
 import hu.repassylaszlo.tawa.onboarding.OnboardingViewModel
 import hu.repassylaszlo.tawa.portability.BackupExporter
 import hu.repassylaszlo.tawa.portability.BackupImporter
@@ -59,11 +60,12 @@ import java.time.LocalDate
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /** Everything the app is made of, one of each: what Hilt does on Android. */
 class AppGraph(
     folder: DataFolder,
-    scope: CoroutineScope,
+    private val scope: CoroutineScope,
     private val timeProvider: TimeProvider = SystemTimeProvider(),
     keepAwake: () -> Unit = ::keepAwake,
     relay: RelayAddress = RelayAddress(RELAY_URL),
@@ -125,6 +127,8 @@ class AppGraph(
         val today = timeProvider.today()
         if (day != today) dates.refresh()
         day = today
+        // By itself: the reminders do not wait for the network.
+        scope.launch { updates.look(runningBuild()) }
         reminders.tick(paused, presenting)
     }
 

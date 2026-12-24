@@ -18,9 +18,9 @@ ENGLISH_US = 1033
 UTF16 = 1200
 
 
-def docker(step, version):
+def docker(step, version, build_time=""):
     command = ["wsl", "-d", "Debian", "-u", "root", "--cd", str(ROOT), "--",
-               "sh", "docker/windows/run.sh", step, version]
+               "sh", "docker/windows/run.sh", step, version, build_time]
     subprocess.run(command, check=True)
 
 
@@ -133,9 +133,10 @@ def set_version_info(exe, version):
     replace_resources(exe, (RT_VERSION,), [(RT_VERSION, 1, info)])
 
 
-def main(version=None):
+def main(version=None, build_time=""):
+    """Only publish.py gives a build time."""
     version = version or datetime.date.today().isoformat()
-    docker("app", version)
+    docker("app", version, build_time)
     # Has to be done before the exe is packed; the container has no tool for it.
     set_icon(OUT / "Tawa" / "Tawa.exe", OUT / "Tawa" / "tawa.ico")
     set_version_info(OUT / "Tawa" / "Tawa.exe", version)

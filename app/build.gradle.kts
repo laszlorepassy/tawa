@@ -29,6 +29,8 @@ android {
         // Android installs an update only over a lower code. The build scripts pass the minutes since 1970.
         versionCode = providers.gradleProperty("tawaVersionCode").orNull?.toInt() ?: 22
         versionName = providers.gradleProperty("tawaVersionName").orNull ?: LocalDate.now().toString()
+        // publish.py passes it, for the update check.
+        manifestPlaceholders["tawaBuildTime"] = providers.gradleProperty("tawaBuildTime").orElse("").get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 

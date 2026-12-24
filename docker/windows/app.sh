@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run inside the container: /src = repository (read-only), /out = result folder, $1 = the version.
+# Run inside the container: /src = repository (read-only), /out = result folder, $1 = the version, $2 = the build time or empty.
 set -e
 mkdir -p /work
 cd /src
@@ -29,6 +29,7 @@ cp -r /tmp/localedata/legal $app/runtime/legal/jdk.localedata
   echo
   echo "[JavaOptions]"
   echo "java-options=-Djpackage.app-version=$1"
+  echo "java-options=-Dtawa.build-time=$2"
   # It waits in the tray all day, so it should be small.
   echo "java-options=-XX:+UseSerialGC"
   echo "java-options=-Xms16m"
