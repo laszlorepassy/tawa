@@ -11,11 +11,11 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.ui.MainActivity
 import hu.repassylaszlo.tawa.core.ui.isFromRecents
 import hu.repassylaszlo.tawa.core.ui.localized
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
-import hu.repassylaszlo.tawa.scheduling.SchedulingDaos
 import hu.repassylaszlo.tawa.sync.SyncWorker
 import hu.repassylaszlo.tawa.tracking.EntryWriter
 import hu.repassylaszlo.tawa.tracking.MalaCountDialog
@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
  */
 @AndroidEntryPoint
 class MalaCountActivity : ComponentActivity() {
-    @Inject lateinit var schedulingDaos: SchedulingDaos
+    @Inject lateinit var daos: Daos
 
     @Inject lateinit var entryWriter: EntryWriter
 
@@ -61,8 +61,8 @@ class MalaCountActivity : ComponentActivity() {
         val occurrenceId = intent.occurrenceId
         asking?.cancel()
         asking = lifecycleScope.launch {
-            val occurrence = schedulingDaos.reminderOccurrenceDao.findById(occurrenceId)
-            val practice = occurrence?.let { schedulingDaos.practiceDao.findById(it.practiceId) }
+            val occurrence = daos.reminderOccurrenceDao.findById(occurrenceId)
+            val practice = occurrence?.let { daos.practiceDao.findById(it.practiceId) }
             // The practice was deleted while its notification was showing: nothing to answer.
             if (practice == null) finish() else showQuestion(occurrenceId, practice.name)
         }

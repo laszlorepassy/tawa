@@ -3,12 +3,12 @@ package hu.repassylaszlo.tawa.portability
 import android.content.Context
 import androidx.room.Room
 import hu.repassylaszlo.tawa.core.data.AppDatabase
+import hu.repassylaszlo.tawa.core.data.daos
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
 import hu.repassylaszlo.tawa.scheduling.FakeTimeProvider
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
-import hu.repassylaszlo.tawa.scheduling.SchedulingDaos
 import io.mockk.mockk
 import java.time.Instant
 
@@ -20,19 +20,9 @@ class PortabilityTestFixture(context: Context) {
     val timeProvider: TimeProvider = FakeTimeProvider(FIXED_INSTANT)
     val alarmScheduler = mockk<AlarmScheduler>(relaxed = true)
 
-    private val daos = PortabilityDaos(
-        database.practiceDao(),
-        database.reminderSlotDao(),
-        database.entryDao(),
-        database.reminderOccurrenceDao(),
-    )
+    private val daos = database.daos()
     private val occurrencePlanner = OccurrencePlanner(
-        SchedulingDaos(
-            database.practiceDao(),
-            database.reminderSlotDao(),
-            database.reminderOccurrenceDao(),
-        ),
-        database.entryDao(),
+        database.daos(),
         alarmScheduler,
         timeProvider,
         RESOLVE_DEADLINE_HOURS,

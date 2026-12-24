@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.desktop
 
+import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.core.time.TimeProvider
@@ -13,7 +14,6 @@ import hu.repassylaszlo.tawa.scheduling.OccurrenceResolver
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import hu.repassylaszlo.tawa.scheduling.ReminderFireHandler
 import hu.repassylaszlo.tawa.scheduling.ReminderNotices
-import hu.repassylaszlo.tawa.scheduling.SchedulingDaos
 import hu.repassylaszlo.tawa.tracking.EntryWriter
 import hu.repassylaszlo.tawa.tracking.NotificationEntryStatus
 import java.time.Duration
@@ -60,7 +60,7 @@ class LoopAlarms(private val notices: PopupNotices) : ReminderAlarms {
 
 /** Shows the planned reminders at their time; [tick] is called every few seconds. */
 class ReminderLoop(
-    private val daos: SchedulingDaos,
+    private val daos: Daos,
     private val planner: OccurrencePlanner,
     private val resolver: OccurrenceResolver,
     private val fireHandler: ReminderFireHandler,
@@ -113,7 +113,7 @@ class ReminderLoop(
 
 /** What the buttons of a reminder do. */
 class ReminderAnswers(
-    private val daos: SchedulingDaos,
+    private val daos: Daos,
     private val entryWriter: EntryWriter,
     private val timer: SittingTimer,
     private val recorder: SittingRecorder,

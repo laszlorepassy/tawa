@@ -1,6 +1,6 @@
 package hu.repassylaszlo.tawa.scheduling
 
-import hu.repassylaszlo.tawa.core.data.dao.EntryDao
+import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.mapper.practiceTypeOf
@@ -19,8 +19,7 @@ private const val MAX_DELAY_MS = 60 * 60 * 1000L
  * met. It is then `SUPPRESSED`.
  */
 class ReminderFireHandler @Inject constructor(
-    private val daos: SchedulingDaos,
-    private val entryDao: EntryDao,
+    private val daos: Daos,
     private val notices: ReminderNotices,
     private val timeProvider: TimeProvider,
 ) {
@@ -45,11 +44,11 @@ class ReminderFireHandler @Inject constructor(
     }
 
     private suspend fun alreadyAnswered(occ: ReminderOccurrenceEntity): Boolean =
-        entryDao.findByPracticeAndDate(occ.practiceId, occ.scheduledDate).answerSlot(occ.slotId)
+        daos.entryDao.findByPracticeAndDate(occ.practiceId, occ.scheduledDate).answerSlot(occ.slotId)
 
     /** The remaining reminder times of a day are opportunities: once its goal is met, they stay silent. */
     private suspend fun goalMet(goal: DailyGoal, occ: ReminderOccurrenceEntity): Boolean {
-        val entries = entryDao.findByPracticeAndDate(occ.practiceId, occ.scheduledDate).map { it.toDomain() }
+        val entries = daos.entryDao.findByPracticeAndDate(occ.practiceId, occ.scheduledDate).map { it.toDomain() }
         return goal.progressOn(LocalDate.parse(occ.scheduledDate), entries).met
     }
 }

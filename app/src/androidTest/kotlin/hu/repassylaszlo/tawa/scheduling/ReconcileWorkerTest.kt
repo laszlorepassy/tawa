@@ -11,6 +11,7 @@ import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import hu.repassylaszlo.tawa.core.data.AppDatabase
+import hu.repassylaszlo.tawa.core.data.daos
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import io.mockk.every
@@ -52,9 +53,7 @@ class ReconcileWorkerTest {
 
     private fun buildWorker(): ReconcileWorker {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val daos = SchedulingDaos(
-            database.practiceDao(), database.reminderSlotDao(), database.reminderOccurrenceDao(),
-        )
+        val daos = database.daos()
         val resolver = OccurrenceResolver(
             daos, alarmScheduler, RESOLVE_DEADLINE_HOURS,
         )

@@ -15,12 +15,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.ui.MainActivity
 import hu.repassylaszlo.tawa.core.ui.isFromRecents
 import hu.repassylaszlo.tawa.core.ui.localized
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
-import hu.repassylaszlo.tawa.scheduling.SchedulingDaos
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -34,7 +34,7 @@ private const val STATE_END = "timerEnd"
  */
 @AndroidEntryPoint
 class TimerActivity : ComponentActivity() {
-    @Inject lateinit var schedulingDaos: SchedulingDaos
+    @Inject lateinit var daos: Daos
 
     @Inject lateinit var sittingTimer: SittingTimer
 
@@ -88,11 +88,11 @@ class TimerActivity : ComponentActivity() {
             sittingRecorder.settle()
             sittingRecorder.forgetOutcome()
             // Either is null when it was deleted while the notification was showing.
-            val occurrence = schedulingDaos.reminderOccurrenceDao
+            val occurrence = daos.reminderOccurrenceDao
                 .findById(intent.occurrenceId)
-            val practice = occurrence?.let { schedulingDaos.practiceDao.findById(it.practiceId) }
+            val practice = occurrence?.let { daos.practiceDao.findById(it.practiceId) }
             val minutes = occurrence
-                ?.let { schedulingDaos.reminderSlotDao.findSittingMinutes(it.practiceId, it.slotId) }
+                ?.let { daos.reminderSlotDao.findSittingMinutes(it.practiceId, it.slotId) }
             endAt = sittingTimer.start(
                 length = minutes ?: DEFAULT_TIMER_MINUTES,
                 name = practice?.name,

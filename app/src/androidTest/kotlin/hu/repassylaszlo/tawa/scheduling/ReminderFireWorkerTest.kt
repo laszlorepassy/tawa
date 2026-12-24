@@ -12,6 +12,7 @@ import androidx.work.testing.SynchronousExecutor
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import hu.repassylaszlo.tawa.core.data.AppDatabase
+import hu.repassylaszlo.tawa.core.data.daos
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.reminding.NotificationPoster
@@ -49,10 +50,8 @@ class ReminderFireWorkerTest {
 
     private fun buildWorker(occId: Long, now: Instant): ReminderFireWorker {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        val daos = SchedulingDaos(
-            database.practiceDao(), database.reminderSlotDao(), database.reminderOccurrenceDao(),
-        )
-        val handler = ReminderFireHandler(daos, database.entryDao(), notificationPoster, FakeTimeProvider(now))
+        val daos = database.daos()
+        val handler = ReminderFireHandler(daos, notificationPoster, FakeTimeProvider(now))
         val inputData = Data.Builder().putLong(ReminderFireWorker.KEY_OCCURRENCE_ID, occId).build()
         val factory = object : WorkerFactory() {
             override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =

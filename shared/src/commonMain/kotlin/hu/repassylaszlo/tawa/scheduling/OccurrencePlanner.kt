@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.scheduling
 
+import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
@@ -38,8 +39,7 @@ private class AnsweredSlots(private val entryDao: EntryDao, private val practice
  * cancels their alarms. Safe to run at any time; every edit and every event that upsets alarms ends here.
  */
 class OccurrencePlanner @Inject constructor(
-    private val daos: SchedulingDaos,
-    private val entryDao: EntryDao,
+    private val daos: Daos,
     private val alarms: ReminderAlarms,
     private val timeProvider: TimeProvider,
     @ResolveDeadlineHours private val resolveDeadlineHours: Long,
@@ -61,7 +61,7 @@ class OccurrencePlanner @Inject constructor(
         val enabledSlots = daos.reminderSlotDao.findByPracticeId(practice.id).filter { it.enabled }
         cancelStaleArmedOccurrences(practice.id, enabledSlots.map { it.id }.toSet())
 
-        val answered = AnsweredSlots(entryDao, practice.id)
+        val answered = AnsweredSlots(daos.entryDao, practice.id)
         for (slot in enabledSlots) {
             val plan = SlotPlan(practice.id, slot.id, slot.minuteOfDay, zone)
             dates.forEach { planDate(plan, it, answered) }

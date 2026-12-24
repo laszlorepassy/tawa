@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.scheduling
 
+import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.PracticeDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
@@ -35,8 +36,8 @@ class OccurrencePlannerTest {
     private val alarmScheduler = mockk<AlarmScheduler>()
     private val timeProvider = mockk<TimeProvider>()
     private val planner = OccurrencePlanner(
-        SchedulingDaos(practiceDao, reminderSlotDao, reminderOccurrenceDao),
-        entryDao, alarmScheduler, timeProvider,
+        Daos(practiceDao, reminderSlotDao, entryDao, reminderOccurrenceDao),
+        alarmScheduler, timeProvider,
         resolveDeadlineHours = RESOLVE_DEADLINE_HOURS,
     )
 

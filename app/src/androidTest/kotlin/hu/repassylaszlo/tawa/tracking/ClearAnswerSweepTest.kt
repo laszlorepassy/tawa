@@ -3,12 +3,12 @@ package hu.repassylaszlo.tawa.tracking
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import hu.repassylaszlo.tawa.core.data.daos
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
 import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
 import hu.repassylaszlo.tawa.scheduling.OccurrenceResolver
-import hu.repassylaszlo.tawa.scheduling.SchedulingDaos
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.runBlocking
@@ -42,11 +42,7 @@ class ClearAnswerSweepTest {
     fun tearDown() = fixture.close()
 
     private fun resolver(alarmScheduler: AlarmScheduler = mockk(relaxed = true)): OccurrenceResolver {
-        val daos = SchedulingDaos(
-            fixture.database.practiceDao(),
-            fixture.database.reminderSlotDao(),
-            fixture.database.reminderOccurrenceDao(),
-        )
+        val daos = fixture.database.daos()
         return OccurrenceResolver(
             daos, alarmScheduler, RESOLVE_DEADLINE_HOURS,
         )

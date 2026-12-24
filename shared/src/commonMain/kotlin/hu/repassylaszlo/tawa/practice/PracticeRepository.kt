@@ -1,10 +1,7 @@
 package hu.repassylaszlo.tawa.practice
 
 import hu.repassylaszlo.tawa.core.data.AppDatabase
-import hu.repassylaszlo.tawa.core.data.dao.EntryDao
-import hu.repassylaszlo.tawa.core.data.dao.PracticeDao
-import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
-import hu.repassylaszlo.tawa.core.data.dao.ReminderSlotDao
+import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.dao.addMalas
 import hu.repassylaszlo.tawa.core.data.dao.nextExtraSlotId
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
@@ -22,16 +19,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/** The DAOs [PracticeRepository] uses. */
-data class PracticeDaos @Inject constructor(
-    val practiceDao: PracticeDao,
-    val reminderSlotDao: ReminderSlotDao,
-    val entryDao: EntryDao,
-    val reminderOccurrenceDao: ReminderOccurrenceDao,
-)
-
 class PracticeRepository @Inject constructor(
-    private val daos: PracticeDaos,
+    private val daos: Daos,
     private val database: AppDatabase,
     private val occurrencePlanner: OccurrencePlanner,
     private val timeProvider: TimeProvider,

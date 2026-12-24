@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.portability
 
+import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
@@ -10,7 +11,7 @@ private val EXPORT_JSON = Json { prettyPrint = true }
 private val FILENAME_TIMESTAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
 
 class BackupExporter @Inject constructor(
-    private val daos: PortabilityDaos,
+    private val daos: Daos,
     private val timeProvider: TimeProvider,
 ) {
     suspend fun buildBackup(): BackupFile {

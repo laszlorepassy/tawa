@@ -1,6 +1,7 @@
 package hu.repassylaszlo.tawa.portability
 
 import hu.repassylaszlo.tawa.core.data.AppDatabase
+import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.inTransaction
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
@@ -37,7 +38,7 @@ class UnsupportedBackupVersionException(val fileVersion: Int) :
 }
 
 class BackupImporter @Inject constructor(
-    private val daos: PortabilityDaos,
+    private val daos: Daos,
     private val database: AppDatabase,
     private val alarms: ReminderAlarms,
     private val occurrencePlanner: OccurrencePlanner,

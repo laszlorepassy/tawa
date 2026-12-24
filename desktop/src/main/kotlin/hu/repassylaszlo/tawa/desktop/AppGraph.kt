@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import hu.repassylaszlo.tawa.core.data.AppDatabase
+import hu.repassylaszlo.tawa.core.data.daos
 import hu.repassylaszlo.tawa.core.data.open
 import hu.repassylaszlo.tawa.core.di.RESOLVE_DEADLINE_HOURS
 import hu.repassylaszlo.tawa.core.time.SelfReschedulingCurrentDateSource
@@ -19,8 +20,6 @@ import hu.repassylaszlo.tawa.portability.BackupImporter
 import hu.repassylaszlo.tawa.portability.DataPortabilityViewModel
 import hu.repassylaszlo.tawa.portability.MarkdownExportViewModel
 import hu.repassylaszlo.tawa.portability.MarkdownExporter
-import hu.repassylaszlo.tawa.portability.PortabilityDaos
-import hu.repassylaszlo.tawa.practice.PracticeDaos
 import hu.repassylaszlo.tawa.practice.PracticeEditorViewModel
 import hu.repassylaszlo.tawa.practice.PracticeListViewModel
 import hu.repassylaszlo.tawa.practice.PracticeRepository
@@ -38,13 +37,11 @@ import hu.repassylaszlo.tawa.reminding.SittingViewModel
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.OccurrenceResolver
 import hu.repassylaszlo.tawa.scheduling.ReminderFireHandler
-import hu.repassylaszlo.tawa.scheduling.SchedulingDaos
 import hu.repassylaszlo.tawa.sync.PairingStore
 import hu.repassylaszlo.tawa.sync.RELAY_URL
 import hu.repassylaszlo.tawa.sync.Relay
 import hu.repassylaszlo.tawa.sync.RelayAddress
 import hu.repassylaszlo.tawa.sync.Sync
-import hu.repassylaszlo.tawa.sync.SyncDaos
 import hu.repassylaszlo.tawa.sync.SyncReminders
 import hu.repassylaszlo.tawa.sync.SyncTables
 import hu.repassylaszlo.tawa.sync.SyncViewModel
@@ -83,23 +80,15 @@ class AppGraph(
     val notices = PopupNotices { if (settings.choices.value.reminderGong) gong.play() }
 
     private val alarms = LoopAlarms(notices)
-    private val schedulingDaos =
-        SchedulingDaos(database.practiceDao(), database.reminderSlotDao(), database.reminderOccurrenceDao())
-    private val portabilityDaos = PortabilityDaos(
-        database.practiceDao(), database.reminderSlotDao(), database.entryDao(), database.reminderOccurrenceDao(),
-    )
-    private val practiceDaos = PracticeDaos(
-        database.practiceDao(), database.reminderSlotDao(), database.entryDao(), database.reminderOccurrenceDao(),
-    )
-    private val planner =
-        OccurrencePlanner(schedulingDaos, database.entryDao(), alarms, timeProvider, RESOLVE_DEADLINE_HOURS)
-    internal val repository = PracticeRepository(practiceDaos, database, planner, timeProvider, alarms)
+    private val daos = database.daos()
+    private val planner = OccurrencePlanner(daos, alarms, timeProvider, RESOLVE_DEADLINE_HOURS)
+    internal val repository = PracticeRepository(daos, database, planner, timeProvider, alarms)
     internal val entryWriter = EntryWriter(
         database, database.entryDao(), database.reminderOccurrenceDao(), alarms, notices, timeProvider,
     )
     internal val counter = MantraCounter(database, database.mantraDao(), database.entryDao())
-    internal val exporter = BackupExporter(portabilityDaos, timeProvider)
-    internal val importer = BackupImporter(portabilityDaos, database, alarms, planner)
+    internal val exporter = BackupExporter(daos, timeProvider)
+    internal val importer = BackupImporter(daos, database, alarms, planner)
     internal val presetCreator =
         PresetCreator(repository, database.practiceDao(), database, timeProvider, PresetNames(texts))
     private val reminderSettings = ReminderSettingsStore(dataStore)
@@ -112,22 +101,18 @@ class AppGraph(
     private val timer = SittingTimer(signals, sittingStore, SittingSettingsStore(dataStore), timeProvider, recorder)
 
     val reminders = ReminderLoop(
-        schedulingDaos,
+        daos,
         planner,
-        OccurrenceResolver(schedulingDaos, alarms, RESOLVE_DEADLINE_HOURS),
-        ReminderFireHandler(schedulingDaos, database.entryDao(), notices, timeProvider),
+        OccurrenceResolver(daos, alarms, RESOLVE_DEADLINE_HOURS),
+        ReminderFireHandler(daos, notices, timeProvider),
         notices,
         timeProvider,
         dates,
     )
-    val answers = ReminderAnswers(schedulingDaos, entryWriter, timer, recorder)
+    val answers = ReminderAnswers(daos, entryWriter, timer, recorder)
 
-    private val syncDaos = SyncDaos(
-        database.syncDao(), database.practiceDao(), database.reminderSlotDao(), database.entryDao(),
-        database.reminderOccurrenceDao(),
-    )
     internal val syncTables = SyncTables(
-        database, syncDaos, SyncReminders(alarms, notices, planner), timeProvider, PresetNames(texts),
+        database, daos, database.syncDao(), SyncReminders(alarms, notices, planner), timeProvider, PresetNames(texts),
     )
     val sync = Sync(Relay(relay), PairingStore(dataStore), syncTables, database)
 

@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.scheduling
 
+import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.di.ResolveDeadlineHours
@@ -12,7 +13,7 @@ private const val SECONDS_PER_HOUR = 3600L
 private const val KEPT_DAYS = 30L
 
 class OccurrenceResolver @Inject constructor(
-    private val daos: SchedulingDaos,
+    private val daos: Daos,
     private val alarms: ReminderAlarms,
     @ResolveDeadlineHours private val resolveDeadlineHours: Long,
 ) {

@@ -1,10 +1,7 @@
 package hu.repassylaszlo.tawa.sync
 
 import hu.repassylaszlo.tawa.core.data.AppDatabase
-import hu.repassylaszlo.tawa.core.data.dao.EntryDao
-import hu.repassylaszlo.tawa.core.data.dao.PracticeDao
-import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
-import hu.repassylaszlo.tawa.core.data.dao.ReminderSlotDao
+import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.dao.SyncDao
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
@@ -20,15 +17,6 @@ import hu.repassylaszlo.tawa.scheduling.ReminderNotices
 import hu.repassylaszlo.tawa.scheduling.answerSlot
 import javax.inject.Inject
 
-/** The DAOs [SyncTables] uses. */
-data class SyncDaos @Inject constructor(
-    val syncDao: SyncDao,
-    val practiceDao: PracticeDao,
-    val reminderSlotDao: ReminderSlotDao,
-    val entryDao: EntryDao,
-    val reminderOccurrenceDao: ReminderOccurrenceDao,
-)
-
 /** What makes the reminders follow the tables. */
 data class SyncReminders @Inject constructor(
     val alarms: ReminderAlarms,
@@ -39,7 +27,8 @@ data class SyncReminders @Inject constructor(
 /** The tables of this device, as the state the others can be told, and the other way round. */
 class SyncTables @Inject constructor(
     private val database: AppDatabase,
-    private val daos: SyncDaos,
+    private val daos: Daos,
+    private val syncDao: SyncDao,
     private val reminders: SyncReminders,
     private val timeProvider: TimeProvider,
     presets: PresetNames,
@@ -60,7 +49,7 @@ class SyncTables @Inject constructor(
                 .settleMalas(timeProvider.today())
             isChanged = merged != journal.items
             if (isChanged) {
-                val occurrences = daos.syncDao.findOccurrences()
+                val occurrences = syncDao.findOccurrences()
                 save(journal, Journal(merged, TableWriter(daos, journal, merged, rows).write()))
                 closed += closeOccurrences(occurrences, rows, readRows())
             }
@@ -75,13 +64,13 @@ class SyncTables @Inject constructor(
     }
 
     /** Whoever begins to sync has no past: it brings everything it has. */
-    suspend fun forget() = daos.syncDao.deleteAllItems()
+    suspend fun forget() = syncDao.deleteAllItems()
 
     private suspend fun readRows() =
-        TableRows(daos.practiceDao.findAllSnapshot(), daos.syncDao.findSlots(), daos.syncDao.findEntries())
+        TableRows(daos.practiceDao.findAllSnapshot(), syncDao.findSlots(), syncDao.findEntries())
 
     private suspend fun scan(device: String, rows: TableRows): Journal {
-        val stored = daos.syncDao.findItems()
+        val stored = syncDao.findItems()
         val items = stored.map { it.toItem() }.associateBy { it.key }
         val localIds = stored.mapNotNull { row -> row.localId?.let { row.toKey() to it } }.toMap()
         val before = Journal(items, localIds)
@@ -92,8 +81,8 @@ class SyncTables @Inject constructor(
         val (old, new) = listOf(before, after).map { journal ->
             journal.items.mapValues { (key, item) -> item.toEntity(journal.localIds[key]) }
         }
-        daos.syncDao.deleteItems(old.filterKeys { it !in new }.values.toList())
-        daos.syncDao.saveItems(new.filter { (key, row) -> old[key] != row }.values.toList())
+        syncDao.deleteItems(old.filterKeys { it !in new }.values.toList())
+        syncDao.saveItems(new.filter { (key, row) -> old[key] != row }.values.toList())
     }
 
     /**
