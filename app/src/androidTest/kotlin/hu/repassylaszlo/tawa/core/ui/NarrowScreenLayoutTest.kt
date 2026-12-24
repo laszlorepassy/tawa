@@ -115,6 +115,9 @@ class NarrowScreenLayoutTest {
     fun editor() = onEveryPhone({ SampleScreens.Editor(untouchedNew = true) })
 
     @Test
+    fun mantraEditor() = onEveryPhone({ SampleScreens.MantraEditor() })
+
+    @Test
     fun practices() = onEveryPhone({ SampleScreens.Practices() })
 
     @Test

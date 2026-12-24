@@ -204,6 +204,25 @@ class ScreensTest {
             click(texts.get(Str.mala_count_save))
             waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { malas() } == mapOf(yesterday.toString() to 2) }
             await("2 málá")
+
+            // The malas from before the app are in the total, but on no day.
+            // From the days to the counter, and from there to the list.
+            repeat(2) {
+                onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
+                waitForIdle()
+            }
+            onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
+            picture("mantra-menu")
+            click(texts.get(Str.mantras_settings))
+            await(texts.get(Str.practice_editor_earlier_malas_hint))
+            val earlier = onNode(hasSetTextAction() and hasText(texts.get(Str.practice_editor_earlier_malas)))
+            earlier.performScrollTo().performTextInput("50000")
+            picture("earlier-malas")
+            click(texts.get(Str.practice_editor_save))
+            waitUntil(timeoutMillis = WAIT_MILLIS) {
+                runBlocking { app.graph.database.practiceDao().findById(id)?.malaOffset } == 50_000
+            }
+            assertEquals(mapOf(yesterday.toString() to 2), runBlocking { malas() })
         }
     }
 

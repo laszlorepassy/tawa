@@ -16,6 +16,8 @@ data class PracticeEditorUiState(
     val practiceType: PracticeType = PracticeType.TIMED,
     /** `null` until a goal is set by hand: a new practice's goal then follows its reminder times. */
     val chosenGoal: Int? = null,
+    /** Malas from before the app; of a mantra practice only. */
+    val earlierMalas: Int = 0,
     val slots: List<ReminderSlot> = emptyList(),
     val nameError: Boolean = false,
     val isSaving: Boolean = false,

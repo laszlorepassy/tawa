@@ -6,10 +6,14 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
@@ -19,7 +23,7 @@ import hu.repassylaszlo.tawa.domain.model.PracticeType
 
 /**
  * What a "Yes" means for this practice (a timed sitting, or a number of malas), the timer's length for the
- * first kind, and how much of it makes a day complete.
+ * first kind, how much of it makes a day complete, and the malas from before the app for the second kind.
  */
 @Composable
 fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAction) -> Unit) {
@@ -48,7 +52,28 @@ fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAct
             modifier = Modifier.padding(top = Spacing.md),
             range = MIN_DAILY_GOAL..MAX_DAILY_GOAL,
         )
+        if (state.practiceType == PracticeType.COUNT) {
+            EarlierMalasField(state.earlierMalas) { onPracticeChange(PracticeAction.EarlierMalas(it)) }
+        }
     }
+}
+
+/** Zero is an empty field, so that typing does not add digits to the zero. */
+@Composable
+private fun EarlierMalasField(malas: Int, onChange: (Int) -> Unit) {
+    val label = stringResource(Str.practice_editor_earlier_malas)
+    FieldLabel(label, modifier = Modifier.padding(top = Spacing.md))
+    OutlinedTextField(
+        value = if (malas == 0) "" else malas.toString(),
+        onValueChange = { typed ->
+            onChange(typed.filter(Char::isDigit).take(MAX_EARLIER_MALAS.toString().length).toIntOrNull() ?: 0)
+        },
+        placeholder = { Text("0") },
+        supportingText = { Text(stringResource(Str.practice_editor_earlier_malas_hint)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+        modifier = Modifier.fillMaxWidth().fieldLabel(label),
+    )
 }
 
 @Composable

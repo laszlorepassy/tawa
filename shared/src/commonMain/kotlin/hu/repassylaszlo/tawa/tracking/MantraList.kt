@@ -173,7 +173,7 @@ private fun MantraMenu(mantra: MantraStats, actions: MantraActions, onAsk: (Mant
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             val ink = MaterialTheme.colorScheme.onSurface
             MenuItem(stringResource(Str.mantras_change), ink, choose { onAsk(MantraQuestion.Change(mantra)) })
-            MenuItem(stringResource(Str.mantras_name_and_colour), ink, choose { actions.onEdit(mantra.practiceId) })
+            MenuItem(stringResource(Str.mantras_settings), ink, choose { actions.onEdit(mantra.practiceId) })
             MenuItem(
                 stringResource(Str.practice_list_delete),
                 MaterialTheme.colorScheme.error,

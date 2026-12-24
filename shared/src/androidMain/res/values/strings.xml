@@ -274,6 +274,8 @@
     <string name="practice_type_count">Mantra (malas)</string>
     <string name="practice_editor_goal_sittings">Daily goal (sittings)</string>
     <string name="practice_editor_goal_malas">Daily goal (malas)</string>
+    <string name="practice_editor_earlier_malas">Earlier malas</string>
+    <string name="practice_editor_earlier_malas_hint">Counted before you used Tawa. They are in the total, but not in the days.</string>
     <string name="settings_sitting_section_title">Sitting</string>
     <string name="settings_sitting_signal">Start and end signal</string>
     <string name="settings_sitting_signal_chime">Chime</string>
@@ -329,7 +331,7 @@
     <string name="mantras_add_one">+1 mala</string>
     <string name="mantras_count_one">Count one mantra</string>
     <string name="mantras_days">Daily malas</string>
-    <string name="mantras_name_and_colour">Name and colour</string>
+    <string name="mantras_settings">Mantra settings</string>
     <string name="mantras_new">New mantra</string>
     <string name="mantras_order">Reorder</string>
     <string name="mantras_order_done">Done</string>

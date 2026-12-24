@@ -53,7 +53,7 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 - **Minden gyűjtés külön színes kártyán**, az összeggel (1 málá = 108 mantra), a mai nappal és az utolsó 7 nappal. Egy koppintás egy málát ad hozzá; a kártya menüjében a *Málák módosítása* a mai vagy egy korábbi nap számát javítja.
 - **A számláló képernyő** egyesével számolja a mantrákat, bárhová koppintasz. A *Napi málák* sorolja fel a napokat, és mindegyik javítható.
-- **Saját mantrák**, színnel és sorrenddel, emlékeztetővel vagy anélkül.
+- **Saját mantrák**, színnel és sorrenddel, emlékeztetővel vagy anélkül. A máshol elkezdett számolást is folytathatod: írd be a *Korábbi málák* mezőbe a *Mantra beállításai* között.
 
 ### A bejegyzéseid
 

@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 private const val DEFAULT_MINUTE_OF_DAY = 480
+internal const val MAX_EARLIER_MALAS = 999_999
 private const val MINUTES_PER_HOUR = 60
 private const val MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR
 
@@ -65,6 +66,7 @@ class PracticeEditorViewModel @Inject constructor(
                 timerMinutes = practice.timerMinutes,
                 practiceType = practice.practiceType,
                 chosenGoal = practice.dailyGoal,
+                earlierMalas = practiceRepository.findEarlierMalas(practiceId),
                 slots = slots,
             )
             pristineForm = loaded.formSignature()
@@ -86,6 +88,8 @@ class PracticeEditorViewModel @Inject constructor(
 
             is PracticeAction.DailyGoal ->
                 state.copy(chosenGoal = action.target.coerceIn(MIN_DAILY_GOAL, MAX_DAILY_GOAL))
+
+            is PracticeAction.EarlierMalas -> state.copy(earlierMalas = action.malas.coerceIn(0, MAX_EARLIER_MALAS))
         }
     }
 
@@ -136,10 +140,12 @@ class PracticeEditorViewModel @Inject constructor(
                 practiceType = state.practiceType,
                 dailyGoal = state.dailyGoal,
             )
+            val earlierMalas = state.earlierMalas
+                .takeIf { state.practiceType == PracticeType.COUNT && it != pristineForm.earlierMalas }
             if (state.practiceId == null) {
-                practiceRepository.create(practice, state.slots)
+                practiceRepository.create(practice, state.slots, earlierMalas)
             } else {
-                practiceRepository.update(practice, state.slots)
+                practiceRepository.update(practice, state.slots, earlierMalas)
             }
             updateState { it.copy(isSaving = false) }
             _events.send(PracticeEditorEvent.Saved)
@@ -177,11 +183,12 @@ sealed interface SlotAction {
     data class SetTimerMinutes(val index: Int, val minutes: Int?) : SlotAction
 }
 
-/** A change of what the practice is: its type, its timer (timed practices only) and its daily goal. */
+/** A change of what the practice is: its type, its timer or its earlier malas (by the type), and its daily goal. */
 sealed interface PracticeAction {
     data class Type(val type: PracticeType) : PracticeAction
     data class TimerMinutes(val minutes: Int) : PracticeAction
     data class DailyGoal(val target: Int) : PracticeAction
+    data class EarlierMalas(val malas: Int) : PracticeAction
 }
 
 sealed interface PracticeEditorEvent {

@@ -297,6 +297,18 @@ internal object SampleScreens {
     )
 
     @Composable
+    fun MantraEditor() = PracticeEditorScreen(
+        state = PracticeEditorUiState(
+            practiceId = 1,
+            name = "Vajrasattva",
+            practiceType = PracticeType.COUNT,
+            earlierMalas = 50_000,
+        ),
+        actions = PracticeEditorActions(onNameChange = {}, onColorChange = {}, onNotesChange = {}, onSave = {}),
+        onSlotAction = {},
+    )
+
+    @Composable
     fun Practices() {
         val practice = Practice(
             id = 1, name = stringResource(PracticePreset.AVALOKITESHVARA.titleRes.id), colorArgb = PracticeColor.BLUE.argb,

@@ -55,6 +55,19 @@ class PracticeRepositoryCrudTest {
     }
 
     @Test
+    fun earlierMalasStayUnlessTheyAreChanged() = runBlocking {
+        val id = repository.create(newPractice(), earlierMalas = 50_000)
+        val stored = requireNotNull(repository.findById(id))
+        assertEquals(50_000, repository.findEarlierMalas(id))
+
+        repository.update(stored.copy(name = "Read at night"))
+        assertEquals(50_000, repository.findEarlierMalas(id))
+
+        repository.update(stored, earlierMalas = 0)
+        assertEquals(0, repository.findEarlierMalas(id))
+    }
+
+    @Test
     fun editingTheRemindersReplansAsPartOfTheSameWrite() = runBlocking {
         val today = fixture.timeProvider.today()
         val id = repository.create(

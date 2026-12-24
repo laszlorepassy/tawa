@@ -37,30 +37,39 @@ class PracticeRepository @Inject constructor(
     suspend fun findSlotsFor(practiceId: Long): List<ReminderSlot> =
         daos.reminderSlotDao.findByPracticeId(practiceId).map { it.toDomain() }
 
+    /**
+     * The malas from before the app. Fewer than none, which former versions could leave, are shown as none. A property,
+     * because of detekt's `TooManyFunctions`.
+     */
+    val findEarlierMalas: suspend (practiceId: Long) -> Int = { practiceId ->
+        (daos.practiceDao.findById(practiceId)?.malaOffset ?: 0).coerceAtLeast(0)
+    }
+
     /** The length of a sitting begun at the reminder time [slotId], or at none. */
     suspend fun findSittingMinutes(practiceId: Long, slotId: Long?): Int? =
         daos.reminderSlotDao.findSittingMinutes(practiceId, slotId)
 
     /** [practice] has the sentinel `id = 0`; returns the real id. */
-    suspend fun create(practice: Practice, slots: List<ReminderSlot> = emptyList()): Long =
+    suspend fun create(practice: Practice, slots: List<ReminderSlot> = emptyList(), earlierMalas: Int? = null): Long =
         database.inTransaction {
-            val id = daos.practiceDao.insert(practice.toEntity())
+            val id = daos.practiceDao.insert(practice.toEntity().copy(malaOffset = earlierMalas ?: 0))
             syncSlots(id, slots)
             occurrencePlanner.replanAll()
             id
         }
 
-    suspend fun update(practice: Practice, slots: List<ReminderSlot> = emptyList()) {
+    /** [earlierMalas] is `null` unless it was changed: another device may have changed it since the form was opened. */
+    suspend fun update(practice: Practice, slots: List<ReminderSlot> = emptyList(), earlierMalas: Int? = null) {
         database.inTransaction {
             // The editor knows nothing of these: an edit must not unarchive the practice, move its creation
-            // date, reset its mala counts or change its place among the mantras.
+            // date, reset its mala counts unasked or change its place among the mantras.
             val stored = daos.practiceDao.findById(practice.id)
             val edited = practice.toEntity()
             daos.practiceDao.update(
                 stored?.let {
                     edited.copy(
                         createdAt = it.createdAt,
-                        malaOffset = it.malaOffset,
+                        malaOffset = earlierMalas ?: it.malaOffset,
                         mantraOrder = it.mantraOrder,
                         looseMantras = it.looseMantras,
                         archived = it.archived,

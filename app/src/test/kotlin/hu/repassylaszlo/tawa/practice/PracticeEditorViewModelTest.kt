@@ -33,7 +33,9 @@ private val TODAY = LocalDate.parse("2026-09-01")
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PracticeEditorViewModelTest {
-    private val practiceRepository = mockk<PracticeRepository>()
+    private val practiceRepository = mockk<PracticeRepository> {
+        every { findEarlierMalas } returns { 0 }
+    }
     private val timeProvider = mockk<TimeProvider> {
         every { now() } returns NOW
         every { today() } returns TODAY
@@ -96,6 +98,36 @@ class PracticeEditorViewModelTest {
         assertEquals("Drink water", practiceSlot.captured.name)
         assertNull(practiceSlot.captured.notes)
         assertFalse(viewModel.uiState.value.isSaving)
+    }
+
+    @Test
+    fun `earlier malas are saved only when they were changed`() = runTest {
+        val mantra = Practice(
+            id = EXISTING_PRACTICE_ID,
+            name = "Vajrasattva",
+            colorArgb = 0,
+            notes = null,
+            archived = false,
+            archivedAt = null,
+            createdAt = NOW,
+            practiceType = PracticeType.COUNT,
+        )
+        coEvery { practiceRepository.findById(EXISTING_PRACTICE_ID) } returns mantra
+        coEvery { practiceRepository.findSlotsFor(EXISTING_PRACTICE_ID) } returns emptyList()
+        every { practiceRepository.findEarlierMalas } returns { 194 }
+        coEvery { practiceRepository.update(any(), any(), any()) } returns Unit
+        val viewModel = newViewModel()
+        viewModel.startEdit(EXISTING_PRACTICE_ID)
+        assertEquals(194, viewModel.uiState.value.earlierMalas)
+
+        viewModel.onNameChange("Mantra")
+        viewModel.save()
+        coVerify(exactly = 1) { practiceRepository.update(any(), any(), null) }
+
+        viewModel.onPracticeChange(PracticeAction.EarlierMalas(50_000))
+        assertTrue(viewModel.uiState.value.isDirty)
+        viewModel.save()
+        coVerify(exactly = 1) { practiceRepository.update(any(), any(), 50_000) }
     }
 
     @Test
