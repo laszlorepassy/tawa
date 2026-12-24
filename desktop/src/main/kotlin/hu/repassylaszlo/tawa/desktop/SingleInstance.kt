@@ -10,6 +10,7 @@ import java.nio.channels.FileLock
 import kotlin.concurrent.thread
 
 private const val TIMEOUT_MILLIS = 3000
+private const val LAST_PORT = 65535
 private const val QUIT_ATTEMPTS = 50
 private const val QUIT_PAUSE_MILLIS = 200L
 
@@ -51,9 +52,16 @@ class SingleInstance private constructor(
             return SingleInstance(lock, server)
         }
 
+        /** `null` if the file is missing or damaged, for example because it is just being written. */
+        private fun portIn(folder: DataFolder): Int? = try {
+            folder.resolve("tawa.port").readText().trim().toIntOrNull()?.takeIf { it in 1..LAST_PORT }
+        } catch (_: IOException) {
+            null
+        }
+
         fun send(folder: DataFolder, request: Request) {
+            val port = portIn(folder) ?: return
             try {
-                val port = folder.resolve("tawa.port").readText().trim().toInt()
                 Socket(InetAddress.getLoopbackAddress(), port).use {
                     it.getOutputStream().write("${request.name}\n".toByteArray())
                 }

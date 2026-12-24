@@ -29,4 +29,13 @@ class SingleInstanceTest {
         SingleInstance.send(data, Request.SHOW)
         SingleInstance.quitRunning(data)
     }
+
+    @Test
+    fun `a damaged port file is as if the running copy could not be reached`() {
+        val data = DataFolder(folder.root, isTrial = true)
+        for (text in listOf("", "port", "99999", "-1", "99999999999")) {
+            data.resolve("tawa.port").writeText(text)
+            SingleInstance.send(data, Request.SHOW)
+        }
+    }
 }
