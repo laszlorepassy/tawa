@@ -35,8 +35,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -531,6 +534,32 @@ class TodayViewModelTest {
         assertEquals(YESTERDAY, stillOnYesterday.date)
         assertEquals(setOf(PRACTICE_ID), stillOnYesterday.expandedPracticeIds)
         verify(exactly = 1) { entryDao.observeByDate(YESTERDAY.toString()) }
+    }
+
+    @Test
+    fun `the time moves on while Today is on the screen, and all of a past day is over`() = runTest {
+        val currentDateSource = FakeCurrentDateSource(TODAY, instant = Instant.parse("2026-09-01T19:59:30Z"))
+        val viewModel = buildViewModel(
+            currentDateSource = currentDateSource,
+            entriesByDate = mapOf(TODAY to emptyList(), YESTERDAY to emptyList()),
+        )
+        fun next() = viewModel.uiState.value.let { reminderProgress(it.rows.single(), it.minuteNow).nextMinuteOfDay }
+        val clock = launch { viewModel.followTheClock() }
+        runCurrent()
+        assertEquals(EVENING_MINUTE, next())
+
+        currentDateSource.instant = Instant.parse("2026-09-01T20:01:00Z")
+        advanceTimeBy(29_000)
+        assertEquals(EVENING_MINUTE, next())
+        advanceTimeBy(2_000)
+        assertNull(next())
+
+        currentDateSource.instant = Instant.parse("2026-09-01T07:00:00Z")
+        advanceTimeBy(60_000)
+        assertEquals(MORNING_MINUTE, next())
+        viewModel.showPreviousDay()
+        assertNull(next())
+        clock.cancel()
     }
 
     @Test

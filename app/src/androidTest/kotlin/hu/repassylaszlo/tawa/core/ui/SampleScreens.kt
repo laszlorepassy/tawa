@@ -68,6 +68,7 @@ import hu.repassylaszlo.tawa.tracking.TodayScreen
 import hu.repassylaszlo.tawa.tracking.TodaySlot
 import hu.repassylaszlo.tawa.tracking.TodayUiState
 import hu.repassylaszlo.tawa.tracking.groupTodayRows
+import hu.repassylaszlo.tawa.tracking.minuteReached
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
 import java.time.Instant
 import java.time.LocalDate
@@ -106,6 +107,7 @@ internal object SampleScreens {
                     sections = groupTodayRows(rows, today, zone, now),
                     expandedPracticeIds = setOf(1),
                     date = today,
+                    minuteNow = minuteReached(today, now, zone),
                     canScheduleExactAlarms = !banners,
                     notificationPermission = if (banners) {
                         NotificationPermissionDecision.SHOULD_REQUEST

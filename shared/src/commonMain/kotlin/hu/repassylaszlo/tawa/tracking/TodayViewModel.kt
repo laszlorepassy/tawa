@@ -17,6 +17,7 @@ import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +28,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+private const val MINUTE_MS = 60_000L
 
 /** The permission notices as one value: `combine` has typed overloads for five flows only. */
 private data class PermissionBanners(
@@ -69,8 +72,8 @@ class TodayViewModel @Inject constructor(
         MutableStateFlow(notificationAccess.decide(hasRequestedBefore = false))
 
     /**
-     * Read again with every date, so whenever the app comes to the front: fresh enough to sort the rows into Now and
-     * Later.
+     * Sorts the rows into Now and Later, and tells which reminder is next. Read again with every date, so when the
+     * clock is set, and by [followTheClock].
      */
     private val nowState = MutableStateFlow(currentDateSource.now())
 
@@ -101,6 +104,7 @@ class TodayViewModel @Inject constructor(
                 expandedPracticeIds = expanded,
                 date = view.date,
                 isPastDay = view.isPastDay,
+                minuteNow = minuteReached(view.date, banners.now, currentDateSource.zone()),
                 offersPresets = active.isEmpty() && !view.isPastDay,
                 canScheduleExactAlarms = banners.canScheduleExactAlarms,
                 notificationPermission = banners.notificationPermission,
@@ -128,6 +132,15 @@ class TodayViewModel @Inject constructor(
                 dateState.update { it.copy(clock = date) }
                 nowState.value = currentDateSource.now()
             }
+        }
+    }
+
+    /** Runs while Today is on the screen, and looks at the clock at once and at the start of every minute. */
+    suspend fun followTheClock() {
+        while (true) {
+            val now = currentDateSource.now()
+            nowState.value = now
+            delay(MINUTE_MS - now.toEpochMilli() % MINUTE_MS)
         }
     }
 
@@ -210,6 +223,8 @@ data class TodayUiState(
     val expandedPracticeIds: Set<Long> = emptySet(),
     val date: LocalDate = PLACEHOLDER_DATE,
     val isPastDay: Boolean = false,
+    /** See [minuteReached]. */
+    val minuteNow: Int = 0,
     /**
      * There is no active practice at all and the presets were not skipped, so an empty Today
      * offers them. `false` until the first

@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import hu.repassylaszlo.tawa.core.ui.LocalNotice
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
@@ -45,6 +47,9 @@ fun TodayRoute(
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(lifecycleOwner, viewModel) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followTheClock() }
     }
     TodayScreen(
         state = state,
@@ -205,7 +210,7 @@ private fun TodayContent(
             item(key = "section-header-${section.kind}") { TodaySectionHeader(section.kind) }
             items(section.rows, key = { it.practiceId }) { row ->
                 val expanded = row.practiceId in state.expandedPracticeIds
-                TodayPracticeRow(row, section.kind, expanded, actions)
+                TodayPracticeRow(row, section.kind, expanded, state.minuteNow, actions)
             }
         }
     }

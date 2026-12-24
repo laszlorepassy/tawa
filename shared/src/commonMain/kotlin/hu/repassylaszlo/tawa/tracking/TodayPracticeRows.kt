@@ -65,11 +65,12 @@ fun TodayPracticeRow(
     row: TodayPracticeRow,
     section: TodaySectionKind,
     expanded: Boolean,
+    minuteNow: Int,
     actions: SlotActions,
 ) {
     if (row.slots.size > 1) {
         Column(modifier = Modifier.fillMaxWidth()) {
-            MultiSlotHeader(row, section, expanded, actions)
+            MultiSlotHeader(row, section, expanded, minuteNow, actions)
             if (expanded) {
                 row.slots.forEach { slot -> SlotRow(row, slot, actions) }
             }
@@ -130,6 +131,7 @@ private fun MultiSlotHeader(
     row: TodayPracticeRow,
     section: TodaySectionKind,
     expanded: Boolean,
+    minuteNow: Int,
     actions: SlotActions,
 ) {
     val done = section == TodaySectionKind.DONE
@@ -147,7 +149,7 @@ private fun MultiSlotHeader(
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             PracticeName(row.practiceName, done)
-            ReminderSummary(row)
+            ReminderSummary(row, minuteNow)
         }
         Spacer(Modifier.width(Spacing.sm))
         val labelRes = if (expanded) Str.today_collapse else Str.today_expand
@@ -170,17 +172,16 @@ private fun MultiSlotHeader(
 /** "4/6", or "4/6 malas" for a practice that counts them: today against the daily goal. */
 @Composable
 private fun goalText(row: TodayPracticeRow): String {
-    val progress = reminderProgress(row)
     val text = when (row.goal.type) {
         PracticeType.TIMED -> Str.today_goal_progress
         PracticeType.COUNT -> Str.today_goal_progress_malas
     }
-    return stringResource(text, progress.done, progress.target)
+    return stringResource(text, row.done, row.goal.target)
 }
 
 @Composable
-private fun ReminderSummary(row: TodayPracticeRow) {
-    val progress = reminderProgress(row)
+private fun ReminderSummary(row: TodayPracticeRow, minuteNow: Int) {
+    val progress = reminderProgress(row, minuteNow)
     val timeFormat = rememberTimeOfDayFormat()
     val goal = goalText(row)
     val text = progress.nextMinuteOfDay?.let { minute ->
