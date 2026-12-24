@@ -207,6 +207,7 @@
     <string name="portability_import_success">Import complete.</string>
     <string name="portability_import_undo">Undo</string>
     <string name="portability_import_undone">The earlier data is back.</string>
+    <string name="portability_import_undo_failed">The import could not be undone. Try again.</string>
 
     <string name="portability_import_error_unreadable_file">The backup file could not be read.</string>
     <string name="portability_import_error_malformed_file">This file is not a valid Tawa backup.</string>

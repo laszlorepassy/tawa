@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.sqlite.SQLiteException
 import hu.repassylaszlo.tawa.core.ui.platform.PickedFile
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,14 +13,26 @@ import kotlinx.coroutines.launch
 
 /** How the last export or import ended. */
 sealed interface PortabilityResult {
+    /** Whether the data the last import replaced can still be put back. */
+    val canUndo: Boolean get() = false
+
     data object Idle : PortabilityResult
     data object Exported : PortabilityResult
     data object ExportFailed : PortabilityResult
 
-    /** The data the import replaced can still be put back. */
-    data object Imported : PortabilityResult
+    data object Imported : PortabilityResult {
+        override val canUndo = true
+    }
+
     data object ImportUndone : PortabilityResult
-    data class ImportFailed(val failure: ImportFailure) : PortabilityResult
+
+    /** Nothing has changed, so it can be tried again. */
+    data object UndoFailed : PortabilityResult {
+        override val canUndo = true
+    }
+
+    /** It [canUndo] the import before this one. */
+    data class ImportFailed(val failure: ImportFailure, override val canUndo: Boolean = false) : PortabilityResult
 }
 
 class DataPortabilityViewModel @Inject constructor(
@@ -31,6 +44,7 @@ class DataPortabilityViewModel @Inject constructor(
 
     /** What the last import replaced, as long as this screen lives. */
     private var replaced: String? = null
+    private var undoing: Job? = null
 
     fun suggestedFileName(): String = exporter.fileName()
 
@@ -45,7 +59,7 @@ class DataPortabilityViewModel @Inject constructor(
         viewModelScope.launch {
             val text = file.read()
             if (text == null) {
-                mutableResult.value = PortabilityResult.ImportFailed(ImportFailure.UnreadableFile)
+                mutableResult.value = failed(ImportFailure.UnreadableFile)
                 return@launch
             }
             val present = exporter.serialize(exporter.buildBackup())
@@ -56,10 +70,15 @@ class DataPortabilityViewModel @Inject constructor(
 
     fun undoImport() {
         val text = replaced ?: return
-        replaced = null
-        viewModelScope.launch {
-            val undone = import(text)
-            mutableResult.value = if (undone == PortabilityResult.Imported) PortabilityResult.ImportUndone else undone
+        // A second tap while it runs.
+        if (undoing?.isActive == true) return
+        undoing = viewModelScope.launch {
+            if (import(text) == PortabilityResult.Imported) {
+                replaced = null
+                mutableResult.value = PortabilityResult.ImportUndone
+            } else {
+                mutableResult.value = PortabilityResult.UndoFailed
+            }
         }
     }
 
@@ -67,10 +86,12 @@ class DataPortabilityViewModel @Inject constructor(
         importer.replaceAll(importer.parseAndValidate(text))
         PortabilityResult.Imported
     } catch (e: BackupException) {
-        PortabilityResult.ImportFailed(e.failure)
+        failed(e.failure)
     } catch (_: SQLiteException) {
-        PortabilityResult.ImportFailed(ImportFailure.MalformedFile)
+        failed(ImportFailure.MalformedFile)
     }
+
+    private fun failed(failure: ImportFailure) = PortabilityResult.ImportFailed(failure, canUndo = replaced != null)
 
     fun dismissResult() {
         replaced = null

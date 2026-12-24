@@ -164,6 +164,7 @@
     <string name="portability_import_success">Az importálás kész.</string>
     <string name="portability_import_undo">Visszavonás</string>
     <string name="portability_import_undone">A korábbi adatok visszakerültek.</string>
+    <string name="portability_import_undo_failed">Az importálást nem sikerült visszavonni. Próbáld újra.</string>
     <string name="portability_import_error_unreadable_file">A mentésfájlt nem sikerült beolvasni.</string>
     <string name="portability_import_error_malformed_file">Ez a fájl nem érvényes Tawa-mentés.</string>
     <string name="portability_import_error_unsupported_version">Ez a mentés a Tawa újabb változatával készült (%1$d. formátum), ezért itt nem importálható.</string>

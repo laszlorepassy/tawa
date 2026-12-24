@@ -46,9 +46,12 @@ class PortabilityResultMessageComposeTest {
             PortabilityResult.ExportFailed to context.getString(R.string.portability_export_failed),
             PortabilityResult.Imported to context.getString(R.string.portability_import_success),
             PortabilityResult.ImportUndone to context.getString(R.string.portability_import_undone),
+            PortabilityResult.UndoFailed to context.getString(R.string.portability_import_undo_failed),
             PortabilityResult.ImportFailed(ImportFailure.UnreadableFile) to
                 context.getString(R.string.portability_import_error_unreadable_file),
             PortabilityResult.ImportFailed(ImportFailure.MalformedFile) to
+                context.getString(R.string.portability_import_error_malformed_file),
+            PortabilityResult.ImportFailed(ImportFailure.MalformedFile, canUndo = true) to
                 context.getString(R.string.portability_import_error_malformed_file),
             PortabilityResult.ImportFailed(ImportFailure.UnsupportedVersion(fileVersion = 99)) to
                 context.getString(R.string.portability_import_error_unsupported_version, 99),
@@ -56,7 +59,7 @@ class PortabilityResultMessageComposeTest {
             result = shown
             composeTestRule.waitForIdle()
             val undo = listOf(context.getString(R.string.portability_import_undo))
-                .filter { shown == PortabilityResult.Imported }
+                .filter { shown.canUndo }
             assertEquals(
                 (undo + message + context.getString(R.string.action_dismiss)).toSet(),
                 renderedTexts().toSet(),

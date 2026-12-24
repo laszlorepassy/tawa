@@ -97,9 +97,11 @@ fun PortabilityResultMessage(result: PortabilityResult, onUndoImport: () -> Unit
         PortabilityResult.ExportFailed -> stringResource(Str.portability_export_failed)
         PortabilityResult.Imported -> stringResource(Str.portability_import_success)
         PortabilityResult.ImportUndone -> stringResource(Str.portability_import_undone)
+        PortabilityResult.UndoFailed -> stringResource(Str.portability_import_undo_failed)
         is PortabilityResult.ImportFailed -> importFailureMessage(result.failure)
     }
-    val failed = result == PortabilityResult.ExportFailed || result is PortabilityResult.ImportFailed
+    val failed = result == PortabilityResult.ExportFailed || result == PortabilityResult.UndoFailed ||
+        result is PortabilityResult.ImportFailed
     Text(
         message,
         modifier = Modifier.padding(top = Spacing.md),
@@ -107,7 +109,7 @@ fun PortabilityResultMessage(result: PortabilityResult, onUndoImport: () -> Unit
         color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
     )
     Row {
-        if (result == PortabilityResult.Imported) {
+        if (result.canUndo) {
             TextButton(onClick = onUndoImport) { Text(stringResource(Str.portability_import_undo)) }
         }
         TextButton(onClick = onDismiss) { Text(stringResource(Str.action_dismiss)) }
