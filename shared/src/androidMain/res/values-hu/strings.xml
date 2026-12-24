@@ -105,7 +105,9 @@
     <string name="today_goal_progress_malas">%1$d/%2$d málá</string>
     <string name="today_goal_progress_next">%1$s · következő: %2$s</string>
     <string name="mala_count_label">Málá</string>
-    <string name="mala_count_day">Nap</string>
+    <string name="mala_count_day">Nap: %1$s</string>
+    <string name="mala_count_today">ma</string>
+    <string name="mala_count_on_day">Ezen a napon</string>
     <string name="mala_count_save">Mentés</string>
     <string name="today_slot_pending">Hátravan</string>
     <string name="today_slot_completed">Kész</string>
@@ -270,16 +272,14 @@
     </plurals>
     <string name="mantras_today">Mai málák: %1$d</string>
     <string name="mantras_week">Utolsó 7 nap: %1$d</string>
-    <string name="mantras_add">Több málá</string>
+    <string name="mantras_change">Málák módosítása</string>
+    <string name="mantras_new_total">Összesen így: %1$s</string>
     <string name="mantras_undo">Visszavonás</string>
-    <string name="mantras_set_total">Jelenlegi állás beállítása</string>
-    <string name="mantras_total_label">Málák eddig</string>
-    <string name="mantras_total_supporting">%1$s mantra. A napi számok nem változnak.</string>
     <string name="mantras_empty">Még nincs mantra. A + gombbal vehetsz fel egyet.</string>
     <string name="mantras_add_one">+1 málá</string>
     <string name="mantras_count_one">Egy mantra számlálása</string>
     <string name="mantras_days">Napi málák</string>
-    <string name="mantras_edit">Szerkesztés</string>
+    <string name="mantras_name_and_colour">Név és szín</string>
     <string name="mantras_new">Új mantra</string>
     <string name="mantras_order">Sorrend</string>
     <string name="mantras_order_done">Kész</string>

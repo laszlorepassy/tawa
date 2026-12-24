@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -92,6 +93,11 @@ class NarrowScreenLayoutTest {
 
     @Test
     fun mantraOrder() = onEveryPhone({ SampleScreens.MantraOrder() })
+
+    @Test
+    fun changeMalas() = onEveryPhone({ SampleScreens.ChangeMalas() }) { _, phone ->
+        assertOneLine(nodes(hasSetTextAction()).single(), "$phone: malas of the day")
+    }
 
     @Test
     fun newMantra() = onEveryPhone({ SampleScreens.NewMantra() })

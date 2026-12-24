@@ -30,7 +30,7 @@ data class MantraWriters @Inject constructor(
 )
 
 class MantrasViewModel @Inject constructor(
-    private val mantraDao: MantraDao,
+    mantraDao: MantraDao,
     private val writers: MantraWriters,
     private val dateSource: CurrentDateSource,
     private val timeProvider: TimeProvider,
@@ -63,10 +63,6 @@ class MantrasViewModel @Inject constructor(
         // Undoing an earlier addition would change the number just given.
         mutableAdded.value = null
         viewModelScope.launch { writers.counter.setDay(practiceId, date, malas) }
-    }
-
-    fun setTotal(practiceId: Long, total: Int) {
-        viewModelScope.launch { mantraDao.setTotal(practiceId, total) }
     }
 
     fun count(practiceId: Long) {

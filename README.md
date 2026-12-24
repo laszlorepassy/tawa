@@ -51,9 +51,9 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 ### Mantras
 
-- **Every collection on a coloured card**, with its total (1 mala = 108 mantras), today and the last 7 days. One tap adds a mala; *Add malas* also takes an earlier day.
+- **Every collection on a coloured card**, with its total (1 mala = 108 mantras), today and the last 7 days. One tap adds a mala; *Change malas* in the card's menu corrects today or an earlier day.
 - **A counting screen** counts single mantras with a tap anywhere. Its *Daily malas* lists the days, each of which can be corrected.
-- **Your own mantras**, with a colour and an order, with or without a reminder. They can continue a count begun elsewhere.
+- **Your own mantras**, with a colour and an order, with or without a reminder.
 
 ### Your records
 

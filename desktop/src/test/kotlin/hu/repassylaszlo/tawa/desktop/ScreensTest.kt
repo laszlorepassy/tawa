@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
@@ -175,14 +176,21 @@ class ScreensTest {
             suspend fun malas() = app.entries(id).associate { it.date to it.value }
             open(MainScreen.MANTRAS)
             onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
-            click(texts.get(Str.mantras_add))
-            onNode(hasSetTextAction()).performTextInput("4")
+            click(texts.get(Str.mantras_change))
+            onNode(hasSetTextAction()).performTextInput("7")
+            await(texts.get(Str.mantras_new_total, "7 málá"))
             picture("malas-of-a-day")
-            click(texts.get(Str.mala_count_day))
+            click(texts.get(Str.mala_count_day, texts.get(Str.mala_count_today)))
             picture("day-picker")
             val yesterday = TODAY.minusDays(1)
             onNode(dayCell(yesterday)).performClick()
             click(texts.get(Str.action_ok))
+            // The other day has its own number.
+            await(texts.get(Str.mantras_new_total, "0 málá"))
+            onNodeWithText(texts.get(Str.practice_editor_decrement)).assertIsNotEnabled()
+            onNode(hasSetTextAction()).performTextInput("3")
+            click(texts.get(Str.practice_editor_increment))
+            picture("malas-of-an-earlier-day")
             click(texts.get(Str.mala_count_save))
             waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { malas() } == mapOf(yesterday.toString() to 4) }
 

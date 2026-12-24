@@ -80,7 +80,7 @@ fun MantraList(
     }
 }
 
-/** The whole card opens the counter; the button adds a mala, or more of them when it is held. */
+/** The whole card opens the counter; the button adds a mala, or opens the malas of a day when it is held. */
 @Composable
 private fun MantraCard(
     mantra: MantraStats,
@@ -119,7 +119,7 @@ private fun MantraCard(
                 AddOneButton(
                     color = color,
                     onAddOne = { actions.onAdd(mantra.practiceId, mantra.lastDay, 1) },
-                    onAddMore = { onAsk(MantraQuestion.Add(mantra)) },
+                    onChange = { onAsk(MantraQuestion.Change(mantra)) },
                 )
                 MantraMenu(mantra, actions, onAsk)
             }
@@ -128,7 +128,7 @@ private fun MantraCard(
 }
 
 @Composable
-private fun AddOneButton(color: Color, onAddOne: () -> Unit, onAddMore: () -> Unit) {
+private fun AddOneButton(color: Color, onAddOne: () -> Unit, onChange: () -> Unit) {
     val label = stringResource(Str.mantras_add_one)
     Box(
         Modifier
@@ -137,8 +137,8 @@ private fun AddOneButton(color: Color, onAddOne: () -> Unit, onAddMore: () -> Un
             .background(color)
             .combinedClickable(
                 role = Role.Button,
-                onLongClickLabel = stringResource(Str.mantras_add),
-                onLongClick = onAddMore,
+                onLongClickLabel = stringResource(Str.mantras_change),
+                onLongClick = onChange,
                 onClick = onAddOne,
             )
             .semantics { contentDescription = label },
@@ -172,13 +172,8 @@ private fun MantraMenu(mantra: MantraStats, actions: MantraActions, onAsk: (Mant
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             val ink = MaterialTheme.colorScheme.onSurface
-            MenuItem(stringResource(Str.mantras_add), ink, choose { onAsk(MantraQuestion.Add(mantra)) })
-            MenuItem(stringResource(Str.mantras_edit), ink, choose { actions.onEdit(mantra.practiceId) })
-            MenuItem(
-                stringResource(Str.mantras_set_total),
-                ink,
-                choose { onAsk(MantraQuestion.SetTotal(mantra)) },
-            )
+            MenuItem(stringResource(Str.mantras_change), ink, choose { onAsk(MantraQuestion.Change(mantra)) })
+            MenuItem(stringResource(Str.mantras_name_and_colour), ink, choose { actions.onEdit(mantra.practiceId) })
             MenuItem(
                 stringResource(Str.practice_list_delete),
                 MaterialTheme.colorScheme.error,

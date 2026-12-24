@@ -670,9 +670,13 @@ private class Device(val app: TestApp, private val name: String, private val clo
 
     suspend fun loose(): Int = practices().sumOf { it.looseMantras }
 
+    /** As former versions did, which could set the total without touching the days. */
     suspend fun setTotal(malas: Int) {
         pass()
-        graph.database.mantraDao().setTotal(mantra(), malas)
+        val row = practices().single()
+        graph.database.practiceDao().update(
+            row.copy(looseMantras = 0, malaOffset = row.malaOffset + malas - total()),
+        )
         read()
     }
 

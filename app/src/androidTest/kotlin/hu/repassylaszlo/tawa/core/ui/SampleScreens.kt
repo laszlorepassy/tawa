@@ -51,6 +51,7 @@ import hu.repassylaszlo.tawa.reminding.SittingSignal
 import hu.repassylaszlo.tawa.reminding.TimerActions
 import hu.repassylaszlo.tawa.reminding.TimerScreen
 import hu.repassylaszlo.tawa.tracking.DoneSitting
+import hu.repassylaszlo.tawa.tracking.ChangeMalasDialog
 import hu.repassylaszlo.tawa.tracking.MantraActions
 import hu.repassylaszlo.tawa.tracking.MantraCounterScreen
 import hu.repassylaszlo.tawa.tracking.MantraOrderList
@@ -207,6 +208,9 @@ internal object SampleScreens {
 
     @Composable
     fun MantraOrder() = MainMenu(MainScreen.MANTRAS, onSelect = {}) { MantraOrderList(mantras, onReorder = {}) }
+
+    @Composable
+    fun ChangeMalas() = ChangeMalasDialog(mantras.first(), onConfirm = { _, _ -> }, onDismiss = {})
 
     @Composable
     fun NewMantra() = MantraQuestionDialog(MantraQuestion.New, mantras, MantraActions(), onClose = {})

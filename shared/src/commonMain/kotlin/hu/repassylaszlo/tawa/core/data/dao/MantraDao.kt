@@ -35,13 +35,6 @@ interface MantraDao {
     )
     fun observeDays(): Flow<List<MalaDay>>
 
-    /** Makes the practice's total [total] whole malas without touching any recorded day. */
-    @Query(
-        "UPDATE practices SET looseMantras = 0, malaOffset = :total - (SELECT COALESCE(SUM(value), 0) FROM entries " +
-            "WHERE entries.practiceId = practices.id AND status = 'COMPLETED') WHERE id = :practiceId",
-    )
-    suspend fun setTotal(practiceId: Long, total: Int)
-
     @Query("SELECT looseMantras FROM practices WHERE id = :practiceId")
     suspend fun findLoose(practiceId: Long): Int?
 

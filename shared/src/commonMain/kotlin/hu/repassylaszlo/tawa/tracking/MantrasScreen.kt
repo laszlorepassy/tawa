@@ -54,7 +54,6 @@ fun MantrasRoute(onEdit: (Long) -> Unit, viewModel: MantrasViewModel = tawaViewM
     val actions = MantraActions(
         onAdd = viewModel::add,
         onSetDay = viewModel::setDay,
-        onSetTotal = viewModel::setTotal,
         onCount = viewModel::count,
         onStepBack = viewModel::stepBack,
         onReorder = viewModel::reorder,
@@ -69,7 +68,6 @@ fun MantrasRoute(onEdit: (Long) -> Unit, viewModel: MantrasViewModel = tawaViewM
 data class MantraActions(
     val onAdd: (Long, LocalDate, Int) -> Unit = { _, _, _ -> },
     val onSetDay: (Long, LocalDate, Int) -> Unit = { _, _, _ -> },
-    val onSetTotal: (Long, Int) -> Unit = { _, _ -> },
     val onCount: (Long) -> Unit = {},
     val onStepBack: (Long) -> Unit = {},
     val onReorder: (List<Long>) -> Unit = {},

@@ -35,6 +35,25 @@ class MantraStatsTest {
     }
 
     @Test
+    fun `the total to be follows the new number of any day`() {
+        fun stats(offset: Int) = mantraStats(
+            practices = listOf(MalaPractice(1, "Vajrasattva", colorArgb = 0, malaOffset = offset)),
+            recorded = listOf(MalaDay(1, "2026-09-10", malas = 2), MalaDay(1, "2026-08-01", malas = 5)),
+            today = TODAY,
+        ).single()
+
+        val august = LocalDate.of(2026, 8, 1)
+        assertEquals(listOf(2, 5, 0), listOf(TODAY, august, august.plusDays(1)).map(stats(100)::malasOn))
+        assertEquals(108, stats(100).totalWith(TODAY, 3))
+        assertEquals(102, stats(100).totalWith(august, 0))
+        assertEquals(111, stats(100).totalWith(august.plusDays(1), 4))
+        // Ten malas are missing from the days: the first three new ones only fill that.
+        assertEquals(0, stats(-10).total)
+        assertEquals(0, stats(-10).totalWith(TODAY, 5))
+        assertEquals(1, stats(-10).totalWith(TODAY, 6))
+    }
+
+    @Test
     fun `a practice with nothing recorded stands at zero, and no practice gives no row`() {
         val stats = mantraStats(listOf(MalaPractice(1, "Bodhicitta", 0, 0)), emptyList(), TODAY).single()
 

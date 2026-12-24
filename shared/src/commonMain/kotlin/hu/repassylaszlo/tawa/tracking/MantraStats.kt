@@ -13,7 +13,8 @@ data class MantraDay(val date: LocalDate, val malas: Int)
 /**
  * One mantra practice on the Mantras screen: [total] whole malas and [looseMantras] of the next one. [days] is the last
  * week, oldest first, today last; [todayExtras] of today's malas were said without a reminder. [history] is the last
- * week and every earlier day with malas, newest first.
+ * week and every earlier day with malas, newest first. [balance] is the total before zero is made of a negative one,
+ * which is left when days are lowered after the total was set below them, as former versions could.
  */
 data class MantraStats(
     val practiceId: Long,
@@ -24,12 +25,18 @@ data class MantraStats(
     val looseMantras: Int = 0,
     val todayExtras: Int = 0,
     val history: List<MantraDay> = days.asReversed(),
+    val balance: Int = total,
 ) {
     val mantras: Long get() = total.toLong() * MANTRAS_PER_MALA + looseMantras
     val lastDay: LocalDate get() = days.last().date
     val today: Int get() = days.last().malas
     val week: Int get() = days.sumOf { it.malas }
     val canStepBack: Boolean get() = looseMantras > 0 || todayExtras > 0
+
+    fun malasOn(date: LocalDate): Int = history.find { it.date == date }?.malas ?: 0
+
+    /** What the total becomes when [date] has [malas]. */
+    fun totalWith(date: LocalDate, malas: Int): Int = (balance - malasOn(date) + malas).coerceAtLeast(0)
 }
 
 /** The total is every recorded mala plus what the owner had before the app; the days are recorded ones only. */
@@ -43,15 +50,17 @@ fun mantraStats(practices: List<MalaPractice>, recorded: List<MalaDay>, today: L
         }
         val earlier = malas.values.map { MantraDay(LocalDate.parse(it.date), it.malas) }
             .filter { it.malas > 0 && it.date < days.first().date }
+        val balance = practice.malaOffset + malas.values.sumOf { it.malas }
         MantraStats(
             practiceId = practice.id,
             name = practice.name,
             colorArgb = practice.colorArgb,
-            total = (practice.malaOffset + malas.values.sumOf { it.malas }).coerceAtLeast(0),
+            total = balance.coerceAtLeast(0),
             days = days,
             looseMantras = practice.looseMantras,
             todayExtras = malas[today.toString()]?.extras ?: 0,
             history = days.asReversed() + earlier.sortedByDescending { it.date },
+            balance = balance,
         )
     }
 }

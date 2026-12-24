@@ -1,6 +1,5 @@
 package hu.repassylaszlo.tawa.tracking
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -22,31 +21,18 @@ import androidx.compose.ui.text.input.KeyboardType
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 
-private const val MAX_DIGITS = 4
-
 /**
  * The one question a mantra practice asks: how many malas. Shown by the Today screen and by
- * [hu.repassylaszlo.tawa.reminding.MalaCountActivity] for a reminder's "Yes". [more] comes below the number.
+ * [hu.repassylaszlo.tawa.reminding.MalaCountActivity] for a reminder's "Yes".
  */
 @Composable
-fun MalaCountDialog(
-    practiceName: String,
-    initial: Int?,
-    onConfirm: (Int) -> Unit,
-    onDismiss: () -> Unit,
-    more: @Composable () -> Unit = {},
-) {
+fun MalaCountDialog(practiceName: String, initial: Int?, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(initial?.toString().orEmpty()) }
     val malas = parseMalaCount(text)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(practiceName) },
-        text = {
-            Column {
-                MalaCountField(text, onText = { text = it }, onDone = { malas?.let(onConfirm) })
-                more()
-            }
-        },
+        text = { MalaCountField(text, onText = { text = it }, onDone = { malas?.let(onConfirm) }) },
         confirmButton = {
             TextButton(onClick = { malas?.let(onConfirm) }, enabled = malas != null) {
                 Text(stringResource(Str.mala_count_save))
@@ -63,7 +49,7 @@ fun MalaCountField(text: String, onText: (String) -> Unit, onDone: () -> Unit) {
     LaunchedEffect(Unit) { focus.requestFocus() }
     OutlinedTextField(
         value = text,
-        onValueChange = { typed -> onText(typed.filter(Char::isDigit).take(MAX_DIGITS)) },
+        onValueChange = { typed -> onText(malaDigits(typed)) },
         label = { Text(stringResource(Str.mala_count_label)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),

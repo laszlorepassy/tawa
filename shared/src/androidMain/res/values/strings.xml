@@ -135,7 +135,9 @@
 
     <!-- Mantra practices: the one question their "Yes" asks. -->
     <string name="mala_count_label">Malas</string>
-    <string name="mala_count_day">Day</string>
+    <string name="mala_count_day">Day: %1$s</string>
+    <string name="mala_count_today">today</string>
+    <string name="mala_count_on_day">On this day</string>
     <string name="mala_count_save">Save</string>
 
     <string name="today_slot_pending">Pending</string>
@@ -320,16 +322,14 @@
     </plurals>
     <string name="mantras_today">Malas today: %1$d</string>
     <string name="mantras_week">Last 7 days: %1$d</string>
-    <string name="mantras_add">Add malas</string>
+    <string name="mantras_change">Change malas</string>
+    <string name="mantras_new_total">New total: %1$s</string>
     <string name="mantras_undo">Undo</string>
-    <string name="mantras_set_total">Set current total</string>
-    <string name="mantras_total_label">Malas so far</string>
-    <string name="mantras_total_supporting">%1$s mantras. The daily counts do not change.</string>
     <string name="mantras_empty">No mantra yet. Tap + to add one.</string>
     <string name="mantras_add_one">+1 mala</string>
     <string name="mantras_count_one">Count one mantra</string>
     <string name="mantras_days">Daily malas</string>
-    <string name="mantras_edit">Edit</string>
+    <string name="mantras_name_and_colour">Name and colour</string>
     <string name="mantras_new">New mantra</string>
     <string name="mantras_order">Reorder</string>
     <string name="mantras_order_done">Done</string>

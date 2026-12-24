@@ -3,17 +3,20 @@ package hu.repassylaszlo.tawa.tracking
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
@@ -91,35 +94,47 @@ class MantrasScreenTest {
     private suspend fun names(): List<String> = dao.observePractices().first().map { it.name }
 
     @Test
-    fun anEarlierTotalAndNewMalasAddUpWithoutTouchingTheDays(): Unit = runBlocking {
+    fun theMalasOfADayAreChangedAndTheRestOfTheTotalStays(): Unit = runBlocking {
         fixture.presetCreator.create(setOf(PracticePreset.OTHER_MANTRA))
+        // Set in a former version, which kept it apart from the days.
+        val practices = fixture.database.practiceDao()
+        practices.update(practices.findAllSnapshot().single().copy(malaOffset = 194, looseMantras = 5))
         show()
-        composeTestRule.waitUntilAtLeastOneExists(hasContentDescription(context.getString(R.string.mantras_add_one)), WAIT_MILLIS)
+        await("194 malas")
 
-        chooseInMenu(R.string.mantras_set_total)
-        enter("120")
-        await("120 malas")
+        chooseInMenu(R.string.mantras_change)
+        composeTestRule.onNodeWithText(context.getString(R.string.practice_editor_decrement)).assertIsNotEnabled()
+        composeTestRule.onNode(hasSetTextAction()).performTextReplacement("4")
+        composeTestRule.onNodeWithText(context.getString(R.string.practice_editor_decrement)).performClick()
+        await(context.getString(R.string.mantras_new_total, "197 malas"))
         assertEquals(0, recorded())
-
-        chooseInMenu(R.string.mantras_add)
-        enter("3")
-        await("123 malas")
+        click(R.string.mala_count_save)
+        await("197 malas")
         composeTestRule.onNodeWithText(context.getString(R.string.mantras_today, 3)).assertIsDisplayed()
-
-        // The total is set, not added: the malas recorded today are part of it.
-        chooseInMenu(R.string.mantras_set_total)
-        enter("200")
-        await("200 malas")
         assertEquals(3, recorded())
 
-        click(R.string.mantras_undo)
-        await("197 malas")
+        // Holding the button asks the same, with the number of the day in it.
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.mantras_add_one))
+            .performTouchInput { longClick() }
+        await(context.getString(R.string.mantras_new_total, "197 malas"))
+        composeTestRule.onNode(hasSetTextAction()).assert(hasText("3"))
+        click(R.string.action_cancel)
+        assertEquals(3, recorded())
+
+        chooseInMenu(R.string.mantras_change)
+        enter("0")
+        await("194 malas")
         assertEquals(0, recorded())
+        assertEquals(5, practices.findAllSnapshot().single().looseMantras)
 
         composeTestRule.onNodeWithContentDescription(context.getString(R.string.mantras_add_one)).performClick()
-        await("198 malas")
+        await("195 malas")
+        click(R.string.mantras_undo)
+        await("194 malas")
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.mantras_add_one)).performClick()
+        await("195 malas")
         // The day view changes a day afterwards.
-        composeTestRule.onNodeWithText("198 malas").performClick()
+        composeTestRule.onNodeWithText("195 malas").performClick()
         composeTestRule.onNodeWithContentDescription(context.getString(R.string.mantras_days)).performClick()
         await("1 mala")
         composeTestRule.onNodeWithText("1 mala").performClick()
