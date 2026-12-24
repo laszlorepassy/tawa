@@ -90,9 +90,15 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+/**
+ * Whether the system started an Activity again from the recent apps. It hands over the intent of the first start then,
+ * so what that asked for was done already.
+ */
+internal fun Intent.isFromRecents(): Boolean = flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+
 /** Whether a tap on a notification started the app, and not a return to it from the recent apps. */
 private fun Intent.isNotificationTap(): Boolean =
-    flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0 &&
+    !isFromRecents() &&
         (
             action == SittingNotifications.ACTION_TAP ||
                 getBooleanExtra(MainActivity.EXTRA_FROM_REMINDER_NOTIFICATION, false)

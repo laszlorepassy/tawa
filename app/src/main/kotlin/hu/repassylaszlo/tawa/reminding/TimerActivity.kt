@@ -15,6 +15,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import hu.repassylaszlo.tawa.core.ui.MainActivity
+import hu.repassylaszlo.tawa.core.ui.isFromRecents
 import hu.repassylaszlo.tawa.core.ui.localized
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
@@ -49,12 +51,21 @@ class TimerActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        if (savedInstanceState == null) {
-            recordYes(intent)
-        } else {
+        if (savedInstanceState != null) {
             endAt = savedInstanceState.getLong(STATE_END)
+        } else if (intent.isFromRecents()) {
+            // The answer of this intent is recorded, and its sitting was started: only what still runs is shown.
+            val running = sittingStore.running.value
+            if (running == null) {
+                startActivity(Intent(this, MainActivity::class.java))
+                finish()
+                return
+            }
+            endAt = running.endAt
+        } else {
+            recordYes(intent)
         }
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         lifecycleScope.launch { sittingTimer.followToEnd() }
         // Still 0 after a recreation means the length was not read yet: start again, without recording the
         // answer a second time.

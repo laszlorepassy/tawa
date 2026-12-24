@@ -11,6 +11,8 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import hu.repassylaszlo.tawa.core.ui.MainActivity
+import hu.repassylaszlo.tawa.core.ui.isFromRecents
 import hu.repassylaszlo.tawa.core.ui.localized
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.scheduling.SchedulingDaos
@@ -41,7 +43,13 @@ class MalaCountActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ask()
+        // The question of this intent was answered or left then.
+        if (savedInstanceState == null && intent.isFromRecents()) {
+            startActivity(Intent(this, MainActivity::class.java))
+            finish()
+        } else {
+            ask()
+        }
     }
 
     /** A second reminder's "Yes" while the question is open asks for that reminder instead. */
