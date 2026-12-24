@@ -23,13 +23,14 @@ object SittingDnd {
     fun begin(context: Context, endAt: Long) {
         if (!hasAccess(context)) return
         val stored = preferences(context)
-        val found = if (stored.contains(KEY_PREVIOUS_FILTER)) null else manager(context).currentInterruptionFilter
+        val current = manager(context).currentInterruptionFilter
         stored.edit(commit = true) {
-            found?.let { putInt(KEY_PREVIOUS_FILTER, it) }
+            // During another sitting the current one may be that sitting's own.
+            if (!stored.contains(KEY_PREVIOUS_FILTER)) putInt(KEY_PREVIOUS_FILTER, current)
             putLong(KEY_END_AT, endAt)
         }
         // Total silence is stricter already; replacing it would let more through.
-        if (found != NotificationManager.INTERRUPTION_FILTER_NONE) {
+        if (current != NotificationManager.INTERRUPTION_FILTER_NONE) {
             manager(context).setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_ALARMS)
         }
     }
