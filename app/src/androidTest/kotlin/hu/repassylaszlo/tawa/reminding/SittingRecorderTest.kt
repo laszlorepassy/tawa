@@ -189,6 +189,21 @@ class SittingRecorderTest {
         assertNull(SittingStore(SittingPreferences(context)).running.value)
     }
 
+    /** The clock of the end restarts with the phone, so the time since then says nothing after that. */
+    @Test
+    fun aSittingEndedBeforeARebootHasNoOvertime() = runBlocking {
+        tawa()
+        val over = finished()
+        store.setInterrupted(over.copy(boot = store.boot - 1))
+        recorder.settle()
+        assertEquals(5, recorder.outcome.value?.minutes)
+        assertNull(recorder.outcome.value?.overtimeSince)
+
+        store.setInterrupted(over)
+        recorder.settle()
+        assertEquals(over.endAt, recorder.outcome.value?.overtimeSince)
+    }
+
     @Test
     fun stoppingAnOlderSittingLeavesTheNewerOneRunning() = runBlocking {
         val timer = timer()

@@ -193,7 +193,7 @@ class SittingRecorder @Inject constructor(
         val entry = entryDao.findByPracticeAndDate(practiceId, sitting.date).find { it.slotId == slotId } ?: return
         mutableOutcome.value = SittingOutcome(
             practiceId, practice.name, sitting.date, slotId, sitting.minutes, sitting.interrupted, entry.note,
-            overtimeSince = sitting.endAt.takeUnless { sitting.interrupted },
+            overtimeSince = sitting.endAt.takeIf { !sitting.interrupted && sitting.boot == store.boot },
             fromReminder = sitting.slot != null,
         )
     }
