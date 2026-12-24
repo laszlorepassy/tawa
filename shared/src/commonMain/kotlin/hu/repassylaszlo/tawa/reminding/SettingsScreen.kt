@@ -25,9 +25,9 @@ fun SettingsScreen(
         },
     ) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
+            item { sync() }
             item { general() }
             item { sitting() }
-            item { sync() }
             item { data() }
         }
     }
