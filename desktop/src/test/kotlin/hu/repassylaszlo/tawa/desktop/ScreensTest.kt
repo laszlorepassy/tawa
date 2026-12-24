@@ -137,7 +137,9 @@ class ScreensTest {
             val store = app.graph.sittingStore
             val running = checkNotNull(store.running.value)
             store.setRunning(running.copy(endAt = running.endAt - Duration.ofMinutes(6).toMillis()))
-            await(texts.get(Str.sitting_done))
+            waitUntil(timeoutMillis = WAIT_MILLIS) {
+                onAllNodes(hasContentDescription(texts.get(Str.sitting_done))).fetchSemanticsNodes().isNotEmpty()
+            }
             onNode(hasSetTextAction()).performTextInput("Nyugodt, tiszta ülés.")
             waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.single().note != null }
             picture("sitting-done")

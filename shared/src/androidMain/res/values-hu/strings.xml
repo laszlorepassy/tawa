@@ -248,7 +248,7 @@
     <string name="today_start_a11y">Visszaszámlálás indítása: %1$s</string>
     <string name="timer_recorded_for">Rögzítve: %1$s</string>
     <string name="about_cookie">🍪 Hívj meg egy sütire!</string>
-    <string name="sitting_done">Váljék minden lény javára</string>
+    <string name="sitting_done">Megvolt az ülés</string>
     <string name="sitting_stopped">Korábban leállítva</string>
     <string name="sitting_note">Megjegyzés</string>
     <string name="sitting_add_overtime">%1$d perc hozzáadása</string>

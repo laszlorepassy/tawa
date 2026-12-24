@@ -68,14 +68,20 @@ fun SittingDone(
         verticalArrangement = Arrangement.spacedBy(Spacing.lg, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        if (!outcome.interrupted) {
-            Icon(TawaIcons.Check, null, Modifier.size(MARK_SIZE), tint = MaterialTheme.colorScheme.primary)
+        if (outcome.interrupted) {
+            Text(
+                text = stringResource(Str.sitting_stopped),
+                style = MaterialTheme.typography.headlineMedium,
+                textAlign = TextAlign.Center,
+            )
+        } else {
+            Icon(
+                imageVector = TawaIcons.Check,
+                contentDescription = stringResource(Str.sitting_done),
+                modifier = Modifier.size(MARK_SIZE),
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
-        Text(
-            text = stringResource(if (outcome.interrupted) Str.sitting_stopped else Str.sitting_done),
-            style = MaterialTheme.typography.headlineMedium,
-            textAlign = TextAlign.Center,
-        )
         val length = stringResource(Str.minutes_value, outcome.minutes)
         Text(
             text = stringResource(Str.timer_recorded_for, "${outcome.name}, $length"),

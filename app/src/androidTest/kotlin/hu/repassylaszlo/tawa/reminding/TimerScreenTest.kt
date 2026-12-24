@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -68,7 +69,7 @@ class TimerScreenTest {
         val actions = TimerActions(onNote = { _, note -> notes += note }, onClose = { outcome = null })
         composeTestRule.setContent { TimerScreen(null, outcome, actions) }
 
-        composeTestRule.onNodeWithText(text(R.string.sitting_done)).assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription(text(R.string.sitting_done)).assertIsDisplayed()
         composeTestRule.onNode(hasSetTextAction()).performTextInput("Calm")
         composeTestRule.onNodeWithText(text(R.string.timer_close)).performClick()
 
