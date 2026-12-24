@@ -100,7 +100,7 @@ class BackupImporterTest {
         ).map { (good, bad) -> validBackupJson().replace(good, bad) }
 
         (broken + "not json at all" + """{"format":"tawa.backup"}""").forEach { json ->
-            val error = assertFailsWith<MalformedBackupException>(json) { importer.parseAndValidate(json) }
+            val error = assertFailsWith<BackupException>(json) { importer.parseAndValidate(json) }
             assertEquals(ImportFailure.MalformedFile, error.failure)
         }
     }
@@ -109,7 +109,7 @@ class BackupImporterTest {
     fun `a file of a newer format version is refused by its number`() {
         val json = validBackupJson().replace(""""formatVersion": 1""", """"formatVersion": 99""")
 
-        val error = assertFailsWith<UnsupportedBackupVersionException> { importer.parseAndValidate(json) }
+        val error = assertFailsWith<BackupException> { importer.parseAndValidate(json) }
         assertEquals(ImportFailure.UnsupportedVersion(99), error.failure)
     }
 }

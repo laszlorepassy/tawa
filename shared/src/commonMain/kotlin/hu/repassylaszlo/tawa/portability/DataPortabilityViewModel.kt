@@ -66,9 +66,7 @@ class DataPortabilityViewModel @Inject constructor(
     private suspend fun import(text: String): PortabilityResult = try {
         importer.replaceAll(importer.parseAndValidate(text))
         PortabilityResult.Imported
-    } catch (e: MalformedBackupException) {
-        PortabilityResult.ImportFailed(e.failure)
-    } catch (e: UnsupportedBackupVersionException) {
+    } catch (e: BackupException) {
         PortabilityResult.ImportFailed(e.failure)
     } catch (_: SQLiteException) {
         PortabilityResult.ImportFailed(ImportFailure.MalformedFile)

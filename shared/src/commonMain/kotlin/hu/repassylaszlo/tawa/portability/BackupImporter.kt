@@ -24,18 +24,13 @@ sealed interface ImportFailure {
     /** Unparseable JSON, or JSON that is not a Tawa backup at all. */
     data object MalformedFile : ImportFailure
 
+    /** A newer [BackupFile.formatVersion] refuses the whole import instead of importing partially. */
     data class UnsupportedVersion(val fileVersion: Int) : ImportFailure
 }
 
 /** Thrown by [BackupImporter.parseAndValidate], so before anything is written. */
-class MalformedBackupException(val failure: ImportFailure, cause: Throwable? = null) :
+class BackupException(val failure: ImportFailure, cause: Throwable? = null) :
     Exception("Backup rejected: $failure", cause)
-
-/** A newer [BackupFile.formatVersion] refuses the whole import instead of importing partially. */
-class UnsupportedBackupVersionException(val fileVersion: Int) :
-    Exception("Backup rejected: unsupported format version $fileVersion") {
-    val failure: ImportFailure.UnsupportedVersion = ImportFailure.UnsupportedVersion(fileVersion)
-}
 
 class BackupImporter @Inject constructor(
     private val daos: Daos,
@@ -43,14 +38,14 @@ class BackupImporter @Inject constructor(
     private val alarms: ReminderAlarms,
     private val occurrencePlanner: OccurrencePlanner,
 ) {
-    /** Throws [MalformedBackupException] or [UnsupportedBackupVersionException]; never writes. */
+    /** Throws [BackupException]; never writes. */
     fun parseAndValidate(json: String): BackupFile {
         val backup = decode(json)
         if (backup.formatVersion > CURRENT_BACKUP_FORMAT_VERSION) {
-            throw UnsupportedBackupVersionException(backup.formatVersion)
+            throw BackupException(ImportFailure.UnsupportedVersion(backup.formatVersion))
         }
         if (backup.format != BACKUP_FORMAT_NAME || !backup.practices.all(BackupPractice::isValid)) {
-            throw MalformedBackupException(ImportFailure.MalformedFile)
+            throw BackupException(ImportFailure.MalformedFile)
         }
         return backup
     }
@@ -58,9 +53,9 @@ class BackupImporter @Inject constructor(
     private fun decode(json: String): BackupFile = try {
         IMPORT_JSON.decodeFromString(BackupFile.serializer(), json)
     } catch (e: SerializationException) {
-        throw MalformedBackupException(ImportFailure.MalformedFile, e)
+        throw BackupException(ImportFailure.MalformedFile, e)
     } catch (e: IllegalArgumentException) {
-        throw MalformedBackupException(ImportFailure.MalformedFile, e)
+        throw BackupException(ImportFailure.MalformedFile, e)
     }
 
     /**
