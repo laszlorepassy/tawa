@@ -112,7 +112,7 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 <summary><strong>How the records are put together</strong></summary>
 
 - Data goes over only between devices that are online at the same time, up to ten at once: Tawa open on a phone, running on a PC (its icon next to the clock is enough). They need not all be there: what one heard from another it passes on to a third. A phone also tries for a moment after you answer a reminder on the notification.
-- Malas and mantras said on different devices add up: each device has its own count for a day, and the day is their sum. Where the same thing was changed on several, the latest change stays, by the clocks of the devices. What you delete on one is deleted on all.
+- Malas said on different devices add up: each device has its own count for a day, and the day is their sum. Only whole malas are synced; the mantras of an unfinished one stay on the device where you count them, until they fill it. Where the same thing was changed on several, the latest change stays, by the clocks of the devices. What you delete on one is deleted on all.
 - A reminder time has one answer a day. If you answered it on two devices before they met, the later answer stays.
 - A ready-made practice, or one with the same name and type, that several devices had when they were connected becomes one, with the reminder times of all. A ready-made practice's times that you changed replace the original ones.
 - If the devices had different earlier counts for the same mantras (*Set current total*), the largest one stays; they are not added.

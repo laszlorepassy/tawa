@@ -37,21 +37,35 @@ class SyncMerge(private val presets: PresetNames) {
         val items = mutableMapOf<SyncKey, SyncItem>()
         (mine.values + theirs.values).forEach(items::offer)
         val twins = twins(mine, theirs)
-        twins.forEach { (kept, dropped) ->
-            items[dropped.key] = dropped.removed(aliasOf = kept.key.practice)
-            val notes = kept.practice?.notes ?: dropped.practice?.notes
-            if (notes != kept.practice?.notes) items[kept.key] = kept.changed(kept.practice?.copy(notes = notes))
-        }
+        twins.forEach { items.unite(it) }
         items.followPractices()
         twins.forEach { items.chooseSlots(it, slotsOf(it.kept, mine, theirs), slotsOf(it.dropped, mine, theirs)) }
         items.dropCopies(items.moved(mine), items.moved(theirs))
         items.settleSlots()
-        val independent = twins.filterNot { it.areCopies }.map { it.kept.key.practice }.toSet()
-        val (ofMine, ofTheirs) = items.moved(mine) to items.moved(theirs)
-        items.ofKind(SyncKind.LOOSE).groupBy({ it.key.practice }, { it.key })
-            .filter { (practice, counts) -> practice !in independent && counts.none { it in ofMine && it in ofTheirs } }
-            .keys.forEach { items.dropCopiedMalas(it, listOf(mine, theirs), ofMine, ofTheirs) }
+        items.dropMalasOfCopies(twins.filterNot { it.areCopies }.map { it.kept.key.practice }.toSet(), mine, theirs)
         return items
+    }
+
+    /** The practice both had goes on under one name, and keeps the notes whichever of them had. */
+    private fun MutableMap<SyncKey, SyncItem>.unite(twins: Twins) {
+        val (kept, dropped) = twins
+        this[dropped.key] = dropped.removed(aliasOf = kept.key.practice)
+        val notes = kept.practice?.notes ?: dropped.practice?.notes
+        if (notes != kept.practice?.notes) this[kept.key] = kept.changed(kept.practice?.copy(notes = notes))
+    }
+
+    /** The malas of [independent] practices were said apart, so those are not copies. */
+    private fun MutableMap<SyncKey, SyncItem>.dropMalasOfCopies(
+        independent: Set<String>,
+        mine: SyncState,
+        theirs: SyncState,
+    ) {
+        val (ofMine, ofTheirs) = moved(mine) to moved(theirs)
+        ofKind(SyncKind.ORIGIN).groupBy({ it.key.practice }, { it.key })
+            .filter { (practice, origins) ->
+                practice !in independent && origins.none { it in ofMine && it in ofTheirs }
+            }
+            .keys.forEach { dropCopiedMalas(it, listOf(mine, theirs), ofMine, ofTheirs) }
     }
 
     /** The practices only one device has, paired with their likes on the other. */
@@ -94,8 +108,7 @@ class SyncMerge(private val presets: PresetNames) {
 
     /** The reminder times of a practice before it met its twin. */
     private fun slotsOf(practice: SyncItem, mine: SyncState, theirs: SyncState): Map<String, SlotContent> =
-        (if (practice.key in mine) mine else theirs).ofKind(SyncKind.SLOT)
-            .filter { it.key.practice == practice.key.practice }
+        (if (practice.key in mine) mine else theirs).ofKind(SyncKind.SLOT, practice.key.practice)
             .mapNotNull { item -> item.slot?.let { item.key.uid to it } }
             .toMap()
 
@@ -109,7 +122,7 @@ class SyncMerge(private val presets: PresetNames) {
         if (keptIsPreset == twins.dropped.hasPresetSlots(dropped)) return
         val chosen = if (keptIsPreset) dropped else kept
         if (chosen.isEmpty()) return
-        ofKind(SyncKind.SLOT).filter { it.key.practice == twins.kept.key.practice && it.content != null }.forEach {
+        ofKind(SyncKind.SLOT, twins.kept.key.practice).filter { it.content != null }.forEach {
             this[it.key] = it.changed(chosen[it.key.uid])
         }
     }

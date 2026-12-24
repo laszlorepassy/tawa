@@ -112,7 +112,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 <summary><strong>Hogyan adódnak össze a bejegyzések?</strong></summary>
 
 - Adat csak egyszerre online lévő eszközök között megy át, legfeljebb tíz között: a telefonon legyen megnyitva a Tawa, a számítógépen fusson (elég az óra melletti ikon). Nem kell mindnek egyszerre jelen lennie: amit az egyik megtudott egy másiktól, azt továbbadja a harmadiknak. A telefon akkor is próbálkozik egy pillanatig, amikor az értesítésen válaszolsz egy emlékeztetőre.
-- A különböző eszközökön elmondott málák és mantrák összeadódnak: minden eszköz külön számolja a napot, és a napi érték ezek összege. Ha ugyanazt több eszközön is módosítottad, a legutóbbi módosítás marad meg, az eszközök órája szerint. Amit az egyiken törölsz, az mindegyiken törlődik.
+- A különböző eszközökön elmondott málák összeadódnak: minden eszköz külön számolja a napot, és a napi érték ezek összege. Csak az egész málák szinkronizálódnak; a félkész mála mantrái azon az eszközön maradnak, amelyiken számolod őket, amíg meg nem telik. Ha ugyanazt több eszközön is módosítottad, a legutóbbi módosítás marad meg, az eszközök órája szerint. Amit az egyiken törölsz, az mindegyiken törlődik.
 - Egy emlékeztető-időpontnak naponta egy válasza van. Ha két eszközön is válaszoltál rá, mielőtt találkoztak volna, a későbbi válasz marad.
 - Ha egy kész beállításból felvett, vagy azonos nevű és típusú gyakorlás több eszközön is megvolt az összekapcsoláskor, egy lesz belőlük, mindegyik emlékeztetőinek időpontjaival. A kész beállítások általad módosított időpontjai az eredetiek helyére lépnek.
 - Ha az eszközökön más-más korábbi állás volt megadva ugyanahhoz a mantrához (*Jelenlegi állás beállítása*), a legnagyobb marad meg; ezek nem adódnak össze.

@@ -13,7 +13,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** Raised when an older app could misunderstand what this one sends. */
-const val SYNC_VERSION = 1
+const val SYNC_VERSION = 2
 
 /** What the devices say to each other, encrypted. Each message reaches all that are connected. */
 @Serializable
@@ -50,18 +50,12 @@ private fun SyncItem.isValid(): Boolean = when (val it = content) {
     null -> true
     is PracticeContent -> key.kind == SyncKind.PRACTICE && it.isValid()
     is AmountContent -> when (key.kind) {
-        SyncKind.OFFSET, SyncKind.LOOSE -> true
+        SyncKind.OFFSET -> true
         SyncKind.DAY -> isDate(key.day)
         else -> false
     }
     is SlotContent -> key.kind == SyncKind.SLOT && isTime(it.minuteOfDay) && isLength(it.timerMinutes)
-    is EntryContent -> key.isOfEntry() && it.isValid()
-}
-
-private fun SyncKey.isOfEntry(): Boolean = when (kind) {
-    SyncKind.ANSWER, SyncKind.EXTRA -> true
-    SyncKind.FILLED -> uid.toIntOrNull() != null
-    else -> false
+    is EntryContent -> (key.kind == SyncKind.ANSWER || key.kind == SyncKind.EXTRA) && it.isValid()
 }
 
 private fun PracticeContent.isValid(): Boolean =

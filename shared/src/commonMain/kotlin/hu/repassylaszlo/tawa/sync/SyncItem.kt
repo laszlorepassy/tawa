@@ -12,20 +12,18 @@ enum class SyncKind {
     OFFSET,
 
     /**
-     * Single mantras one device added, all of them since it began to sync; it can be negative. Together they tell how
-     * many are loose and how many malas they fill, see [settleMalas].
+     * That a device had the practice on its own when it began to sync, or made it since. It has no content. When two
+     * meet that have none of these in common, neither had heard of the other's malas, see [dropCopiedMalas].
      */
-    LOOSE,
+    ORIGIN,
     SLOT,
 
     /**
-     * Malas one device added to a day without a reminder, or took away if negative. Together with [FILLED] and the
-     * malas of deleted reminder times they are those of the day, see [malaDays].
+     * Malas one device added to a day without a reminder, or took away if negative. Together with the malas of deleted
+     * reminder times they are those of the day, see [malaDays]. The mantras below a full mala are not synced: they stay
+     * on the device that counted them.
      */
     DAY,
-
-    /** A mala that single mantras of several devices filled together. The first is `0`, the next `1` and so on. */
-    FILLED,
 
     /** The answer of one reminder time on one day. */
     ANSWER,
@@ -74,7 +72,7 @@ data class PracticeContent(
     val mantraOrder: Int? = null,
 ) : SyncContent
 
-/** Of [SyncKind.OFFSET], [SyncKind.LOOSE] and [SyncKind.DAY]. */
+/** Of [SyncKind.OFFSET] and [SyncKind.DAY]. */
 @Serializable
 @SerialName("amount")
 data class AmountContent(val amount: Int) : SyncContent
@@ -123,19 +121,19 @@ const val NO_SLOT_UID = "0"
 
 fun SyncState.ofKind(kind: SyncKind): List<SyncItem> = values.filter { it.key.kind == kind }
 
+fun SyncState.ofKind(kind: SyncKind, practice: String): List<SyncItem> =
+    values.filter { it.key.kind == kind && it.key.practice == practice }
+
 fun SyncState.isLive(key: SyncKey): Boolean = this[key]?.content != null
 
-/** [source] is a device, or what else changes the number of the single mantras. */
-fun looseKey(practice: String, source: String) = SyncKey(SyncKind.LOOSE, practice, source)
+fun originKey(practice: String, device: String) = SyncKey(SyncKind.ORIGIN, practice, device)
 
-/** [source] as in [looseKey]. */
+/** [source] is a device, or what else changes the number of the malas. */
 fun dayKey(practice: String, date: String, source: String) = SyncKey(SyncKind.DAY, practice, "$date/$source")
 
 /** The date of a [SyncKind.DAY], and whose count it is. */
 val SyncKey.day: String get() = uid.substringBefore('/')
 val SyncKey.daySource: String get() = uid.substringAfter('/')
-
-fun filledKey(practice: String, number: Int) = SyncKey(SyncKind.FILLED, practice, number.toString())
 
 fun offsetKey(practice: String) = SyncKey(SyncKind.OFFSET, practice)
 

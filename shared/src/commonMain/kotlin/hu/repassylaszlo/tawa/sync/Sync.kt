@@ -167,8 +167,7 @@ class Sync @Inject constructor(
 private suspend fun SyncTables.watch(database: AppDatabase, device: String, onQuiet: () -> Unit) = coroutineScope {
     val changes = database.invalidationTracker.createFlow("practices", "reminder_slots", "entries")
     launch {
-        // Without a connection too, and in the middle of counting: the journal has to know what happened when, and
-        // which malas were broken for the mantras taken back.
+        // Without a connection too: the journal has to know what happened when.
         changes.conflate().collect {
             delay(CHANGE_PAUSE)
             read(device)

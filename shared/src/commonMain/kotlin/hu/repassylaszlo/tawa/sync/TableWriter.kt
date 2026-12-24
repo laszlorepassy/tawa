@@ -5,6 +5,7 @@ import hu.repassylaszlo.tawa.core.data.dao.isMalaDay
 import hu.repassylaszlo.tawa.core.data.dao.malaTime
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
+import hu.repassylaszlo.tawa.tracking.MANTRAS_PER_MALA
 import java.time.LocalDate
 
 /** Makes the tables of this device say what [after] says. Has to run in a transaction. */
@@ -37,16 +38,26 @@ internal class TableWriter(
         val kept = keptRows(SyncKind.PRACTICE)
         val stored = rows.practices.associateBy { it.id }
         (stored.keys - kept.values.toSet()).forEach { daos.practiceDao.deleteById(it) }
+        val loose = looseMantras()
         return after.ofKind(SyncKind.PRACTICE).filter { it.practice != null }.associate { item ->
-            val practice = item.key.practice
-            val row = item.practice
-                ?.toEntity(kept[item.key] ?: 0, after.shownOffset(practice), after.shownLoose(practice))
+            val mantras = loose[item.key] ?: 0
+            // A mala that fills up here is new to the others: the next scan finds it in the starting total.
+            val offset = after.shownOffset(item.key.practice) + mantras / MANTRAS_PER_MALA
+            val row = item.practice?.toEntity(kept[item.key] ?: 0, offset, mantras % MANTRAS_PER_MALA)
             item.key to when {
                 row == null -> 0L
                 row.id == 0L -> daos.practiceDao.insert(row)
                 else -> row.id.also { if (stored[it] != row) daos.practiceDao.update(row) }
             }
         }
+    }
+
+    /** The single mantras of this device. Practices that became one bring theirs together. */
+    private fun looseMantras(): Map<SyncKey, Int> {
+        val stored = rows.practices.associate { it.id to it.looseMantras }
+        return before.localIds.entries.filter { it.key.kind == SyncKind.PRACTICE }
+            .groupBy({ after.current(it.key) }, { stored[it.value] ?: 0 })
+            .mapValues { (_, mantras) -> mantras.sum() }
     }
 
     private suspend fun writeSlots(practices: Map<SyncKey, Long>): Map<SyncKey, Long> {
@@ -127,6 +138,6 @@ internal class TableWriter(
 
 /** It has no row of its own, see [malaDays]. */
 private val SyncItem.isOfMalaDay: Boolean
-    get() = key.kind == SyncKind.FILLED || (key.kind == SyncKind.EXTRA && entry?.value != null)
+    get() = key.kind == SyncKind.EXTRA && entry?.value != null
 
 private val EntryEntity.place get() = Triple(practiceId, date, slotId)

@@ -2,6 +2,7 @@ package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
+import hu.repassylaszlo.tawa.core.data.entity.SyncItemEntity
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PresetNames
 import hu.repassylaszlo.tawa.sync.SyncKind
@@ -21,7 +22,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
-private val MALA_KINDS = setOf(SyncKind.LOOSE, SyncKind.DAY, SyncKind.FILLED, SyncKind.ANSWER)
+private val MALA_KINDS = setOf(SyncKind.DAY, SyncKind.ANSWER)
 
 /** Two or more whole apps that tell each other what they have, without the relay between them. */
 class SyncTest {
@@ -54,24 +55,58 @@ class SyncTest {
     }
 
     @Test
-    fun `single mantras of both add up to a mala`() = pair { phone, pc ->
+    fun `single mantras stay on their device until they fill a mala`() = pair { phone, pc ->
         phone.add("Mantra", type = "COUNT")
         meet(phone, pc)
+        val known = phone.read()
         phone.mantras(60)
-        pc.mantras(60)
-        repeat(3) { meet(phone, pc) }
-        for (app in listOf(phone, pc)) {
-            assertEquals(1, app.total())
-            assertEquals(12, app.practices().single().looseMantras)
-        }
-        phone.mantras(-1)
-        pc.mantras(5)
+        pc.mantras(70)
+        // There is nothing to send.
+        assertEquals(listOf(known, known), listOf(phone.read(), pc.read()))
         meet(phone, pc)
-        assertEquals(listOf(16, 16), listOf(phone, pc).map { it.practices().single().looseMantras })
+        assertEquals(listOf(60, 70), listOf(phone, pc).map { it.loose() })
+        assertEquals(listOf(0, 0), listOf(phone, pc).map { it.total() })
+        phone.mantras(50)
+        repeat(3) { meet(phone, pc) }
+        assertEquals(listOf(2, 70), listOf(phone, pc).map { it.loose() })
+        assertEquals(listOf(1, 1), listOf(phone, pc).map { it.malasOf(TODAY) })
+        // The mala is broken again.
+        phone.mantras(-3)
+        meet(phone, pc)
+        assertEquals(listOf(107, 70), listOf(phone, pc).map { it.loose() })
+        assertEquals(listOf(0, 0), listOf(phone, pc).map { it.total() })
     }
 
     @Test
-    fun `a mala both took back one mantra from is taken back once`() = pair { phone, pc ->
+    fun `a new total set on one is that of the other, which keeps its single mantras`() = pair { phone, pc ->
+        phone.add("Mantra", type = "COUNT")
+        phone.malas(5)
+        meet(phone, pc)
+        phone.mantras(10)
+        pc.mantras(20)
+        phone.setTotal(300)
+        meet(phone, pc)
+        assertEquals(listOf(300, 300), listOf(phone, pc).map { it.total() })
+        assertEquals(listOf(0, 20), listOf(phone, pc).map { it.loose() })
+    }
+
+    @Test
+    fun `a practice deleted on one goes, whatever was done to it on the other`() = group(3) { (a, b, c) ->
+        a.add("Mantra", LocalTime.of(8, 0), type = "COUNT")
+        meet(a, b, c)
+        a.graph.repository.delete(a.practices().single().id)
+        a.read()
+        b.rename("Later")
+        b.malas(2)
+        b.mantras(5)
+        meet(b, c)
+        meet(c, a)
+        meet(a, b, c)
+        assertEquals(listOf(0, 0, 0), listOf(a, b, c).map { it.practices().size })
+    }
+
+    @Test
+    fun `a mala broken for a mantra taken back on one is gone from the other`() = pair { phone, pc ->
         phone.add("Mantra", type = "COUNT")
         phone.malas(5)
         phone.mantras(1)
@@ -79,9 +114,8 @@ class SyncTest {
         phone.mantras(-1)
         pc.mantras(-1)
         meet(phone, pc)
-        for (app in listOf(phone, pc)) {
-            assertEquals(5 * 108 - 1, app.total() * 108 + app.practices().single().looseMantras)
-        }
+        assertEquals(listOf(4, 4), listOf(phone, pc).map { it.total() })
+        assertEquals(listOf(0, 107), listOf(phone, pc).map { it.loose() })
     }
 
     @Test
@@ -138,7 +172,7 @@ class SyncTest {
         assertEquals(phone.dump(), pc.dump())
         assertEquals(number, phone.practices().size)
         assertEquals(3, phone.total())
-        assertEquals(30, phone.practices().single { it.practiceType == "COUNT" }.looseMantras)
+        assertEquals(listOf(10, 20), listOf(phone, pc).map { it.loose() })
     }
 
     @Test
@@ -151,7 +185,7 @@ class SyncTest {
         meet(phone, pc)
         assertEquals(phone.dump(), pc.dump())
         assertEquals(55, phone.total())
-        assertEquals(30, phone.practices().single().looseMantras)
+        assertEquals(listOf(30, 30), listOf(phone, pc).map { it.loose() })
     }
 
     @Test
@@ -202,30 +236,52 @@ class SyncTest {
         // a is off from here on.
         meet(b, c)
         assertEquals(b.dump(), c.dump())
-        assertEquals(3, c.total())
-        assertEquals(22, c.practices().single().looseMantras)
+        assertEquals(2, c.total())
+        assertEquals(70, c.loose())
         meet(c, a)
         meet(a, b, c)
         assertEquals(listOf(b.dump(), b.dump()), listOf(a.dump(), c.dump()))
-        assertEquals(3, a.total())
+        assertEquals(listOf(60, 0, 70), listOf(a, b, c).map { it.loose() })
     }
 
     @Test
-    fun `single mantras that three devices put together fill their mala once`() = group(3) { (a, b, c) ->
-        a.add("Mantra", type = "COUNT")
-        meet(a, b, c)
-        listOf(a, b, c).forEach { it.mantras(50) }
-        // a and c each find out about the full mala with b, apart from each other.
-        val old = b.read()
-        a.receive(old)
-        c.receive(old)
-        a.receive(c.read())
+    fun `single mantras of two practices that became one add up to a mala`() = group(3) { (a, b, c) ->
+        a.add("Alpha", type = "COUNT")
+        b.add("Beta", type = "COUNT")
         c.receive(a.read())
-        meet(a, b, c)
-        for (device in listOf(a, b, c)) {
-            assertEquals(1, device.total())
-            assertEquals(42, device.practices().single().looseMantras)
-        }
+        c.receive(b.read())
+        for (practice in c.practices()) repeat(60) { c.graph.counter.count(practice.id, TODAY) }
+        b.rename("Alpha")
+        meet(a, b)
+        repeat(2) { meet(a, b, c) }
+        assertEquals(listOf(1, 1, 1), listOf(a, b, c).map { it.practices().size })
+        assertEquals(listOf(1, 1, 1), listOf(a, b, c).map { it.total() })
+        assertEquals(listOf(0, 0, 12), listOf(a, b, c).map { it.loose() })
+    }
+
+    @Test
+    fun `it does not matter in which order three devices hear of each other`() {
+        val totals = listOf(0, 1, 2).flatMap { x -> listOf(0, 1, 2).map { y -> x to y } }.filter { (x, y) -> x != y }
+            .map { (first, last) ->
+                var result = emptyList<String>()
+                group(3) { devices ->
+                    devices[0].add("Mantra", LocalTime.of(20, 0), type = "COUNT", offset = 10)
+                    meet(*devices.toTypedArray())
+                    devices[0].malas(2)
+                    devices[1].answer(3)
+                    devices[1].rename("Renamed")
+                    devices[2].setDay(4)
+                    devices[2].mantras(110)
+                    val states = devices.map { it.read() }
+                    val middle = 3 - first - last
+                    for (device in devices) for (from in listOf(first, middle, last)) device.receive(states[from])
+                    for (device in devices) assertEquals(devices[0].dump(), device.dump(), "$first, $last")
+                    assertEquals(10 + 2 + 3 + 4 + 1, devices[0].total())
+                    result = devices[0].dump()
+                }
+                result
+            }
+        assertEquals(1, totals.toSet().size)
     }
 
     @Test
@@ -234,9 +290,10 @@ class SyncTest {
         val again = devices.last()
         a.add("Mantra", LocalTime.of(20, 0), type = "COUNT", offset = 10)
         meet(a, b, c)
-        a.mantras(60)
+        a.mantras(110)
         b.mantras(60)
         c.malas(3)
+        c.mantras(7)
         meet(a, b, c)
         // c was disconnected and joined again: the same tables, but a new name and no journal.
         again.import(c.export())
@@ -250,7 +307,7 @@ class SyncTest {
         assertEquals(listOf(a.dump(), a.dump()), listOf(b.dump(), again.dump()))
         assertEquals(1, a.practices().size)
         assertEquals(10 + 1 + 3 + 1 + 1, a.total())
-        assertEquals(12 + 5 + 2, a.practices().single().looseMantras)
+        assertEquals(listOf(2, 60 + 2, 7 + 5), listOf(a, b, again).map { it.loose() })
     }
 
     @Test
@@ -283,8 +340,8 @@ class SyncTest {
         for (device in devices) {
             assertEquals(devices[0].dump(), device.dump())
             assertEquals(number, device.practices().size)
-            assertEquals(5, device.total())
-            assertEquals(12, device.practices().single { it.practiceType == "COUNT" }.looseMantras)
+            assertEquals(4, device.total())
+            assertEquals(30, device.loose())
         }
     }
 
@@ -307,7 +364,7 @@ class SyncTest {
     }
 
     @Test
-    fun `mantras taken back from the same malas on two devices are missing once each`() = group(3) { (a, b, c) ->
+    fun `mantras taken back from the same malas on three devices are missing once each`() = group(3) { (a, b, c) ->
         a.add("Mantra", type = "COUNT")
         a.malas(3)
         meet(a, b, c)
@@ -317,7 +374,9 @@ class SyncTest {
         meet(a, b)
         meet(b, c)
         meet(a, b, c)
-        for (device in listOf(a, b, c)) assertEquals(3 * 108 - 113, device.mantraCount())
+        val devices = listOf(a, b, c)
+        for (device in devices) assertEquals(a.total(), device.total())
+        assertEquals(3 * 108 - 113, a.total() * 108 + devices.sumOf { it.loose() })
     }
 
     @Test
@@ -347,8 +406,8 @@ class SyncTest {
                 meet(*devices.toTypedArray())
                 for (device in devices) {
                     assertEquals(devices[0].dump(), device.dump(), "seed $seed")
-                    assertEquals(mantras, device.mantraCount(), "seed $seed")
                 }
+                assertEquals(mantras, devices[0].total() * 108 + devices.sumOf { it.loose() }, "seed $seed")
             }
         }
     }
@@ -397,8 +456,7 @@ class SyncTest {
         meet(phone, pc)
         phone.answer(2)
         phone.malas(1)
-        phone.mantras(60)
-        pc.mantras(60)
+        phone.mantras(110)
         pc.malas(1, TODAY.minusDays(3))
         meet(phone, pc)
         val midnight = Regex("""\d{4}-\d\d-\d\dT00:00:00Z""")
@@ -474,6 +532,45 @@ class SyncTest {
         assertEquals(merged, merge.merge(merged, one))
         assertEquals(merged, merge.merge(other, merged))
         assertEquals(merged, merge.merge(merged, merged))
+    }
+
+    @Test
+    fun `devices that shared their single mantras go on with the same malas`() = pair { phone, pc ->
+        phone.add("Mantra", type = "COUNT", offset = 10)
+        meet(phone, pc)
+        phone.malas(4)
+        pc.malas(1)
+        meet(phone, pc)
+        // Of the four malas of the phone two were filled by both, and 14 mantras are loose.
+        for (device in listOf(phone, pc)) {
+            device.haveFormerCounts(mapOf("device0" to 150, "device1" to 100, "copied by device1" to -20), filled = 2)
+        }
+        val before = listOf(phone, pc).map { it.dump() }
+        assertEquals(phone.read(), pc.read())
+        val kinds = phone.graph.database.syncDao().findItems().map { it.kind }.toSet()
+        assertEquals(setOf("PRACTICE", "OFFSET", "ORIGIN", "DAY"), kinds)
+        assertEquals(2, phone.read().values.count { it.key.kind == SyncKind.ORIGIN })
+        repeat(2) { meet(phone, pc) }
+        assertEquals(before, listOf(phone, pc).map { it.dump() })
+        assertEquals(listOf(15, 15), listOf(phone, pc).map { it.total() })
+        assertEquals(listOf(14, 14), listOf(phone, pc).map { it.loose() })
+        pc.mantras(-15)
+        meet(phone, pc)
+        assertEquals(listOf(14, 14), listOf(phone, pc).map { it.total() })
+    }
+
+    @Test
+    fun `mantras taken back below nothing before stay taken off the total`() = pair { phone, pc ->
+        phone.add("Mantra", type = "COUNT", offset = 10)
+        meet(phone, pc)
+        for (device in listOf(phone, pc)) device.haveFormerCounts(mapOf("device0" to -3, "device1" to -2), filled = 0)
+        val known = phone.read()
+        pc.pass()
+        // Nobody changed the starting total now: that would win over a change made on another device.
+        assertEquals(known, pc.read())
+        repeat(2) { meet(phone, pc) }
+        assertEquals(listOf(9, 9), listOf(phone, pc).map { it.total() })
+        assertEquals(listOf(103, 103), listOf(phone, pc).map { it.loose() })
     }
 
     private fun pair(block: suspend (Device, Device) -> Unit) = group(2) { (one, other) -> block(one, other) }
@@ -569,7 +666,45 @@ private class Device(val app: TestApp, private val name: String, private val clo
         read()
     }
 
-    suspend fun mantraCount(): Int = total() * 108 + practices().sumOf { it.looseMantras }
+    suspend fun mantraCount(): Int = total() * 108 + loose()
+
+    suspend fun loose(): Int = practices().sumOf { it.looseMantras }
+
+    suspend fun setTotal(malas: Int) {
+        pass()
+        graph.database.mantraDao().setTotal(mantra(), malas)
+        read()
+    }
+
+    /**
+     * Makes the journal and the table what a version that synced single mantras left: [mantras] of each source, which
+     * [filled] some of the malas of today.
+     */
+    suspend fun haveFormerCounts(mantras: Map<String, Int>, filled: Int) {
+        val dao = graph.database.syncDao()
+        val items = dao.findItems()
+        val practice = items.single { it.kind == "PRACTICE" }.practice
+        val day = items.find { it.kind == "DAY" && it.uid == "$TODAY/device0" }
+        fun row(kind: String, uid: String, content: String) =
+            SyncItemEntity(kind, practice, uid, atEpochMs = 0, content, aliasOf = null, localId = null)
+        dao.deleteItems(items.filter { it.kind == "ORIGIN" })
+        dao.saveItems(mantras.map { (source, n) -> row("LOOSE", source, """{"type":"amount","amount":$n}""") })
+        dao.saveItems(
+            List(filled) {
+                val mala = """"value":1,"answeredAt":"${TODAY}T00:00:00Z","source":"IN_APP""""
+                row("FILLED", "$it", """{"type":"entry","date":"$TODAY","status":"COMPLETED",$mala}""")
+            },
+        )
+        day?.let {
+            val malas = Regex("""\d+""").find(it.content.orEmpty())?.value?.toInt() ?: 0
+            dao.saveItems(listOf(it.copy(content = """{"type":"amount","amount":${malas - filled}}""")))
+        }
+        val row = practices().single()
+        val broken = minOf(0, Math.floorDiv(mantras.values.sum(), 108))
+        graph.database.practiceDao().update(
+            row.copy(looseMantras = Math.floorMod(mantras.values.sum(), 108), malaOffset = row.malaOffset + broken),
+        )
+    }
 
     private suspend fun mantra(): Long = practices().first { it.practiceType == "COUNT" }.id
 
@@ -587,13 +722,13 @@ private class Device(val app: TestApp, private val name: String, private val clo
         read()
     }
 
-    /** Everything but the ids of the rows. */
+    /** Everything but the ids of the rows and the single mantras, which are of this device only. */
     suspend fun dump(): List<String> = practices().map { practice ->
         val slots = graph.database.reminderSlotDao().findByPracticeId(practice.id)
         val minutes = slots.associate { it.id to it.minuteOfDay }
         val entries = app.entries(practice.id).map { it.copy(id = 0, practiceId = 0, slotId = 0) to minutes[it.slotId] }
         listOf(
-            practice.copy(id = 0),
+            practice.copy(id = 0, looseMantras = 0),
             slots.map { it.copy(id = 0, practiceId = 0) }.sortedBy { it.minuteOfDay },
             entries.map { it.toString() }.sorted(),
         ).joinToString("\n")

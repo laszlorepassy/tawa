@@ -13,14 +13,12 @@ import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.practice.PresetNames
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
-import hu.repassylaszlo.tawa.scheduling.ReminderNotices
 import hu.repassylaszlo.tawa.scheduling.answerSlot
 import javax.inject.Inject
 
 /** What makes the reminders follow the tables. */
 data class SyncReminders @Inject constructor(
     val alarms: ReminderAlarms,
-    val notices: ReminderNotices,
     val planner: OccurrencePlanner,
 )
 
@@ -45,8 +43,7 @@ class SyncTables @Inject constructor(
         val result = database.inTransaction {
             val rows = readRows()
             val journal = scan(device, rows)
-            val merged = merge.merge(journal.items, theirs)
-                .settleMalas(timeProvider.today())
+            val merged = merge.merge(journal.items, theirs).settleMalas()
             isChanged = merged != journal.items
             if (isChanged) {
                 val occurrences = syncDao.findOccurrences()
@@ -55,10 +52,7 @@ class SyncTables @Inject constructor(
             }
             merged
         }
-        closed.forEach {
-            reminders.alarms.cancel(it)
-            reminders.notices.cancel(it)
-        }
+        closed.forEach { reminders.alarms.cancel(it) }
         if (isChanged) reminders.planner.replanAll()
         return result
     }
@@ -70,11 +64,21 @@ class SyncTables @Inject constructor(
         TableRows(daos.practiceDao.findAllSnapshot(), syncDao.findSlots(), syncDao.findEntries())
 
     private suspend fun scan(device: String, rows: TableRows): Journal {
-        val stored = syncDao.findItems()
+        val stored = storedItems()
         val items = stored.map { it.toItem() }.associateBy { it.key }
         val localIds = stored.mapNotNull { row -> row.localId?.let { row.toKey() to it } }.toMap()
         val before = Journal(items, localIds)
         return before.scan(rows, device, timeProvider.now()).also { save(before, it) }
+    }
+
+    private suspend fun storedItems(): List<SyncItemEntity> {
+        val stored = syncDao.findItems()
+        val current = stored.withoutSharedMantras()
+        if (current != stored) {
+            syncDao.deleteItems(stored - current.toSet())
+            syncDao.saveItems(current - stored.toSet())
+        }
+        return current
     }
 
     private suspend fun save(before: Journal, after: Journal) {
@@ -122,14 +126,14 @@ private fun Map<Pair<Long, String>, List<EntryEntity>>.answers(occurrence: Remin
 
 private fun SyncItemEntity.toKey() = SyncKey(SyncKind.valueOf(kind), practice, uid)
 
-private fun SyncItemEntity.toItem() = SyncItem(
+internal fun SyncItemEntity.toItem() = SyncItem(
     key = toKey(),
     at = atEpochMs,
     content = content?.let { SYNC_JSON.decodeFromString(SyncContent.serializer(), it) },
     aliasOf = aliasOf,
 )
 
-private fun SyncItem.toEntity(localId: Long?) = SyncItemEntity(
+internal fun SyncItem.toEntity(localId: Long?) = SyncItemEntity(
     kind = key.kind.name,
     practice = key.practice,
     uid = key.uid,

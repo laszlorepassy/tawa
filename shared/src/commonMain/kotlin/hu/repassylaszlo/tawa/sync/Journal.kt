@@ -91,12 +91,7 @@ private class Scan(private val before: Journal, private val device: String, priv
             if (items[offsetKey(key.practice)].amount != offset) {
                 draft.record(offsetKey(key.practice), AmountContent(offset), firstAt = if (isNew) 0 else now)
             }
-            val added = row.looseMantras - items.shownLoose(key.practice)
-            // Written even if it is 0: it says which device had the practice when two met.
-            if (isNew || added != 0) {
-                val loose = looseKey(key.practice, device)
-                draft.count(loose, items[loose].amount + added)
-            }
+            if (isNew) originKey(key.practice, device).let { items[it] = SyncItem(it, at = 0) }
             row.id to key.practice
         }
     }
@@ -135,7 +130,7 @@ private class Scan(private val before: Journal, private val device: String, priv
     private fun removeVanished() {
         items.values.filter { it.content != null }.forEach { item ->
             val isHere = when (item.key.kind) {
-                SyncKind.OFFSET, SyncKind.LOOSE, SyncKind.FILLED, SyncKind.DAY -> true
+                SyncKind.OFFSET, SyncKind.ORIGIN, SyncKind.DAY -> true
                 SyncKind.ANSWER -> item.key in answers
                 // The malas of a deleted reminder time are part of their day.
                 SyncKind.EXTRA -> item.key in localIds || item.entry?.value != null

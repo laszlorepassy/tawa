@@ -45,8 +45,8 @@ internal class ExtraScan(private val draft: JournalDraft, before: Journal, priva
 
     /** `PracticeRepository.deleteSlot` makes extras of the answers. */
     private fun formerAnswer(practice: String, content: EntryContent, answers: Set<SyncKey>): SyncKey? =
-        items.ofKind(SyncKind.ANSWER).firstOrNull {
-            it.key.practice == practice && it.key !in answers && it.entry?.value == null &&
+        items.ofKind(SyncKind.ANSWER, practice).firstOrNull {
+            it.key !in answers && it.entry?.value == null &&
                 it.entry?.date == content.date && it.entry?.answeredAt == content.answeredAt
         }?.let { formerAnswerKey(it.key) }?.takeIf { it !in items }
 

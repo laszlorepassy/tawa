@@ -112,7 +112,7 @@ class AppGraph(
     val answers = ReminderAnswers(daos, entryWriter, timer, recorder)
 
     internal val syncTables = SyncTables(
-        database, daos, database.syncDao(), SyncReminders(alarms, notices, planner), timeProvider, PresetNames(texts),
+        database, daos, database.syncDao(), SyncReminders(alarms, planner), timeProvider, PresetNames(texts),
     )
     val sync = Sync(Relay(relay), PairingStore(dataStore), syncTables, database)
 
