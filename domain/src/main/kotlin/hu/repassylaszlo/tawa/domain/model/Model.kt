@@ -6,7 +6,7 @@ import java.time.LocalDate
 /** The meditation countdown's length in minutes when a practice has not set its own, and its bounds. */
 const val DEFAULT_TIMER_MINUTES = 5
 const val MIN_TIMER_MINUTES = 1
-const val MAX_TIMER_MINUTES = 90
+const val MAX_TIMER_MINUTES = 180
 
 /**
  * Bounds of [Practice.dailyGoal], and the most sittings a day the app suggests on its own: reminder times are

@@ -32,7 +32,7 @@ import kotlinx.coroutines.delay
 private const val TICK_MILLIS = 250L
 private const val MILLIS_PER_SECOND = 1000L
 private const val SECONDS_PER_MINUTE = 60
-private val RING_SIZE = 280.dp
+internal val RING_SIZE = 280.dp
 
 /** Under this height the name, the ring and the button do not fit below each other. */
 private val LOW_SCREEN = 400.dp

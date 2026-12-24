@@ -163,14 +163,14 @@ class PracticeEditorViewModelTest {
     }
 
     @Test
-    fun `the timer length is clamped to 1 to 90 minutes`() = runTest {
+    fun `the timer length is clamped to 1 to 180 minutes`() = runTest {
         val viewModel = newViewModel()
 
         viewModel.onPracticeChange(PracticeAction.TimerMinutes(0))
         assertEquals(1, viewModel.uiState.value.timerMinutes)
 
         viewModel.onPracticeChange(PracticeAction.TimerMinutes(500))
-        assertEquals(90, viewModel.uiState.value.timerMinutes)
+        assertEquals(180, viewModel.uiState.value.timerMinutes)
     }
 
     @Test
@@ -391,7 +391,7 @@ class PracticeEditorViewModelTest {
         assertNull(length())
 
         viewModel.onSlotAction(SlotAction.SetTimerMinutes(0, 500))
-        assertEquals(90, length())
+        assertEquals(180, length())
 
         viewModel.onSlotAction(SlotAction.SetTimerMinutes(0, null))
         assertNull(length())

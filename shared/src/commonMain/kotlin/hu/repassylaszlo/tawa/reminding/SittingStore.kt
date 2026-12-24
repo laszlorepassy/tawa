@@ -15,6 +15,7 @@ import kotlinx.serialization.json.Json
 private const val KEY_RUNNING = "running"
 private const val KEY_UNASSIGNED = "unassigned"
 private const val KEY_INTERRUPTED = "interrupted"
+private const val KEY_LAST_MINUTES = "lastMinutes"
 private const val MILLIS_PER_MINUTE = 60_000L
 private val ONE = Sitting.serializer()
 private val WAITING = ListSerializer(Sitting.serializer())
@@ -81,7 +82,15 @@ class SittingStore @Inject constructor(private val disk: SittingDisk) {
 
     val interrupted: StateFlow<Sitting?> = mutableInterrupted.asStateFlow()
 
+    /** The length of the sitting that was started last; `null` before the first one. */
+    var lastMinutes: Int? = disk.read(KEY_LAST_MINUTES)?.toIntOrNull()
+        private set
+
     fun setRunning(sitting: Sitting?) {
+        if (sitting != null) {
+            disk.write(KEY_LAST_MINUTES, sitting.minutes.toString())
+            lastMinutes = sitting.minutes
+        }
         write(KEY_RUNNING, ONE, sitting)
         mutableRunning.value = sitting
     }

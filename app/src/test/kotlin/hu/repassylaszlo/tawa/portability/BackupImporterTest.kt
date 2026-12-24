@@ -25,7 +25,7 @@ class BackupImporterTest {
         val practice = importer.parseAndValidate(json).practices.single()
         val entity = practice.toEntity()
 
-        assertEquals(90, entity.timerMinutes)
+        assertEquals(180, entity.timerMinutes)
         assertEquals(1, practice.slots.single().toEntity(practiceId = 1).timerMinutes)
         assertEquals(1, entity.dailyGoal)
     }

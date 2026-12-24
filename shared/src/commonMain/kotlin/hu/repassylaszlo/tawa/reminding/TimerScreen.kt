@@ -2,8 +2,10 @@ package hu.repassylaszlo.tawa.reminding
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -56,7 +58,7 @@ fun TimerRoute(viewModel: SittingViewModel, onLeaveReminderSitting: () -> Unit =
             if (leaves) onLeaveReminderSitting()
         },
     )
-    TimerScreen(running, outcome, actions) {
+    TimerScreen(running, outcome, actions, viewModel.lastMinutes) {
         ExactAlarmNotice()
         if (practices?.isEmpty() == true) {
             unassigned.firstOrNull()?.let { WaitingSitting(it.minutes, onDrop = { viewModel.assign(null) }) }
@@ -93,9 +95,10 @@ fun TimerScreen(
     running: Sitting?,
     outcome: SittingOutcome?,
     actions: TimerActions,
+    lastMinutes: Int = DEFAULT_TIMER_MINUTES,
     notices: @Composable () -> Unit = {},
 ) {
-    var minutes by rememberSaveable { mutableIntStateOf(DEFAULT_TIMER_MINUTES) }
+    var minutes by rememberSaveable(lastMinutes) { mutableIntStateOf(lastMinutes) }
     Scaffold(topBar = { MenuTopBar(stringResource(Str.menu_timer)) }) { padding ->
         if (running != null) {
             KeepScreenOn()
@@ -115,7 +118,7 @@ fun TimerScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 notices()
-                Text(countdownText(minutes), style = MaterialTheme.typography.displayLarge)
+                CountdownRing(1f, countdownText(minutes), Modifier.sizeIn(maxWidth = RING_SIZE).aspectRatio(1f))
                 TimerLengthField(minutes) { minutes = it }
                 PrimaryPillButton(stringResource(Str.timer_start), onClick = { actions.onStart(minutes) })
             }

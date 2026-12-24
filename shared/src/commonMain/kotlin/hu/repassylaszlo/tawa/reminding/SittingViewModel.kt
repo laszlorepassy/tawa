@@ -2,6 +2,7 @@ package hu.repassylaszlo.tawa.reminding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import javax.inject.Inject
@@ -15,7 +16,7 @@ import kotlinx.coroutines.launch
  * sitting itself is [SittingStore]'s and outlives this too.
  */
 class SittingViewModel @Inject constructor(
-    store: SittingStore,
+    private val store: SittingStore,
     private val timer: SittingTimer,
     private val recorder: SittingRecorder,
     private val practiceRepository: PracticeRepository,
@@ -23,6 +24,9 @@ class SittingViewModel @Inject constructor(
     val running: StateFlow<Sitting?> = store.running
     val unassigned: StateFlow<List<Sitting>> = store.unassigned
     val outcome: StateFlow<SittingOutcome?> = recorder.outcome
+
+    /** What the Timer screen offers for the next free sitting. */
+    val lastMinutes: Int get() = store.lastMinutes ?: DEFAULT_TIMER_MINUTES
 
     /** `null` until they are read. */
     val timedPractices: StateFlow<List<Practice>?> =

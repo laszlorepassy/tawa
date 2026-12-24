@@ -22,7 +22,7 @@ import kotlin.math.roundToInt
 
 const val PRACTICE_TIMER_SLIDER_TEST_TAG = "practice_timer_slider"
 
-/** The length of the countdown. A slider, because the range is 1 to 90 minutes. */
+/** The length of the countdown. A slider, because the range is 1 to 180 minutes. */
 @Composable
 fun TimerLengthField(minutes: Int, onMinutesChange: (Int) -> Unit) {
     val label = stringResource(Str.practice_editor_timer_label)
