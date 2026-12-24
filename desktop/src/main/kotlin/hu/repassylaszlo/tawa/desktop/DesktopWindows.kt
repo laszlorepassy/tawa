@@ -143,7 +143,7 @@ private fun watchReminders(graph: AppGraph): Boolean {
         val time = SystemTimeProvider()
         while (true) {
             presenting = withContext(Dispatchers.Default) { isPresenting() }
-            graph.reminders.tick(graph.settings.choices.value.paused, presenting)
+            graph.tick(graph.settings.choices.value.paused, presenting)
             // The reminders are set to whole minutes, so one of the looks falls just after each.
             val toNextMinute = MINUTE_MILLIS - time.now().toEpochMilli() % MINUTE_MILLIS
             delay(minOf(TICK_MILLIS, toNextMinute + 1).milliseconds)

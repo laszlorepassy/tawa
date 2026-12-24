@@ -68,7 +68,10 @@ class TodayViewModel @Inject constructor(
     private val notificationPermissionDecision =
         MutableStateFlow(notificationAccess.decide(hasRequestedBefore = false))
 
-    /** Read again with every date, so whenever the app comes to the front: fresh enough to sort the rows into Now and Later. */
+    /**
+     * Read again with every date, so whenever the app comes to the front: fresh enough to sort the rows into Now and
+     * Later.
+     */
     private val nowState = MutableStateFlow(currentDateSource.now())
 
     private val permissionBanners = combine(

@@ -55,6 +55,7 @@ import hu.repassylaszlo.tawa.update.GitHubRelease
 import hu.repassylaszlo.tawa.update.LatestRelease
 import hu.repassylaszlo.tawa.update.UpdateViewModel
 import hu.repassylaszlo.tawa.update.Updates
+import java.time.LocalDate
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
 import kotlinx.coroutines.CoroutineScope
@@ -63,7 +64,7 @@ import kotlinx.coroutines.CoroutineScope
 class AppGraph(
     folder: DataFolder,
     scope: CoroutineScope,
-    timeProvider: TimeProvider = SystemTimeProvider(),
+    private val timeProvider: TimeProvider = SystemTimeProvider(),
     keepAwake: () -> Unit = ::keepAwake,
     relay: RelayAddress = RelayAddress(RELAY_URL),
     release: LatestRelease = GitHubRelease(),
@@ -100,14 +101,13 @@ class AppGraph(
     private val signals = DesktopSittingSignals(gong, scope, keepAwake) { settings.choices.value.sittingGong }
     private val timer = SittingTimer(signals, sittingStore, SittingSettingsStore(dataStore), timeProvider, recorder)
 
-    val reminders = ReminderLoop(
+    private val reminders = ReminderLoop(
         daos,
         planner,
         OccurrenceResolver(daos, alarms, RESOLVE_DEADLINE_HOURS),
         ReminderFireHandler(daos, notices, timeProvider),
         notices,
         timeProvider,
-        dates,
     )
     val answers = ReminderAnswers(daos, entryWriter, timer, recorder)
 
@@ -117,6 +117,16 @@ class AppGraph(
     val sync = Sync(Relay(relay), PairingStore(dataStore), syncTables, database)
 
     private val updates = Updates(dataStore, release, timeProvider)
+
+    private var day: LocalDate? = null
+
+    /** Called every few seconds, for as long as the app runs. */
+    suspend fun tick(paused: Boolean, presenting: Boolean) {
+        val today = timeProvider.today()
+        if (day != today) dates.refresh()
+        day = today
+        reminders.tick(paused, presenting)
+    }
 
     suspend fun followSittings() = timer.followToEnd()
 

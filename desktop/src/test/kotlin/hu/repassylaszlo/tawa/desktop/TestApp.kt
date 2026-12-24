@@ -65,7 +65,7 @@ class TestApp(
 
     suspend fun tick(now: LocalTime = time.time, paused: Boolean = false, presenting: Boolean = false) {
         time.time = now
-        graph.reminders.tick(paused, presenting)
+        graph.tick(paused, presenting)
     }
 
     override fun close() {

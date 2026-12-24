@@ -2,7 +2,6 @@ package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
-import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.PracticeType
@@ -58,7 +57,7 @@ class LoopAlarms(private val notices: PopupNotices) : ReminderAlarms {
     override fun cancel(occurrenceId: Long) = notices.cancel(occurrenceId)
 }
 
-/** Shows the planned reminders at their time; [tick] is called every few seconds. */
+/** Shows the planned reminders at their time; [AppGraph.tick] calls [tick] every few seconds. */
 class ReminderLoop(
     private val daos: Daos,
     private val planner: OccurrencePlanner,
@@ -66,7 +65,6 @@ class ReminderLoop(
     private val fireHandler: ReminderFireHandler,
     private val notices: PopupNotices,
     private val timeProvider: TimeProvider,
-    private val dates: CurrentDateSource,
 ) {
     private var plannedAt: Instant? = null
     private var plannedDay: LocalDate? = null
@@ -77,7 +75,6 @@ class ReminderLoop(
         val today = timeProvider.today()
         // The clock can also have been set back.
         val isFresh = plannedAt?.let { Duration.between(it, now) in Duration.ZERO..PLAN_PERIOD } ?: false
-        if (plannedDay != today) dates.refresh()
         if (!isFresh || plannedDay != today) {
             resolver.reconcile(now)
             resolver.sweepMidnight(today)
