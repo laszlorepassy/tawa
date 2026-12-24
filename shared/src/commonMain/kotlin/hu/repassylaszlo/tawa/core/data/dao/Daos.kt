@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
@@ -119,6 +120,9 @@ interface EntryDao {
 
 data class PracticeEntryCount(val practiceId: Long, val count: Int)
 
+private const val CLOSED_STATES =
+    "('${OccurrenceState.RESOLVED}', '${OccurrenceState.ABANDONED}', '${OccurrenceState.SUPPRESSED}')"
+
 /** `id` is also the notification id, the `PendingIntent` request code and the suffix of the unique work name. */
 @Dao
 interface ReminderOccurrenceDao {
@@ -137,17 +141,17 @@ interface ReminderOccurrenceDao {
     @Query("SELECT * FROM reminder_occurrences WHERE practiceId = :practiceId")
     suspend fun findByPracticeId(practiceId: Long): List<ReminderOccurrenceEntity>
 
-    /** `RESOLVED`, `ABANDONED` and `SUPPRESSED` are the three final states, excluded here. */
+    /** Those not in a final state. */
     @Query(
         "SELECT * FROM reminder_occurrences " +
-            "WHERE state != 'RESOLVED' AND state != 'ABANDONED' AND state != 'SUPPRESSED'",
+            "WHERE state NOT IN $CLOSED_STATES",
     )
     suspend fun findUnresolved(): List<ReminderOccurrenceEntity>
 
     /** [findUnresolved] for the Today screen. */
     @Query(
         "SELECT * FROM reminder_occurrences " +
-            "WHERE state != 'RESOLVED' AND state != 'ABANDONED' AND state != 'SUPPRESSED'",
+            "WHERE state NOT IN $CLOSED_STATES",
     )
     fun observeUnresolved(): Flow<List<ReminderOccurrenceEntity>>
 
@@ -161,7 +165,7 @@ interface ReminderOccurrenceDao {
     /** Closed occurrences of days before [date]; nothing reads them any more. */
     @Query(
         "DELETE FROM reminder_occurrences WHERE scheduledDate < :date " +
-            "AND state IN ('RESOLVED', 'ABANDONED', 'SUPPRESSED')",
+            "AND state IN $CLOSED_STATES",
     )
     suspend fun deleteClosedBefore(date: String)
 

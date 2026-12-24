@@ -5,6 +5,7 @@ import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.dao.malaTime
 import hu.repassylaszlo.tawa.core.data.dao.nextExtraSlotId
+import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.inTransaction
 import hu.repassylaszlo.tawa.core.data.mapper.toEntity
@@ -18,8 +19,6 @@ import javax.inject.Inject
 
 private const val ENTRY_SOURCE_NOTIFICATION = "NOTIFICATION"
 private const val ENTRY_SOURCE_IN_APP = "IN_APP"
-private const val STATE_RESOLVED = "RESOLVED"
-private const val STATE_FIRED = "FIRED"
 private const val NO_SLOT = 0L
 
 enum class NotificationEntryStatus(val entryStatus: EntryStatus) {
@@ -117,7 +116,7 @@ class EntryWriter @Inject constructor(
         val slotId = if (occ.slotId == NO_SLOT) null else occ.slotId
         database.inTransaction {
             deleteEntry(occ.practiceId, LocalDate.parse(occ.scheduledDate), slotId)
-            reminderOccurrenceDao.upsert(occ.copy(state = STATE_FIRED))
+            reminderOccurrenceDao.upsert(occ.copy(state = OccurrenceState.FIRED))
         }
     }
 
@@ -125,7 +124,7 @@ class EntryWriter @Inject constructor(
         val slotId = if (occ.slotId == NO_SLOT) null else occ.slotId
         database.inTransaction {
             writeEntry(occ.practiceId, LocalDate.parse(occ.scheduledDate), slotId, answer)
-            reminderOccurrenceDao.upsert(occ.copy(state = STATE_RESOLVED))
+            reminderOccurrenceDao.upsert(occ.copy(state = OccurrenceState.RESOLVED))
         }
         alarms.cancel(occ.id)
         notices.cancel(occ.id)

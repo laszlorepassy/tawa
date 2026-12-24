@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.scheduling
 
+import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.di.ResolveDeadlineHours
 import java.time.Instant
@@ -9,9 +10,6 @@ import javax.inject.Inject
 private const val SECONDS_PER_HOUR = 3600L
 /** How long a closed occurrence is kept. */
 private const val KEPT_DAYS = 30L
-private const val STATE_ARMED = "ARMED"
-private const val STATE_RESOLVED = "RESOLVED"
-private const val STATE_ABANDONED = "ABANDONED"
 
 class OccurrenceResolver @Inject constructor(
     private val daos: SchedulingDaos,
@@ -28,8 +26,8 @@ class OccurrenceResolver @Inject constructor(
             val hardDeadline = scheduledAt.plusSeconds(resolveDeadlineHours * SECONDS_PER_HOUR)
             when {
                 !hardDeadline.isAfter(now) -> forceResolve(occ)
-                occ.state == STATE_ARMED && scheduledAt.isBefore(now) -> reArm(occ, now.toEpochMilli())
-                occ.state == STATE_ARMED -> reArm(occ, occ.scheduledAtEpochMs)
+                occ.state == OccurrenceState.ARMED && scheduledAt.isBefore(now) -> reArm(occ, now.toEpochMilli())
+                occ.state == OccurrenceState.ARMED -> reArm(occ, occ.scheduledAtEpochMs)
                 else -> Unit
             }
         }
@@ -39,7 +37,7 @@ class OccurrenceResolver @Inject constructor(
     suspend fun sweepMidnight(today: LocalDate) {
         for (occ in daos.reminderOccurrenceDao.findUnresolved()) {
             if (!LocalDate.parse(occ.scheduledDate).isBefore(today)) continue
-            daos.reminderOccurrenceDao.upsert(occ.copy(state = STATE_RESOLVED))
+            daos.reminderOccurrenceDao.upsert(occ.copy(state = OccurrenceState.RESOLVED))
         }
         daos.reminderOccurrenceDao.deleteClosedBefore(today.minusDays(KEPT_DAYS).toString())
     }
@@ -52,6 +50,6 @@ class OccurrenceResolver @Inject constructor(
 
     private suspend fun forceResolve(occ: ReminderOccurrenceEntity) {
         alarms.cancel(occ.id)
-        daos.reminderOccurrenceDao.upsert(occ.copy(state = STATE_ABANDONED))
+        daos.reminderOccurrenceDao.upsert(occ.copy(state = OccurrenceState.ABANDONED))
     }
 }

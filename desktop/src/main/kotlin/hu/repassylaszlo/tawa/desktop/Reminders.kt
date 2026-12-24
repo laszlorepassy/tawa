@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.desktop
 
+import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
@@ -22,9 +23,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-
-private const val STATE_ARMED = "ARMED"
-private const val STATE_FIRED = "FIRED"
 
 /** A reminder older than this was missed: the PC was off or asleep, or something was being shown full screen. */
 private val ON_TIME: Duration = Duration.ofMinutes(2)
@@ -94,7 +92,7 @@ class ReminderLoop(
     /** Of the missed ones only the latest is shown, if it is not too old either; the others just stay on Today. */
     private suspend fun fireDue(now: Instant, paused: Boolean) {
         val due = daos.reminderOccurrenceDao.findUnresolved()
-            .filter { it.state == STATE_ARMED && it.scheduledAtEpochMs <= now.toEpochMilli() }
+            .filter { it.state == OccurrenceState.ARMED && it.scheduledAtEpochMs <= now.toEpochMilli() }
             .sortedByDescending { it.scheduledAtEpochMs }
         val (onTime, missed) = due.partition { now.toEpochMilli() - it.scheduledAtEpochMs <= ON_TIME.toMillis() }
         var shown = false
@@ -108,7 +106,7 @@ class ReminderLoop(
         for (notice in notices.shown.value) {
             val state = daos.reminderOccurrenceDao.findById(notice.occurrenceId)?.state
             // While it is being shown, it may still be ARMED for a moment.
-            if (state != STATE_FIRED && state != STATE_ARMED) notices.cancel(notice.occurrenceId)
+            if (state !in OccurrenceState.OPEN) notices.cancel(notice.occurrenceId)
         }
     }
 }

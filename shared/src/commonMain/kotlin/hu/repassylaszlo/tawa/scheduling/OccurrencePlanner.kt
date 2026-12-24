@@ -2,6 +2,7 @@ package hu.repassylaszlo.tawa.scheduling
 
 import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.di.ResolveDeadlineHours
@@ -14,8 +15,6 @@ import javax.inject.Inject
 private const val HORIZON_DAYS = 3L
 
 private const val SECONDS_PER_HOUR = 3600L
-private const val STATE_ARMED = "ARMED"
-private const val STATE_FIRED = "FIRED"
 
 /** One reminder time of one practice, resolved in one zone. */
 private data class SlotPlan(val practiceId: Long, val slotId: Long, val minuteOfDay: Int, val zone: ZoneId)
@@ -79,8 +78,8 @@ class OccurrencePlanner @Inject constructor(
         val past = !scheduledAt.isAfter(timeProvider.now())
         // A reminder that already rang rings again only if its time was moved to later in the day; an
         // answered one is closed for good.
-        val rings = existing == null || existing.state == STATE_ARMED ||
-            (existing.state == STATE_FIRED && moved && !past)
+        val rings = existing == null || existing.state == OccurrenceState.ARMED ||
+            (existing.state == OccurrenceState.FIRED && moved && !past)
         if (!rings) return
 
         // A time that had passed when it was set waits on Today for an answer, and never rings.
@@ -88,7 +87,7 @@ class OccurrencePlanner @Inject constructor(
         val occurrence = (existing ?: newOccurrence(plan, dateText)).copy(
             scheduledAtEpochMs = scheduledAt.toEpochMilli(),
             resolveDeadlineMs = scheduledAt.plusSeconds(resolveDeadlineHours * SECONDS_PER_HOUR).toEpochMilli(),
-            state = if (missedOnSetting) STATE_FIRED else STATE_ARMED,
+            state = if (missedOnSetting) OccurrenceState.FIRED else OccurrenceState.ARMED,
             notifiedAtEpochMs = null,
         )
         if (existing != null && moved) alarms.cancel(existing.id)
@@ -104,7 +103,7 @@ class OccurrencePlanner @Inject constructor(
         slotId = plan.slotId,
         scheduledDate = dateText,
         scheduledAtEpochMs = 0,
-        state = STATE_ARMED,
+        state = OccurrenceState.ARMED,
         resolveDeadlineMs = 0,
     )
 
@@ -115,7 +114,7 @@ class OccurrencePlanner @Inject constructor(
 
     private suspend fun cancelStaleArmedOccurrences(practiceId: Long, enabledSlotIds: Set<Long>) {
         daos.reminderOccurrenceDao.findByPracticeId(practiceId)
-            .filter { it.state == STATE_ARMED && it.slotId !in enabledSlotIds }
+            .filter { it.state == OccurrenceState.ARMED && it.slotId !in enabledSlotIds }
             .forEach {
                 alarms.cancel(it.id)
                 daos.reminderOccurrenceDao.deleteById(it.id)

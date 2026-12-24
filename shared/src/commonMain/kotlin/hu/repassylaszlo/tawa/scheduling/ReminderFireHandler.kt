@@ -1,6 +1,7 @@
 package hu.repassylaszlo.tawa.scheduling
 
 import hu.repassylaszlo.tawa.core.data.dao.EntryDao
+import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.mapper.practiceTypeOf
 import hu.repassylaszlo.tawa.core.data.mapper.toDomain
@@ -12,10 +13,6 @@ import javax.inject.Inject
 
 /** A reminder later than this, as after a phone that was off, only waits on Today. */
 private const val MAX_DELAY_MS = 60 * 60 * 1000L
-
-private const val STATE_ARMED = "ARMED"
-private const val STATE_FIRED = "FIRED"
-private const val STATE_SUPPRESSED = "SUPPRESSED"
 
 /**
  * Decides whether a reminder still has to be posted: since it was armed, it may have been answered or the day's goal
@@ -29,10 +26,11 @@ class ReminderFireHandler @Inject constructor(
 ) {
     /** `true` if it was posted. A [silent] one only stays open on Today. */
     suspend fun fire(occurrenceId: Long, silent: Boolean = false): Boolean {
-        val occ = daos.reminderOccurrenceDao.findById(occurrenceId)?.takeIf { it.state == STATE_ARMED } ?: return false
+        val occ = daos.reminderOccurrenceDao.findById(occurrenceId)
+            ?.takeIf { it.state == OccurrenceState.ARMED } ?: return false
         val practice = daos.practiceDao.findById(occ.practiceId) ?: return false
         if (alreadyAnswered(occ) || goalMet(practice.toDomain().goal, occ)) {
-            daos.reminderOccurrenceDao.upsert(occ.copy(state = STATE_SUPPRESSED))
+            daos.reminderOccurrenceDao.upsert(occ.copy(state = OccurrenceState.SUPPRESSED))
             return false
         }
 
@@ -42,7 +40,7 @@ class ReminderFireHandler @Inject constructor(
         // A blocked reminder is not `SUPPRESSED`, which is final: it stays open, so that Today still asks about it,
         // without a `notifiedAtEpochMs`.
         val notifiedAt = now.takeIf { posted }
-        daos.reminderOccurrenceDao.upsert(occ.copy(state = STATE_FIRED, notifiedAtEpochMs = notifiedAt))
+        daos.reminderOccurrenceDao.upsert(occ.copy(state = OccurrenceState.FIRED, notifiedAtEpochMs = notifiedAt))
         return posted
     }
 

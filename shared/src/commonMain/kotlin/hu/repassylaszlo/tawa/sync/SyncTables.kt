@@ -7,6 +7,7 @@ import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderSlotDao
 import hu.repassylaszlo.tawa.core.data.dao.SyncDao
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.entity.SyncItemEntity
 import hu.repassylaszlo.tawa.core.data.inTransaction
@@ -17,10 +18,6 @@ import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import hu.repassylaszlo.tawa.scheduling.ReminderNotices
 import hu.repassylaszlo.tawa.scheduling.answerSlot
 import javax.inject.Inject
-
-private const val STATE_FIRED = "FIRED"
-private const val STATE_RESOLVED = "RESOLVED"
-private val OPEN_STATES = setOf("ARMED", STATE_FIRED)
 
 /** The DAOs [SyncTables] uses. */
 data class SyncDaos @Inject constructor(
@@ -118,12 +115,12 @@ class SyncTables @Inject constructor(
             val isAnswered = answeredAfter.answers(occurrence)
             when {
                 isGone -> daos.reminderOccurrenceDao.deleteById(occurrence.id)
-                isAnswered && occurrence.state in OPEN_STATES ->
-                    daos.reminderOccurrenceDao.upsert(occurrence.copy(state = STATE_RESOLVED))
-                !isAnswered && occurrence.state == STATE_RESOLVED && answeredBefore.answers(occurrence) ->
-                    daos.reminderOccurrenceDao.upsert(occurrence.copy(state = STATE_FIRED))
+                isAnswered && occurrence.state in OccurrenceState.OPEN ->
+                    daos.reminderOccurrenceDao.upsert(occurrence.copy(state = OccurrenceState.RESOLVED))
+                !isAnswered && occurrence.state == OccurrenceState.RESOLVED && answeredBefore.answers(occurrence) ->
+                    daos.reminderOccurrenceDao.upsert(occurrence.copy(state = OccurrenceState.FIRED))
             }
-            isGone || (isAnswered && occurrence.state in OPEN_STATES)
+            isGone || (isAnswered && occurrence.state in OccurrenceState.OPEN)
         }.map { it.id }
     }
 }

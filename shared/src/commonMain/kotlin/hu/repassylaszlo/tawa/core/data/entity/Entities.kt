@@ -114,8 +114,29 @@ data class ReminderOccurrenceEntity(
     val slotId: Long = 0,
     val scheduledDate: String,
     val scheduledAtEpochMs: Long,
+    /** One of [OccurrenceState]. */
     val state: String,
     val exact: Boolean = true,
     val notifiedAtEpochMs: Long? = null,
     val resolveDeadlineMs: Long,
 )
+
+/** The values of [ReminderOccurrenceEntity.state]; the last three are final. */
+object OccurrenceState {
+    /** Its alarm is set. */
+    const val ARMED = "ARMED"
+
+    /** It was due, and Today still asks about it. */
+    const val FIRED = "FIRED"
+
+    /** It was answered, or its day is over. */
+    const val RESOLVED = "RESOLVED"
+
+    /** Its deadline passed without an answer. */
+    const val ABANDONED = "ABANDONED"
+
+    /** There was nothing left to ask when it was due. */
+    const val SUPPRESSED = "SUPPRESSED"
+
+    val OPEN = setOf(ARMED, FIRED)
+}
