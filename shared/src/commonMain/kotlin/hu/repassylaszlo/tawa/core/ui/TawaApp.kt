@@ -9,7 +9,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
+import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.onboarding.OnboardingRoute
 import hu.repassylaszlo.tawa.practice.PracticeEditorRoute
@@ -191,11 +193,15 @@ private fun OpenTodayEffect(signal: Int, onLandOnToday: () -> Unit) {
 
 class FirstRunGateViewModel @Inject constructor(
     private val settingsStore: ReminderSettingsStore,
+    private val dates: CurrentDateSource,
 ) : ViewModel() {
     /** `null` until the settings are read. */
     val startupState: StateFlow<StartupState?> =
         combine(settingsStore.onboardingDone, settingsStore.lastScreen, ::StartupState)
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The app came to the front: it may have been away over midnight. */
+    fun refreshDate() = dates.refresh()
 
     /** About is not a screen to open the app on. */
     fun remember(screen: MainScreen) {
@@ -219,6 +225,10 @@ fun TawaApp(
     openTimerSignal: Int = 0,
     viewModel: FirstRunGateViewModel = tawaViewModel(),
 ) {
+    LifecycleResumeEffect(viewModel) {
+        viewModel.refreshDate()
+        onPauseOrDispose {}
+    }
     val startupState by viewModel.startupState.collectAsState()
     val firstRoute by rememberSaveable { mutableStateOf<TawaRoute?>(if (openToday) TODAY else null) }
     when (val state = startupState) {

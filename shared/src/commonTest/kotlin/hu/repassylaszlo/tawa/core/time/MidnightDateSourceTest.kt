@@ -77,6 +77,31 @@ class MidnightDateSourceTest {
     }
 
     @Test
+    fun `a refresh emits the new day before the delay has elapsed, and waits for the next midnight from there`() =
+        runTest {
+            val day1Start = LocalDate.of(2026, 9, 1).atStartOfDay(ZONE).toInstant()
+            val provider = FakeTimeProvider(day1Start, ZONE)
+            val source = SelfReschedulingCurrentDateSource(provider)
+            val emissions = List(2) { mutableListOf<LocalDate>() }
+            val jobs = emissions.map { launch { source.dates().collect(it::add) } }
+            runCurrent()
+
+            // The phone slept over midnight, and is unlocked in the morning: no time has passed for `delay()`.
+            provider.instant = day1Start.plus(Duration.ofHours(24 + 7))
+            source.refresh()
+            runCurrent()
+            val seen = listOf(LocalDate.of(2026, 9, 1), LocalDate.of(2026, 9, 2))
+            assertEquals(listOf(seen, seen), emissions, "every screen has to get the new day")
+
+            provider.instant = day1Start.plus(Duration.ofDays(2))
+            advanceTimeBy(Duration.ofHours(17).toMillis())
+            runCurrent()
+            assertEquals(seen + LocalDate.of(2026, 9, 3), emissions.first(), "the wait must start again at the refresh")
+
+            jobs.forEach { it.cancel() }
+        }
+
+    @Test
     fun `a delay clamped to zero at exact midnight applies a positive floor instead of spinning`() = runTest {
         // The clock is past its own midnight, so the delay would be zero, and the loop would spin without a floor.
         val provider = mockk<TimeProvider>()

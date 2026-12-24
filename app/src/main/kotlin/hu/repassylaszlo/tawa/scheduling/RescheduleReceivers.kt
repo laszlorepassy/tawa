@@ -9,6 +9,7 @@ import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import dagger.hilt.android.AndroidEntryPoint
+import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.reminding.SittingDnd
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -60,13 +61,16 @@ class PackageReplacedReceiver : BroadcastReceiver() {
     }
 }
 
-/** A reminder is due at a time of day, so its alarm moves with the clock and the time zone. */
+/** A reminder is due at a time of day, so its alarm moves with the clock and the time zone, as does the day itself. */
 @AndroidEntryPoint
 class TimeChangeReceiver : BroadcastReceiver() {
     @Inject lateinit var occurrencePlanner: OccurrencePlanner
 
+    @Inject lateinit var dates: CurrentDateSource
+
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in ALLOWED_ACTIONS) return
+        dates.refresh()
         replanAsync(occurrencePlanner)
         if (intent.action == Intent.ACTION_DATE_CHANGED) enqueueMidnightSweep(context)
     }

@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.desktop
 
+import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.PracticeType
@@ -67,6 +68,7 @@ class ReminderLoop(
     private val fireHandler: ReminderFireHandler,
     private val notices: PopupNotices,
     private val timeProvider: TimeProvider,
+    private val dates: CurrentDateSource,
 ) {
     private var plannedAt: Instant? = null
     private var plannedDay: LocalDate? = null
@@ -77,6 +79,7 @@ class ReminderLoop(
         val today = timeProvider.today()
         // The clock can also have been set back.
         val isFresh = plannedAt?.let { Duration.between(it, now) in Duration.ZERO..PLAN_PERIOD } ?: false
+        if (plannedDay != today) dates.refresh()
         if (!isFresh || plannedDay != today) {
             resolver.reconcile(now)
             resolver.sweepMidnight(today)

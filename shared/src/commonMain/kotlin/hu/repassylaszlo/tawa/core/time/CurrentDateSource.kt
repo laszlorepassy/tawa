@@ -4,13 +4,22 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.transformLatest
+import kotlinx.coroutines.flow.update
 
 interface CurrentDateSource {
-    /** The current local date, re-emitted every time local midnight is crossed. Never completes. */
+    /** The current local date, re-emitted at every local midnight and every [refresh]. Never completes. */
     fun dates(): Flow<LocalDate>
+
+    /**
+     * Makes [dates] look at the clock again. For the moments when its own wait for midnight cannot be trusted: the
+     * device may have slept, or the clock or the zone may have been set.
+     */
+    fun refresh()
 
     /** The present date, for a first value before anything is collected. */
     fun today(): LocalDate
@@ -28,12 +37,18 @@ interface CurrentDateSource {
 class SelfReschedulingCurrentDateSource @Inject constructor(
     private val timeProvider: TimeProvider,
 ) : CurrentDateSource {
-    override fun dates(): Flow<LocalDate> = flow {
+    private val refreshes = MutableStateFlow(0)
+
+    /** `delay()` stands still while a phone sleeps, which is why [refresh] starts the wait again. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun dates(): Flow<LocalDate> = refreshes.transformLatest {
         while (true) {
             emit(timeProvider.today())
             delay(timeProvider.millisUntilNextMidnight().coerceAtLeast(MIN_DELAY_FLOOR_MS))
         }
     }
+
+    override fun refresh() = refreshes.update { it + 1 }
 
     override fun today(): LocalDate = timeProvider.today()
 

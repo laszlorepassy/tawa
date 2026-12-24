@@ -91,6 +91,10 @@ private class FakeCurrentDateSource(
     var current: LocalDate = initial
 
     override fun dates(): Flow<LocalDate> = emissions
+    override fun refresh() {
+        emissions.value = current
+    }
+
     override fun today(): LocalDate = current
     override fun zone(): ZoneId = zone
     override fun now(): Instant = instant
@@ -268,7 +272,7 @@ class TodayViewModelTest {
         }
 
     @Test
-    fun `refreshDate corrects a stale observedDate left over from backgrounding`() = runTest {
+    fun `a refresh of the date source corrects a stale day left over from backgrounding`() = runTest {
         val currentDateSource = FakeCurrentDateSource(TODAY)
         val viewModel = buildViewModel(
             currentDateSource = currentDateSource,
@@ -279,7 +283,7 @@ class TodayViewModelTest {
 
         currentDateSource.current = TOMORROW
 
-        viewModel.refreshDate()
+        currentDateSource.refresh()
 
         assertEquals(TOMORROW, viewModel.uiState.value.date)
     }
@@ -397,7 +401,7 @@ class TodayViewModelTest {
     }
 
     @Test
-    fun `refreshDate while on a past day does not move it`() = runTest {
+    fun `a refresh while on a past day does not move it`() = runTest {
         val currentDateSource = FakeCurrentDateSource(TODAY)
         val viewModel = buildViewModel(
             currentDateSource = currentDateSource,
@@ -409,7 +413,7 @@ class TodayViewModelTest {
         viewModel.uiState.first { it.date == YESTERDAY }
 
         currentDateSource.current = TOMORROW
-        viewModel.refreshDate()
+        currentDateSource.refresh()
 
         assertEquals(YESTERDAY, viewModel.uiState.value.date)
     }

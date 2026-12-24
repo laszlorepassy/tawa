@@ -68,7 +68,7 @@ class TodayViewModel @Inject constructor(
     private val notificationPermissionDecision =
         MutableStateFlow(notificationAccess.decide(hasRequestedBefore = false))
 
-    /** Read again on `ON_RESUME`: fresh enough to sort the rows into Now and Later. */
+    /** Read again with every date, so whenever the app comes to the front: fresh enough to sort the rows into Now and Later. */
     private val nowState = MutableStateFlow(currentDateSource.now())
 
     private val permissionBanners = combine(
@@ -121,7 +121,10 @@ class TodayViewModel @Inject constructor(
     init {
         refreshNotificationPermission()
         viewModelScope.launch {
-            currentDateSource.dates().collect { date -> dateState.update { it.copy(clock = date) } }
+            currentDateSource.dates().collect { date ->
+                dateState.update { it.copy(clock = date) }
+                nowState.value = currentDateSource.now()
+            }
         }
     }
 
@@ -143,11 +146,6 @@ class TodayViewModel @Inject constructor(
         viewModelScope.launch {
             entryWriter.clearAnswer(practiceId, date, slot.slotId, slot.occurrenceId)
         }
-    }
-
-    fun refreshDate() {
-        dateState.update { it.copy(clock = currentDateSource.today()) }
-        nowState.value = currentDateSource.now()
     }
 
     fun showPreviousDay() {

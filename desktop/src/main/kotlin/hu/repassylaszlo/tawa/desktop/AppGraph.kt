@@ -118,6 +118,7 @@ class AppGraph(
         ReminderFireHandler(schedulingDaos, database.entryDao(), notices, timeProvider),
         notices,
         timeProvider,
+        dates,
     )
     val answers = ReminderAnswers(schedulingDaos, entryWriter, timer, recorder)
 
@@ -145,7 +146,7 @@ class AppGraph(
     fun keepSitting() = timer.keepForRestart()
 
     private val viewModels: Map<Class<*>, () -> ViewModel> = mapOf(
-        FirstRunGateViewModel::class.java to { FirstRunGateViewModel(reminderSettings) },
+        FirstRunGateViewModel::class.java to { FirstRunGateViewModel(reminderSettings, dates) },
         OnboardingViewModel::class.java to { OnboardingViewModel(access, reminderSettings, alarms, presetCreator) },
         PresetsViewModel::class.java to { PresetsViewModel(presetCreator) },
         TodayViewModel::class.java to {
