@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.desktop
 
+import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
 import hu.repassylaszlo.tawa.sync.JoinResult
 import hu.repassylaszlo.tawa.sync.SyncSecret
 import hu.repassylaszlo.tawa.sync.SyncStatus
@@ -50,6 +51,30 @@ class SyncRelayTest {
 
         pc.addPractice("Vajrasattva")
         await { phone.names() == listOf("Shiné", "Vajrasattva") }
+    }
+
+    @Test
+    fun `the longest sittings and the malas from before the app go over, up and down`() = connected(2) { (phone, pc) ->
+        val id = phone.addPractice("Mantra", LocalTime.of(8, 0), type = "COUNT")
+        phone.graph.sync.accept(pc.offer())
+        await { pc.names() == listOf("Mantra") }
+        val here = phone.graph.repository
+        val there = pc.graph.repository
+        val copy = pc.graph.database.practiceDao().findAllSnapshot().single().id
+
+        val slots = here.findSlotsFor(id).map { it.copy(timerMinutes = 120) }
+        here.update(checkNotNull(here.findById(id)).copy(timerMinutes = MAX_TIMER_MINUTES), slots, 50_000)
+        await { there.findEarlierMalas(copy) == 50_000 }
+        assertEquals(MAX_TIMER_MINUTES, there.findById(copy)?.timerMinutes)
+        assertEquals(listOf<Int?>(120), there.findSlotsFor(copy).map { it.timerMinutes })
+
+        there.update(checkNotNull(there.findById(copy)), there.findSlotsFor(copy), 7)
+        await { here.findEarlierMalas(id) == 7 }
+        for (malas in listOf(9, 4, 0)) {
+            pc.graph.counter.setDay(copy, TODAY, malas)
+            await { phone.entries(id).sumOf { it.value ?: 0 } == malas }
+        }
+        assertEquals(7, here.findEarlierMalas(id))
     }
 
     @Test

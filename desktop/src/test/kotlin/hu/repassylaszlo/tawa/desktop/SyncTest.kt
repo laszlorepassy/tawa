@@ -91,6 +91,28 @@ class SyncTest {
     }
 
     @Test
+    fun `earlier malas go over when raised and when lowered, and the days stay`() = pair { phone, pc ->
+        phone.add("Mantra", type = "COUNT")
+        meet(phone, pc)
+        phone.setEarlier(50_000)
+        pc.malas(3)
+        repeat(2) { meet(phone, pc) }
+        assertEquals(listOf(50_003, 50_003), listOf(phone, pc).map { it.total() })
+        pc.setEarlier(120)
+        phone.setDay(1)
+        repeat(2) { meet(phone, pc) }
+        for (device in listOf(phone, pc)) {
+            assertEquals(120, device.graph.repository.findEarlierMalas(device.practices().single().id))
+            assertEquals(1, device.malasOf(TODAY))
+        }
+        phone.setEarlier(0)
+        // A later edit that does not touch them, before the other hears of the change.
+        pc.setEarlier(null)
+        repeat(2) { meet(phone, pc) }
+        assertEquals(listOf(1, 1), listOf(phone, pc).map { it.total() })
+    }
+
+    @Test
     fun `a practice deleted on one goes, whatever was done to it on the other`() = group(3) { (a, b, c) ->
         a.add("Mantra", LocalTime.of(8, 0), type = "COUNT")
         meet(a, b, c)
@@ -669,6 +691,15 @@ private class Device(val app: TestApp, private val name: String, private val clo
     suspend fun mantraCount(): Int = total() * 108 + loose()
 
     suspend fun loose(): Int = practices().sumOf { it.looseMantras }
+
+    /** Saves the practice as the editor does; `null` when the field was left alone. */
+    suspend fun setEarlier(malas: Int?) {
+        pass()
+        val repository = graph.repository
+        val practice = checkNotNull(repository.findById(mantra()))
+        repository.update(practice, repository.findSlotsFor(practice.id), malas)
+        read()
+    }
 
     /** As former versions did, which could set the total without touching the days. */
     suspend fun setTotal(malas: Int) {
