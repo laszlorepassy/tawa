@@ -96,31 +96,33 @@ private fun MantraCard(
         shape = MaterialTheme.shapes.large,
         color = color.copy(alpha = CARD_TINT).compositeOver(MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        Row(
-            Modifier.padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.sm, bottom = Spacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        ) {
-            Column(Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-                ) {
-                    PracticeDot(mantra.colorArgb)
-                    Text(mantra.name, style = MaterialTheme.typography.titleMedium)
-                }
-                Text(
-                    pluralStringResource(Plural.mantras_malas, mantra.total, numbers.format(mantra.total)),
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-                Detail(stringResource(Str.mantras_today, mantra.today))
+        // The name has the whole width of the card, so that large text does not break it inside a word.
+        Column(Modifier.padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.md, bottom = Spacing.sm)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                PracticeDot(mantra.colorArgb)
+                Text(mantra.name, style = MaterialTheme.typography.titleMedium)
             }
-            AddOneButton(
-                color = color,
-                onAddOne = { actions.onAdd(mantra.practiceId, mantra.lastDay, 1) },
-                onAddMore = { onAsk(MantraQuestion.Add(mantra)) },
-            )
-            MantraMenu(mantra, actions, onAsk)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        pluralStringResource(Plural.mantras_malas, mantra.total, numbers.format(mantra.total)),
+                        style = MaterialTheme.typography.headlineMedium,
+                    )
+                    Detail(stringResource(Str.mantras_today, mantra.today))
+                }
+                AddOneButton(
+                    color = color,
+                    onAddOne = { actions.onAdd(mantra.practiceId, mantra.lastDay, 1) },
+                    onAddMore = { onAsk(MantraQuestion.Add(mantra)) },
+                )
+                MantraMenu(mantra, actions, onAsk)
+            }
         }
     }
 }
