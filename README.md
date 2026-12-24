@@ -21,9 +21,9 @@
 
 ## Download
 
-- **Android** 12 or newer: [**tawa-2026-12-24.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-24.apk). Open it on the phone and allow the installation.
-- **Windows** 11: [**Tawa-setup-2026-12-24.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-24.exe). Run it; if Windows warns, choose *More info*, then *Run anyway*.
-- **Linux**, 64-bit Intel or AMD: [**Tawa-2026-12-24-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-24-x86_64.AppImage). Allow it to run as a program, then double-click it.
+- **Android** 12 or newer: [**tawa-2026-12-25.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-25.apk). Open it on the phone and allow the installation.
+- **Windows** 11: [**Tawa-setup-2026-12-25.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-25.exe). Run it; if Windows warns, choose *More info*, then *Run anyway*.
+- **Linux**, 64-bit Intel or AMD: [**Tawa-2026-12-25-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-25-x86_64.AppImage). Allow it to run as a program, then double-click it.
 
 These links give the latest version; the date in the file name is the version. The steps in detail are under [Install](#install).
 
@@ -70,7 +70,7 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 You need Android 12 or newer.
 
-1. On the phone, download [tawa-2026-12-24.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-24.apk).
+1. On the phone, download [tawa-2026-12-25.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-25.apk).
 2. Open the file and allow installation from this source when Android asks.
 3. Tick the practices you want, if any, then allow notifications and exact alarms.
 
@@ -78,14 +78,14 @@ A new version installs over the old one and keeps your data. The app does not up
 
 ### Windows
 
-Download [Tawa-setup-2026-12-24.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-24.exe) and run it. It installs the Windows 11 app for the current user, without administrator rights. As it is not signed, Windows may warn about it: *More info*, then *Run anyway*. A newer one installs over the old one and keeps your data, which is in `%LOCALAPPDATA%\Tawa`. Uninstalling, in the Windows settings, asks whether to delete that too.
+Download [Tawa-setup-2026-12-25.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-25.exe) and run it. It installs the Windows 11 app for the current user, without administrator rights. As it is not signed, Windows may warn about it: *More info*, then *Run anyway*. A newer one installs over the old one and keeps your data, which is in `%LOCALAPPDATA%\Tawa`. Uninstalling, in the Windows settings, asks whether to delete that too.
 
 ### Linux
 
-Download [Tawa-2026-12-24-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-24-x86_64.AppImage). It is a single file that has everything in it and needs no installation. It runs on any desktop Linux of recent years on a 64-bit Intel or AMD processor.
+Download [Tawa-2026-12-25-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-25-x86_64.AppImage). It is a single file that has everything in it and needs no installation. It runs on any desktop Linux of recent years on a 64-bit Intel or AMD processor.
 
 1. Put it where it can stay, for example in a folder `Applications` in your home folder.
-2. Allow it to run: in the properties of the file, or with `chmod +x Tawa-2026-12-24-x86_64.AppImage`.
+2. Allow it to run: in the properties of the file, or with `chmod +x Tawa-2026-12-25-x86_64.AppImage`.
 3. Double-click it.
 
 For a new version, quit Tawa, put the new file in the place of the old one, allow it to run and start it. Your data stays: it is in `~/.local/share/tawa`. To remove Tawa, turn off *Start at login* in *Settings*, quit it, and delete the file and that folder. If the file does not start for lack of FUSE, as in some containers, start it with `--appimage-extract-and-run`.
