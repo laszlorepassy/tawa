@@ -28,8 +28,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.ApplicationScope
-import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
@@ -52,10 +50,7 @@ import java.awt.Dimension
 import java.awt.EventQueue
 import java.awt.Frame
 import java.awt.GraphicsEnvironment
-import java.awt.SystemTray
 import java.awt.Toolkit
-import java.awt.event.MouseAdapter
-import java.awt.event.MouseEvent
 import java.util.Locale
 import javax.imageio.ImageIO
 import kotlin.time.Duration.Companion.milliseconds
@@ -169,41 +164,14 @@ private fun rememberHasTray(): Boolean {
 }
 
 @Composable
-private fun ApplicationScope.TawaTray(
+private fun TawaTray(
     icon: Painter,
     paused: Boolean,
     actions: TrayMenuActions,
     theme: @Composable (@Composable () -> Unit) -> Unit,
 ) {
-    val texts = ownTexts()
-    val tooltip = if (paused) texts.pausedTooltip else "Tawa"
-    if (isLinux) {
-        Tray(
-            icon = icon,
-            tooltip = tooltip,
-            onAction = actions.onOpen,
-            menu = {
-                Item(texts.open, onClick = actions.onOpen)
-                CheckboxItem(texts.pause, checked = paused, onCheckedChange = actions.onPause)
-                Separator()
-                Item(texts.quit, onClick = actions.onQuit)
-            },
-        )
-    } else {
-        WindowsTray(icon, tooltip, paused, actions, theme)
-    }
-    // `onAction` is the double click only.
-    LaunchedEffect(Unit) {
-        SystemTray.getSystemTray().trayIcons.forEach { trayIcon ->
-            trayIcon.addMouseListener(
-                object : MouseAdapter() {
-                    override fun mouseClicked(event: MouseEvent) {
-                        if (event.button == MouseEvent.BUTTON1) actions.onOpen()
-                    }
-                },
-            )
-        }
-    }
+    val tooltip = if (paused) ownTexts().pausedTooltip else "Tawa"
+    MenuTray(icon, tooltip, paused, actions, theme)
 }
 
 /** The ViewModels live as long as the app: the window is only hidden, not closed. */

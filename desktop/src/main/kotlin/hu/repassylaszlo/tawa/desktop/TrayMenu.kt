@@ -51,6 +51,9 @@ import androidx.compose.ui.window.DialogWindow
 import com.sun.jna.Pointer
 import com.sun.jna.platform.win32.WinDef.HWND
 import com.sun.jna.ptr.IntByReference
+import hu.repassylaszlo.tawa.core.ui.platform.isLinux
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.awt.Dialog
 import java.awt.Dimension
 import java.awt.GraphicsConfiguration
@@ -64,6 +67,8 @@ import java.awt.SystemTray
 import java.awt.Toolkit
 import java.awt.TrayIcon
 import java.awt.Window
+import java.awt.event.MouseAdapter
+import java.awt.event.MouseEvent
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
 
@@ -76,8 +81,9 @@ private const val MENU_PADDING = 6
 private const val DIVIDER_HEIGHT = 1
 private const val MENU_HEIGHT = ROWS * ROW_HEIGHT + 4 * MENU_PADDING + DIVIDER_HEIGHT
 
-/** Java scales it to the size Windows asks for. */
-private const val ICON_SIZE = 16f
+/** Java scales it to the size Windows or the Linux desktop asks for. */
+private const val WINDOWS_ICON_SIZE = 16f
+private const val LINUX_ICON_SIZE = 22f
 
 private const val DWMWA_WINDOW_CORNER_PREFERENCE = 33
 private const val DWMWCP_ROUND = 2
@@ -90,10 +96,10 @@ data class TrayMenuActions(
 
 /**
  * The tray icon with a menu of our own: the one Java has is squeezed and takes no notice of the scale of the screen
- * or of the dark theme.
+ * or of the dark theme on Windows, and on KDE it does not even open.
  */
 @Composable
-fun WindowsTray(
+fun MenuTray(
     icon: Painter,
     tooltip: String,
     paused: Boolean,
@@ -101,11 +107,36 @@ fun WindowsTray(
     theme: @Composable (@Composable () -> Unit) -> Unit,
 ) {
     var place by remember { mutableStateOf<MenuPlace?>(null) }
+    val open = {
+        place = null
+        actions.onOpen()
+    }
+    // The click of Linux says where the menu goes. A second right click closes it, should it not have got the keyboard.
+    val click = { button: Int, at: Point ->
+        when {
+            button == MouseEvent.BUTTON1 -> open()
+            button == MouseEvent.BUTTON3 && isLinux -> place = if (place == null) MenuPlace.atClick(at) else null
+        }
+    }
     val trayIcon = remember {
         MenuTrayIcon(trayImage(icon)) { place = MenuPlace.atPointer() }.apply {
             isImageAutoSize = true
             // The double click, and Enter on the icon.
-            addActionListener { actions.onOpen() }
+            addActionListener { open() }
+            addMouseListener(
+                object : MouseAdapter() {
+                    override fun mouseReleased(event: MouseEvent) = click(event.button, event.locationOnScreen)
+                },
+            )
+        }
+    }
+    if (isLinux) {
+        LaunchedEffect(Unit) {
+            followXEmbedClicks { button, pixel ->
+                val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration
+                val scale = screen.defaultTransform.scaleX
+                click(button, Point((pixel.x / scale).toInt(), (pixel.y / scale).toInt()))
+            }
         }
     }
     SideEffect { trayIcon.toolTip = tooltip }
@@ -124,7 +155,8 @@ fun WindowsTray(
 private fun trayImage(icon: Painter): Image {
     val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration
     val density = Density(screen.defaultTransform.scaleX.toFloat())
-    return icon.toAwtImage(density, LayoutDirection.Ltr, Size(ICON_SIZE, ICON_SIZE))
+    val size = if (isLinux) LINUX_ICON_SIZE else WINDOWS_ICON_SIZE
+    return icon.toAwtImage(density, LayoutDirection.Ltr, Size(size, size))
 }
 
 /**
@@ -133,7 +165,8 @@ private fun trayImage(icon: Painter): Image {
  */
 private class MenuTrayIcon(image: Image, private val onMenu: () -> Unit) : TrayIcon(image) {
     override fun getPopupMenu(): PopupMenu? {
-        onMenu()
+        // On Linux the pointer may be over a window Java knows nothing of: the click says where it was.
+        if (!isLinux) onMenu()
         return null
     }
 }
@@ -147,6 +180,13 @@ private class MenuPlace(val screen: GraphicsConfiguration, val bounds: Rectangle
             // On the very edge of a screen Java may not find it. The icons are in this corner by default.
             val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration
             return at(Point(screen.bounds.x + screen.bounds.width, screen.bounds.y + screen.bounds.height), screen)
+        }
+
+        /** At the [point] of a click, on whichever screen that is. */
+        fun atClick(point: Point): MenuPlace {
+            val environment = GraphicsEnvironment.getLocalGraphicsEnvironment()
+            val screen = environment.screenDevices.map { it.defaultConfiguration }.firstOrNull { point in it.bounds }
+            return at(point, screen ?: environment.defaultScreenDevice.defaultConfiguration)
         }
 
         /** All in the units of Java, which are scaled by the [screen]. */
@@ -221,7 +261,7 @@ private fun TrayMenuWindow(
             onDispose { window.removeWindowFocusListener(listener) }
         }
         LaunchedEffect(Unit) {
-            roundCorners(window)
+            if (isLinux) withContext(Dispatchers.IO) { LinuxTheme.refresh() } else roundCorners(window)
             window.toFront()
             window.requestFocus()
         }
