@@ -11,13 +11,11 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import hu.repassylaszlo.tawa.sync.SyncWorker
 
-private const val NO_OCCURRENCE_ID = -1L
-
 /** Takes a reminder notification's buttons that answer without opening the app. */
 class ActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val occurrenceId = intent.getLongExtra(ActionIntentContract.EXTRA_OCCURRENCE_ID, NO_OCCURRENCE_ID)
-        if (occurrenceId == NO_OCCURRENCE_ID) return
+        val occurrenceId = intent.occurrenceId
+        if (occurrenceId == ActionIntentContract.NO_OCCURRENCE_ID) return
         val status = when (intent.action) {
             ActionIntentContract.ACTION_YES -> AnswerWorker.STATUS_COMPLETED
             ActionIntentContract.ACTION_NO -> AnswerWorker.STATUS_MISSED

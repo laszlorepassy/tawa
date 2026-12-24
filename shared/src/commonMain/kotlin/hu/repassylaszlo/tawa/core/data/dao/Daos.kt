@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
@@ -175,4 +176,4 @@ interface ReminderOccurrenceDao {
 
 /** The slot id of the day's next entry without a reminder time: negative, so it can never be a real slot's. */
 suspend fun EntryDao.nextExtraSlotId(practiceId: Long, date: String): Long =
-    minOf(findByPracticeAndDate(practiceId, date).minOfOrNull { it.slotId } ?: 0L, 0L) - 1
+    minOf(findByPracticeAndDate(practiceId, date).minOfOrNull { it.slotId } ?: NO_SLOT, NO_SLOT) - 1

@@ -31,9 +31,9 @@ class AnswerWorker @AssistedInject constructor(
     private val responder: AnswerResponder,
 ) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
-        val occurrenceId = inputData.getLong(KEY_OCCURRENCE_ID, NO_OCCURRENCE_ID)
+        val occurrenceId = inputData.getLong(KEY_OCCURRENCE_ID, ActionIntentContract.NO_OCCURRENCE_ID)
         val status = inputData.getString(KEY_STATUS)
-        if (occurrenceId == NO_OCCURRENCE_ID || status == null) return Result.failure()
+        if (occurrenceId == ActionIntentContract.NO_OCCURRENCE_ID || status == null) return Result.failure()
         responder.answer(occurrenceId, status)
         return Result.success()
     }
@@ -43,6 +43,5 @@ class AnswerWorker @AssistedInject constructor(
         const val KEY_STATUS = "status"
         const val STATUS_COMPLETED = "COMPLETED"
         const val STATUS_MISSED = "MISSED"
-        private const val NO_OCCURRENCE_ID = -1L
     }
 }

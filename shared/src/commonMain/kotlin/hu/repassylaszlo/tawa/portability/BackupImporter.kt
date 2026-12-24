@@ -1,6 +1,7 @@
 package hu.repassylaszlo.tawa.portability
 
 import hu.repassylaszlo.tawa.core.data.AppDatabase
+import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.inTransaction
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
@@ -98,7 +99,7 @@ private fun BackupPractice.isValid(): Boolean =
         slots.distinctBy { it.id }.size == slots.size &&
         slots.distinctBy { it.minuteOfDay }.size == slots.size &&
         entries.all(BackupEntry::isValid) &&
-        entries.distinctBy { it.date to (it.slotId ?: 0L) }.size == entries.size
+        entries.distinctBy { it.date to (it.slotId ?: NO_SLOT) }.size == entries.size
 
 private fun BackupEntry.isValid(): Boolean =
     isDate(date) && isInstant(answeredAt) && status in ENTRY_STATUSES &&

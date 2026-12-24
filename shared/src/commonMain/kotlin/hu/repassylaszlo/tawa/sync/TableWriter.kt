@@ -3,6 +3,7 @@ package hu.repassylaszlo.tawa.sync
 import hu.repassylaszlo.tawa.core.data.dao.isMalaDay
 import hu.repassylaszlo.tawa.core.data.dao.malaTime
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import java.time.LocalDate
 
 /** Makes the tables of this device say what [after] says. Has to run in a transaction. */

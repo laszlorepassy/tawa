@@ -1,6 +1,7 @@
 package hu.repassylaszlo.tawa.tracking
 
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.mapper.toDomain
 import hu.repassylaszlo.tawa.domain.model.DailyGoal
@@ -14,8 +15,6 @@ import hu.repassylaszlo.tawa.domain.rollupDay
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-
-private const val NO_SLOT = 0L
 
 data class TodayPracticeRow(
     val practiceId: Long,

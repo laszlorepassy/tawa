@@ -24,8 +24,6 @@ import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-private const val NO_OCCURRENCE_ID = -1L
-
 /**
  * Opened by the "Yes" of a mantra practice's reminder: asks for the number of malas and stores it with the
  * answer. Leaving without a number records nothing and keeps the notification, so it can be answered later.
@@ -60,7 +58,7 @@ class MalaCountActivity : ComponentActivity() {
     }
 
     private fun ask() {
-        val occurrenceId = intent.getLongExtra(ActionIntentContract.EXTRA_OCCURRENCE_ID, NO_OCCURRENCE_ID)
+        val occurrenceId = intent.occurrenceId
         asking?.cancel()
         asking = lifecycleScope.launch {
             val occurrence = schedulingDaos.reminderOccurrenceDao.findById(occurrenceId)

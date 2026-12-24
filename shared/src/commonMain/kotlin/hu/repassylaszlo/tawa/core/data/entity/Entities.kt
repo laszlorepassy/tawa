@@ -56,6 +56,12 @@ data class ReminderSlotEntity(
     val timerMinutes: Int? = null,
 )
 
+/**
+ * `slotId` of an entry, or of an occurrence, that belongs to no reminder time. Room's ids start from 1, so it is never
+ * a real one.
+ */
+const val NO_SLOT = 0L
+
 @Entity(
     tableName = "entries",
     foreignKeys = [
@@ -75,7 +81,7 @@ data class EntryEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val practiceId: Long,
     val date: String,
-    val slotId: Long = 0,
+    val slotId: Long = NO_SLOT,
     val status: String,
     val value: Int?,
     /** When it was answered; for malas only the day, see `malaTime`. */
@@ -111,7 +117,7 @@ data class EntryEntity(
 data class ReminderOccurrenceEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val practiceId: Long,
-    val slotId: Long = 0,
+    val slotId: Long = NO_SLOT,
     val scheduledDate: String,
     val scheduledAtEpochMs: Long,
     /** One of [OccurrenceState]. */

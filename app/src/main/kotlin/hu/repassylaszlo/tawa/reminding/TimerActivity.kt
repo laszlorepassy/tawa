@@ -25,7 +25,6 @@ import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-private const val NO_OCCURRENCE_ID = -1L
 private const val STATE_END = "timerEnd"
 
 /**
@@ -90,7 +89,7 @@ class TimerActivity : ComponentActivity() {
             sittingRecorder.forgetOutcome()
             // Either is null when it was deleted while the notification was showing.
             val occurrence = schedulingDaos.reminderOccurrenceDao
-                .findById(intent.getLongExtra(ActionIntentContract.EXTRA_OCCURRENCE_ID, NO_OCCURRENCE_ID))
+                .findById(intent.occurrenceId)
             val practice = occurrence?.let { schedulingDaos.practiceDao.findById(it.practiceId) }
             val minutes = occurrence
                 ?.let { schedulingDaos.reminderSlotDao.findSittingMinutes(it.practiceId, it.slotId) }

@@ -7,6 +7,7 @@ import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderSlotDao
 import hu.repassylaszlo.tawa.core.data.dao.SyncDao
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.entity.SyncItemEntity

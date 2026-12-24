@@ -8,14 +8,14 @@ import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkManager
 import androidx.work.workDataOf
-
-private const val NO_OCCURRENCE_ID = -1L
+import hu.repassylaszlo.tawa.reminding.ActionIntentContract
+import hu.repassylaszlo.tawa.reminding.occurrenceId
 
 /** Receives every [AlarmScheduler] alarm. */
 class ReminderFireReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val occurrenceId = intent.getLongExtra(AlarmScheduler.EXTRA_OCCURRENCE_ID, NO_OCCURRENCE_ID)
-        if (occurrenceId == NO_OCCURRENCE_ID) return
+        val occurrenceId = intent.occurrenceId
+        if (occurrenceId == ActionIntentContract.NO_OCCURRENCE_ID) return
         WorkManager.getInstance(context).enqueueUniqueWork(
             "fire-$occurrenceId",
             ExistingWorkPolicy.KEEP,

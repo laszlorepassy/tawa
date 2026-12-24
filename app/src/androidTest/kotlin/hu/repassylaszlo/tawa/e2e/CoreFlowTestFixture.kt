@@ -14,8 +14,8 @@ import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.open
 import hu.repassylaszlo.tawa.core.di.ReminderSettingsDataStoreEntryPoint
+import hu.repassylaszlo.tawa.reminding.ActionIntentContract
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
-import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
 import hu.repassylaszlo.tawa.scheduling.ReminderFireReceiver
 
 private const val POLL_TIMEOUT_MS = 15_000L
@@ -70,7 +70,7 @@ class CoreFlowTestFixture(private val context: Context) {
     /** Delivers the broadcast that `AlarmManager` sends when the alarm goes off. */
     fun fireArmedAlarmFor(occurrence: ReminderOccurrenceEntity) {
         val intent = Intent(context, ReminderFireReceiver::class.java)
-        intent.putExtra(AlarmScheduler.EXTRA_OCCURRENCE_ID, occurrence.id)
+        intent.putExtra(ActionIntentContract.EXTRA_OCCURRENCE_ID, occurrence.id)
         context.sendBroadcast(intent)
     }
 

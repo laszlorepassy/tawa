@@ -6,6 +6,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import dagger.hilt.android.qualifiers.ApplicationContext
+import hu.repassylaszlo.tawa.reminding.ActionIntentContract
 import javax.inject.Inject
 
 /** The system allows no shorter window. */
@@ -40,16 +41,12 @@ class AlarmScheduler @Inject constructor(
     private fun pendingIntentFor(occurrenceId: Long): PendingIntent {
         // Not chained: in unit tests the stubbed `Intent` methods return null.
         val intent = Intent(context, ReminderFireReceiver::class.java)
-        intent.putExtra(EXTRA_OCCURRENCE_ID, occurrenceId)
+        intent.putExtra(ActionIntentContract.EXTRA_OCCURRENCE_ID, occurrenceId)
         return PendingIntent.getBroadcast(
             context,
             occurrenceId.toInt(),
             intent,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-    }
-
-    companion object {
-        const val EXTRA_OCCURRENCE_ID = "occurrenceId"
     }
 }

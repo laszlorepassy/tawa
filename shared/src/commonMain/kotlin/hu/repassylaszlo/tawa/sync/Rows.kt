@@ -5,8 +5,6 @@ import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 
-/** `entries.slotId` of an answer that belongs to no reminder time. */
-internal const val NO_SLOT = 0L
 internal const val SOURCE_IN_APP = "IN_APP"
 internal val COMPLETED = EntryStatus.COMPLETED.name
 

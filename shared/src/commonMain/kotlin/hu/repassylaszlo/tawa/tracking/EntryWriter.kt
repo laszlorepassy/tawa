@@ -5,6 +5,7 @@ import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.dao.malaTime
 import hu.repassylaszlo.tawa.core.data.dao.nextExtraSlotId
+import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.inTransaction
@@ -19,7 +20,6 @@ import javax.inject.Inject
 
 private const val ENTRY_SOURCE_NOTIFICATION = "NOTIFICATION"
 private const val ENTRY_SOURCE_IN_APP = "IN_APP"
-private const val NO_SLOT = 0L
 
 enum class NotificationEntryStatus(val entryStatus: EntryStatus) {
     COMPLETED(EntryStatus.COMPLETED),

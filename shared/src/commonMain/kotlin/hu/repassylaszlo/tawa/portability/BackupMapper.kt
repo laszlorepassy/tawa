@@ -3,6 +3,7 @@ package hu.repassylaszlo.tawa.portability
 import hu.repassylaszlo.tawa.core.data.dao.isMalaDay
 import hu.repassylaszlo.tawa.core.data.dao.malaTime
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
 import hu.repassylaszlo.tawa.core.data.mapper.practiceTypeOf
@@ -15,8 +16,6 @@ import hu.repassylaszlo.tawa.tracking.MANTRAS_PER_MALA
 import java.time.LocalDate
 
 /** Translation between Room entities and the backup file. */
-
-private const val ENTRY_SLOT_SENTINEL = 0L
 
 fun PracticeEntity.toBackup(slots: List<BackupSlot>, entries: List<BackupEntry>) =
     BackupPractice(
@@ -68,7 +67,7 @@ fun BackupSlot.toEntity(practiceId: Long): ReminderSlotEntity = ReminderSlotEnti
 /** Converts the `0` sentinel to `null`. */
 fun EntryEntity.toBackup(): BackupEntry = BackupEntry(
     date = date,
-    slotId = if (slotId == ENTRY_SLOT_SENTINEL) null else slotId,
+    slotId = if (slotId == NO_SLOT) null else slotId,
     status = status,
     value = value,
     answeredAt = answeredAt,
@@ -82,7 +81,7 @@ fun EntryEntity.toBackup(): BackupEntry = BackupEntry(
 fun BackupPractice.entryEntities(practiceId: Long, slotIds: Map<Long, Long>): List<EntryEntity> {
     val times = slots.associate { it.id to it.minuteOfDay }
     return withoutOrphans().entries.map { entry ->
-        val slotId = entry.slotId ?: ENTRY_SLOT_SENTINEL
+        val slotId = entry.slotId ?: NO_SLOT
         EntryEntity(
             practiceId = practiceId,
             date = entry.date,
@@ -118,12 +117,12 @@ private fun List<EntryEntity>.withMalasByDay(): List<EntryEntity> {
  */
 private fun BackupPractice.withoutOrphans(): BackupPractice {
     val known = slots.map { it.id }.toSet()
-    val (orphans, kept) = entries.partition { (it.slotId ?: 0L) > 0L && it.slotId !in known }
+    val (orphans, kept) = entries.partition { (it.slotId ?: NO_SLOT) > NO_SLOT && it.slotId !in known }
     val lowest = kept.groupBy { it.date }
-        .mapValues { (_, day) -> minOf(day.minOf { it.slotId ?: 0L }, 0L) }
+        .mapValues { (_, day) -> minOf(day.minOf { it.slotId ?: NO_SLOT }, NO_SLOT) }
         .toMutableMap()
     val extras = orphans.filter { it.status == EntryStatus.COMPLETED.name }.map { entry ->
-        val extraId = (lowest[entry.date] ?: 0L) - 1
+        val extraId = (lowest[entry.date] ?: NO_SLOT) - 1
         lowest[entry.date] = extraId
         entry.copy(slotId = extraId)
     }

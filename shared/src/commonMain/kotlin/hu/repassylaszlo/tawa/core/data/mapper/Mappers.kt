@@ -1,6 +1,7 @@
 package hu.repassylaszlo.tawa.core.data.mapper
 
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
 import hu.repassylaszlo.tawa.domain.model.Entry
@@ -71,7 +72,7 @@ fun EntryEntity.toDomain(): Entry {
     return Entry(
         practiceId = practiceId,
         date = LocalDate.parse(date),
-        slotId = if (slotId == 0L) null else slotId,
+        slotId = if (slotId == NO_SLOT) null else slotId,
         status = status,
         value = value,
         answeredAt = Instant.parse(answeredAt),
@@ -85,7 +86,7 @@ fun Entry.toEntity(source: String): EntryEntity {
     return EntryEntity(
         practiceId = practiceId,
         date = date.toString(),
-        slotId = slotId ?: 0L,
+        slotId = slotId ?: NO_SLOT,
         status = status.name,
         value = value,
         answeredAt = requireNotNull(answeredAt) { "A persisted Entry must carry answeredAt." }.toString(),

@@ -2,6 +2,7 @@ package hu.repassylaszlo.tawa.reminding
 
 import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
+import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
@@ -28,9 +29,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-
-/** How [EntryDao] writes "no reminder time". */
-private const val NO_SLOT = 0L
 
 fun nearestPendingSlot(row: TodayPracticeRow, startMinute: Int): TodaySlot? = row.slots
     .filter { it.status == EntryStatus.UNKNOWN }
