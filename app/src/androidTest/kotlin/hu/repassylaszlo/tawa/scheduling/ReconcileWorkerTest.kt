@@ -12,6 +12,7 @@ import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import hu.repassylaszlo.tawa.core.data.AppDatabase
 import hu.repassylaszlo.tawa.core.data.daos
+import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import io.mockk.every
@@ -30,6 +31,7 @@ private const val HOUR_SECONDS = 3600L
 private const val MINUTE_SECONDS = 60L
 private const val RECONCILE_PERIOD_HOURS = 1L
 private const val RESOLVE_DEADLINE_HOURS = 24L
+private const val YESTERDAY = "2026-09-01"
 
 @RunWith(AndroidJUnit4::class)
 class ReconcileWorkerTest {
@@ -134,6 +136,40 @@ class ReconcileWorkerTest {
         assertTrue(database.entryDao().findByPracticeAndDate(practiceId, "2026-08-31").isEmpty())
         assertEquals("ABANDONED", database.reminderOccurrenceDao().findById(occId)?.state)
     }
+
+    @Test
+    fun anUnansweredReminderOfYesterdayIsClosedWithoutRecordingAnything() = runBlocking {
+        val practiceId = insertPractice()
+        val occId = database.reminderOccurrenceDao().upsert(yesterdayEvening(practiceId))
+
+        buildWorker().doWork()
+
+        assertTrue(database.entryDao().findByPracticeAndDate(practiceId, YESTERDAY).isEmpty())
+        assertEquals("RESOLVED", database.reminderOccurrenceDao().findById(occId)?.state)
+    }
+
+    /** A stale `ARMED` occurrence beside an answered entry must not touch the answer. */
+    @Test
+    fun anAnswerOfYesterdayIsNeverOverwritten() = runBlocking {
+        val practiceId = insertPractice()
+        database.entryDao().insert(
+            EntryEntity(
+                practiceId = practiceId, date = YESTERDAY, slotId = 0, status = "COMPLETED", value = null,
+                answeredAt = "${YESTERDAY}T09:00:00Z", source = "IN_APP",
+            ),
+        )
+        val occId = database.reminderOccurrenceDao().upsert(yesterdayEvening(practiceId))
+
+        buildWorker().doWork()
+
+        val entry = database.entryDao().findByPracticeAndDate(practiceId, YESTERDAY).single()
+        assertEquals("COMPLETED", entry.status)
+        assertEquals("IN_APP", entry.source)
+        assertEquals("RESOLVED", database.reminderOccurrenceDao().findById(occId)?.state)
+    }
+
+    private fun yesterdayEvening(practiceId: Long) =
+        occurrence(practiceId, YESTERDAY, Instant.parse("${YESTERDAY}T20:00:00Z").toEpochMilli(), "ARMED")
 
     private fun occurrence(practiceId: Long, date: String, scheduledAtEpochMs: Long, state: String) = ReminderOccurrenceEntity(
         practiceId = practiceId,
