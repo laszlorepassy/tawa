@@ -1,5 +1,7 @@
 package hu.repassylaszlo.tawa.desktop
 
+import hu.repassylaszlo.tawa.reminding.GongSound
+import hu.repassylaszlo.tawa.reminding.SoundPreview
 import java.io.BufferedInputStream
 import java.io.IOException
 import javax.sound.sampled.AudioSystem
@@ -10,15 +12,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-/** The singing bowl of the Android app. A new sound cuts off the one before. */
-class Gong(private val scope: CoroutineScope) {
+/** The sounds of the Android app. A new one cuts off the one before. */
+class Gong(private val scope: CoroutineScope) : SoundPreview {
     private var playing: Clip? = null
 
     @Suppress("InjectDispatcher")
-    fun play() {
+    override fun play(sound: GongSound) {
         scope.launch(Dispatchers.IO) {
             try {
-                start()
+                start(sound)
             } catch (_: LineUnavailableException) {
                 // No sound device, or another program has it to itself.
                 return@launch
@@ -32,10 +34,10 @@ class Gong(private val scope: CoroutineScope) {
     }
 
     @Synchronized
-    private fun start() {
+    private fun start(sound: GongSound) {
         stop()
-        val file = checkNotNull(Gong::class.java.getResourceAsStream("/tawa/chime.wav")) {
-            "The gong is not in the jar"
+        val file = checkNotNull(Gong::class.java.getResourceAsStream("/tawa/${sound.file}.wav")) {
+            "$sound is not in the jar"
         }
         val clip = AudioSystem.getClip()
         clip.addLineListener { if (it.type == LineEvent.Type.STOP) clip.close() }
@@ -45,7 +47,7 @@ class Gong(private val scope: CoroutineScope) {
     }
 
     @Synchronized
-    fun stop() {
+    override fun stop() {
         playing?.close()
         playing = null
     }

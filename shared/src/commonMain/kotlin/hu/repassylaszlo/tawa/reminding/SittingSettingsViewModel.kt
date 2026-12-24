@@ -11,12 +11,19 @@ import kotlinx.coroutines.launch
 /** The Settings side of [SittingSettingsStore]. */
 class SittingSettingsViewModel @Inject constructor(
     private val settingsStore: SittingSettingsStore,
+    private val soundPreview: SoundPreview,
 ) : ViewModel() {
     val doNotDisturb: StateFlow<Boolean> =
         settingsStore.doNotDisturb.stateIn(viewModelScope, SharingStarted.Eagerly, DEFAULT_DO_NOT_DISTURB_ENABLED)
 
     val signal: StateFlow<SittingSignal> =
         settingsStore.signal.stateIn(viewModelScope, SharingStarted.Eagerly, SittingSignal.CHIME)
+
+    val sounds: StateFlow<Map<SittingMoment, GongSound>> = settingsStore.sounds.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        SittingMoment.entries.associateWith { GongSound.SMALL_BOWL },
+    )
 
     val preparationSeconds: StateFlow<Int> =
         settingsStore.preparationSeconds.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
@@ -46,6 +53,14 @@ class SittingSettingsViewModel @Inject constructor(
     fun setSignal(signal: SittingSignal) {
         viewModelScope.launch { settingsStore.setSignal(signal) }
     }
+
+    fun setSound(moment: SittingMoment, sound: GongSound) {
+        viewModelScope.launch { settingsStore.setSound(moment, sound) }
+    }
+
+    fun preview(sound: GongSound) = soundPreview.play(sound)
+
+    fun stopPreview() = soundPreview.stop()
 
     fun setDoNotDisturb(enabled: Boolean) {
         viewModelScope.launch { settingsStore.setDoNotDisturb(enabled) }

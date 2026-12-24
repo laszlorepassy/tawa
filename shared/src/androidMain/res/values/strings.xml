@@ -129,10 +129,14 @@
     <string name="today_section_done">Answered</string>
     <string name="today_expand">Show times</string>
     <string name="today_collapse">Hide times</string>
-    <!-- Practices with nothing left to answer out of all of the day; below a practice's name, what was done of its goal. -->
-    <string name="today_progress">%1$d of %2$d</string>
-    <string name="today_goal_progress">%1$d/%2$d</string>
-    <string name="today_goal_progress_malas">%1$d/%2$d malas</string>
+    <!-- Practices with nothing left to answer (as "Answered" above) out of all of the day. -->
+    <plurals name="today_progress">
+        <item quantity="one">%1$d of %2$d practice answered</item>
+        <item quantity="other">%1$d of %2$d practices answered</item>
+    </plurals>
+    <!-- Below a practice's name: what was done today, which may be more than its daily goal. -->
+    <string name="today_goal_progress">%1$d done · goal: %2$d</string>
+    <string name="today_goal_progress_malas">Malas: %1$d · goal: %2$d</string>
     <string name="today_goal_progress_next">%1$s · next %2$s</string>
 
     <!-- Mantra practices: the one question their "Yes" asks. -->
@@ -314,6 +318,16 @@
     <string name="settings_sitting_signal_chime">Chime</string>
     <string name="settings_sitting_signal_vibration">Vibration</string>
     <string name="settings_sitting_signal_both">Chime and vibration</string>
+    <string name="settings_sitting_sound_start">Start sound</string>
+    <string name="settings_sitting_sound_end">End sound</string>
+    <!-- Above the sounds in the dialog that chooses one of them. -->
+    <string name="settings_sitting_sound_hint">Choose a sound to hear it.</string>
+    <string name="gong_sound_small_bowl">Small singing bowl</string>
+    <string name="gong_sound_large_bowl">Large singing bowl</string>
+    <string name="gong_sound_gong">Gong</string>
+    <string name="gong_sound_temple_bell">Temple bell</string>
+    <!-- The two small cymbals of Tibetan practice, struck together. -->
+    <string name="gong_sound_tingsha">Tingsha (small cymbals)</string>
     <string name="settings_sitting_preparation">Preparation time</string>
     <!-- Seconds. -->
     <string name="settings_sitting_preparation_value">%1$d seconds before the start gong</string>
@@ -371,6 +385,14 @@
     <string name="stats_interrupted">stopped early</string>
     <string name="stats_done">Done</string>
     <!-- On the pencil beside a timed practice of a day, and in the dialog that changes an answer. -->
+    <!-- The four views of the statistics. -->
+    <string name="stats_view_days">Days</string>
+    <string name="stats_view_weeks">Weeks</string>
+    <string name="stats_view_months">Months</string>
+    <string name="stats_view_calendar">Calendar</string>
+    <string name="stats_previous_month">Previous month</string>
+    <string name="stats_next_month">Next month</string>
+    <string name="stats_calendar_hint">Choose a marked day to see what you did.</string>
     <string name="stats_change_minutes">Change minutes</string>
     <string name="stats_minutes_question">How many minutes did you sit?</string>
     <string name="stats_minutes">Minutes</string>

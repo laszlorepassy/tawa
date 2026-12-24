@@ -45,7 +45,7 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 - **Helyben megválaszolható emlékeztetők.** Egy gyakorlásnak naponta több időpontja is lehet. Az értesítésen az *Igen* elindítja a visszaszámlálást, megkérdezi a málák számát, vagy egyszerűen feljegyzi, hogy megvolt; a *Nem* elengedi azt az időpontot.
 - **Időzítő az ülésekhez.** 1 és 180 perc között állítható, alapból 5 perc; a hátralévő időt egy lassan fogyó gyűrű mutatja. Minden gyakorlásnak megvan a maga hossza, és bármelyik emlékeztetőjénél ettől eltérőt is megadhatsz. Ülést bármikor indíthatsz az *Időzítő* képernyőn is. A végén a képernyő megmutatja, mi lett rögzítve, és megjegyzést is írhatsz hozzá.
-- **Hangtál** nyitja és zárja az ülést. Telefonon rezgés is lehet helyette, vagy a kettő együtt (*Beállítások*, *Kezdő és záró jelzés*).
+- **Hangtál** nyitja és zárja az ülést. Telefonon rezgés is lehet helyette, vagy a kettő együtt (*Beállítások*, *Kezdő és záró jelzés*). A kezdő és a záró hang külön választható, ötféle van: kis és nagy hangtál, gong, kolostori harang és tingsa; az ülés közbeni gong a kezdő hangot követi.
 - **Felkészülési idő és gong ülés közben.** Mindkettő választható, alapból ki van kapcsolva (*Beállítások*). A kezdő gong előtt 10, 20 vagy 30 másodperc telhet el, amely nem számít bele az ülésbe; közben pedig félidőben vagy 5–60 percenként szólhat a gong, zárolt telefonon is.
 - **Menedék és szándék, az érdemek felajánlása.** Mindkettő választható, alapból ki van kapcsolva (*Beállítások*). Az ülés előtt egy rövid szöveg jelenhet meg, a felkészülési idő alatt vagy ha az nincs, az első fél percben, egy másik pedig a véget ért ülés képernyőjén. Mindkettő egy hagyományos szöveggel indul, amelyet a sajátodra cserélhetsz.
 - **Ülés közben nem szól emlékeztető.** Megvárja az ülés végét, és ha az ülés megválaszolta, elmarad.
@@ -56,13 +56,13 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 ### Mantrák
 
 - **Minden gyűjtés külön színes kártyán**, az összeggel (1 málá = 108 mantra), a mai nappal és az utolsó 7 nappal. Egy koppintás egy málát ad hozzá; a kártya menüjében a *Málák módosítása* a mai vagy egy korábbi nap számát javítja.
-- **A számláló képernyő** egyesével számolja a mantrákat, bárhová koppintasz. A *Napi málák* sorolja fel a napokat, és mindegyik javítható.
+- **A számláló képernyő** egyesével számolja a mantrákat, bárhová koppintasz; telefonon a hangerőgombokkal is, oda sem kell nézned. A *Napi málák* sorolja fel a napokat, és mindegyik javítható.
 - **Saját mantrák**, színnel és sorrenddel, emlékeztetővel vagy anélkül. A máshol elkezdett számolást is folytathatod: írd be a *Korábbi málák* mezőbe a *Mantra beállításai* között.
 - **Összesített cél,** ha vállaltál egy számot, például 100 000-et vagy 111 111-et egy ngöndróhoz: írd be ugyanitt az *Összes mantra* mezőbe. A kártya ekkor azt is mutatja, ennyiből mennyi van meg; határidő és figyelmeztetés nincs.
 
 ### A bejegyzéseid
 
-- **Napi áttekintés.** Minden napnál látszik, melyik gyakorlást végezted, mikor, hány percig vagy hány málát, vagy csak azt, hogy megvolt, és a megjegyzéseid is. Az ülés perceit utólag is beírhatod vagy javíthatod, a ceruzával.
+- **Napi áttekintés.** Minden napnál látszik, melyik gyakorlást végezted, mikor, hány percig vagy hány málát, vagy csak azt, hogy megvolt, és a megjegyzéseid is. Az ülés perceit utólag is beírhatod vagy javíthatod, a ceruzával. Ugyanez hetente és havonta összesítve is megnézhető, és naptár mutatja, mely napokon gyakoroltál.
 - **Exportálás Markdownba.** Tetszőleges időszak táblázatokban, fájlba mentve vagy egy másik appnak átadva.
 - **Biztonsági mentés és visszaállítás.** Mindent fájlba menthetsz, és onnan vissza is töltheted. Importálás előtt a Tawa magától elmenti a mostani adatokat, így azok később is visszahozhatók.
 - **Heti automatikus mentés** egy választott mappába, az utolsó öt megtartásával. Alapból ki van kapcsolva (*Beállítások*). Számítógépen akkor készül, amikor az app fut.
@@ -123,7 +123,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 - Ha egy kész beállításból felvett, vagy azonos nevű és típusú gyakorlás több eszközön is megvolt az összekapcsoláskor, egy lesz belőlük, mindegyik emlékeztetőinek időpontjaival. A kész beállítások általad módosított időpontjai az eredetiek helyére lépnek.
 - Ha az eszközökön más-más korábbi állás volt megadva ugyanahhoz a mantrához (a *Mantra beállításai* között a *Korábbi málák*), a legnagyobb marad meg; ezek nem adódnak össze.
 - Minden eszközön 2026-12-25-i vagy újabb Tawa kell, vagy mindegyiken régebbi. Különben jelzik, hogy a másikon más változat van, és semmit sem veszítve várnak, amíg frissíted.
-- Az összesített mantracél is szinkronizálódik. A felkészülési idő, az ülés közbeni gong, az ülés eleji és végi szöveg és a heti mentés mappája eszközönként külön állítható.
+- Az összesített mantracél is szinkronizálódik. A felkészülési idő, az ülés hangjai, az ülés közbeni gong, az ülés eleji és végi szöveg és a heti mentés mappája eszközönként külön állítható.
 - Az emlékeztetők minden eszközön megjelennek. Amelyikre az egyiken válaszoltál, az a többi képernyőjéről csak akkor tűnik el, ha éppen kapcsolatban vannak.
 
 </details>
@@ -241,7 +241,7 @@ A GitHub Actions munkafolyamat csak tartalék az APK-hoz, kézzel indítható. A
 
 ### A hangjelzés
 
-A `python make_chime.py` szintetizálja a hangot, egy kis hangtálat, az `app/src/main/res/raw/chime.wav` fájlba. Felvétel nincs benne.
+A `python make_chime.py` szintetizálja az ülés öt hangját az `app/src/main/res/raw` mappába; a `chime.wav` a kis hangtál, a számítógépen az emlékeztetők is ezt használják. Felvétel nincs bennük.
 
 ### Tesztelés
 

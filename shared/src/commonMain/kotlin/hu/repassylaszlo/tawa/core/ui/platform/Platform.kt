@@ -15,6 +15,10 @@ expect fun BackHandler(enabled: Boolean = true, onBack: () -> Unit)
 @Composable
 expect fun KeepScreenOn()
 
+/** As long as it is composed, the volume buttons of a phone call [onPress] and leave the volume alone. */
+@Composable
+expect fun VolumeButtons(onPress: () -> Unit)
+
 /** The device's own 12/24-hour setting. */
 @Composable
 expect fun is24HourClock(): Boolean

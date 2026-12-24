@@ -43,6 +43,10 @@ actual fun BackHandler(enabled: Boolean, onBack: () -> Unit) {
 @Composable
 actual fun KeepScreenOn() = Unit
 
+/** Nothing to do: on a keyboard Space and Enter press what is in focus. */
+@Composable
+actual fun VolumeButtons(onPress: () -> Unit) = Unit
+
 /** Java does not know the system's own setting, so the language decides. */
 @Composable
 actual fun is24HourClock(): Boolean = currentTexts().locale.language != Locale.ENGLISH.language

@@ -31,6 +31,7 @@ import hu.repassylaszlo.tawa.practice.PracticeRepository
 import hu.repassylaszlo.tawa.practice.PresetCreator
 import hu.repassylaszlo.tawa.practice.PresetNames
 import hu.repassylaszlo.tawa.practice.PresetsViewModel
+import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
@@ -86,7 +87,7 @@ class AppGraph(
     val settings = DesktopSettings(dataStore, scope)
     val texts = DesktopTextSource(settings)
     val autostart = Autostart(folder)
-    val notices = PopupNotices { if (settings.choices.value.reminderGong) gong.play() }
+    val notices = PopupNotices { if (settings.choices.value.reminderGong) gong.play(GongSound.SMALL_BOWL) }
 
     private val alarms = LoopAlarms(notices)
     private val daos = database.daos()
@@ -175,11 +176,13 @@ class AppGraph(
         SittingViewModel::class.java to {
             SittingViewModel(sittingStore, timer, recorder, repository, sittingSettings)
         },
-        SittingSettingsViewModel::class.java to { SittingSettingsViewModel(sittingSettings) },
+        SittingSettingsViewModel::class.java to { SittingSettingsViewModel(sittingSettings, Gong(scope)) },
         MantrasViewModel::class.java to {
             MantrasViewModel(database.mantraDao(), MantraWriters(counter, repository), dates, timeProvider)
         },
-        StatisticsViewModel::class.java to { StatisticsViewModel(database.statisticsDao(), database.entryDao()) },
+        StatisticsViewModel::class.java to {
+            StatisticsViewModel(database.statisticsDao(), database.entryDao(), dates)
+        },
         SyncViewModel::class.java to { SyncViewModel(sync) },
         UpdateViewModel::class.java to { UpdateViewModel(updates) },
         DataPortabilityViewModel::class.java to {

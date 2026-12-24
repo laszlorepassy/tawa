@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.ui.component.ScreenTopBar
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
+import hu.repassylaszlo.tawa.core.ui.platform.KeepScreenOn
+import hu.repassylaszlo.tawa.core.ui.platform.VolumeButtons
 import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
@@ -47,7 +49,10 @@ import hu.repassylaszlo.tawa.core.ui.theme.practiceColor
 private val RING_SIZE = 240.dp
 private val RING_STROKE = 14.dp
 
-/** One mantra on the whole screen: a tap anywhere counts one, and the ring fills with the mala. */
+/**
+ * One mantra on the whole screen: a tap anywhere counts one, and the ring fills with the mala. The volume buttons of a
+ * phone count too, without looking at it; for that the screen stays on.
+ */
 @Composable
 fun MantraCounterScreen(
     mantra: MantraStats,
@@ -57,6 +62,8 @@ fun MantraCounterScreen(
     onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
+    KeepScreenOn()
+    VolumeButtons(onPress = onCount)
     FullMalaVibration(mantra.total)
     val progress = "${mantra.looseMantras} / $MANTRAS_PER_MALA"
     Scaffold(

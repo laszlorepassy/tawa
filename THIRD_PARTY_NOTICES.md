@@ -274,7 +274,7 @@ only linked with it. The source code of NSIS is at https://sourceforge.net/proje
 
 - The icon of the app was drawn for it. No font files are in the apps: they use those of the system.
 - The icons on the screens are from Constanza, from the Material icons (Apache License 2.0, Google) and Tawa's own.
-- `make_chime.py` calculates the sound of the bowl. No recording is used.
+- `make_chime.py` calculates the sounds of the sittings. No recording is used.
 
 ## The relay
 

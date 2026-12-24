@@ -102,9 +102,12 @@
     <string name="today_section_done">Megválaszolva</string>
     <string name="today_expand">Időpontok megjelenítése</string>
     <string name="today_collapse">Időpontok elrejtése</string>
-    <string name="today_progress">%1$d/%2$d</string>
-    <string name="today_goal_progress">%1$d/%2$d</string>
-    <string name="today_goal_progress_malas">%1$d/%2$d málá</string>
+    <plurals name="today_progress">
+        <item quantity="one">%1$d/%2$d gyakorlás megválaszolva</item>
+        <item quantity="other">%1$d/%2$d gyakorlás megválaszolva</item>
+    </plurals>
+    <string name="today_goal_progress">%1$d megvolt · cél: %2$d</string>
+    <string name="today_goal_progress_malas">%1$d málá · cél: %2$d</string>
     <string name="today_goal_progress_next">%1$s · következő: %2$s</string>
     <string name="mala_count_label">Málá</string>
     <string name="mala_count_day">Nap: %1$s</string>
@@ -255,6 +258,14 @@
     <string name="settings_sitting_signal_chime">Hang</string>
     <string name="settings_sitting_signal_vibration">Rezgés</string>
     <string name="settings_sitting_signal_both">Hang és rezgés</string>
+    <string name="settings_sitting_sound_start">Kezdő hang</string>
+    <string name="settings_sitting_sound_end">Záró hang</string>
+    <string name="settings_sitting_sound_hint">Válassz egy hangot, és meghallgathatod.</string>
+    <string name="gong_sound_small_bowl">Kis hangtál</string>
+    <string name="gong_sound_large_bowl">Nagy hangtál</string>
+    <string name="gong_sound_gong">Gong</string>
+    <string name="gong_sound_temple_bell">Kolostori harang</string>
+    <string name="gong_sound_tingsha">Tingsa (kis cintányér)</string>
     <string name="settings_sitting_preparation">Felkészülési idő</string>
     <string name="settings_sitting_preparation_value">%1$d másodperc a kezdő gong előtt</string>
     <string name="settings_sitting_interval">Gong ülés közben</string>
@@ -306,6 +317,13 @@
     <string name="stats_extra">külön</string>
     <string name="stats_interrupted">megszakítva</string>
     <string name="stats_done">Megvolt</string>
+    <string name="stats_view_days">Napok</string>
+    <string name="stats_view_weeks">Hetek</string>
+    <string name="stats_view_months">Hónapok</string>
+    <string name="stats_view_calendar">Naptár</string>
+    <string name="stats_previous_month">Előző hónap</string>
+    <string name="stats_next_month">Következő hónap</string>
+    <string name="stats_calendar_hint">Válassz egy megjelölt napot, és itt látod, mi volt meg aznap.</string>
     <string name="stats_change_minutes">Percek módosítása</string>
     <string name="stats_minutes_question">Hány percet ültél?</string>
     <string name="stats_minutes">Perc</string>

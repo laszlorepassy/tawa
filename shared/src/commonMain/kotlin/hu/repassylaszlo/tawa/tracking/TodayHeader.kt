@@ -32,7 +32,9 @@ import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.ProgressLine
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
+import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Dimens
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
@@ -85,11 +87,16 @@ fun TodayHeader(date: LocalDate, isPastDay: Boolean, progress: TodayProgress, ac
             }
             HeaderIconButton(TawaIcons.List, stringResource(Str.today_manage_practices), actions.onManagePractices)
         }
-        DateLine(date, isPastDay, progress, actions)
+        DateLine(date, isPastDay, actions)
         if (progress.total > 0) {
+            Text(
+                pluralStringResource(Plural.today_progress, progress.total, progress.answered, progress.total),
+                modifier = Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.sm),
+                style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
+            )
             ProgressLine(
                 fraction = progress.fraction,
-                modifier = Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.md),
+                modifier = Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.xs),
             )
         }
     }
@@ -103,36 +110,26 @@ private fun HeaderIconButton(icon: ImageVector, description: String, onClick: ()
 }
 
 @Composable
-private fun DateLine(date: LocalDate, isPastDay: Boolean, progress: TodayProgress, actions: TodayHeaderActions) {
+private fun DateLine(date: LocalDate, isPastDay: Boolean, actions: TodayHeaderActions) {
     val locale = appLocale()
     val formatter = remember(locale) {
         localizedDateFormat("EEEEdMMMM", locale)
     }
-    val lineStyle = MaterialTheme.typography.bodyMedium.copy(fontSize = DATE_LINE_FONT_SIZE)
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // The date gives way to the count, on one line.
-        Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                formatter.format(date).replaceFirstChar { it.titlecase(locale) },
-                modifier = Modifier.weight(1f, fill = false),
-                style = lineStyle,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            DayChevron(TawaIcons.ChevronStart, stringResource(Str.today_previous_day), actions.onPreviousDay)
-            if (isPastDay) {
-                DayChevron(TawaIcons.ChevronEnd, stringResource(Str.today_next_day), actions.onNextDay)
-            }
-        }
-        if (progress.total > 0) {
-            Text(
-                stringResource(Str.today_progress, progress.answered, progress.total),
-                style = lineStyle.copy(fontFeatureSettings = "tnum"),
-            )
+        Text(
+            formatter.format(date).replaceFirstChar { it.titlecase(locale) },
+            modifier = Modifier.weight(1f, fill = false),
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = DATE_LINE_FONT_SIZE),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        DayChevron(TawaIcons.ChevronStart, stringResource(Str.today_previous_day), actions.onPreviousDay)
+        if (isPastDay) {
+            DayChevron(TawaIcons.ChevronEnd, stringResource(Str.today_next_day), actions.onNextDay)
         }
     }
 }

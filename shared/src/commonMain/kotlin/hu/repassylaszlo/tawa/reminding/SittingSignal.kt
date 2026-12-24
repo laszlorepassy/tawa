@@ -6,3 +6,6 @@ enum class SittingSignal(val chimes: Boolean, val vibrates: Boolean) {
     VIBRATION(chimes = false, vibrates = true),
     CHIME_AND_VIBRATION(chimes = true, vibrates = true),
 }
+
+/** One signal as it is given: [sound] is heard only if [signal] chimes. */
+data class SittingCue(val signal: SittingSignal, val sound: GongSound = GongSound.SMALL_BOWL)

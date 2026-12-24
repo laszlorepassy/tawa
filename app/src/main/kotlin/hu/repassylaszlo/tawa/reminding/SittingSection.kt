@@ -43,7 +43,10 @@ fun SittingSection(viewModel: SittingSettingsViewModel = tawaViewModel()) {
             viewModel.setDoNotDisturb(enabled)
             if (enabled && !hasAccess) openAccessSettings(context)
         },
-        course = { SittingCourseRows(viewModel) },
+        course = {
+            if (signal.chimes) SittingSoundRows(viewModel)
+            SittingCourseRows(viewModel)
+        },
     )
 }
 

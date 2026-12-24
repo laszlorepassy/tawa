@@ -41,7 +41,10 @@ fun minuteReached(date: LocalDate, now: Instant, zone: ZoneId): Int {
     }
 }
 
-/** Drives the "4/6 · next HH:MM" line under a practice's name. A reminder time is still next in its own minute. */
+/**
+ * Drives the "4 done · goal: 6 · next HH:MM" line under a practice's name. A reminder time is still next in its own
+ * minute.
+ */
 fun reminderProgress(row: TodayPracticeRow, minuteNow: Int): ReminderProgress = ReminderProgress(
     done = row.done,
     target = row.goal.target,

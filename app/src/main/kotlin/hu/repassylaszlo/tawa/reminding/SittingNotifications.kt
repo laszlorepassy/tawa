@@ -46,10 +46,10 @@ internal object SittingNotifications {
             .build()
     }
 
-    /** [sounding]: the notification plays the chime itself. */
-    fun end(context: Context, name: String?, sounding: Boolean): Notification {
+    /** With a [sound], the notification plays it itself. */
+    fun end(context: Context, name: String?, sound: GongSound?): Notification {
         val done = context.localized().getString(R.string.timer_done)
-        return NotificationCompat.Builder(context, createEndChannel(context, sounding))
+        return NotificationCompat.Builder(context, createEndChannel(context, sound))
             .setSmallIcon(R.drawable.ic_notification_reminder)
             .setContentTitle(name ?: done)
             .setContentText(done.takeIf { name != null })
@@ -74,17 +74,23 @@ internal object SittingNotifications {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    private fun createEndChannel(context: Context, sounding: Boolean): String {
-        val id = if (sounding) END_SOUNDING_CHANNEL_ID else END_CHANNEL_ID
-        val name = if (sounding) R.string.timer_channel_sounding_name else R.string.timer_channel_name
+    /** A channel keeps its sound for good, so each sound has its own, and only that of the chosen one is there. */
+    private fun createEndChannel(context: Context, sound: GongSound?): String {
+        val id = sound?.channelId ?: END_CHANNEL_ID
+        val name = if (sound != null) R.string.timer_channel_sounding_name else R.string.timer_channel_name
         val channel = NotificationChannel(id, context.localized().getString(name), NotificationManager.IMPORTANCE_HIGH)
         channel.enableVibration(false)
         // By name: the channel keeps the address, and the resource's number may change with an update.
-        val chime = Uri.parse("${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/raw/chime")
-        channel.setSound(chime.takeIf { sounding }, SIGNAL_ATTRIBUTES)
+        val resources = "${ContentResolver.SCHEME_ANDROID_RESOURCE}://${context.packageName}/raw"
+        channel.setSound(sound?.let { Uri.parse("$resources/${it.file}") }, SIGNAL_ATTRIBUTES)
         val manager = context.getSystemService(NotificationManager::class.java)
         manager.deleteNotificationChannel(RETIRED_CHANNEL_ID)
+        if (sound != null) (GongSound.entries - sound).forEach { manager.deleteNotificationChannel(it.channelId) }
         manager.createNotificationChannel(channel)
         return id
     }
+
+    /** The small bowl has the channel from before there was a choice. */
+    private val GongSound.channelId: String
+        get() = if (this == GongSound.SMALL_BOWL) END_SOUNDING_CHANNEL_ID else "${END_SOUNDING_CHANNEL_ID}_$file"
 }

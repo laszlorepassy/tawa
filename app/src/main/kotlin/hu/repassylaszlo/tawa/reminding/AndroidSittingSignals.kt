@@ -12,19 +12,19 @@ class AndroidSittingSignals @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val timeProvider: TimeProvider,
 ) : SittingSignals {
-    override fun signalStart(signal: SittingSignal) = SignalPlayer.play(context, signal)
+    override fun signalStart(cue: SittingCue) = SignalPlayer.play(context, cue)
 
     override fun scheduleEnd(endAt: Long, name: String?) = TimerEndAlarm.schedule(context, endAt, name)
 
     override fun scheduleMark(at: Long?) = SittingMarkAlarm.schedule(context, at)
 
-    override fun mark(signal: SittingSignal) = SignalPlayer.play(context, signal)
+    override fun mark(cue: SittingCue) = SignalPlayer.play(context, cue)
 
     override fun keepAlive(name: String?, leftMillis: Long) =
         SittingService.start(context, name, endAt = timeProvider.now().toEpochMilli() + leftMillis)
 
-    override fun finish(endAt: Long, name: String?, signal: SittingSignal) =
-        TimerEndAlarm.finish(context, endAt, name, signal)
+    override fun finish(endAt: Long, name: String?, cue: SittingCue) =
+        TimerEndAlarm.finish(context, endAt, name, cue)
 
     override fun silence(endAt: Long) {
         SittingMarkAlarm.schedule(context, at = null)

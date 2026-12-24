@@ -231,7 +231,7 @@ class SittingRecorderTest {
     private fun timer(): SittingTimer {
         val settings = mockk<SittingSettingsStore> {
             coEvery { currentDoNotDisturb() } returns false
-            coEvery { currentSignal() } returns SittingSignal.CHIME
+            coEvery { currentCue(any()) } returns SittingCue(SittingSignal.CHIME)
             every { preparationSeconds } returns flowOf(0)
             every { intervalGong } returns flowOf(IntervalGong.OFF)
         }

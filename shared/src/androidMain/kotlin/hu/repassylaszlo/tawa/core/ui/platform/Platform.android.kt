@@ -11,11 +11,14 @@ import android.net.Uri
 import android.os.Build
 import android.text.format.DateFormat
 import android.widget.Toast
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import java.io.IOException
@@ -31,6 +34,17 @@ actual fun KeepScreenOn() {
     DisposableEffect(view) {
         view.keepScreenOn = true
         onDispose { view.keepScreenOn = false }
+    }
+}
+
+@Composable
+actual fun VolumeButtons(onPress: () -> Unit) {
+    val keys = (LocalActivity.current as? VolumeKeysOwner)?.volumeKeys ?: return
+    val latest by rememberUpdatedState(onPress)
+    DisposableEffect(keys) {
+        val listener = { latest() }
+        keys.listen(listener)
+        onDispose { keys.stop(listener) }
     }
 }
 

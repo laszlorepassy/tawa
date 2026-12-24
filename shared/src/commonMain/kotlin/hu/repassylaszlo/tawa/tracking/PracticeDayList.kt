@@ -2,6 +2,7 @@ package hu.repassylaszlo.tawa.tracking
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,19 +16,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import hu.repassylaszlo.tawa.core.ui.TimeOfDayFormat
-import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.PracticeDot
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
-import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
 import hu.repassylaszlo.tawa.core.ui.rememberTimeOfDayFormat
 import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
@@ -41,48 +36,26 @@ private const val SEPARATOR = " · "
 
 /** Every day with something done, newest first; the minutes of the sittings can be entered or corrected. */
 @Composable
-fun PracticeDayList(days: List<PracticeDay>, onChangeMinutes: (Long, LocalDate, Map<Long, Int>) -> Unit) {
-    if (days.isEmpty()) {
-        StatisticsEmptyText(stringResource(Str.stats_empty))
-        return
-    }
-    var changing by remember { mutableStateOf<Pair<LocalDate, PracticeOfDay>?>(null) }
-    changing?.let { (date, practice) ->
-        DayMinutesDialog(practice, onDismiss = { changing = null }) { minutes ->
-            onChangeMinutes(practice.practiceId, date, minutes)
-            changing = null
-        }
-    }
-    val locale = appLocale()
-    val dates = remember(locale) {
-        localizedDateFormat("yMMMMEEEEd", locale)
-    }
+fun PracticeDayList(days: List<PracticeDay>, onChange: (LocalDate, PracticeOfDay) -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         items(days, key = { it.date.toString() }) { day ->
-            DayCard(dates.format(day.date).replaceFirstChar { it.titlecase(locale) }, day.practices) {
-                changing = day.date to it
-            }
+            DayCard(day) { onChange(day.date, it) }
         }
     }
 }
 
+/** One day with all that was done on it. */
 @Composable
-private fun DayCard(date: String, practices: List<PracticeOfDay>, onChange: (PracticeOfDay) -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainer,
-    ) {
-        Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Text(date, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
-            practices.forEach { practice ->
-                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-                    PracticeDot(practice.colorArgb, Modifier.padding(top = Spacing.sm))
-                    DoneText(practice, Modifier.weight(1f))
+fun DayCard(day: PracticeDay, onChange: (PracticeOfDay) -> Unit) {
+    StatisticsCard(rememberDateNames("yMMMMEEEEd")(day.date)) {
+        day.practices.forEach { practice ->
+            PracticeLine(
+                practice,
+                trailing = {
                     if (practice.type == PracticeType.TIMED) {
                         IconButton(onClick = { onChange(practice) }) {
                             Icon(
@@ -92,28 +65,56 @@ private fun DayCard(date: String, practices: List<PracticeOfDay>, onChange: (Pra
                             )
                         }
                     }
-                }
-            }
+                },
+            ) { DoneText(practice) }
         }
     }
 }
 
+/** A card of the Statistics screen, for the days that [title] names. */
 @Composable
-private fun DoneText(practice: PracticeOfDay, modifier: Modifier) {
-    Column(modifier) {
-        Text(practice.name, style = MaterialTheme.typography.bodyLarge)
-        Text(amountText(practice), style = MaterialTheme.typography.bodyMedium)
-        sittingsText(practice, rememberTimeOfDayFormat())?.let {
-            Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        practice.sittings.mapNotNull { it.note }.forEach { note ->
-            Text(note, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
+fun StatisticsCard(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+    ) {
+        Column(Modifier.padding(Spacing.lg), verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            content()
         }
     }
 }
 
+/** One practice on a [StatisticsCard]: its colour, its [texts], and what is at the end of the line. */
 @Composable
-private fun DayMinutesDialog(practice: PracticeOfDay, onDismiss: () -> Unit, onSave: (Map<Long, Int>) -> Unit) {
+fun PracticeLine(
+    practice: PracticeOfDay,
+    trailing: @Composable () -> Unit = {},
+    texts: @Composable ColumnScope.() -> Unit,
+) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        PracticeDot(practice.colorArgb, Modifier.padding(top = Spacing.sm))
+        Column(Modifier.weight(1f), content = texts)
+        trailing()
+    }
+}
+
+@Composable
+private fun DoneText(practice: PracticeOfDay) {
+    Text(practice.name, style = MaterialTheme.typography.bodyLarge)
+    Text(amountText(practice), style = MaterialTheme.typography.bodyMedium)
+    sittingsText(practice, rememberTimeOfDayFormat())?.let {
+        Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    practice.sittings.mapNotNull { it.note }.forEach { note ->
+        Text(note, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
+    }
+}
+
+/** Asks for the minutes of the sittings of one day. */
+@Composable
+fun DayMinutesDialog(practice: PracticeOfDay, onDismiss: () -> Unit, onSave: (Map<Long, Int>) -> Unit) {
     val times = rememberTimeOfDayFormat()
     SittingMinutesDialog(
         practiceName = practice.name,
@@ -125,7 +126,7 @@ private fun DayMinutesDialog(practice: PracticeOfDay, onDismiss: () -> Unit, onS
 
 /** "3 sittings · 25 min", with the minutes that are known, "5 malas", or "2 times" of what is only done or not. */
 @Composable
-private fun amountText(practice: PracticeOfDay): String = when {
+fun amountText(practice: PracticeOfDay): String = when {
     practice.type == PracticeType.TIMED -> listOfNotNull(
         practice.completed.takeIf { it > 0 }?.let { pluralStringResource(Plural.markdown_sittings, it, it) },
         practice.minutes?.let { stringResource(Str.minutes_value, it) },

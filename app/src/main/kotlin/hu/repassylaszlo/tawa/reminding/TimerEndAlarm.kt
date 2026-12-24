@@ -37,10 +37,10 @@ object TimerEndAlarm {
     }
 
     /** The sitting that ends at [endAt] is over: signals it, unless that was done, and ends its Do Not Disturb. */
-    fun finish(context: Context, endAt: Long, name: String?, signal: SittingSignal) {
+    fun finish(context: Context, endAt: Long, name: String?, cue: SittingCue) {
         if (handled.getAndSet(endAt) == endAt) return
         cancelAlarm(context)
-        signal(context, name, signal)
+        signal(context, name, cue)
         SittingDnd.end(context)
     }
 
@@ -67,12 +67,12 @@ object TimerEndAlarm {
             ?.let(context.getSystemService(AlarmManager::class.java)::cancel)
     }
 
-    /** Without the service nothing the app plays is heard; the system plays the chime of a notification. */
-    internal fun signal(context: Context, name: String?, signal: SittingSignal) {
-        if (SittingService.signalEnd(name, signal)) return
-        context.getSystemService(NotificationManager::class.java)
-            .notify(SittingNotifications.END_ID, SittingNotifications.end(context, name, sounding = signal.chimes))
-        if (signal.vibrates) SignalPlayer.vibrate(context)
+    /** Without the service nothing the app plays is heard; the system plays the sound of a notification. */
+    internal fun signal(context: Context, name: String?, cue: SittingCue) {
+        if (SittingService.signalEnd(name, cue)) return
+        val notification = SittingNotifications.end(context, name, cue.sound.takeIf { cue.signal.chimes })
+        context.getSystemService(NotificationManager::class.java).notify(SittingNotifications.END_ID, notification)
+        if (cue.signal.vibrates) SignalPlayer.vibrate(context)
     }
 
     private fun operation(context: Context, name: String?, endAt: Long): PendingIntent =
@@ -104,7 +104,7 @@ class TimerEndReceiver : BroadcastReceiver() {
                     context,
                     endAt = intent.getLongExtra(EXTRA_END_AT, 0L),
                     name = intent.getStringExtra(EXTRA_NAME),
-                    signal = settings.currentSignal(),
+                    cue = settings.currentCue(SittingMoment.END),
                 )
                 sittingRecorder.settle()
             } finally {

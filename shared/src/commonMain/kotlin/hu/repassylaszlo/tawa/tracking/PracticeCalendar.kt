@@ -1,0 +1,165 @@
+package hu.repassylaszlo.tawa.tracking
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import hu.repassylaszlo.tawa.core.ui.appLocale
+import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
+import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import hu.repassylaszlo.tawa.core.ui.theme.Dimens
+import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.TextStyle
+
+private val DAY_CIRCLE = 40.dp
+private val TODAY_RING = 1.dp
+
+/**
+ * A month at a time, with the days marked on which something was done. A tap on one shows it below. The other days
+ * are plain: nothing is said of them.
+ */
+@Composable
+fun PracticeCalendar(
+    days: List<PracticeDay>,
+    today: LocalDate,
+    firstDay: DayOfWeek,
+    onChange: (LocalDate, PracticeOfDay) -> Unit,
+) {
+    var month by rememberSaveable { mutableStateOf(YearMonth.from(today)) }
+    var chosen by rememberSaveable { mutableStateOf<LocalDate?>(null) }
+    val byDate = days.associateBy { it.date }
+    // A day may be ahead of today if the clock was set back.
+    val months = YearMonth.from(minOf(days.last().date, today))..YearMonth.from(maxOf(days.first().date, today))
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        MonthHeader(month, months) {
+            month = it
+            chosen = null
+        }
+        WeekdayRow(firstDay)
+        calendarWeeks(month, firstDay).forEach { week ->
+            Row(Modifier.fillMaxWidth()) {
+                week.forEach { date ->
+                    Box(Modifier.weight(1f).height(Dimens.MinTouchTarget), contentAlignment = Alignment.Center) {
+                        when (date) {
+                            null -> Unit
+                            in byDate -> DoneDay(date, date == today, date == chosen) { chosen = date }
+                            else -> DayNumber(date, Modifier.todayRing(date == today))
+                        }
+                    }
+                }
+            }
+        }
+        val shown = chosen?.let(byDate::get)
+        if (shown == null) {
+            Detail(stringResource(Str.stats_calendar_hint))
+        } else {
+            DayCard(shown) { onChange(shown.date, it) }
+        }
+    }
+}
+
+@Composable
+private fun MonthHeader(month: YearMonth, months: ClosedRange<YearMonth>, onMonth: (YearMonth) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { onMonth(month.minusMonths(1)) }, enabled = month > months.start) {
+            Icon(TawaIcons.ChevronStart, contentDescription = stringResource(Str.stats_previous_month))
+        }
+        Text(
+            rememberDateNames("yMMMM")(month.atDay(1)),
+            modifier = Modifier.weight(1f).semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+        )
+        IconButton(onClick = { onMonth(month.plusMonths(1)) }, enabled = month < months.endInclusive) {
+            Icon(TawaIcons.ChevronEnd, contentDescription = stringResource(Str.stats_next_month))
+        }
+    }
+}
+
+@Composable
+private fun WeekdayRow(firstDay: DayOfWeek) {
+    val locale = appLocale()
+    Row(Modifier.fillMaxWidth()) {
+        DayOfWeek.entries.indices.map { firstDay.plus(it.toLong()) }.forEach { day ->
+            val name = day.getDisplayName(TextStyle.FULL, locale)
+            Text(
+                day.getDisplayName(TextStyle.NARROW, locale),
+                modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = name },
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+/** A day with something done: a filled circle, darker while its card is shown. */
+@Composable
+private fun DoneDay(date: LocalDate, isToday: Boolean, isChosen: Boolean, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val name = rememberDateNames("yMMMMEEEEd")(date)
+    DayNumber(
+        date,
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(if (isChosen) colors.primary else colors.primaryContainer)
+            .todayRing(isToday)
+            .selectable(selected = isChosen, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = name },
+        color = if (isChosen) colors.onPrimary else colors.onPrimaryContainer,
+    )
+}
+
+@Composable
+private fun DayNumber(
+    date: LocalDate,
+    modifier: Modifier,
+    color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    Box(modifier.size(DAY_CIRCLE), contentAlignment = Alignment.Center) {
+        Text(date.dayOfMonth.toString(), color = color, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+    }
+}
+
+@Composable
+private fun Modifier.todayRing(isToday: Boolean): Modifier =
+    if (isToday) border(TODAY_RING, MaterialTheme.colorScheme.outline, CircleShape) else this

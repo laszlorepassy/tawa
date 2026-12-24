@@ -3,8 +3,8 @@ package hu.repassylaszlo.tawa.desktop
 import com.sun.jna.platform.win32.Kernel32
 import com.sun.jna.platform.win32.WinBase
 import hu.repassylaszlo.tawa.core.ui.platform.isLinux
+import hu.repassylaszlo.tawa.reminding.SittingCue
 import hu.repassylaszlo.tawa.reminding.SittingDisk
-import hu.repassylaszlo.tawa.reminding.SittingSignal
 import hu.repassylaszlo.tawa.reminding.SittingSignals
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -61,15 +61,15 @@ class DesktopSittingSignals(
     /** The app and the open timer screen both report the end. */
     private var finished = 0L
 
-    override fun signalStart(signal: SittingSignal) {
-        if (isAudible()) gong.play()
+    override fun signalStart(cue: SittingCue) {
+        if (isAudible()) gong.play(cue.sound)
     }
 
     override fun scheduleEnd(endAt: Long, name: String?) = Unit
 
     override fun scheduleMark(at: Long?) = Unit
 
-    override fun mark(signal: SittingSignal) = signalStart(signal)
+    override fun mark(cue: SittingCue) = signalStart(cue)
 
     override fun keepAlive(name: String?, leftMillis: Long) {
         awake?.cancel()
@@ -83,10 +83,10 @@ class DesktopSittingSignals(
         }
     }
 
-    override fun finish(endAt: Long, name: String?, signal: SittingSignal) {
+    override fun finish(endAt: Long, name: String?, cue: SittingCue) {
         if (finished == endAt) return
         finished = endAt
-        signalStart(signal)
+        signalStart(cue)
     }
 
     override fun silence(endAt: Long) {

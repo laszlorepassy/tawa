@@ -45,7 +45,7 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 - **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, asks for the number of malas, or simply records that it was done; *No* lets that time go.
 - **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. A sitting can also be started at any time in *Timer*. When one ends, the screen says what was recorded, and you can write a note about it.
-- **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both (*Settings*, *Start and end signal*).
+- **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both (*Settings*, *Start and end signal*). The start and the end can each have their own of five sounds: a small or a large singing bowl, a gong, a temple bell or tingsha; the gong during the sitting sounds like the start.
 - **Preparation time, and a gong during the sitting.** Both are optional and off by default (*Settings*). The start gong can wait 10, 20 or 30 seconds, which are not part of the sitting; and the gong can sound halfway, or every 5 to 60 minutes, with the phone locked too.
 - **Refuge and intention, and dedication of merit.** Both are optional and off by default (*Settings*). A short text can be shown before the sitting, during the preparation time or else in the first half minute, and another on the screen of the ended sitting. Each starts out with a traditional verse that you can replace with your own.
 - **No reminder interrupts a sitting.** It waits for the end, and does not come if the sitting answered it.
@@ -56,13 +56,13 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 ### Mantras
 
 - **Every collection on a coloured card**, with its total (1 mala = 108 mantras), today and the last 7 days. One tap adds a mala; *Change malas* in the card's menu corrects today or an earlier day.
-- **A counting screen** counts single mantras with a tap anywhere. Its *Daily malas* lists the days, each of which can be corrected.
+- **A counting screen** counts single mantras with a tap anywhere, or on a phone with the volume buttons, without looking at it. Its *Daily malas* lists the days, each of which can be corrected.
 - **Your own mantras**, with a colour and an order, with or without a reminder. They can continue a count begun elsewhere: enter it as *Earlier malas* in *Mantra settings*.
 - **A goal for all of them,** if you have set yourself a number, such as 100,000 or 111,111 for a Ngöndro: enter it there as *Mantras in all*. The card then also shows how many of them there are, without a deadline or a warning.
 
 ### Your records
 
-- **A daily record.** Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes. The minutes of a sitting can be entered or corrected later, with the pencil.
+- **A daily record.** Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes. The minutes of a sitting can be entered or corrected later, with the pencil. The same is added up by week and by month, and a calendar marks the days on which you practised.
 - **Markdown export.** Any range of days as tables, saved to a file or shared with another app.
 - **Backup and restore.** Save everything to a file and load it again. Before an import Tawa saves the present data by itself, so it can be brought back later.
 - **Weekly backup** into a folder you choose, keeping the last five. Off by default (*Settings*). On a PC it is made while the app runs.
@@ -123,7 +123,7 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 - A ready-made practice, or one with the same name and type, that several devices had when they were connected becomes one, with the reminder times of all. A ready-made practice's times that you changed replace the original ones.
 - If the devices had different earlier counts for the same mantras (*Earlier malas* in *Mantra settings*), the largest one stays; they are not added.
 - All devices need a Tawa from 2026-12-25 or later, or all an earlier one. Otherwise they say that the other has another version, and wait without losing anything until it is updated.
-- The goal for all the mantras is synced too. The preparation time, the gong during the sitting, the texts at its start and end, and the folder of the weekly backup are set on each device separately.
+- The goal for all the mantras is synced too. The preparation time, the sounds of the sitting, the gong during it, the texts at its start and end, and the folder of the weekly backup are set on each device separately.
 - Reminders come on every device. One answered on one goes from the screen of the others only while they are connected.
 
 </details>
@@ -241,7 +241,7 @@ The GitHub Actions workflow is a backup for the APK only, started by hand. It le
 
 ### The chime
 
-`python make_chime.py` synthesizes the chime, a small singing bowl, into `app/src/main/res/raw/chime.wav`. No recording is used.
+`python make_chime.py` synthesizes the five sounds of the sitting into `app/src/main/res/raw`; `chime.wav` is the small singing bowl, which the reminders on a computer use too. No recording is used.
 
 ### Testing
 

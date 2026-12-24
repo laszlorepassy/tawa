@@ -3,6 +3,7 @@ package hu.repassylaszlo.tawa.core.ui
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,6 +16,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import hu.repassylaszlo.tawa.core.ui.platform.LocalViewModelFactory
+import hu.repassylaszlo.tawa.core.ui.platform.VolumeKeys
+import hu.repassylaszlo.tawa.core.ui.platform.VolumeKeysOwner
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.reminding.GeneralSection
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
@@ -30,12 +33,14 @@ import kotlinx.coroutines.launch
 
 /** The single launcher Activity. Hosts the main screens, the practice list, and the editor. */
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : ComponentActivity(), VolumeKeysOwner {
     @Inject lateinit var replanOnResumeObserver: ReplanOnResumeObserver
 
     @Inject lateinit var viewModelFactory: HiltViewModelFactory
 
     @Inject lateinit var sync: Sync
+
+    override val volumeKeys = VolumeKeys()
 
     /** Counts the notification taps that arrived while the app was open; [TawaApp] goes to Today at each new value. */
     private var resetToTodaySignal by mutableStateOf(0)
@@ -68,6 +73,9 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean =
+        volumeKeys.take(event.keyCode, event.action, event.repeatCount) || super.dispatchKeyEvent(event)
 
     /** What was recorded in the last moments may not have been sent yet. */
     override fun onStop() {

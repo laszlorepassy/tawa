@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
+import hu.repassylaszlo.tawa.core.time.SelfReschedulingCurrentDateSource
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
 import kotlinx.coroutines.flow.first
@@ -42,7 +43,13 @@ class StatisticsScreenTest {
     fun tearDown() = fixture.close()
 
     private fun show() {
-        val viewModel = fixture.register(StatisticsViewModel(fixture.database.statisticsDao(), fixture.database.entryDao()))
+        val viewModel = fixture.register(
+            StatisticsViewModel(
+                fixture.database.statisticsDao(),
+                fixture.database.entryDao(),
+                SelfReschedulingCurrentDateSource(fixture.timeProvider),
+            ),
+        )
         composeTestRule.setContent { StatisticsRoute(viewModel = viewModel) }
     }
 

@@ -42,13 +42,13 @@ class SittingService : Service() {
     private fun leave() = stopSelf(lastStartId)
 
     /** Leaves the end's notification behind, unless the signal is cut short. */
-    private fun signalEnd(name: String?, signal: SittingSignal) {
+    private fun signalEnd(name: String?, cue: SittingCue) {
         startForeground(
             SittingNotifications.END_ID,
-            SittingNotifications.end(this, name, sounding = false),
+            SittingNotifications.end(this, name, sound = null),
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK,
         )
-        SignalPlayer.play(this, signal) { completed ->
+        SignalPlayer.play(this, cue) { completed ->
             stopForeground(if (completed) STOP_FOREGROUND_DETACH else STOP_FOREGROUND_REMOVE)
             leave()
         }
@@ -80,9 +80,9 @@ class SittingService : Service() {
         }
 
         /** `false` without a running service, for example when the system ended the app during the sitting. */
-        fun signalEnd(name: String?, signal: SittingSignal): Boolean {
+        fun signalEnd(name: String?, cue: SittingCue): Boolean {
             val service = running ?: return false
-            service.signalEnd(name, signal)
+            service.signalEnd(name, cue)
             return true
         }
     }

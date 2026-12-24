@@ -43,13 +43,16 @@ import com.google.zxing.qrcode.QRCodeReader
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
+import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.CustomColorDialog
 import hu.repassylaszlo.tawa.practice.PRACTICE_COLOR_HUE_SLIDER_TEST_TAG
+import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.IntervalGong
+import hu.repassylaszlo.tawa.reminding.SittingMoment
 import hu.repassylaszlo.tawa.reminding.SittingText
 import hu.repassylaszlo.tawa.reminding.SittingTextChoice
 import hu.repassylaszlo.tawa.update.Release
@@ -183,6 +186,22 @@ class ScreensTest {
             picture("sitting-minutes")
             click(texts.get(Str.mala_count_save))
             waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.single().minutes == 25 }
+            click(texts.get(Str.stats_view_weeks))
+            await("2026. dec. 21. – 2026. dec. 27.")
+            onNodeWithText("Nyugodt, tiszta ülés. Este.").assertDoesNotExist()
+            picture("statistics-weeks")
+            click(texts.get(Str.stats_view_months))
+            await("2026. december")
+            picture("statistics-months")
+            click(texts.get(Str.stats_view_calendar))
+            await(texts.get(Str.stats_calendar_hint))
+            onNodeWithContentDescription(localizedDateFormat("yMMMMEEEEd", texts.locale).format(TODAY)).performClick()
+            await("Nyugodt, tiszta ülés. Este.")
+            picture("statistics-calendar")
+            onNodeWithContentDescription(texts.get(Str.stats_change_minutes)).performClick()
+            onNode(hasSetTextAction()).performTextReplacement("30")
+            click(texts.get(Str.mala_count_save))
+            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.single().minutes == 30 }
         }
     }
 
@@ -365,6 +384,18 @@ class ScreensTest {
                     }
                 }
                 await(texts.get(Str.settings_sitting_interval_halfway))
+                onNodeWithText(texts.get(Str.settings_sitting_sound_start)).performScrollTo().performClick()
+                click(texts.get(Str.gong_sound_large_bowl))
+                picture("sitting-sound")
+                click(texts.get(Str.action_ok))
+                onNodeWithText(texts.get(Str.settings_sitting_sound_end)).performScrollTo().performClick()
+                click(texts.get(Str.gong_sound_tingsha))
+                click(texts.get(Str.action_ok))
+                waitUntil(timeoutMillis = WAIT_MILLIS) {
+                    runBlocking { app.graph.sittingSettings.sounds.first() } ==
+                        mapOf(SittingMoment.START to GongSound.LARGE_BOWL, SittingMoment.END to GongSound.TINGSHA)
+                }
+                await(texts.get(Str.gong_sound_tingsha))
                 picture("settings-sitting")
                 val settings = onNode(hasScrollToNodeAction())
                 for (switch in listOf(Str.settings_opening, Str.settings_dedication)) {

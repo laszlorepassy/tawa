@@ -168,6 +168,7 @@ internal object SampleScreens {
     @Composable
     fun Statistics() = MainMenu(MainScreen.STATISTICS, onSelect = {}) {
         StatisticsScreen(
+            today = today,
             days = listOf(
                 PracticeDay(
                     today,

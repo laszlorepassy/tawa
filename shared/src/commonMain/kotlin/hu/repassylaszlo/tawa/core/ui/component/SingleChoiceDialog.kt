@@ -46,8 +46,9 @@ fun <T> SingleChoiceDialog(
     )
 }
 
+/** One option of a dialog; the whole row is the radio button. */
 @Composable
-private fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
+fun ChoiceRow(label: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()

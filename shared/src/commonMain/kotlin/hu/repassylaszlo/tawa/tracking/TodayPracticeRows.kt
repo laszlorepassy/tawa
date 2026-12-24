@@ -44,7 +44,7 @@ private val DONE_ROW_MIN_HEIGHT = 52.dp
 /** The gap between the practice dot and the name. */
 private val DOT_TEXT_GAP = 14.dp
 
-/** The gap between the reminder segments and their "4/6" line. */
+/** The gap between the reminder segments and their "4 done · goal: 6" line. */
 private val SEGMENTS_TEXT_GAP = 10.dp
 
 /** The expander's chevron glyph inside its 44dp button. */
@@ -124,7 +124,8 @@ private fun SingleSlotRow(
 }
 
 /**
- * A practice with several reminder times: one segment for each, "4/6 · next HH:MM", and a chevron that opens the times.
+ * A practice with several reminder times: one segment for each, "4 done · goal: 6 · next HH:MM", and a chevron that
+ * opens the times. The goal may be less than the times, so the text names it.
  */
 @Composable
 private fun MultiSlotHeader(
@@ -169,7 +170,7 @@ private fun MultiSlotHeader(
     }
 }
 
-/** "4/6", or "4/6 malas" for a practice that counts them: today against the daily goal. */
+/** "4 done · goal: 6", or "4 malas · goal: 6" for a practice that counts them: today against the daily goal. */
 @Composable
 private fun goalText(row: TodayPracticeRow): String {
     val text = when (row.goal.type) {

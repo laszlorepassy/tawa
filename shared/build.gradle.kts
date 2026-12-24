@@ -102,13 +102,14 @@ val generateBuiltFrom = tasks.register<GenerateBuiltFrom>("generateBuiltFrom") {
     directory = layout.buildDirectory.dir("generated/builtFrom")
 }
 
-/** The desktop app reads the texts and the gong of the Android one from its jar. */
+/** The desktop app reads the texts and the sounds of the Android one from its jar. */
 val copyDesktopResources = tasks.register<Sync>("copyDesktopResources") {
     from("src/androidMain/res") {
         include("values/strings.xml", "values-hu/strings.xml")
         into("tawa")
     }
-    from("$rootDir/app/src/main/res/raw/chime.wav") {
+    from("$rootDir/app/src/main/res/raw") {
+        include("*.wav")
         into("tawa")
     }
     into(layout.buildDirectory.dir("generated/desktopResources"))

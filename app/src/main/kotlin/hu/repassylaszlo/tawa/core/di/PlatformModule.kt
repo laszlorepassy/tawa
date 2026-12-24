@@ -9,12 +9,14 @@ import hu.repassylaszlo.tawa.core.ui.text.TextSource
 import hu.repassylaszlo.tawa.portability.AndroidBackupPlaces
 import hu.repassylaszlo.tawa.portability.BackupPlaces
 import hu.repassylaszlo.tawa.reminding.AndroidSittingSignals
+import hu.repassylaszlo.tawa.reminding.AndroidSoundPreview
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermission
 import hu.repassylaszlo.tawa.reminding.NotificationPoster
 import hu.repassylaszlo.tawa.reminding.SittingDisk
 import hu.repassylaszlo.tawa.reminding.SittingPreferences
 import hu.repassylaszlo.tawa.reminding.SittingSignals
+import hu.repassylaszlo.tawa.reminding.SoundPreview
 import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import hu.repassylaszlo.tawa.scheduling.ReminderNotices
@@ -37,6 +39,9 @@ interface PlatformModule {
 
     @Binds
     fun bindSittingSignals(impl: AndroidSittingSignals): SittingSignals
+
+    @Binds
+    fun bindSoundPreview(impl: AndroidSoundPreview): SoundPreview
 
     @Binds
     fun bindBackupPlaces(impl: AndroidBackupPlaces): BackupPlaces

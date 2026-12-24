@@ -5,7 +5,7 @@ package hu.repassylaszlo.tawa.reminding
  * [hu.repassylaszlo.tawa.core.time.elapsedMillis] clock. For the main thread.
  */
 interface SittingSignals {
-    fun signalStart(signal: SittingSignal)
+    fun signalStart(cue: SittingCue)
 
     /** Has the end signalled at [endAt] even if the app is closed by then, where the system can do that. */
     fun scheduleEnd(endAt: Long, name: String?)
@@ -14,13 +14,13 @@ interface SittingSignals {
     fun scheduleMark(at: Long?)
 
     /** The start after a preparation, or a gong during the sitting. */
-    fun mark(signal: SittingSignal)
+    fun mark(cue: SittingCue)
 
     /** Keeps the app able to signal the end, for as long as the sitting has [leftMillis] left. */
     fun keepAlive(name: String?, leftMillis: Long)
 
     /** The sitting that ends at [endAt] is over: signals it, unless that was done, and ends the silence. */
-    fun finish(endAt: Long, name: String?, signal: SittingSignal)
+    fun finish(endAt: Long, name: String?, cue: SittingCue)
 
     /** No signal for the end at [endAt], nor any before it, and none left if it was given. */
     fun silence(endAt: Long)

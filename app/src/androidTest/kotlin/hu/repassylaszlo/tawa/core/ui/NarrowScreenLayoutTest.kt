@@ -148,7 +148,7 @@ class NarrowScreenLayoutTest {
                     }
                 }
             }
-            val summary = composeTestRule.onNodeWithContentDescription("0/8", substring = true, useUnmergedTree = true)
+            val summary = composeTestRule.onNodeWithContentDescription("0 done · goal: 8", substring = true, useUnmergedTree = true)
             val height = summary.fetchSemanticsNode().size.height / DENSITY
             assertTrue("The summary is $height dp high", height < SUMMARY_MAX_HEIGHT_DP)
         } finally {

@@ -67,7 +67,7 @@ class SittingTimer @Inject constructor(
         signals.scheduleEnd(sitting.endAt, name)
         signals.scheduleMark(sitting.marks.firstOrNull())
         if (doNotDisturb) signals.beginQuiet(sitting.endAt)
-        if (!isPrepared) signals.signalStart(settings.currentSignal())
+        if (!isPrepared) signals.signalStart(settings.currentCue(SittingMoment.START))
         return sitting
     }
 
@@ -88,7 +88,7 @@ class SittingTimer @Inject constructor(
                 mark(it)
             }
             waitUntil(sitting.endAt)
-            signals.finish(sitting.endAt, sitting.name, settings.currentSignal())
+            signals.finish(sitting.endAt, sitting.name, settings.currentCue(SittingMoment.END))
             recorder.settle()
         }
     }
@@ -106,7 +106,7 @@ class SittingTimer @Inject constructor(
         val sitting = store.running.value?.takeIf { at in it.marks } ?: return
         if (marked.getAndUpdate { maxOf(it, at) } >= at) return
         signals.scheduleMark(sitting.marks.firstOrNull { it > at })
-        if (elapsedMillis() - at <= MAX_MARK_DELAY_MILLIS) signals.mark(settings.currentSignal())
+        if (elapsedMillis() - at <= MAX_MARK_DELAY_MILLIS) signals.mark(settings.currentCue(SittingMoment.START))
     }
 
     /** For an app start: the end alarm does not survive a force stop. */

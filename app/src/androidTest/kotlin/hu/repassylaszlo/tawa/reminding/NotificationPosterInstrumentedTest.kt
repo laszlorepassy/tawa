@@ -88,7 +88,7 @@ class NotificationPosterInstrumentedTest {
 
     @Test
     fun theEndOfASittingIsTitledByItsPractice() {
-        onMain { TimerEndAlarm.signal(context, "TAWA", SittingSignal.VIBRATION) }
+        onMain { TimerEndAlarm.signal(context, "TAWA", SittingCue(SittingSignal.VIBRATION)) }
         val deadline = System.currentTimeMillis() + GRANT_TIMEOUT_MS
         fun ended() = manager.activeNotifications.map { it.notification }.firstOrNull {
             it.title() == "TAWA" && it.text() == context.getString(R.string.timer_done)
@@ -114,7 +114,7 @@ class NotificationPosterInstrumentedTest {
         onMain { SittingService.start(context, "TAWA", endAt = 0) }
         // Runs once the service, which comes up on the same thread, is there.
         InstrumentationRegistry.getInstrumentation().waitForIdleSync()
-        onMain { TimerEndAlarm.signal(context, "TAWA", SittingSignal.CHIME) }
+        onMain { TimerEndAlarm.signal(context, "TAWA", SittingCue(SittingSignal.CHIME)) }
         await(chiming = true)
         onMain { TimerEndAlarm.silence(context, endAt = 0) }
         await(chiming = false)

@@ -23,7 +23,9 @@ class SittingSettingsStoreTest {
             PreferenceDataStoreFactory.create(produceFile = { tempFolder.newFile(SETTINGS_FILE_NAME) }),
         )
         assertFalse(store.currentDoNotDisturb())
-        assertEquals(SittingSignal.CHIME, store.currentSignal())
+        SittingMoment.entries.forEach { moment ->
+            assertEquals(SittingCue(SittingSignal.CHIME, GongSound.SMALL_BOWL), store.currentCue(moment))
+        }
 
         assertEquals(0, store.preparationSeconds.first())
         assertEquals(IntervalGong.OFF, store.intervalGong.first())
@@ -44,6 +46,13 @@ class SittingSettingsStoreTest {
         store.setDoNotDisturb(true)
         assertTrue(store.currentDoNotDisturb())
         store.setSignal(SittingSignal.VIBRATION)
-        assertEquals(SittingSignal.VIBRATION, store.currentSignal())
+        store.setSound(SittingMoment.END, GongSound.TINGSHA)
+        assertEquals(SittingCue(SittingSignal.VIBRATION, GongSound.SMALL_BOWL), store.currentCue(SittingMoment.START))
+        assertEquals(SittingCue(SittingSignal.VIBRATION, GongSound.TINGSHA), store.currentCue(SittingMoment.END))
+        store.setSound(SittingMoment.START, GongSound.GONG)
+        assertEquals(
+            mapOf(SittingMoment.START to GongSound.GONG, SittingMoment.END to GongSound.TINGSHA),
+            store.sounds.first(),
+        )
     }
 }

@@ -4,6 +4,8 @@ import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import android.media.AudioManager
+import android.view.KeyEvent
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -114,6 +116,7 @@ class CoreFlowE2ETest {
         openFromMenu(R.string.menu_mantras)
         awaitText(string(PracticePreset.AVALOKITESHVARA.titleRes.id))
         compose.onNodeWithText(string(PracticePreset.OTHER_MANTRA.titleRes.id)).assertDoesNotExist()
+        theVolumeButtonsCountOnTheCountingScreen()
         openFromMenu(R.string.menu_timer)
         awaitText(string(R.string.timer_start))
 
@@ -125,6 +128,23 @@ class CoreFlowE2ETest {
         scenario = ActivityScenario.launch(reminderTapIntent(context))
         awaitText(string(R.string.today_title))
         compose.onNodeWithText(string(R.string.timer_start)).assertDoesNotExist()
+    }
+
+    /** On the way there and back: the volume stays as it was. */
+    private fun theVolumeButtonsCountOnTheCountingScreen() {
+        val audio = context.getSystemService(AudioManager::class.java)
+        fun volumes() = listOf(AudioManager.STREAM_MUSIC, AudioManager.STREAM_RING).map(audio::getStreamVolume)
+        val before = volumes()
+        compose.onNodeWithText(string(PracticePreset.AVALOKITESHVARA.titleRes.id)).performClick()
+        awaitText(string(R.string.mantras_undo))
+        val device = UiDevice.getInstance(instrumentation)
+        device.pressKeyCode(KeyEvent.KEYCODE_VOLUME_UP)
+        awaitText("1")
+        device.pressKeyCode(KeyEvent.KEYCODE_VOLUME_DOWN)
+        awaitText("2")
+        assertEquals(before, volumes())
+        compose.onNodeWithContentDescription(string(R.string.action_back)).performClick()
+        awaitTextGone(string(R.string.mantras_undo))
     }
 
     /** An app from before the default practice gets it at its next start; once deleted it stays away. */
