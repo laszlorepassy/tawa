@@ -10,16 +10,14 @@ import java.time.temporal.ChronoUnit
 data class RangePractice(val name: String, val type: PracticeType, val entries: List<Entry>)
 
 /**
- * A free range of days as Markdown: one table for the timed sittings and one for the malas, with the days as
- * rows and the practices as columns.
+ * A free range of days as Markdown: one table for the timed sittings, one for the malas and one for what was only
+ * done or not, with the days as rows and the practices as columns.
  */
 object RangeMarkdown {
     fun format(from: LocalDate, to: LocalDate, practices: List<RangePractice>, texts: MarkdownTexts): String {
         val done = practices
             .map { practice ->
-                practice.copy(
-                    entries = practice.entries.filter { it.status == EntryStatus.COMPLETED || it.interrupted },
-                )
+                practice.copy(entries = practice.entries.mapNotNull { shown(practice.type, it) })
             }
             .filter { it.entries.isNotEmpty() }
         val sections = PracticeType.entries.mapNotNull { type ->
@@ -27,6 +25,13 @@ object RangeMarkdown {
         }
         val body = sections.ifEmpty { listOf(texts.nothingRecorded) }
         return (listOf("## ${texts.title(from, to)}") + body).joinToString("\n\n", postfix = "\n")
+    }
+
+    /** A practice can become an untimed one later: then the length of its former sittings is no longer told. */
+    private fun shown(type: PracticeType, entry: Entry): Entry? = when {
+        entry.status == EntryStatus.COMPLETED -> if (type == PracticeType.UNTIMED) entry.copy(minutes = null) else entry
+        entry.interrupted && type != PracticeType.UNTIMED -> entry
+        else -> null
     }
 
     private fun section(
@@ -57,6 +62,7 @@ object RangeMarkdown {
         val (heading, amountText) = when (type) {
             PracticeType.TIMED -> texts.sittingsHeading to texts.sittings(amount)
             PracticeType.COUNT -> texts.malasHeading to texts.malas(amount)
+            PracticeType.UNTIMED -> texts.untimedHeading to texts.times(amount)
         }
         val length = ChronoUnit.DAYS.between(from, to).toInt() + 1
         return "### $heading\n\n${markdownTable(header, rows + listOf(total))}\n\n" +
@@ -65,7 +71,7 @@ object RangeMarkdown {
     }
 
     private fun amount(type: PracticeType, entries: List<Entry>): Int = when (type) {
-        PracticeType.TIMED -> entries.count { !it.interrupted }
+        PracticeType.TIMED, PracticeType.UNTIMED -> entries.count { !it.interrupted }
         PracticeType.COUNT -> entries.sumOf { it.value ?: 0 }
     }
 

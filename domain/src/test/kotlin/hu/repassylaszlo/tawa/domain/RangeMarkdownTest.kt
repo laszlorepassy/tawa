@@ -107,6 +107,33 @@ class RangeMarkdownTest {
     }
 
     @Test
+    fun `what is only done or not has its own table, without any minutes`() {
+        // It was timed before, and one of its sittings was stopped early.
+        val entries = listOf(
+            entry("2026-12-02", 1L).copy(minutes = 10), entry("2026-12-02", -1L), entry("2026-12-03", -1L),
+            entry("2026-12-04", -1L, status = EntryStatus.SKIPPED).copy(minutes = 3),
+        )
+
+        assertEquals(
+            """
+            |## Practice, 2026-12-01 to 2026-12-10
+            |
+            |### Done or not
+            |
+            || Day | Yoga |
+            || --- | --- |
+            || Wed 2 Dec | 2 |
+            || Thu 3 Dec | 1 |
+            || **Total** | **3** |
+            |
+            |**Total:** 3 times · practised on 2 of 10 days
+            |
+            """.trimMargin(),
+            format(RangePractice("Yoga", PracticeType.UNTIMED, entries)),
+        )
+    }
+
+    @Test
     fun `a range over New Year names the year of each day`() {
         val tawa = RangePractice("TAWA", PracticeType.TIMED, listOf(entry("2027-01-01", 1L)))
 

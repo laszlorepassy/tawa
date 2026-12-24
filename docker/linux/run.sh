@@ -6,5 +6,5 @@ cd "$(dirname "$0")/../.."
 mkdir -p out/linux
 docker build -q -t tawa-build docker > /dev/null
 docker build -q -t tawa-linux docker/linux > /dev/null
-docker run --rm -v "$PWD":/src:ro -v "$PWD/out/linux":/out -v tawa-gradle:/root/.gradle \
+docker run --rm -e TAWA_SOURCE -v "$PWD":/src:ro -v "$PWD/out/linux":/out -v tawa-gradle:/root/.gradle \
   tawa-linux sh -c 'sed "s/\r$//" /src/docker/linux/app.sh > /tmp/b.sh && sh /tmp/b.sh "$1" "$2"' sh "$1" "$2"

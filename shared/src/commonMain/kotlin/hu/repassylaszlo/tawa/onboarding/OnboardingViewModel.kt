@@ -24,8 +24,8 @@ data class OnboardingUiState(
     val index: Int,
     val permission: NotificationPermissionDecision,
     val canScheduleExactAlarms: Boolean,
-    /** The ticks on the first page, none at first; [OnboardingViewModel.finish] acts on them. */
-    val presets: Set<PracticePreset> = emptySet(),
+    /** The ticks on the first page, at first only the default practice; [OnboardingViewModel.finish] acts on them. */
+    val presets: Set<PracticePreset> = setOf(PracticePreset.DEFAULT),
 ) {
     val page: OnboardingPage get() = pages[index]
     val isLastPage: Boolean get() = index == pages.lastIndex
@@ -55,7 +55,7 @@ class OnboardingViewModel @Inject constructor(
 
     private val canScheduleExactAlarms = MutableStateFlow(alarms.canScheduleExactAlarms())
 
-    private val presets = MutableStateFlow(emptySet<PracticePreset>())
+    private val presets = MutableStateFlow(setOf(PracticePreset.DEFAULT))
 
     val uiState: StateFlow<OnboardingUiState> = combine(
         index,
@@ -106,8 +106,11 @@ class OnboardingViewModel @Inject constructor(
     /** Marks onboarding as done, whether or not a practice is created afterwards. */
     fun finish() {
         viewModelScope.launch {
-            if (presets.value.isNotEmpty()) presetCreator.create(presets.value)
-            settingsStore.setOnboardingDone(presetsSkipped = presets.value.isEmpty())
+            val ticked = presets.value
+            val others = ticked - PracticePreset.DEFAULT
+            if (others.isNotEmpty()) presetCreator.create(others)
+            if (PracticePreset.DEFAULT in ticked) presetCreator.createDefault()
+            settingsStore.setOnboardingDone(presetsSkipped = ticked.isEmpty())
         }
     }
 

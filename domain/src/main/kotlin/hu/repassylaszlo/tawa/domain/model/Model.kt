@@ -19,18 +19,23 @@ const val MAX_SUGGESTED_DAILY_GOAL = 6
 /**
  * What answering "Yes" means for a practice. [TIMED] starts the sitting's countdown and each "Yes" is one
  * sitting; [COUNT] (mantra accumulation) has no timer and asks for a number of malas instead, stored in
- * [Entry.value].
+ * [Entry.value]; [UNTIMED] (a set of movements, for example) is only done or not done, and nobody asks how
+ * long it took.
  */
-enum class PracticeType { TIMED, COUNT }
+enum class PracticeType { TIMED, COUNT, UNTIMED }
 
 /**
  * A practice's goal for one day: [target] sittings for [PracticeType.TIMED], [target] malas for
- * [PracticeType.COUNT].
+ * [PracticeType.COUNT], and to do it [target] times for [PracticeType.UNTIMED].
  */
 data class DailyGoal(val target: Int = MIN_DAILY_GOAL, val type: PracticeType = PracticeType.TIMED)
 
 /** The goal offered for a practice with [reminderCount] reminder times a day. */
 fun suggestedDailyGoal(reminderCount: Int): Int = reminderCount.coerceIn(MIN_DAILY_GOAL, MAX_SUGGESTED_DAILY_GOAL)
+
+/** An [PracticeType.UNTIMED] practice is only done at its [reminderCount] reminder times, or once without any. */
+fun highestDailyGoal(type: PracticeType, reminderCount: Int): Int =
+    if (type == PracticeType.UNTIMED) reminderCount.coerceIn(MIN_DAILY_GOAL, MAX_DAILY_GOAL) else MAX_DAILY_GOAL
 
 data class Practice(
     val id: Long,

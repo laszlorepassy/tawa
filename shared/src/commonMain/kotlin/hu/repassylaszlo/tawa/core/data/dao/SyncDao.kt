@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
 import hu.repassylaszlo.tawa.core.data.entity.SyncItemEntity
@@ -24,6 +25,9 @@ interface SyncDao {
 
     @Query("DELETE FROM sync_items")
     suspend fun deleteAllItems()
+
+    @Query("SELECT * FROM practices")
+    suspend fun findPractices(): List<PracticeEntity>
 
     @Query("SELECT * FROM reminder_slots")
     suspend fun findSlots(): List<ReminderSlotEntity>

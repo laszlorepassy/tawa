@@ -96,6 +96,7 @@
          name it was created with. -->
     <string name="preset_tawa" translatable="false">TAWA</string>
     <string name="preset_zazen" translatable="false">Zazen</string>
+    <string name="preset_movement">Qigong or Tai Chi or Yoga</string>
     <string name="preset_avalokiteshvara">Avalokiteshvara mantra</string>
     <string name="preset_other_mantra">Your mantra</string>
     <string name="preset_ngondro">Ngöndro</string>
@@ -110,6 +111,7 @@
     <string name="presets_detail_timed_twice">%1$d-minute sittings, reminders at %2$s and %3$s</string>
     <!-- %1$s time -->
     <string name="presets_detail_count">Counted in malas, reminder at %1$s</string>
+    <string name="presets_detail_untimed">Done or not, without a timer or reminders</string>
     <!-- %1$s practice names -->
     <string name="presets_detail_group">Counted in malas, reminders off: %1$s</string>
     <string name="today_add_practice">Add practice</string>
@@ -218,7 +220,7 @@
 
     <!-- The export to a Markdown file, and the words inside it. -->
     <string name="markdown_export_title">Export to Markdown</string>
-    <string name="markdown_export_supporting">Sittings and malas of the days you choose, as tables.</string>
+    <string name="markdown_export_supporting">Your practice on the days you choose, as tables.</string>
     <string name="markdown_export_from">From</string>
     <string name="markdown_export_to">To</string>
     <string name="markdown_export_save">Save</string>
@@ -232,6 +234,7 @@
     <string name="markdown_total">Total</string>
     <string name="markdown_sittings_heading">Timed sittings</string>
     <string name="markdown_malas_heading">Mantras (malas)</string>
+    <string name="markdown_untimed_heading">Without a timer</string>
     <plurals name="markdown_sittings">
         <item quantity="one">%1$d sitting</item>
         <item quantity="other">%1$d sittings</item>
@@ -261,6 +264,11 @@
         <item quantity="one">%1$d mala</item>
         <item quantity="other">%1$d malas</item>
     </plurals>
+    <!-- How many times a practice without a timer was done. -->
+    <plurals name="markdown_times">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
     <string name="timer_done">Time is up</string>
     <string name="timer_stop">Stop</string>
     <string name="timer_close">Close</string>
@@ -272,8 +280,10 @@
     <string name="practice_editor_practice_label">Practice</string>
     <string name="practice_type_timed">Timed sitting</string>
     <string name="practice_type_count">Mantra (malas)</string>
+    <string name="practice_type_untimed">Without a timer</string>
     <string name="practice_editor_goal_sittings">Daily goal (sittings)</string>
     <string name="practice_editor_goal_malas">Daily goal (malas)</string>
+    <string name="practice_editor_goal_times">Daily goal (times)</string>
     <string name="practice_editor_earlier_malas">Earlier malas</string>
     <string name="practice_editor_earlier_malas_hint">Counted before you used Tawa. They are in the total, but not in the days.</string>
     <string name="settings_sitting_section_title">Sitting</string>
@@ -291,6 +301,10 @@
     <string name="menu_settings">Settings</string>
     <string name="menu_about">About</string>
     <string name="about_version">Version</string>
+    <!-- What a tap and a long press on the version do, for screen readers. -->
+    <string name="about_version_open">Open the commit on GitHub</string>
+    <string name="about_version_copy">Copy the version</string>
+    <string name="about_version_copied">Version copied.</string>
     <string name="about_source">Source code on GitHub</string>
     <string name="about_feedback">Feedback or bug report</string>
     <string name="about_feedback_supporting">On GitHub, with a free account</string>

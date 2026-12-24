@@ -11,6 +11,7 @@ internal object EnglishMarkdownTexts : MarkdownTexts {
     override val totalLabel = "Total"
     override val sittingsHeading = "Timed sittings"
     override val malasHeading = "Malas"
+    override val untimedHeading = "Done or not"
 
     override fun title(from: LocalDate, to: LocalDate) = "Practice, $from to $to"
 
@@ -22,6 +23,8 @@ internal object EnglishMarkdownTexts : MarkdownTexts {
     override fun minutes(count: Int) = "$count min"
 
     override fun malas(count: Int) = if (count == 1) "1 mala" else "$count malas"
+
+    override fun times(count: Int) = if (count == 1) "1 time" else "$count times"
 
     override fun practisedOn(days: Int, of: Int) = "practised on $days of $of days"
 }

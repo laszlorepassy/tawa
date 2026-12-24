@@ -6,16 +6,16 @@ import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import java.time.LocalDate
 
-/** How one day stands against its goal: [done] sittings or malas (not capped) of [target]. */
+/** How one day stands against its goal: [done] sittings, malas or times (not capped) of [target]. */
 data class DayProgress(val done: Int, val target: Int) {
     val met: Boolean get() = done >= target
 }
 
-/** The sittings (or malas) recorded in [entries], whatever their dates. */
+/** The sittings, malas or times recorded in [entries], whatever their dates. */
 fun DailyGoal.amountOf(entries: List<Entry>): Int {
     val completed = entries.filter { it.status == EntryStatus.COMPLETED }
     return when (type) {
-        PracticeType.TIMED -> completed.size
+        PracticeType.TIMED, PracticeType.UNTIMED -> completed.size
         PracticeType.COUNT -> completed.sumOf { it.value ?: 0 }
     }
 }

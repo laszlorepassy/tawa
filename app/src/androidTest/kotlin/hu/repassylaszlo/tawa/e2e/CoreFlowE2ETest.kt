@@ -88,10 +88,11 @@ class CoreFlowE2ETest {
         fixture.close()
     }
 
-    /** Ticking presets leads to Today, filled with exactly those. */
+    /** Ticking presets leads to Today, filled with exactly those: the default one can be unticked. */
     @Test
     fun tickingPresetsInOnboardingOpensTodayWithExactlyThosePractices() {
         launchFirstRunApp()
+        compose.onNodeWithText(string(PracticePreset.DEFAULT.titleRes.id)).performClick()
         val ticked = listOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA)
         ticked.forEach { compose.onNodeWithText(string(it.titleRes.id)).performClick() }
         finishOnboarding()
@@ -124,6 +125,23 @@ class CoreFlowE2ETest {
         scenario = ActivityScenario.launch(reminderTapIntent(context))
         awaitText(string(R.string.today_title))
         compose.onNodeWithText(string(R.string.timer_start)).assertDoesNotExist()
+    }
+
+    /** An app from before the default practice gets it at its next start; once deleted it stays away. */
+    @Test
+    fun theDefaultPracticeIsAddedOnceToAnAppInUse() {
+        val name = string(PracticePreset.DEFAULT.titleRes.id)
+        runBlocking { fixture.seedOnboardingDone(defaultPracticeOffered = false) }
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        awaitText(name)
+        assertEquals("UNTIMED", runBlocking { fixture.requirePracticeNamed(name) }.practiceType)
+
+        scenario?.close()
+        runBlocking { fixture.database.practiceDao().deleteAll() }
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        awaitText(string(R.string.today_title))
+        compose.waitForIdle()
+        assertNull(runBlocking { fixture.practiceNamed(name) })
     }
 
     @Test

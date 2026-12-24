@@ -12,6 +12,8 @@ import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
+import hu.repassylaszlo.tawa.sync.knowsDefaultPractice
+import hu.repassylaszlo.tawa.sync.nameDefaultPractice
 import java.time.Instant
 import java.time.LocalTime
 import java.time.temporal.ChronoField
@@ -71,7 +73,7 @@ data class PresetPractice(
 /** The evening mantra time shared by every counted preset. */
 private val EVENING = times("20:30")
 
-/** The ready-made setups offered as ticks. Nothing here exists in the app until its tick is confirmed. */
+/** The ready-made setups offered as ticks. */
 enum class PracticePreset(val titleRes: Str, val practices: List<PresetPractice>) {
     /** Eight sittings through the day, the first and the last of them longer. */
     TAWA(
@@ -96,6 +98,9 @@ enum class PracticePreset(val titleRes: Str, val practices: List<PresetPractice>
             timerMinutes = ZAZEN_MINUTES,
         ),
     ),
+
+    /** Only done or not done, whenever it suits. Everybody gets it once, see [DefaultPractice]. */
+    MOVEMENT(PresetPractice(Str.preset_movement, PracticeType.UNTIMED, PracticeColor.LIME)),
     AVALOKITESHVARA(
         PresetPractice(Str.preset_avalokiteshvara, PracticeType.COUNT, PracticeColor.SAND, reminders = EVENING),
     ),
@@ -117,6 +122,10 @@ enum class PracticePreset(val titleRes: Str, val practices: List<PresetPractice>
     ;
 
     constructor(practice: PresetPractice) : this(practice.nameRes, listOf(practice))
+
+    companion object {
+        val DEFAULT = MOVEMENT
+    }
 }
 
 /** The names of the presets' practices, which become the user's own text once the practice is created. */
@@ -169,11 +178,24 @@ class PresetCreator @Inject constructor(
         PracticePreset.entries.filter { it in presets }
             .flatMap { it.practices }
             .filterNot { names.isIn(active, it) }
-            .forEach { practice ->
-                practiceRepository.create(
-                    practice.toPractice(names.current(practice), timeProvider.now()),
-                    practice.toSlots(),
-                )
-            }
+            .forEach { create(it) }
     }
+
+    /**
+     * Adds the practice of [PracticePreset.DEFAULT], unless there is one, even an archived one, or it came from
+     * another device before, even if it has been deleted since.
+     */
+    suspend fun createDefault() = database.inTransaction {
+        val practice = PracticePreset.DEFAULT.practices.single()
+        val syncDao = database.syncDao()
+        if (!syncDao.knowsDefaultPractice() && !names.isIn(practiceDao.findAllSnapshot(), practice)) {
+            val id = create(practice)
+            practiceDao.findById(id)?.let { syncDao.nameDefaultPractice(it) }
+        }
+    }
+
+    private suspend fun create(practice: PresetPractice): Long = practiceRepository.create(
+        practice.toPractice(names.current(practice), timeProvider.now()),
+        practice.toSlots(),
+    )
 }

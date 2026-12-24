@@ -26,7 +26,7 @@ import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 
 /**
- * One tick per [PracticePreset]; any number can be ticked together, and nothing starts ticked. A preset in
+ * One tick per [PracticePreset]; any number can be ticked together. A preset in
  * [present] is already in the app: it shows as ticked and cannot be added again.
  */
 @Composable
@@ -125,6 +125,7 @@ private fun presetDetail(preset: PracticePreset): String {
             timeFormat.format(practice.reminders.first()),
             timeFormat.format(practice.reminders.last()),
         )
+        practice.type == PracticeType.UNTIMED -> stringResource(Str.presets_detail_untimed)
         else -> stringResource(Str.presets_detail_count, timeFormat.format(practice.reminders.first()))
     }
 }

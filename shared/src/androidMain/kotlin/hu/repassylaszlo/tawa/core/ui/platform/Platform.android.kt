@@ -1,8 +1,11 @@
 package hu.repassylaszlo.tawa.core.ui.platform
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.text.format.DateFormat
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -55,6 +58,16 @@ actual fun rememberTextSharing(title: String): (String) -> Unit {
     return { text ->
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         context.startActivity(Intent.createChooser(send, title))
+    }
+}
+
+@Composable
+actual fun rememberTextCopying(message: String): (String) -> Unit {
+    val context = LocalContext.current
+    val say = rememberMessageBar()
+    return { text ->
+        context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) say(message)
     }
 }
 

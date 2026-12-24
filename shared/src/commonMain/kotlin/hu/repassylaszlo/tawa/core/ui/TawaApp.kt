@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.onboarding.OnboardingRoute
+import hu.repassylaszlo.tawa.practice.DefaultPractice
 import hu.repassylaszlo.tawa.practice.PracticeEditorRoute
 import hu.repassylaszlo.tawa.practice.PracticeListRoute
 import hu.repassylaszlo.tawa.practice.PresetsRoute
@@ -194,7 +195,12 @@ private fun OpenTodayEffect(signal: Int, onLandOnToday: () -> Unit) {
 class FirstRunGateViewModel @Inject constructor(
     private val settingsStore: ReminderSettingsStore,
     private val dates: CurrentDateSource,
+    defaultPractice: DefaultPractice,
 ) : ViewModel() {
+    init {
+        viewModelScope.launch { defaultPractice.addOnce() }
+    }
+
     /** `null` until the settings are read. */
     val startupState: StateFlow<StartupState?> =
         combine(settingsStore.onboardingDone, settingsStore.lastScreen, ::StartupState)

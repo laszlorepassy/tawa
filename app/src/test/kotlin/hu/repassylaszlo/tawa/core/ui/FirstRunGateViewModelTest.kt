@@ -72,6 +72,6 @@ class FirstRunGateViewModelTest {
             every { this@mockk.onboardingDone } returns onboardingDone
             every { lastScreen } returns flowOf(MainScreen.MANTRAS)
         }
-        return FirstRunGateViewModel(settingsStore, mockk(relaxed = true))
+        return FirstRunGateViewModel(settingsStore, mockk(relaxed = true), mockk(relaxed = true))
     }
 }

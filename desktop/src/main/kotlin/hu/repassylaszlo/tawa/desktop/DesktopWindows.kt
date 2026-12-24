@@ -119,7 +119,10 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
         CompositionLocalProvider(LocalTexts provides texts) {
             val hasTray = rememberHasTray()
             SideEffect { state.quit = quit.takeUnless { hasTray } }
-            if (hasTray) TawaTray(icon, choices.paused, state, graph.settings, quit)
+            if (hasTray) {
+                val actions = TrayMenuActions(state::openWindow, graph.settings::setPaused, quit)
+                TawaTray(icon, choices.paused, actions) { content -> ChosenTheme(choices.theme, content) }
+            }
             if (state.hasWindow) MainWindow(graph, state, icon, choices.theme)
             val notices by graph.notices.shown.collectAsState()
             if (isLinux) {
@@ -169,29 +172,33 @@ private fun rememberHasTray(): Boolean {
 private fun ApplicationScope.TawaTray(
     icon: Painter,
     paused: Boolean,
-    state: DesktopState,
-    settings: DesktopSettings,
-    onQuit: () -> Unit,
+    actions: TrayMenuActions,
+    theme: @Composable (@Composable () -> Unit) -> Unit,
 ) {
     val texts = ownTexts()
-    Tray(
-        icon = icon,
-        tooltip = if (paused) texts.pausedTooltip else "Tawa",
-        onAction = state::openWindow,
-        menu = {
-            Item(texts.open, onClick = state::openWindow)
-            CheckboxItem(texts.pause, checked = paused, onCheckedChange = settings::setPaused)
-            Separator()
-            Item(texts.quit, onClick = onQuit)
-        },
-    )
+    val tooltip = if (paused) texts.pausedTooltip else "Tawa"
+    if (isLinux) {
+        Tray(
+            icon = icon,
+            tooltip = tooltip,
+            onAction = actions.onOpen,
+            menu = {
+                Item(texts.open, onClick = actions.onOpen)
+                CheckboxItem(texts.pause, checked = paused, onCheckedChange = actions.onPause)
+                Separator()
+                Item(texts.quit, onClick = actions.onQuit)
+            },
+        )
+    } else {
+        WindowsTray(icon, tooltip, paused, actions, theme)
+    }
     // `onAction` is the double click only.
     LaunchedEffect(Unit) {
         SystemTray.getSystemTray().trayIcons.forEach { trayIcon ->
             trayIcon.addMouseListener(
                 object : MouseAdapter() {
                     override fun mouseClicked(event: MouseEvent) {
-                        if (event.button == MouseEvent.BUTTON1) state.openWindow()
+                        if (event.button == MouseEvent.BUTTON1) actions.onOpen()
                     }
                 },
             )

@@ -9,6 +9,8 @@ import sys
 from ctypes import wintypes
 from pathlib import Path
 
+from build_source import source_env
+
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "out" / "windows"
 RT_ICON = 3
@@ -20,7 +22,7 @@ UTF16 = 1200
 
 def docker(step, version, build_time=""):
     command = ["wsl", "-d", "Debian", "-u", "root", "--cd", str(ROOT), "--",
-               "sh", "docker/windows/run.sh", step, version, build_time]
+               *source_env(), "sh", "docker/windows/run.sh", step, version, build_time]
     subprocess.run(command, check=True)
 
 

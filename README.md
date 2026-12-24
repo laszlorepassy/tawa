@@ -31,11 +31,11 @@ These links give the latest version; the date in the file name is the version. T
   <img src="docs/screenshots/reminders.png" width="24%" alt="Reminders: today's practices, their times and the progress towards each goal">
   <img src="docs/screenshots/timer.png" width="24%" alt="Timer: a running sitting, with the time left in a ring that empties">
   <img src="docs/screenshots/mantras.png" width="24%" alt="Mantras: a coloured card for each mantra with its total and a button that adds a mala">
-  <img src="docs/screenshots/statistics.png" width="24%" alt="Statistics: the sittings and malas of each day">
+  <img src="docs/screenshots/statistics.png" width="24%" alt="Statistics: what was done on each day">
 </p>
 <p align="center"><em>Today's reminders, a running sitting, the mantras and the daily record, with sample data.</em></p>
 
-Tawa reminds you at the times you choose, times your sitting with a chime, and keeps a simple record of what you did. It suits short sittings spread through the day, one longer sitting, or mantra practice counted in malas. It was originally made for Dzogchen practitioners, but anyone can use it for meditation, Buddhist or not.
+Tawa reminds you at the times you choose, times your sitting with a chime, and keeps a simple record of what you did. It suits short sittings spread through the day, one longer sitting, mantra practice counted in malas, or a set of movements that you only tick off. It was originally made for Dzogchen practitioners, but anyone can use it for meditation, Buddhist or not.
 
 **A reminder is an opportunity, not a duty.** You set a daily goal that can be lower than the number of reminders, a time you let pass is not counted as a failure, and once the goal is met the rest of that day's reminders stay silent.
 
@@ -43,11 +43,12 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 ### Reminders and sittings
 
-- **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, or asks for the number of malas; *No* lets that time go.
+- **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, asks for the number of malas, or simply records that it was done; *No* lets that time go.
 - **A sitting timer.** From 1 to 90 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. A sitting can also be started at any time in *Timer*. When one ends, the screen says what was recorded, and you can write a note about it.
 - **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both (*Settings*, *Start and end signal*).
 - **Do Not Disturb while you sit.** On a phone; optional and off by default. Alarms still get through, the end signal among them.
-- **Ready-made practices.** Eight sittings a day from 06:00 to 22:00, of 10 minutes the first and the last and of 5 the others; Zazen, 25 minutes at 06:45 and at 20:00; the Avalokiteshvara mantra, a mantra of your own, or the five Ngöndro practices. Only what you tick is created, and everything can be edited.
+- **Practices without a timer**, for a set of Qigong, Tai Chi or Yoga, for example: they are only done or not done, and nothing measures how long they took.
+- **Ready-made practices.** Eight sittings a day from 06:00 to 22:00, of 10 minutes the first and the last and of 5 the others; Zazen, 25 minutes at 06:45 and at 20:00; the Avalokiteshvara mantra, a mantra of your own, the five Ngöndro practices, or *Qigong or Tai Chi or Yoga* without a timer. Only this last one is ticked at first; only what is ticked is created, and everything can be edited.
 
 ### Mantras
 
@@ -57,7 +58,7 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 ### Your records
 
-- **A daily record.** Each day shows which practice you did, at which times, for how many minutes or malas, and your notes.
+- **A daily record.** Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes.
 - **Markdown export.** Any range of days as tables, saved to a file or shared with another app.
 - **Backup and restore.** Save everything to a file and load it again.
 - **Sync between phones and PCs.** Optional: scan or paste a code once, and the devices keep each other up to date. See [Sync](#sync).
@@ -74,7 +75,7 @@ You need Android 12 or newer.
 2. Open the file and allow installation from this source when Android asks.
 3. Tick the practices you want, if any, then allow notifications and exact alarms.
 
-A new version installs over the old one and keeps your data. The app does not update itself, but it says when there is a new version, and *Download* in that notice leads to this page. With *Look for new versions* turned off in *Settings*, look at [the releases page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the date of the release; yours is in *About*. If a release is corrected on the same day, the date stays, but the notice comes for it too.
+A new version installs over the old one and keeps your data. The app does not update itself, but it says when there is a new version, and *Download* in that notice leads to this page. With *Look for new versions* turned off in *Settings*, look at [the releases page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the date of the release; yours is in *About*, with the branch and the commit it was built from (a tap opens that on GitHub, a long press or a right click copies the line). If a release is corrected on the same day, the date stays, but the notice comes for it too.
 
 ### Windows
 
@@ -116,6 +117,7 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 - A reminder time has one answer a day. If you answered it on two devices before they met, the later answer stays.
 - A ready-made practice, or one with the same name and type, that several devices had when they were connected becomes one, with the reminder times of all. A ready-made practice's times that you changed replace the original ones.
 - If the devices had different earlier counts for the same mantras (*Set current total*), the largest one stays; they are not added.
+- All devices need a Tawa from 2026-12-25 or later, or all an earlier one. Otherwise they say that the other has another version, and wait without losing anything until it is updated.
 - Reminders come on every device. One answered on one goes from the screen of the others only while they are connected.
 
 </details>
@@ -159,6 +161,7 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 - A sitting started in *Timer* is recorded for the nearest open reminder time, or as an extra sitting. With several timed practices the app asks which one it was.
 - A sitting stopped early keeps its whole minutes in the record, but does not count towards the goal. If you had already answered *Yes* on the notification, that time stays done.
 - A *Yes* given without the timer has no known length, so no minutes are shown for it.
+- A backup that has a practice without a timer can only be restored in a Tawa from 2026-12-25 or later; an earlier one refuses the file and changes nothing.
 - Restoring a backup replaces everything in the app. It can be undone right afterwards, before you leave the screen. With sync on, it replaces everything on the other devices too.
 
 ## Feedback
@@ -224,6 +227,8 @@ python publish.py
 The version is the date of the day, or the one you give: `python publish.py 2026-12-25`. The apps offer only what is newer than they are: a later date, or on the same date a later build. For this the time of the build is in the apps, and in the last line of the notes of the release.
 
 This needs the release key and the `gh` CLI, signed in. It refuses to run with uncommitted changes, pushes the current branch, builds the release, the Windows installer and the AppImage, and runs the unit tests. Then it uploads them to the `latest` release as `tawa-<date>.apk`, `Tawa-setup-<date>.exe` and `Tawa-<date>-x86_64.AppImage`, in place of the earlier ones. As the names change with every release, it then puts the new ones into the download links above, and commits and pushes the READMEs. It also moves the `latest` tag to the commit they were built from, so the source archives of the release are the source of these files.
+
+The download counts of the earlier files are lost when they are replaced, so it first adds them to `download-counts.csv`, a file that stays on your PC. If it cannot, it publishes nothing.
 
 The GitHub Actions workflow is a backup for the APK only, started by hand. It leaves the tag alone, and the notes of the release then name the commit of the APK. It needs two repository secrets: `RELEASE_KEYSTORE_BASE64` (`release.jks` in base64) and `RELEASE_KEYSTORE_PASSWORD`.
 

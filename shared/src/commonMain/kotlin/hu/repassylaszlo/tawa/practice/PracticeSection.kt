@@ -17,13 +17,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
-import hu.repassylaszlo.tawa.domain.model.MAX_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 
 /**
- * What a "Yes" means for this practice (a timed sitting, or a number of malas), the timer's length for the
- * first kind, how much of it makes a day complete, and the malas from before the app for the second kind.
+ * What a "Yes" means for this practice (a timed sitting, a number of malas, or only that it was done), the
+ * timer's length for the first kind, how much of it makes a day complete, and the malas from before the app for the
+ * second kind.
  */
 @Composable
 fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAction) -> Unit) {
@@ -45,13 +45,15 @@ fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAct
                 onMinutesChange = { onPracticeChange(PracticeAction.TimerMinutes(it)) },
             )
         }
-        NumberStepper(
-            label = stringResource(goalLabelOf(state.practiceType)),
-            value = state.dailyGoal,
-            onValueChange = { onPracticeChange(PracticeAction.DailyGoal(it)) },
-            modifier = Modifier.padding(top = Spacing.md),
-            range = MIN_DAILY_GOAL..MAX_DAILY_GOAL,
-        )
+        if (state.highestGoal > MIN_DAILY_GOAL) {
+            NumberStepper(
+                label = stringResource(goalLabelOf(state.practiceType)),
+                value = state.dailyGoal,
+                onValueChange = { onPracticeChange(PracticeAction.DailyGoal(it)) },
+                modifier = Modifier.padding(top = Spacing.md),
+                range = MIN_DAILY_GOAL..state.highestGoal,
+            )
+        }
         if (state.practiceType == PracticeType.COUNT) {
             EarlierMalasField(state.earlierMalas) { onPracticeChange(PracticeAction.EarlierMalas(it)) }
         }
@@ -81,6 +83,7 @@ private fun PracticeTypeChip(type: PracticeType, selected: Boolean, onClick: () 
     val label = when (type) {
         PracticeType.TIMED -> Str.practice_type_timed
         PracticeType.COUNT -> Str.practice_type_count
+        PracticeType.UNTIMED -> Str.practice_type_untimed
     }
     FilterChip(
         selected = selected,
@@ -92,4 +95,5 @@ private fun PracticeTypeChip(type: PracticeType, selected: Boolean, onClick: () 
 private fun goalLabelOf(type: PracticeType): Str = when (type) {
     PracticeType.TIMED -> Str.practice_editor_goal_sittings
     PracticeType.COUNT -> Str.practice_editor_goal_malas
+    PracticeType.UNTIMED -> Str.practice_editor_goal_times
 }

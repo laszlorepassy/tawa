@@ -32,8 +32,10 @@ private interface Shell : StdCallLibrary {
 }
 
 @Suppress("FunctionName", "FunctionNaming")
-private interface Dwm : StdCallLibrary {
+internal interface Dwm : StdCallLibrary {
     fun DwmGetWindowAttribute(window: HWND, attribute: Int, value: IntByReference, size: Int): Int
+
+    fun DwmSetWindowAttribute(window: HWND, attribute: Int, value: IntByReference, size: Int): Int
 
     companion object {
         val INSTANCE: Dwm by lazy { Native.load("dwmapi", Dwm::class.java) }

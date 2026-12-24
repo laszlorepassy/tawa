@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 from build import ROOT
+from build_source import source_env
 
 PACKAGE = "hu.repassylaszlo.tawa."
 CLASSES = "-Pandroid.testInstrumentationRunnerArguments.class="
@@ -57,7 +58,8 @@ if __name__ == "__main__":
         arguments = ["-Pscreens", class_argument(SCREENS)] + [a for a in arguments if a != "--screens"]
     elif "--quick" in arguments:
         arguments = [class_argument(QUICK)] + [a for a in arguments if a != "--quick"]
-    command = ["wsl", "-d", "Debian", "-u", "root", "--cd", str(ROOT), "--", "sh", "docker/test.sh", *arguments]
+    command = ["wsl", "-d", "Debian", "-u", "root", "--cd", str(ROOT), "--",
+               *source_env(), "sh", "docker/test.sh", *arguments]
     code = subprocess.run(command).returncode
     if screens:
         save_screens()

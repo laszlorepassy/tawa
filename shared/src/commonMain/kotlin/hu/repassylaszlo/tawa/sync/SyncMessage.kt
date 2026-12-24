@@ -12,8 +12,8 @@ import hu.repassylaszlo.tawa.portability.isTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Raised when an older app could misunderstand what this one sends. */
-const val SYNC_VERSION = 2
+/** Raised when an older app could misunderstand what this one sends. Since 3 there are untimed practices. */
+const val SYNC_VERSION = 3
 
 /** What the devices say to each other, encrypted. Each message reaches all that are connected. */
 @Serializable

@@ -21,3 +21,6 @@ __pycache__/
 /relay/node_modules/
 /relay/.wrangler/
 /.tawa-signing/
+
+# The download counts of the earlier releases, written by publish.py
+/download-counts.csv

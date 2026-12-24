@@ -20,6 +20,7 @@ private class LocalizedMarkdownTexts(private val texts: Texts) : MarkdownTexts {
     override val totalLabel = texts.get(Str.markdown_total)
     override val sittingsHeading = texts.get(Str.markdown_sittings_heading)
     override val malasHeading = texts.get(Str.markdown_malas_heading)
+    override val untimedHeading = texts.get(Str.markdown_untimed_heading)
 
     override fun title(from: LocalDate, to: LocalDate): String {
         val days = listOf(from, to).distinct().joinToString(" – ") { format(it, Str.date_pattern_long) }
@@ -36,6 +37,9 @@ private class LocalizedMarkdownTexts(private val texts: Texts) : MarkdownTexts {
 
     override fun malas(count: Int): String =
         texts.plural(Plural.markdown_malas, count, count)
+
+    override fun times(count: Int): String =
+        texts.plural(Plural.markdown_times, count, count)
 
     override fun practisedOn(days: Int, of: Int): String = texts.get(Str.markdown_practised, days, of)
 

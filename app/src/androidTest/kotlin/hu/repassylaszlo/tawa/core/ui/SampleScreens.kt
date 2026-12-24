@@ -80,7 +80,7 @@ internal object SampleScreens {
 
     /**
      * An afternoon: a sitting practice opened to its times (answered, due, later), a mantra practice for the
-     * evening and one already done. [banners] adds the two permission warnings.
+     * evening, one already done and one that is only done or not. [banners] adds the two permission warnings.
      */
     @Composable
     fun Reminders(banners: Boolean = false) {
@@ -97,6 +97,10 @@ internal object SampleScreens {
             row(
                 3, PracticePreset.OTHER_MANTRA, DayStatus.ALL_COMPLETED, DailyGoal(type = PracticeType.COUNT),
                 done = 1, slots = listOf(slot(6, 7, 0, true)),
+            ),
+            row(
+                4, PracticePreset.MOVEMENT, DayStatus.PENDING, DailyGoal(type = PracticeType.UNTIMED),
+                done = 0, slots = listOf(TodaySlot(null, null, EntryStatus.UNKNOWN, occurrenceId = null)),
             ),
         )
         val now = today.atTime(16, 5).atZone(zone).toInstant()
@@ -170,6 +174,7 @@ internal object SampleScreens {
                     listOf(
                         done(1, PracticePreset.TAWA, listOf(DoneSitting(360, false, 5), DoneSitting(445, false, 5))),
                         done(3, PracticePreset.OTHER_MANTRA, malas = 1),
+                        done(4, PracticePreset.MOVEMENT, listOf(DoneSitting(null, false, null))),
                     ),
                 ),
                 PracticeDay(
@@ -223,7 +228,7 @@ internal object SampleScreens {
             practiceId = id,
             name = stringResource(preset.titleRes.id),
             colorArgb = preset.practices.first().color.argb,
-            type = if (malas > 0) PracticeType.COUNT else PracticeType.TIMED,
+            type = preset.practices.first().type,
             sittings = sittings,
             malas = malas,
         )
@@ -261,7 +266,7 @@ internal object SampleScreens {
     }
 
     @Composable
-    fun About() = MainMenu(MainScreen.ABOUT, onSelect = {}) { AboutScreen(version = "$today") }
+    fun About() = MainMenu(MainScreen.ABOUT, onSelect = {}) { AboutScreen(version = "$today", builtFrom = "main@8c88871") }
 
     @Composable
     fun OpenMenu() = MainMenu(MainScreen.MANTRAS, onSelect = {}, rememberDrawerState(DrawerValue.Open)) {

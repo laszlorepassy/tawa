@@ -31,11 +31,11 @@ Ezek a linkek a legújabb változatot adják; a fájlnévben lévő dátum a ver
   <img src="docs/screenshots/reminders.png" width="24%" alt="Emlékeztetők: a mai gyakorlások, az időpontjaik, és hogy mennyi van meg a napi célokból">
   <img src="docs/screenshots/timer.png" width="24%" alt="Időzítő: egy folyamatban lévő ülés, a hátralévő idő egy fogyó gyűrűben">
   <img src="docs/screenshots/mantras.png" width="24%" alt="Mantrák: minden mantrának színes kártyája van az összeggel és egy gombbal, amely egy málát ad hozzá">
-  <img src="docs/screenshots/statistics.png" width="24%" alt="Statisztika: az egyes napok ülései és málái">
+  <img src="docs/screenshots/statistics.png" width="24%" alt="Statisztika: mi volt meg az egyes napokon">
 </p>
 <p align="center"><em>A mai emlékeztetők, egy folyamatban lévő ülés, a mantrák és a napi bejegyzések, mintaadatokkal. A képek az angol felületet mutatják; az app magyarul is tud.</em></p>
 
-A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, és egyszerűen feljegyzi, mit gyakoroltál. Használhatod a nap során elosztott rövid ülésekhez, egyetlen hosszabb üléshez vagy málában számolt mantrázáshoz is. Eredetileg dzogcsen gyakorlóknak készült, de bárki használhatja meditációhoz, akár buddhista, akár nem.
+A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, és egyszerűen feljegyzi, mit gyakoroltál. Használhatod a nap során elosztott rövid ülésekhez, egyetlen hosszabb üléshez, málában számolt mantrázáshoz vagy olyan gyakorlatsorhoz is, amelyet csak kipipálsz. Eredetileg dzogcsen gyakorlóknak készült, de bárki használhatja meditációhoz, akár buddhista, akár nem.
 
 **Az emlékeztető lehetőség, nem kötelesség.** A napi cél lehet kevesebb, mint ahány emlékeztető van; az elmulasztott időpont nem számít kudarcnak, és ha a cél megvan, az aznapi többi emlékeztető már nem szól.
 
@@ -43,11 +43,12 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 ### Emlékeztetők és ülések
 
-- **Helyben megválaszolható emlékeztetők.** Egy gyakorlásnak naponta több időpontja is lehet. Az értesítésen az *Igen* elindítja a visszaszámlálást, vagy megkérdezi a málák számát; a *Nem* elengedi azt az időpontot.
+- **Helyben megválaszolható emlékeztetők.** Egy gyakorlásnak naponta több időpontja is lehet. Az értesítésen az *Igen* elindítja a visszaszámlálást, megkérdezi a málák számát, vagy egyszerűen feljegyzi, hogy megvolt; a *Nem* elengedi azt az időpontot.
 - **Időzítő az ülésekhez.** 1 és 90 perc között állítható, alapból 5 perc; a hátralévő időt egy lassan fogyó gyűrű mutatja. Minden gyakorlásnak megvan a maga hossza, és bármelyik emlékeztetőjénél ettől eltérőt is megadhatsz. Ülést bármikor indíthatsz az *Időzítő* képernyőn is. A végén a képernyő megmutatja, mi lett rögzítve, és megjegyzést is írhatsz hozzá.
 - **Hangtál** nyitja és zárja az ülést. Telefonon rezgés is lehet helyette, vagy a kettő együtt (*Beállítások*, *Kezdő és záró jelzés*).
 - **Ne zavarjanak mód ülés közben.** Telefonon; választható, alapból ki van kapcsolva. Az ébresztések ilyenkor is megszólalnak, köztük a záró jelzés.
-- **Kész beállítások.** Napi nyolc ülés 06:00 és 22:00 között, az első és az utolsó 10, a többi 5 perces; Zazen, 25 perc 06:45-kor és 20:00-kor; az Avalokitésvara mantra, egy saját mantra vagy a Ngöndro öt gyakorlata. Csak az jön létre, amit kijelölsz, és minden szerkeszthető.
+- **Gyakorlás időmérés nélkül**, például egy qigong-, tai chi- vagy jógagyakorlatsorhoz: csak az számít, hogy megvolt-e, az idejét semmi nem méri.
+- **Kész beállítások.** Napi nyolc ülés 06:00 és 22:00 között, az első és az utolsó 10, a többi 5 perces; Zazen, 25 perc 06:45-kor és 20:00-kor; az Avalokitésvara mantra, egy saját mantra, a Ngöndro öt gyakorlata vagy időmérés nélkül a *Qigong, tai chi vagy jóga*. Kezdetben csak ez az utolsó van kijelölve; csak az jön létre, ami ki van jelölve, és minden szerkeszthető.
 
 ### Mantrák
 
@@ -57,7 +58,7 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 ### A bejegyzéseid
 
-- **Napi áttekintés.** Minden napnál látszik, melyik gyakorlást végezted, mikor, hány percig vagy hány málát, és a megjegyzéseid is.
+- **Napi áttekintés.** Minden napnál látszik, melyik gyakorlást végezted, mikor, hány percig vagy hány málát, vagy csak azt, hogy megvolt, és a megjegyzéseid is.
 - **Exportálás Markdownba.** Tetszőleges időszak táblázatokban, fájlba mentve vagy egy másik appnak átadva.
 - **Biztonsági mentés és visszaállítás.** Mindent fájlba menthetsz, és onnan vissza is töltheted.
 - **Szinkronizálás telefonok és számítógépek között.** Nem kötelező: egyszer olvasol be vagy illesztesz be egy kódot, és az eszközök ezután frissítik egymást. Lásd: [Szinkronizálás](#szinkronizálás).
@@ -74,7 +75,7 @@ Android 12 vagy újabb kell hozzá.
 2. Nyisd meg, és ha az Android kéri, engedélyezd a telepítést ebből a forrásból.
 3. Jelöld ki a gyakorlásokat, ha szeretnél ilyeneket, majd engedélyezd az értesítéseket és a pontos ébresztéseket.
 
-Az új változat a régire települ, az adataid megmaradnak. Az app nem frissíti magát, de szól, ha van új változat, és az értesítőben a *Letöltés* erre az oldalra vezet. Ha a *Beállítások* képernyőn kikapcsolod az *Új változat keresése* kapcsolót, időnként nézd meg a [kiadások oldalát](https://github.com/laszlorepassy/tawa/releases/latest). A verzió a kiadás dátuma; a tiédet a *Névjegy* mutatja. Ha egy kiadás még aznap javítást kap, a dátuma nem változik, de az app erről is szól.
+Az új változat a régire települ, az adataid megmaradnak. Az app nem frissíti magát, de szól, ha van új változat, és az értesítőben a *Letöltés* erre az oldalra vezet. Ha a *Beállítások* képernyőn kikapcsolod az *Új változat keresése* kapcsolót, időnként nézd meg a [kiadások oldalát](https://github.com/laszlorepassy/tawa/releases/latest). A verzió a kiadás dátuma; a tiédet a *Névjegy* mutatja, azzal az ággal és committal együtt, amelyből készült (koppintásra megnyílik a GitHubon, hosszú nyomásra vagy jobb kattintásra a vágólapra kerül). Ha egy kiadás még aznap javítást kap, a dátuma nem változik, de az app erről is szól.
 
 ### Windows
 
@@ -116,6 +117,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 - Egy emlékeztető-időpontnak naponta egy válasza van. Ha két eszközön is válaszoltál rá, mielőtt találkoztak volna, a későbbi válasz marad.
 - Ha egy kész beállításból felvett, vagy azonos nevű és típusú gyakorlás több eszközön is megvolt az összekapcsoláskor, egy lesz belőlük, mindegyik emlékeztetőinek időpontjaival. A kész beállítások általad módosított időpontjai az eredetiek helyére lépnek.
 - Ha az eszközökön más-más korábbi állás volt megadva ugyanahhoz a mantrához (*Jelenlegi állás beállítása*), a legnagyobb marad meg; ezek nem adódnak össze.
+- Minden eszközön 2026-12-25-i vagy újabb Tawa kell, vagy mindegyiken régebbi. Különben jelzik, hogy a másikon más változat van, és semmit sem veszítve várnak, amíg frissíted.
 - Az emlékeztetők minden eszközön megjelennek. Amelyikre az egyiken válaszoltál, az a többi képernyőjéről csak akkor tűnik el, ha éppen kapcsolatban vannak.
 
 </details>
@@ -159,6 +161,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 - Az *Időzítő* képernyőn indított ülés a legközelebbi nyitott emlékeztető-időponthoz kerül, vagy külön ülésként lesz rögzítve. Ha több időzített gyakorlásod van, az app megkérdezi, melyik volt.
 - A korábban leállított ülésből az egész percek megmaradnak a bejegyzésben, de a célba nem számít bele. Ha az értesítésen már *Igen* volt a válasz, az az időpont kész marad.
 - Az időzítő nélkül adott *Igen* hossza nem ismert, ezért annál nem látszanak percek.
+- Az a mentés, amelyben időmérés nélküli gyakorlás van, csak 2026-12-25-i vagy újabb Tawában állítható vissza; a régebbi elutasítja a fájlt, és semmit sem változtat.
 - A biztonsági mentés visszaállítása mindent lecserél az appban. Közvetlenül utána, amíg el nem hagyod a képernyőt, visszavonható. Bekapcsolt szinkronizálásnál a többi eszközön is mindent lecserél.
 
 ## Visszajelzés
@@ -224,6 +227,8 @@ python publish.py
 A verzió a mai dátum, vagy amit megadsz: `python publish.py 2026-12-25`. Az appok csak a náluk újabbat ajánlják fel: a későbbi dátumot, vagy azonos dátumnál a később készült kiadást. Ehhez a készítés ideje benne van az appokban és a kiadás leírásának utolsó sorában.
 
 Kell hozzá a kiadási kulcs és a bejelentkezett `gh` CLI. Nem véglegesített módosításokkal nem indul el; feltölti az aktuális ágat, elkészíti a kiadást, a windowsos telepítőt és az AppImage-et, és lefuttatja az egységteszteket. Ezután a `latest` kiadásba tölti őket `tawa-<dátum>.apk`, `Tawa-setup-<dátum>.exe` és `Tawa-<dátum>-x86_64.AppImage` néven, a korábbiak helyére. Mivel a nevek minden kiadásnál változnak, utána beírja az újakat a fenti letöltési linkekbe, majd commitolja és pusholja a README-ket. A `latest` címkét is áthelyezi arra a commitra, amelyből a fájlok készültek, így a kiadás forráscsomagjai ezeknek a fájloknak a forrását adják.
+
+A korábbi fájlok letöltésszáma a cserével elveszne, ezért előbb feljegyzi a `download-counts.csv` fájlba, amely csak a gépeden marad. Ha ez nem sikerül, semmit nem tesz közzé.
 
 A GitHub Actions munkafolyamat csak tartalék az APK-hoz, kézzel indítható. A címkét nem mozdítja, és a kiadás leírása ilyenkor megnevezi az APK commitját. Két titkos értéket kell hozzá megadni a tárolóban: `RELEASE_KEYSTORE_BASE64` (a `release.jks` base64 kódolással) és `RELEASE_KEYSTORE_PASSWORD`.
 

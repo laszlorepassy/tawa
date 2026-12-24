@@ -64,6 +64,10 @@ class DesktopState(private val graph: AppGraph, private val scope: CoroutineScop
         // At once, so that a second click cannot start it again.
         graph.notices.cancel(notice.occurrenceId)
         scope.launch {
+            if (notice.practiceType == PracticeType.UNTIMED) {
+                graph.answers.complete(notice.occurrenceId)
+                return@launch
+            }
             graph.answers.startSitting(notice.occurrenceId)
             timerSignal++
             openWindow()

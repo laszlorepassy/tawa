@@ -252,6 +252,23 @@ class PracticeEditorViewModelTest {
     }
 
     @Test
+    fun `an untimed practice is saved with a goal of no more than its reminder times`() = runTest {
+        val saved = mutableListOf<Practice>()
+        coEvery { practiceRepository.create(capture(saved), any()) } returns 42L
+        val viewModel = newViewModel()
+        viewModel.onNameChange("Yoga")
+        viewModel.onPracticeChange(PracticeAction.DailyGoal(21))
+
+        viewModel.onPracticeChange(PracticeAction.Type(PracticeType.UNTIMED))
+        assertEquals(1, viewModel.uiState.value.dailyGoal)
+        repeat(2) { viewModel.onSlotAction(SlotAction.Add) }
+        assertEquals(2, viewModel.uiState.value.highestGoal)
+        viewModel.save()
+
+        assertEquals(DailyGoal(2, PracticeType.UNTIMED), saved.single().goal)
+    }
+
+    @Test
     fun `a mantra practice is saved with its type and its goal in malas`() = runTest {
         val saved = mutableListOf<Practice>()
         coEvery { practiceRepository.create(capture(saved), any()) } returns 42L

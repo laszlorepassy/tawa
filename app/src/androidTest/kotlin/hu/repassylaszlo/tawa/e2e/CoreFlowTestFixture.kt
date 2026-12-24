@@ -36,13 +36,17 @@ class CoreFlowTestFixture(private val context: Context) {
     /** Clears everything a previous test could have left behind. */
     suspend fun reset() {
         database.practiceDao().deleteAll()
+        database.syncDao().deleteAllItems()
         notificationManager.cancelAll()
         settings.edit { it.clear() }
     }
 
-    /** Starts the app past the onboarding. */
-    suspend fun seedOnboardingDone() {
-        settings.edit { it[ReminderSettingsStore.ONBOARDING_DONE_KEY] = true }
+    /** Starts the app past the onboarding, without the default practice unless it is still to be offered. */
+    suspend fun seedOnboardingDone(defaultPracticeOffered: Boolean = true) {
+        settings.edit {
+            it[ReminderSettingsStore.ONBOARDING_DONE_KEY] = true
+            it[ReminderSettingsStore.DEFAULT_PRACTICE_OFFERED_KEY] = defaultPracticeOffered
+        }
     }
 
     suspend fun practiceNamed(name: String): PracticeEntity? =

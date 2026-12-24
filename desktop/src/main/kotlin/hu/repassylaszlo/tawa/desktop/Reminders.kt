@@ -115,6 +115,10 @@ class ReminderAnswers(
     private val timer: SittingTimer,
     private val recorder: SittingRecorder,
 ) {
+    /** Records the "Yes" of a practice that is only done or not. */
+    suspend fun complete(occurrenceId: Long) =
+        entryWriter.answerOccurrence(occurrenceId, NotificationEntryStatus.COMPLETED)
+
     /** Records the "Yes" and starts the sitting, whose length is added to it at the end. */
     suspend fun startSitting(occurrenceId: Long) {
         val occurrence = daos.reminderOccurrenceDao.findById(occurrenceId) ?: return

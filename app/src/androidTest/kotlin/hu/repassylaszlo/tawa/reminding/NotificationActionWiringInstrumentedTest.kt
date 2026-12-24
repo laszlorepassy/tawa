@@ -11,6 +11,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import hu.repassylaszlo.tawa.R
+import hu.repassylaszlo.tawa.domain.model.PracticeType
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
@@ -21,6 +22,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val YES_OCCURRENCE_ID = 9101L
+private const val UNTIMED_OCCURRENCE_ID = 9102L
 private const val SEND_TIMEOUT_SECONDS = 5L
 private const val POLL_TIMEOUT_MS = 5_000L
 private const val POLL_INTERVAL_MS = 50L
@@ -62,8 +64,24 @@ class NotificationActionWiringInstrumentedTest {
         assertEquals(2, awaitWorkInfos("answer-$YES_OCCURRENCE_ID").size)
     }
 
-    private fun postAndFindAction(occurrenceId: Long, labelRes: Int): Notification.Action {
-        runBlocking { poster.postReminder(occurrenceId, "Meditate") }
+    /** There is nothing to time or to ask, so no screen opens. */
+    @Test
+    fun yesToAnUntimedPracticeIsRecordedWithoutAScreen() {
+        val yes = R.string.notification_action_yes
+        val action = postAndFindAction(UNTIMED_OCCURRENCE_ID, yes, PracticeType.UNTIMED)
+
+        assertTrue(action.actionIntent.isBroadcast)
+        send(action)
+
+        assertEquals(2, awaitWorkInfos("answer-$UNTIMED_OCCURRENCE_ID").size)
+    }
+
+    private fun postAndFindAction(
+        occurrenceId: Long,
+        labelRes: Int,
+        type: PracticeType = PracticeType.TIMED,
+    ): Notification.Action {
+        runBlocking { poster.postReminder(occurrenceId, "Meditate", type) }
         val posted = awaitPosted(occurrenceId)
         val label = context.getString(labelRes)
         return posted.notification.actions.first { it.title == label }

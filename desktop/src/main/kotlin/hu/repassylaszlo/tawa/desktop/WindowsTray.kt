@@ -1,0 +1,297 @@
+package hu.repassylaszlo.tawa.desktop
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.awt.ComposeDialog
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogWindow
+import com.sun.jna.Pointer
+import com.sun.jna.platform.win32.WinDef.HWND
+import com.sun.jna.ptr.IntByReference
+import java.awt.Dialog
+import java.awt.Dimension
+import java.awt.GraphicsConfiguration
+import java.awt.GraphicsEnvironment
+import java.awt.Image
+import java.awt.MouseInfo
+import java.awt.Point
+import java.awt.PopupMenu
+import java.awt.Rectangle
+import java.awt.SystemTray
+import java.awt.Toolkit
+import java.awt.TrayIcon
+import java.awt.Window
+import java.awt.event.WindowAdapter
+import java.awt.event.WindowEvent
+
+private const val MENU_WIDTH = 288
+private const val ROW_HEIGHT = 40
+private const val ROWS = 3
+
+/** Above the first row and below the last one, and the same on both sides of the divider. */
+private const val MENU_PADDING = 6
+private const val DIVIDER_HEIGHT = 1
+private const val MENU_HEIGHT = ROWS * ROW_HEIGHT + 4 * MENU_PADDING + DIVIDER_HEIGHT
+
+/** Java scales it to the size Windows asks for. */
+private const val ICON_SIZE = 16f
+
+private const val DWMWA_WINDOW_CORNER_PREFERENCE = 33
+private const val DWMWCP_ROUND = 2
+
+data class TrayMenuActions(
+    val onOpen: () -> Unit,
+    val onPause: (Boolean) -> Unit,
+    val onQuit: () -> Unit,
+)
+
+/**
+ * The tray icon with a menu of our own: the one Java has is squeezed and takes no notice of the scale of the screen
+ * or of the dark theme.
+ */
+@Composable
+fun WindowsTray(
+    icon: Painter,
+    tooltip: String,
+    paused: Boolean,
+    actions: TrayMenuActions,
+    theme: @Composable (@Composable () -> Unit) -> Unit,
+) {
+    var place by remember { mutableStateOf<MenuPlace?>(null) }
+    val trayIcon = remember {
+        MenuTrayIcon(trayImage(icon)) { place = MenuPlace.atPointer() }.apply {
+            isImageAutoSize = true
+            // The double click, and Enter on the icon.
+            addActionListener { actions.onOpen() }
+        }
+    }
+    SideEffect { trayIcon.toolTip = tooltip }
+    DisposableEffect(Unit) {
+        SystemTray.getSystemTray().add(trayIcon)
+        onDispose { SystemTray.getSystemTray().remove(trayIcon) }
+    }
+    place?.let { opened ->
+        key(opened) {
+            // The menu that closes may not be the one that is open by then.
+            TrayMenuWindow(opened, paused, actions, theme, onClose = { if (place === opened) place = null })
+        }
+    }
+}
+
+private fun trayImage(icon: Painter): Image {
+    val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration
+    val density = Density(screen.defaultTransform.scaleX.toFloat())
+    return icon.toAwtImage(density, LayoutDirection.Ltr, Size(ICON_SIZE, ICON_SIZE))
+}
+
+/**
+ * Java asks for the menu just when Windows wants it to be shown, whether by the mouse or by the keyboard. No event
+ * says that of the keyboard.
+ */
+private class MenuTrayIcon(image: Image, private val onMenu: () -> Unit) : TrayIcon(image) {
+    override fun getPopupMenu(): PopupMenu? {
+        onMenu()
+        return null
+    }
+}
+
+/** Where a menu opens. Not a data class: each opening is another one. */
+private class MenuPlace(val screen: GraphicsConfiguration, val bounds: Rectangle) {
+    companion object {
+        fun atPointer(): MenuPlace {
+            val pointer = MouseInfo.getPointerInfo()
+            if (pointer != null) return at(pointer.location, pointer.device.defaultConfiguration)
+            // On the very edge of a screen Java may not find it. The icons are in this corner by default.
+            val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration
+            return at(Point(screen.bounds.x + screen.bounds.width, screen.bounds.y + screen.bounds.height), screen)
+        }
+
+        /** All in the units of Java, which are scaled by the [screen]. */
+        fun at(point: Point, screen: GraphicsConfiguration): MenuPlace {
+            val whole = screen.bounds
+            val taken = Toolkit.getDefaultToolkit().getScreenInsets(screen)
+            val free = Rectangle(
+                whole.x + taken.left,
+                whole.y + taken.top,
+                whole.width - taken.left - taken.right,
+                whole.height - taken.top - taken.bottom,
+            )
+            return MenuPlace(screen, menuBounds(point, Dimension(MENU_WIDTH, MENU_HEIGHT), free))
+        }
+    }
+}
+
+/**
+ * The place of a menu of this [size] opened at the [pointer]: above it and to the right, on the other side where there
+ * is no room, and always within [free], the part of the screen without the taskbar.
+ */
+fun menuBounds(pointer: Point, size: Dimension, free: Rectangle): Rectangle {
+    val right = free.x + free.width
+    val bottom = free.y + free.height
+    val x = if (pointer.x + size.width <= right) pointer.x else pointer.x - size.width
+    val y = if (pointer.y - size.height >= free.y) pointer.y - size.height else pointer.y
+    return Rectangle(
+        x.coerceAtMost(right - size.width).coerceAtLeast(free.x),
+        y.coerceAtMost(bottom - size.height).coerceAtLeast(free.y),
+        size.width,
+        size.height,
+    )
+}
+
+/** Closes on Esc, and when a click elsewhere takes the keyboard from it. */
+@Composable
+private fun TrayMenuWindow(
+    place: MenuPlace,
+    paused: Boolean,
+    actions: TrayMenuActions,
+    theme: @Composable (@Composable () -> Unit) -> Unit,
+    onClose: () -> Unit,
+) {
+    DialogWindow(
+        onPreviewKeyEvent = { event ->
+            val isEscape = event.type == KeyEventType.KeyDown && event.key == Key.Escape
+            if (isEscape) onClose()
+            isEscape
+        },
+        create = {
+            ComposeDialog(
+                owner = null,
+                modalityType = Dialog.ModalityType.MODELESS,
+                graphicsConfiguration = place.screen,
+            ).apply {
+                title = "Tawa"
+                // Keeps it off the taskbar.
+                type = Window.Type.UTILITY
+                isUndecorated = true
+                isResizable = false
+                isAlwaysOnTop = true
+                bounds = place.bounds
+            }
+        },
+        dispose = ComposeDialog::dispose,
+    ) {
+        DisposableEffect(Unit) {
+            val listener = object : WindowAdapter() {
+                override fun windowLostFocus(event: WindowEvent) = onClose()
+            }
+            window.addWindowFocusListener(listener)
+            onDispose { window.removeWindowFocusListener(listener) }
+        }
+        LaunchedEffect(Unit) {
+            roundCorners(window)
+            window.toFront()
+            window.requestFocus()
+        }
+        theme {
+            TrayMenuContent(
+                paused,
+                // First closed: an action may take a while.
+                TrayMenuActions(
+                    onOpen = { onClose(); actions.onOpen() },
+                    onPause = { onClose(); actions.onPause(it) },
+                    onQuit = { onClose(); actions.onQuit() },
+                ),
+            )
+        }
+    }
+}
+
+/** With them Windows also gives the menu a thin border and a shadow, as its own menus have. */
+private fun roundCorners(window: ComposeDialog) {
+    val handle = HWND(Pointer(window.windowHandle))
+    val round = IntByReference(DWMWCP_ROUND)
+    Dwm.INSTANCE.DwmSetWindowAttribute(handle, DWMWA_WINDOW_CORNER_PREFERENCE, round, Int.SIZE_BYTES)
+}
+
+@Composable
+fun TrayMenuContent(paused: Boolean, actions: TrayMenuActions) {
+    val texts = ownTexts()
+    val focus = LocalFocusManager.current
+    val start = remember { FocusRequester() }
+    LaunchedEffect(Unit) { start.requestFocus() }
+    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Column(
+            Modifier
+                .onPreviewKeyEvent { event ->
+                    val direction = when (event.key) {
+                        Key.DirectionDown -> FocusDirection.Next
+                        Key.DirectionUp -> FocusDirection.Previous
+                        else -> null
+                    }
+                    if (direction != null && event.type == KeyEventType.KeyDown) focus.moveFocus(direction)
+                    direction != null
+                }
+                // Nothing is chosen at first, but the arrows already work.
+                .focusRequester(start)
+                .focusable()
+                .padding(vertical = MENU_PADDING.dp),
+        ) {
+            MenuRow(texts.open, Modifier.clickable(role = Role.Button, onClick = actions.onOpen))
+            MenuRow(
+                texts.pause,
+                Modifier.toggleable(paused, role = Role.Checkbox, onValueChange = actions.onPause),
+                isChecked = paused,
+            )
+            HorizontalDivider(Modifier.padding(vertical = MENU_PADDING.dp), DIVIDER_HEIGHT.dp)
+            MenuRow(texts.quit, Modifier.clickable(role = Role.Button, onClick = actions.onQuit))
+        }
+    }
+}
+
+@Composable
+private fun MenuRow(text: String, action: Modifier, isChecked: Boolean = false) {
+    Row(
+        Modifier.fillMaxWidth().height(ROW_HEIGHT.dp).then(action).padding(horizontal = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(20.dp)) {
+            // The row itself says whether it is on.
+            if (isChecked) Icon(Icons.Default.Check, contentDescription = null)
+        }
+        Text(text, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+    }
+}

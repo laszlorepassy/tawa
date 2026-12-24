@@ -78,6 +78,30 @@ val generateRelayUrl = tasks.register<GenerateRelayUrl>("generateRelayUrl") {
     directory = layout.buildDirectory.dir("generated/relayUrl")
 }
 
+/** Puts what the app is built from into the code: `TAWA_SOURCE`, made by build_source.py. */
+abstract class GenerateBuiltFrom : DefaultTask() {
+    @get:Input
+    abstract val source: Property<String>
+
+    @get:OutputDirectory
+    abstract val directory: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val text = source.get().replace(Regex("""[\\"$]""")) { "\\${it.value}" }
+        directory.file("BuiltFrom.kt").get().asFile.writeText(
+            "package hu.repassylaszlo.tawa.core.ui\n\n" +
+                "/** The branch and the commit, see [versionLine]. Blank when the build does not know it. */\n" +
+                "const val BUILT_FROM = \"$text\"\n",
+        )
+    }
+}
+
+val generateBuiltFrom = tasks.register<GenerateBuiltFrom>("generateBuiltFrom") {
+    source = providers.environmentVariable("TAWA_SOURCE").orElse("")
+    directory = layout.buildDirectory.dir("generated/builtFrom")
+}
+
 /** The desktop app reads the texts and the gong of the Android one from its jar. */
 val copyDesktopResources = tasks.register<Sync>("copyDesktopResources") {
     from("src/androidMain/res") {
@@ -130,6 +154,7 @@ kotlin {
         commonMain {
             kotlin.srcDir(generateTexts.map { it.commonDirectory })
             kotlin.srcDir(generateRelayUrl)
+            kotlin.srcDir(generateBuiltFrom)
             resources.srcDir(files(layout.buildDirectory.dir("generated/licences")).builtBy(copyLicences))
         }
         androidMain {

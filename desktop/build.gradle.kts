@@ -131,6 +131,7 @@ dependencies {
     implementation(libs.compose.mp.foundation)
     implementation(libs.compose.mp.ui)
     implementation(libs.compose.mp.material3)
+    implementation(libs.compose.mp.material.icons.core)
     implementation(libs.compose.mp.desktop.windows)
     implementation(libs.kotlinx.coroutines.core)
     // Dispatchers.Main, which the ViewModels run on.

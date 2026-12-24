@@ -6,7 +6,12 @@ python publish.py 2026-12-25  the version is this date
 
 The version is in the title of the release and in the names of the files. So the links of the READMEs change with every
 release: they are rewritten, committed and pushed after the upload. The time of the build is in the three apps and in the
-notes of the release: by it the apps notice a newer build of the same version."""
+notes of the release: by it the apps notice a newer build of the same version.
+
+The files of the earlier version are deleted from the release, and their download counts with them. So these are first
+written into download-counts.csv, which stays on this PC; without that nothing is published."""
+import csv
+import json
 import re
 import shutil
 import subprocess
@@ -28,6 +33,7 @@ TASKS = [
     ":domain:test",
 ]
 READMES = ("README.md", "README.hu.md")
+DOWNLOADS = ROOT / "download-counts.csv"
 
 
 def output(*command):
@@ -63,6 +69,34 @@ def release_notes(version, commit, built):
 
 def build_time(built):
     return f"{built:%Y-%m-%dT%H:%M:%SZ}"
+
+
+def published_files():
+    """The download count of each app file on the release; none while there is no release."""
+    found = gh("release", "view", TAG, "--json", "assets", capture_output=True, text=True, encoding="utf-8")
+    if found.returncode != 0:
+        if "release not found" in found.stderr:
+            return {}
+        sys.exit(f"The download counts could not be read, nothing published. {found.stderr.strip()}")
+    return {asset["name"]: asset["downloadCount"] for asset in json.loads(found.stdout)["assets"]
+            if asset["name"].endswith((".apk", ".exe", ".AppImage"))}
+
+
+def log_downloads(counts, now, log=DOWNLOADS):
+    """Adds a line for each file: when it was read, the version of the file, its name and how often it was downloaded."""
+    if not counts:
+        return
+    try:
+        is_new = not log.exists() or log.stat().st_size == 0
+        with log.open("a", encoding="utf-8", newline="") as file:
+            lines = csv.writer(file)
+            if is_new:
+                lines.writerow(["date", "version", "file", "downloads"])
+            for name, count in sorted(counts.items()):
+                version = re.search(r"\d{4}-\d{2}-\d{2}", name)
+                lines.writerow([f"{now:%Y-%m-%d %H:%M}", version.group() if version else "", name, count])
+    except OSError as error:
+        sys.exit(f"The download counts could not be written, nothing published. {error}")
 
 
 def date_readmes(version):
@@ -118,6 +152,10 @@ def main(arguments):
     for made, file in zip((apk, setup, build_linux.APP_IMAGE), files):
         shutil.copyfile(made, file)
 
+    # Before anything changes there: a file uploaded under the same name starts from zero too.
+    earlier = published_files()
+    log_downloads(earlier, datetime.now())
+
     # The source archives of the release are made from its tag, and have to be the source of these files.
     subprocess.run(["git", "tag", "--force", TAG, commit], cwd=ROOT, check=True)
     subprocess.run(["git", "push", "--force", "origin", f"refs/tags/{TAG}"], cwd=ROOT, check=True)
@@ -126,10 +164,8 @@ def main(arguments):
     if gh("release", "view", TAG, capture_output=True).returncode != 0:
         gh("release", "create", TAG, "--verify-tag", "--title", title, "--notes", notes, check=True)
     gh("release", "upload", TAG, *[str(file) for file in files], "--clobber", check=True)
-    assets = gh("release", "view", TAG, "--json", "assets", "--jq", ".assets[].name",
-                check=True, capture_output=True, text=True).stdout.split()
-    for old in assets:
-        if old not in names and old.endswith((".apk", ".exe", ".AppImage")):
+    for old in earlier:  # Only what is in the log.
+        if old not in names:
             gh("release", "delete-asset", TAG, old, "--yes", check=True)
     gh("release", "edit", TAG, "--title", title, "--notes", notes, "--latest", "--draft=false", "--prerelease=false",
        check=True, capture_output=True)

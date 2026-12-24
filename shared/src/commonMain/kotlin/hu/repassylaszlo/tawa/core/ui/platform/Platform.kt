@@ -31,6 +31,10 @@ expect fun rememberMessageBar(): (String) -> Unit
 @Composable
 expect fun rememberTextSharing(title: String): (String) -> Unit
 
+/** Puts a text on the clipboard, and says [message] unless the system itself shows that it was copied. */
+@Composable
+expect fun rememberTextCopying(message: String): (String) -> Unit
+
 /** A file the user picked. */
 interface PickedFile {
     /** `null` if it cannot be read. */

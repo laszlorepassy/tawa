@@ -4,6 +4,7 @@ import hu.repassylaszlo.tawa.core.ui.theme.PracticePalette
 import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
+import hu.repassylaszlo.tawa.domain.model.highestDailyGoal
 import hu.repassylaszlo.tawa.domain.model.suggestedDailyGoal
 
 /** The practice editor's form. */
@@ -27,7 +28,12 @@ data class PracticeEditorUiState(
      */
     val isDirty: Boolean = false,
 ) {
-    val dailyGoal: Int get() = chosenGoal ?: suggestedDailyGoal(slots.count { it.enabled })
+    private val reminderCount: Int get() = slots.count { it.enabled }
+
+    val highestGoal: Int get() = highestDailyGoal(practiceType, reminderCount)
+
+    /** Never more than can be done, even if the goal was set before the type or the reminder times were changed. */
+    val dailyGoal: Int get() = (chosenGoal ?: suggestedDailyGoal(reminderCount)).coerceAtMost(highestGoal)
 }
 
 /** What the user can edit: every other field is set to a fixed value, so it does not count as a change. */

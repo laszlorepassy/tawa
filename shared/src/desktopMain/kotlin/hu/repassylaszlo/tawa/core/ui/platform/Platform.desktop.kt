@@ -9,8 +9,6 @@ import hu.repassylaszlo.tawa.core.ui.text.currentTexts
 import java.awt.EventQueue
 import java.awt.FileDialog
 import java.awt.Frame
-import java.awt.Toolkit
-import java.awt.datatransfer.StringSelection
 import java.io.File
 import java.io.IOException
 import java.time.format.DateTimeFormatter
@@ -56,10 +54,6 @@ actual fun localizedDateFormat(skeleton: String, locale: Locale): DateTimeFormat
 
 @Composable
 actual fun rememberMessageBar(): (String) -> Unit = LocalMessageBar.current
-
-@Composable
-actual fun rememberTextSharing(title: String): (String) -> Unit =
-    { text -> Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null) }
 
 @Composable
 actual fun rememberSavePicker(mimeType: String, onPicked: (PickedFile) -> Unit): (String) -> Unit =

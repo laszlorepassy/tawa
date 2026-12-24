@@ -173,7 +173,7 @@ private fun MultiSlotHeader(
 @Composable
 private fun goalText(row: TodayPracticeRow): String {
     val text = when (row.goal.type) {
-        PracticeType.TIMED -> Str.today_goal_progress
+        PracticeType.TIMED, PracticeType.UNTIMED -> Str.today_goal_progress
         PracticeType.COUNT -> Str.today_goal_progress_malas
     }
     return stringResource(text, row.done, row.goal.target)

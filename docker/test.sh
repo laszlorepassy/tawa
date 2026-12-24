@@ -8,7 +8,7 @@ mkdir -p out
 docker build -q -t tawa-build docker
 docker build -q -t tawa-test -f docker/test.Dockerfile docker
 # The emulator talks to itself on ::1, so the container needs the IPv6 loopback address.
-docker run --rm --init --name tawa-test --device /dev/kvm --shm-size 1g \
+docker run --rm --init --name tawa-test --device /dev/kvm --shm-size 1g -e TAWA_SOURCE \
   --sysctl net.ipv6.conf.all.disable_ipv6=0 --sysctl net.ipv6.conf.lo.disable_ipv6=0 \
   -v "$PWD":/src:ro -v "$PWD/out":/out \
   -v tawa-gradle:/root/.gradle -v tawa-android:/root/.android \

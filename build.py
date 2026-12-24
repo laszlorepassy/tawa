@@ -10,6 +10,7 @@ from pathlib import Path
 
 import build_linux
 import build_windows
+from build_source import source_env
 
 ROOT = Path(__file__).resolve().parent
 SIGNING = Path(os.environ.get("TAWA_SIGNING") or Path.home() / ".tawa-signing")
@@ -28,8 +29,9 @@ def has_key():
 
 def build(tasks):
     """Returns the exit code of the build."""
-    signing = ["env", f"TAWA_SIGNING={wsl_path(SIGNING)}"] if has_key() else []
-    command = ["wsl", "-d", "Debian", "-u", "root", "--cd", str(ROOT), "--", *signing, "sh", "docker/run.sh", *tasks]
+    signing = [f"TAWA_SIGNING={wsl_path(SIGNING)}"] if has_key() else []
+    command = ["wsl", "-d", "Debian", "-u", "root", "--cd", str(ROOT), "--",
+               *source_env(), *signing, "sh", "docker/run.sh", *tasks]
     return subprocess.run(command).returncode
 
 

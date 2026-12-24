@@ -183,20 +183,24 @@ class OnboardingViewModelTest {
         viewModel.togglePreset(PracticePreset.TAWA)
         viewModel.togglePreset(PracticePreset.NGONDRO)
         val ticked = setOf(PracticePreset.TAWA, PracticePreset.NGONDRO)
-        assertEquals(ticked, viewModel.uiState.first().presets)
+        assertEquals(ticked + PracticePreset.DEFAULT, viewModel.uiState.first().presets)
         coVerify(exactly = 0) { presetCreator.create(any()) }
         viewModel.finish()
 
         coVerifyOrder {
             presetCreator.create(ticked)
-            settingsStore.setOnboardingDone(any())
+            presetCreator.createDefault()
+            settingsStore.setOnboardingDone(presetsSkipped = false)
         }
     }
 
     @Test
-    fun `nothing starts ticked, and finishing without a tick creates nothing`() = runTest {
+    fun `only the default practice starts ticked, and finishing without a tick creates nothing`() = runTest {
         val presetCreator = mockk<PresetCreator>(relaxUnitFun = true)
         val viewModel = buildViewModel(presetCreator = presetCreator)
+        assertEquals(setOf(PracticePreset.DEFAULT), viewModel.uiState.first().presets)
+
+        viewModel.togglePreset(PracticePreset.DEFAULT)
         assertEquals(emptySet(), viewModel.uiState.first().presets)
 
         viewModel.togglePreset(PracticePreset.TAWA)
@@ -204,6 +208,7 @@ class OnboardingViewModelTest {
         viewModel.finish()
 
         coVerify(exactly = 0) { presetCreator.create(match { it.isNotEmpty() }) }
+        coVerify(exactly = 0) { presetCreator.createDefault() }
     }
 
     private fun buildViewModel(

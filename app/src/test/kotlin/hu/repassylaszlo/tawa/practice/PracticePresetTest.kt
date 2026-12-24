@@ -65,6 +65,16 @@ class PracticePresetTest {
     }
 
     @Test
+    fun `the default practice is only done or not, once a day, without a reminder`() {
+        val preset = PracticePreset.DEFAULT.practices.single()
+
+        assertEquals(Str.preset_movement, preset.nameRes)
+        assertEquals(PracticeType.UNTIMED, preset.type)
+        assertEquals(1, preset.dailyGoal)
+        assertEquals(emptyList(), preset.toSlots())
+    }
+
+    @Test
     fun `ngondro is five counted practices whose evening time is switched off`() {
         val practices = PracticePreset.NGONDRO.practices
 

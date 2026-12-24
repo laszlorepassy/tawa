@@ -35,6 +35,26 @@ class BackupTest {
     }
 
     @Test
+    fun `only a backup with an untimed practice is refused by the apps from before those`() = runBlocking {
+        val exporter = TestApp(folder.newFolder(), now = LocalTime.NOON)
+        val json = exporter.use { app ->
+            app.addPractice("Shiné", LocalTime.NOON)
+            assertEquals(1, app.graph.exporter.buildBackup().formatVersion)
+            val id = app.addPractice("Yoga", type = "UNTIMED")
+            app.graph.entryWriter.addExtra(id, TODAY, minutes = null)
+            val backup = app.graph.exporter.buildBackup()
+            assertEquals(2, backup.formatVersion)
+            app.graph.exporter.serialize(backup)
+        }
+        TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
+            app.graph.importer.replaceAll(app.graph.importer.parseAndValidate(json))
+            val yoga = app.graph.database.practiceDao().findAllSnapshot().single { it.name == "Yoga" }
+            assertEquals("UNTIMED", yoga.practiceType)
+            assertEquals("COMPLETED", app.entries(yoga.id).single().status)
+        }
+    }
+
+    @Test
     fun `a failed transaction leaves nothing, not even from one inside it`() = runBlocking {
         TestApp(folder.root, now = LocalTime.NOON).use { app ->
             assertFailsWith<IllegalStateException> {

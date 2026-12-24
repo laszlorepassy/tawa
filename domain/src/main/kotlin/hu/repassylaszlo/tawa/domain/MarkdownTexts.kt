@@ -12,6 +12,7 @@ interface MarkdownTexts {
     val totalLabel: String
     val sittingsHeading: String
     val malasHeading: String
+    val untimedHeading: String
 
     /** The heading of the days [from]..[to], both included. */
     fun title(from: LocalDate, to: LocalDate): String
@@ -25,6 +26,9 @@ interface MarkdownTexts {
     fun minutes(count: Int): String
 
     fun malas(count: Int): String
+
+    /** How many times something was done. */
+    fun times(count: Int): String
 
     fun practisedOn(days: Int, of: Int): String
 }

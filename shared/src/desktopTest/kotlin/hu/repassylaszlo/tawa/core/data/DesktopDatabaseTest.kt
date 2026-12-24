@@ -4,6 +4,8 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
+import hu.repassylaszlo.tawa.core.data.mapper.practiceTypeOf
+import hu.repassylaszlo.tawa.domain.model.PracticeType
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -94,6 +96,23 @@ class DesktopDatabaseTest {
             )
             assertEquals(emptyList(), database.syncDao().findItems())
         }
+    }
+
+    @Test
+    fun `an untimed practice fits beside what a version 3 database has`() = runBlocking {
+        createVersion(3) { old ->
+            old.execSQL(
+                "INSERT INTO practices (id, name, colorArgb, archived, createdAt, timerMinutes, practiceType, " +
+                    "dailyGoal, malaOffset, looseMantras) " +
+                    "VALUES (4, 'Shiné', 7, 0, '2026-01-01T00:00:00Z', 5, 'TIMED', 3, 0, 0)",
+            )
+        }
+        val former = withDatabase { requireNotNull(it.practiceDao().findById(4)) }
+        val yoga = former.copy(id = 0, name = "Yoga", practiceType = "UNTIMED")
+        val id = withDatabase { it.practiceDao().insert(yoga) }
+
+        assertEquals(listOf(former, yoga.copy(id = id)), withDatabase { it.practiceDao().findAllSnapshot() })
+        assertEquals(PracticeType.UNTIMED, practiceTypeOf(yoga.practiceType))
     }
 
     private suspend fun <T> withDatabase(block: suspend (AppDatabase) -> T): T {

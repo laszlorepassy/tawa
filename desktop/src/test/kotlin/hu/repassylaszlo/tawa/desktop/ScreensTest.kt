@@ -3,12 +3,14 @@ package hu.repassylaszlo.tawa.desktop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
@@ -16,18 +18,23 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOff
+import androidx.compose.ui.test.isOn
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.RGBLuminanceSource
@@ -59,6 +66,10 @@ import org.junit.rules.TemporaryFolder
 
 private const val WAIT_MILLIS = 10_000L
 
+/** How often, and for how long each time, a test lets the app finish at its end. */
+private const val SETTLING_ROUNDS = 10
+private const val SETTLING_MILLIS = 30L
+
 /** A colour of the earlier picker, which had more sliders. */
 private const val BROWN = 0xFF8A6A4F.toInt()
 private const val LEMON_YELLOW = 0xFFFFFF00.toInt()
@@ -76,7 +87,7 @@ class ScreensTest {
 
     @Test
     fun `from the first start to an answered reminder`() = runDesktopComposeUiTest(width = 460, height = 780) {
-        TestApp(folder.root, now = LocalTime.of(20, 0)).use { app ->
+        show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
             app.graph.settings.setLanguage(AppLanguage.HUNGARIAN)
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
@@ -119,7 +130,7 @@ class ScreensTest {
 
     @Test
     fun `a yes to a sitting opens the running timer`() = runDesktopComposeUiTest(width = 460, height = 780) {
-        TestApp(folder.root, now = LocalTime.of(20, 0)).use { app ->
+        show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
             val id = runBlocking { app.addPractice("Shiné", LocalTime.of(20, 10)) }
             runBlocking {
                 app.tick()
@@ -127,7 +138,7 @@ class ScreensTest {
             }
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
-            click(texts.get(Str.onboarding_action_skip))
+            click(texts.get(Str.onboarding_action_finish))
             state.actions.onYes(app.graph.notices.shown.value.single())
             await(texts.get(Str.timer_stop))
             picture("sitting")
@@ -165,14 +176,55 @@ class ScreensTest {
     }
 
     @Test
+    fun `what is only done or not is ticked, taken back and answered without a timer`() =
+        runDesktopComposeUiTest(width = 460, height = 780) {
+            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+                val evening = LocalTime.of(20, 10)
+                val id = runBlocking { app.addPractice("Taichi", evening, type = "UNTIMED") }
+                val state = DesktopState(app.graph, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                click(texts.get(Str.onboarding_action_finish))
+                await("Taichi")
+                val movement = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single { it.id != id }
+                val yes = hasContentDescription(texts.get(Str.today_answer_yes_a11y, movement.name))
+                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(yes).fetchSemanticsNodes().isNotEmpty() }
+                assertEquals("UNTIMED", movement.practiceType)
+                picture("untimed")
+                onNode(yes).performClick()
+                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(yes).fetchSemanticsNodes().isEmpty() }
+                assertEquals(null, runBlocking { app.entries(movement.id) }.single().minutes)
+                picture("untimed-done")
+                click(movement.name)
+                click(texts.get(Str.today_answer_not_answered))
+                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(yes).fetchSemanticsNodes().isNotEmpty() }
+                assertTrue(runBlocking { app.entries(movement.id) }.none { it.status == "COMPLETED" })
+
+                runBlocking {
+                    app.tick()
+                    app.tick(evening)
+                }
+                state.actions.onYes(app.graph.notices.shown.value.single())
+                waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.isNotEmpty() }
+                val entry = runBlocking { app.entries(id) }.single()
+                assertEquals("COMPLETED" to null, entry.status to entry.minutes)
+                assertEquals(emptyList(), app.shown)
+                assertEquals(null, app.graph.sittingStore.running.value)
+                open(MainScreen.STATISTICS)
+                await(texts.get(Str.stats_done))
+                picture("untimed-statistics")
+            }
+        }
+
+    @Test
     fun `malas are added to an earlier day and changed there`() = runDesktopComposeUiTest(width = 460, height = 780) {
-        TestApp(folder.root, now = LocalTime.of(20, 0)).use { app ->
+        show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
             click(texts.get(Str.preset_avalokiteshvara))
             click(texts.get(Str.onboarding_action_finish))
             await(texts.get(Str.today_section_later))
-            val id = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single().id
+            val practices = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }
+            val id = practices.single { it.practiceType == "COUNT" }.id
             suspend fun malas() = app.entries(id).associate { it.date to it.value }
             open(MainScreen.MANTRAS)
             onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
@@ -232,7 +284,7 @@ class ScreensTest {
         properties.forEach(System::setProperty)
         try {
             val release = Release("Tawa $TODAY", "Build time: 2026-12-23T11:00:00Z")
-            TestApp(folder.root, now = LocalTime.of(20, 0), release = { release }).use { app ->
+            show(TestApp(folder.root, now = LocalTime.of(20, 0), release = { release })) { app ->
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 click(texts.get(Str.preset_tawa))
@@ -245,11 +297,11 @@ class ScreensTest {
     }
 
     @Test
-    fun `a new version is told about until the notice is closed`() = runDesktopComposeUiTest(width = 460, height = 780) {
+    fun `a new version is told about until closed`() = runDesktopComposeUiTest(width = 460, height = 780) {
         val property = "jpackage.app-version"
         System.setProperty(property, TODAY.minusDays(3).toString())
         try {
-            TestApp(folder.root, now = LocalTime.of(20, 0), release = { Release("Tawa $TODAY") }).use { app ->
+            show(TestApp(folder.root, now = LocalTime.of(20, 0), release = { Release("Tawa $TODAY") })) { app ->
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 click(texts.get(Str.preset_tawa))
@@ -295,7 +347,7 @@ class ScreensTest {
 
     @Test
     fun `the code to connect a device can be scanned`() = runDesktopComposeUiTest(width = 460, height = 780) {
-        TestApp(folder.root, now = LocalTime.of(20, 0), relay = "ws://localhost:1").use { app ->
+        show(TestApp(folder.root, now = LocalTime.of(20, 0), relay = "ws://localhost:1")) { app ->
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed(dark = true) { WindowContent(app.graph, state, BackHandlers()) } }
             click(texts.get(Str.preset_tawa))
@@ -353,6 +405,39 @@ class ScreensTest {
     }
 
     @Test
+    fun `the menu of the tray icon works with the mouse and with the keyboard`() {
+        for (paused in listOf(true, false)) {
+            runDesktopComposeUiTest(width = 288, height = 145) {
+                val chosen = mutableListOf<String>()
+                val actions = TrayMenuActions({ chosen += "open" }, { chosen += "pause $it" }, { chosen += "quit" })
+                setContent { Themed(dark = paused) { TrayMenuContent(paused, actions) } }
+                picture(if (paused) "tray-menu-dark" else "tray-menu")
+                onNodeWithText(texts.own.pause).assert(isToggleable() and if (paused) isOn() else isOff())
+                for (label in listOf(texts.own.open, texts.own.pause, texts.own.quit)) {
+                    onNodeWithText(label).performClick()
+                }
+                assertEquals(listOf("open", "pause ${!paused}", "quit"), chosen)
+            }
+            runDesktopComposeUiTest(width = 288, height = 145) {
+                val chosen = mutableListOf<String>()
+                val actions = TrayMenuActions({ chosen += "open" }, { chosen += "pause $it" }, { chosen += "quit" })
+                setContent { Themed { TrayMenuContent(paused, actions) } }
+                waitForIdle()
+                fun press(keys: List<Key>) = keys.forEach { key ->
+                    onAllNodes(isRoot()).onLast().performKeyInput { pressKey(key) }
+                    waitForIdle()
+                }
+                press(listOf(Key.Enter))
+                assertEquals(emptyList(), chosen)
+                press(listOf(Key.DirectionDown, Key.Enter, Key.DirectionDown, Key.Enter, Key.DirectionDown))
+                if (!paused) picture("tray-menu-keyboard")
+                press(listOf(Key.Enter, Key.DirectionUp, Key.Enter))
+                assertEquals(listOf("open", "pause ${!paused}", "quit", "pause ${!paused}"), chosen)
+            }
+        }
+    }
+
+    @Test
     fun `lemon yellow can be chosen as a custom colour`() {
         for (dark in listOf(true, false)) {
             runDesktopComposeUiTest(width = 460, height = 420) {
@@ -373,6 +458,18 @@ class ScreensTest {
     @Composable
     private fun Themed(dark: Boolean = false, content: @Composable () -> Unit) =
         CompositionLocalProvider(LocalTexts provides texts) { TawaTheme(dark, content) }
+
+    /** The screens read again what was just written, and SQLite can crash when its database is closed meanwhile. */
+    private inline fun DesktopComposeUiTest.show(app: TestApp, test: (TestApp) -> Unit) = app.use {
+        try {
+            test(app)
+        } finally {
+            repeat(SETTLING_ROUNDS) {
+                waitForIdle()
+                Thread.sleep(SETTLING_MILLIS)
+            }
+        }
+    }
 
     private fun DesktopComposeUiTest.await(text: String) = waitUntil(timeoutMillis = WAIT_MILLIS) {
         onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()

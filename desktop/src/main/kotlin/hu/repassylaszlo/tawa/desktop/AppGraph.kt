@@ -21,6 +21,7 @@ import hu.repassylaszlo.tawa.portability.BackupImporter
 import hu.repassylaszlo.tawa.portability.DataPortabilityViewModel
 import hu.repassylaszlo.tawa.portability.MarkdownExportViewModel
 import hu.repassylaszlo.tawa.portability.MarkdownExporter
+import hu.repassylaszlo.tawa.practice.DefaultPractice
 import hu.repassylaszlo.tawa.practice.PracticeEditorViewModel
 import hu.repassylaszlo.tawa.practice.PracticeListViewModel
 import hu.repassylaszlo.tawa.practice.PracticeRepository
@@ -94,7 +95,7 @@ class AppGraph(
     internal val importer = BackupImporter(daos, database, alarms, planner)
     internal val presetCreator =
         PresetCreator(repository, database.practiceDao(), database, timeProvider, PresetNames(texts))
-    private val reminderSettings = ReminderSettingsStore(dataStore)
+    internal val reminderSettings = ReminderSettingsStore(dataStore)
 
     internal val sittingStore = SittingStore(FileSittingDisk(folder))
     private val recorder = SittingRecorder(
@@ -145,7 +146,9 @@ class AppGraph(
     fun keepSitting() = timer.keepForRestart()
 
     private val viewModels: Map<Class<*>, () -> ViewModel> = mapOf(
-        FirstRunGateViewModel::class.java to { FirstRunGateViewModel(reminderSettings, dates) },
+        FirstRunGateViewModel::class.java to {
+            FirstRunGateViewModel(reminderSettings, dates, DefaultPractice(reminderSettings, presetCreator))
+        },
         OnboardingViewModel::class.java to { OnboardingViewModel(access, reminderSettings, alarms, presetCreator) },
         PresetsViewModel::class.java to { PresetsViewModel(presetCreator) },
         TodayViewModel::class.java to {

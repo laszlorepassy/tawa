@@ -40,6 +40,7 @@ jobs:
         env:
           TAWA_SIGNING: ${{ runner.temp }}/signing
         run: >
+          TAWA_SOURCE="$GITHUB_REF_NAME@$(git rev-parse --short HEAD)"
           sh gradlew --no-daemon -PtawaVersionCode=$(($(date +%s) / 60))
           :app:assembleRelease :app:testDebugUnitTest
           :shared:desktopTest :shared:testAndroidHostTest :desktop:test :domain:test

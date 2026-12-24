@@ -1,6 +1,7 @@
 package hu.repassylaszlo.tawa.tracking
 
 import hu.repassylaszlo.tawa.core.data.dao.DoneEntry
+import hu.repassylaszlo.tawa.domain.model.PracticeType
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -41,6 +42,17 @@ class PracticeDaysTest {
 
         assertEquals(1, practice.completed)
         assertEquals(13, practice.minutes)
+    }
+
+    @Test
+    fun `what is only done or not is counted by its times`() {
+        val yoga = done("2026-12-02", 4).copy(practiceType = "UNTIMED")
+
+        val practice = practiceDays(listOf(yoga, yoga.copy(slotId = -1))).single().practices.single()
+
+        assertEquals(PracticeType.UNTIMED, practice.type)
+        assertEquals(2, practice.completed)
+        assertNull(practice.minutes)
     }
 
     @Test

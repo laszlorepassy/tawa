@@ -1,9 +1,21 @@
 package hu.repassylaszlo.tawa.portability
 
+import hu.repassylaszlo.tawa.domain.model.PracticeType
 import kotlinx.serialization.Serializable
 
 /** Raised when an app from before the change could no longer read the file. */
-const val CURRENT_BACKUP_FORMAT_VERSION = 1
+const val CURRENT_BACKUP_FORMAT_VERSION = 2
+
+/** All that a backup without an untimed practice needs, so that the apps from before those can still read it. */
+private const val FORMAT_VERSION_BEFORE_UNTIMED = 1
+
+/** The version of a file with these [practices]. An older app would take an untimed practice for a timed one. */
+internal fun formatVersionOf(practices: List<BackupPractice>): Int =
+    if (practices.any { it.practiceType == PracticeType.UNTIMED.name }) {
+        CURRENT_BACKUP_FORMAT_VERSION
+    } else {
+        FORMAT_VERSION_BEFORE_UNTIMED
+    }
 
 const val BACKUP_FORMAT_NAME = "tawa.backup"
 

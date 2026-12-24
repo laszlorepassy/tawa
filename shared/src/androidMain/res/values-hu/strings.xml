@@ -74,6 +74,7 @@
     <string name="presets_title">Kész beállítások</string>
     <string name="presets_add">A kijelöltek felvétele</string>
     <string name="presets_added">Már fel van véve</string>
+    <string name="preset_movement">Qigong, tai chi vagy jóga</string>
     <string name="preset_avalokiteshvara">Avalokitésvara mantra</string>
     <string name="preset_other_mantra">A mantra, amit gyakorolsz</string>
     <string name="preset_ngondro">Ngöndro</string>
@@ -85,6 +86,7 @@
     <string name="presets_detail_timed">%1$s perces ülések, naponta %2$d emlékeztető %3$s és %4$s között</string>
     <string name="presets_detail_timed_twice">%1$d perces ülések, emlékeztetők: %2$s és %3$s</string>
     <string name="presets_detail_count">Málában számolva, emlékeztető: %1$s</string>
+    <string name="presets_detail_untimed">Megvolt vagy nem, időmérés és emlékeztető nélkül</string>
     <string name="presets_detail_group">Málában számolva, kikapcsolt emlékeztetőkkel: %1$s</string>
     <string name="today_add_practice">Új gyakorlás</string>
     <string name="today_previous_day">Előző nap</string>
@@ -172,7 +174,7 @@
     <string name="portability_import_error_malformed_file">Ez a fájl nem érvényes Tawa-mentés.</string>
     <string name="portability_import_error_unsupported_version">Ez a mentés a Tawa újabb változatával készült (%1$d. formátum), ezért itt nem importálható.</string>
     <string name="markdown_export_title">Exportálás Markdownba</string>
-    <string name="markdown_export_supporting">A választott napok ülései és málái táblázatban.</string>
+    <string name="markdown_export_supporting">A választott napok gyakorlásai táblázatban.</string>
     <string name="markdown_export_from">Ettől</string>
     <string name="markdown_export_to">Eddig</string>
     <string name="markdown_export_save">Mentés</string>
@@ -185,6 +187,7 @@
     <string name="markdown_total">Összesen</string>
     <string name="markdown_sittings_heading">Időzített ülések</string>
     <string name="markdown_malas_heading">Mantrák (málá)</string>
+    <string name="markdown_untimed_heading">Időmérés nélkül</string>
     <plurals name="markdown_sittings">
         <item quantity="one">%1$d ülés</item>
         <item quantity="other">%1$d ülés</item>
@@ -211,6 +214,10 @@
         <item quantity="one">%1$d málá</item>
         <item quantity="other">%1$d málá</item>
     </plurals>
+    <plurals name="markdown_times">
+        <item quantity="one">%1$d alkalom</item>
+        <item quantity="other">%1$d alkalom</item>
+    </plurals>
     <string name="timer_done">Letelt az idő</string>
     <string name="timer_stop">Leállítás</string>
     <string name="timer_close">Bezárás</string>
@@ -222,8 +229,10 @@
     <string name="practice_editor_practice_label">Gyakorlás</string>
     <string name="practice_type_timed">Időzített ülés</string>
     <string name="practice_type_count">Mantra (málá)</string>
+    <string name="practice_type_untimed">Időmérés nélkül</string>
     <string name="practice_editor_goal_sittings">Napi cél (ülés)</string>
     <string name="practice_editor_goal_malas">Napi cél (málá)</string>
+    <string name="practice_editor_goal_times">Napi cél (alkalom)</string>
     <string name="practice_editor_earlier_malas">Korábbi málák</string>
     <string name="practice_editor_earlier_malas_hint">Amit a Tawa használata előtt mondtál el. Az összegbe beleszámít, a napokba nem.</string>
     <string name="settings_sitting_section_title">Ülés</string>
@@ -241,6 +250,9 @@
     <string name="menu_settings">Beállítások</string>
     <string name="menu_about">Névjegy</string>
     <string name="about_version">Verzió</string>
+    <string name="about_version_open">A commit megnyitása a GitHubon</string>
+    <string name="about_version_copy">A verzió másolása</string>
+    <string name="about_version_copied">A verzió a vágólapra került.</string>
     <string name="about_source">Forráskód a GitHubon</string>
     <string name="about_feedback">Visszajelzés vagy hibajelzés</string>
     <string name="about_feedback_supporting">A GitHubon, ingyenes fiókkal</string>

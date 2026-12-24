@@ -25,7 +25,7 @@ class BackupExporter @Inject constructor(
         }
         return BackupFile(
             format = BACKUP_FORMAT_NAME,
-            formatVersion = CURRENT_BACKUP_FORMAT_VERSION,
+            formatVersion = formatVersionOf(practices),
             exportedAt = timeProvider.now().toString(),
             exportedAtZone = timeProvider.zone().id,
             practices = practices,

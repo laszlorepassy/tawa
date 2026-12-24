@@ -58,7 +58,7 @@ class SyncTables @Inject constructor(
     }
 
     /** Whoever begins to sync has no past: it brings everything it has. */
-    suspend fun forget() = syncDao.deleteAllItems()
+    suspend fun forget() = database.inTransaction { syncDao.forgetItems() }
 
     private suspend fun readRows() =
         TableRows(daos.practiceDao.findAllSnapshot(), syncDao.findSlots(), syncDao.findEntries())
