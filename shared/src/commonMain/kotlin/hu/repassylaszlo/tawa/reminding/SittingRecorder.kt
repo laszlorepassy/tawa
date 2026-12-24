@@ -49,7 +49,14 @@ data class SittingOutcome(
     val minutes: Int,
     val interrupted: Boolean = false,
     val note: String? = null,
-)
+    /** When the sitting ran out, on the `elapsedRealtime` clock; `null` with no time to add after it. */
+    val overtimeSince: Long? = null,
+    /** Started from a reminder time, not on the Timer screen: closing it leads back to the reminders. */
+    val fromReminder: Boolean = false,
+) {
+    fun isSameEntry(other: SittingOutcome): Boolean =
+        practiceId == other.practiceId && date == other.date && slotId == other.slotId
+}
 
 /**
  * Records finished sittings. The end alarm, the open screen and the next app start may all report the same
@@ -85,8 +92,22 @@ class SittingRecorder @Inject constructor(
             mutex.withLock {
                 entryDao.setNote(sitting.practiceId, sitting.date, sitting.slotId, kept)
                 mutableOutcome.update {
-                    if (it?.copy(note = null) == sitting.copy(note = null)) sitting.copy(note = kept) else it
+                    if (it?.isSameEntry(sitting) == true) it.copy(note = kept) else it
                 }
+            }
+        }
+    }
+
+    /** Adds the [extra] minutes sat after the end to the entry of [sitting], once. Outlives the screen. */
+    @Suppress("InjectDispatcher")
+    fun addOvertime(sitting: SittingOutcome, extra: Int) {
+        CoroutineScope(Dispatchers.IO).launch {
+            mutex.withLock {
+                val shown = mutableOutcome.value?.takeIf { it.isSameEntry(sitting) && it.overtimeSince != null }
+                    ?: return@withLock
+                val minutes = shown.minutes + extra
+                entryDao.setMinutes(shown.practiceId, shown.date, shown.slotId, minutes)
+                mutableOutcome.update { it?.copy(minutes = minutes, overtimeSince = null) }
             }
         }
     }
@@ -172,6 +193,8 @@ class SittingRecorder @Inject constructor(
         val entry = entryDao.findByPracticeAndDate(practiceId, sitting.date).find { it.slotId == slotId } ?: return
         mutableOutcome.value = SittingOutcome(
             practiceId, practice.name, sitting.date, slotId, sitting.minutes, sitting.interrupted, entry.note,
+            overtimeSince = sitting.endAt.takeUnless { sitting.interrupted },
+            fromReminder = sitting.slot != null,
         )
     }
 

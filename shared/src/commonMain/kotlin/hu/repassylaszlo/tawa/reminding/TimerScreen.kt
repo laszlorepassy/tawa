@@ -35,16 +35,26 @@ import hu.repassylaszlo.tawa.tracking.ExactAlarmNotice
 
 /** The Timer screen: the running sitting, the one that has just ended, or the length and Start of a free one. */
 @Composable
-fun TimerRoute(viewModel: SittingViewModel) {
+fun TimerRoute(viewModel: SittingViewModel, onLeaveReminderSitting: () -> Unit = {}) {
     val running by viewModel.running.collectAsState()
     val outcome by viewModel.outcome.collectAsState()
     val unassigned by viewModel.unassigned.collectAsState()
     val practices by viewModel.timedPractices.collectAsState()
     val actions = TimerActions(
         onStart = viewModel::startFree,
-        onStop = viewModel::stop,
+        onStop = {
+            // Under a minute nothing is recorded, so there is no ended screen to close.
+            val leaves = running?.let { it.slot != null && it.interruptedNow() == null } == true
+            viewModel.stop()
+            if (leaves) onLeaveReminderSitting()
+        },
         onNote = viewModel::keepNote,
-        onClose = viewModel::closeOutcome,
+        onAddOvertime = viewModel::addOvertime,
+        onClose = {
+            val leaves = outcome?.fromReminder == true
+            viewModel.closeOutcome()
+            if (leaves) onLeaveReminderSitting()
+        },
     )
     TimerScreen(running, outcome, actions) {
         ExactAlarmNotice()
@@ -74,6 +84,7 @@ data class TimerActions(
     val onStop: () -> Unit = {},
     val onNote: (SittingOutcome, String) -> Unit = { _, _ -> },
     val onClose: () -> Unit = {},
+    val onAddOvertime: (SittingOutcome, Int) -> Unit = { _, _ -> },
 )
 
 /** [notices] come above the length of the next sitting. */
@@ -90,7 +101,9 @@ fun TimerScreen(
             KeepScreenOn()
             Countdown(running.endAt, running.minutes, actions.onStop, Modifier.padding(padding), running.name)
         } else if (outcome != null) {
-            SittingDone(outcome, actions.onNote, actions.onClose, Modifier.padding(padding))
+            SittingDone(
+                outcome, actions.onNote, actions.onClose, Modifier.padding(padding), actions.onAddOvertime,
+            )
         } else {
             Column(
                 modifier = Modifier

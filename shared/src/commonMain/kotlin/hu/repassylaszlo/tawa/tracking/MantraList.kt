@@ -1,28 +1,28 @@
 package hu.repassylaszlo.tawa.tracking
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,8 +30,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.PracticeDot
@@ -51,6 +57,8 @@ private const val CARD_TINT = 0.18f
 
 /** Leaves the last card's buttons clear of the add button. */
 private val FAB_ROOM = 88.dp
+
+private val ADD_ONE_SIZE = 56.dp
 
 @Composable
 fun MantraList(
@@ -72,7 +80,7 @@ fun MantraList(
     }
 }
 
-/** The whole card opens the counter, like its "Count" button. */
+/** The whole card opens the counter; the button adds a mala, or more of them when it is held. */
 @Composable
 private fun MantraCard(
     mantra: MantraStats,
@@ -88,37 +96,58 @@ private fun MantraCard(
         shape = MaterialTheme.shapes.large,
         color = color.copy(alpha = CARD_TINT).compositeOver(MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        Column(Modifier.padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.sm, bottom = Spacing.sm)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            ) {
-                PracticeDot(mantra.colorArgb)
-                Text(mantra.name, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                MantraMenu(mantra, actions, onAsk)
-            }
-            Text(
-                pluralStringResource(Plural.mantras_malas, mantra.total, numbers.format(mantra.total)),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Detail(stringResource(Str.mantras_mantras, numbers.format(mantra.mantras)))
-            Detail(stringResource(Str.mantras_today, mantra.today))
-            // With large text the buttons that do not fit move to the next line.
-            FlowRow(
-                Modifier.fillMaxWidth().padding(top = Spacing.xs),
-                horizontalArrangement = Arrangement.End,
-                itemVerticalAlignment = Alignment.CenterVertically,
-            ) {
-                TextButton(onClick = onOpenCounter) { Text(stringResource(Str.mantras_count)) }
-                TextButton(onClick = { onAsk(MantraQuestion.Add(mantra)) }) {
-                    Text(stringResource(Str.mantras_add))
+        Row(
+            Modifier.padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.sm, bottom = Spacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                ) {
+                    PracticeDot(mantra.colorArgb)
+                    Text(mantra.name, style = MaterialTheme.typography.titleMedium)
                 }
-                Button(
-                    onClick = { actions.onAdd(mantra.practiceId, mantra.lastDay, 1) },
-                    colors = ButtonDefaults.buttonColors(color, contrastingInk(color.toArgb())),
-                ) { Text(stringResource(Str.mantras_add_one)) }
+                Text(
+                    pluralStringResource(Plural.mantras_malas, mantra.total, numbers.format(mantra.total)),
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+                Detail(stringResource(Str.mantras_today, mantra.today))
             }
+            AddOneButton(
+                color = color,
+                onAddOne = { actions.onAdd(mantra.practiceId, mantra.lastDay, 1) },
+                onAddMore = { onAsk(MantraQuestion.Add(mantra)) },
+            )
+            MantraMenu(mantra, actions, onAsk)
         }
+    }
+}
+
+@Composable
+private fun AddOneButton(color: Color, onAddOne: () -> Unit, onAddMore: () -> Unit) {
+    val label = stringResource(Str.mantras_add_one)
+    Box(
+        Modifier
+            .size(ADD_ONE_SIZE)
+            .clip(CircleShape)
+            .background(color)
+            .combinedClickable(
+                role = Role.Button,
+                onLongClickLabel = stringResource(Str.mantras_add),
+                onLongClick = onAddMore,
+                onClick = onAddOne,
+            )
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            "+1",
+            modifier = Modifier.clearAndSetSemantics {},
+            style = MaterialTheme.typography.titleMedium,
+            color = contrastingInk(color.toArgb()),
+        )
     }
 }
 
@@ -141,6 +170,7 @@ private fun MantraMenu(mantra: MantraStats, actions: MantraActions, onAsk: (Mant
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             val ink = MaterialTheme.colorScheme.onSurface
+            MenuItem(stringResource(Str.mantras_add), ink, choose { onAsk(MantraQuestion.Add(mantra)) })
             MenuItem(stringResource(Str.mantras_edit), ink, choose { actions.onEdit(mantra.practiceId) })
             MenuItem(
                 stringResource(Str.mantras_set_total),

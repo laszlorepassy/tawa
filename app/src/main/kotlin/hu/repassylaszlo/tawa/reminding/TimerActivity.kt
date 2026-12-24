@@ -128,7 +128,10 @@ class TimerActivity : ComponentActivity() {
                     if (ended == null) {
                         Countdown(target, minutes, ::stopAndLeave, Modifier.safeDrawingPadding())
                     } else {
-                        SittingDone(ended, sittingRecorder::keepNote, ::closeAndLeave, Modifier.safeDrawingPadding())
+                        SittingDone(
+                            ended, sittingRecorder::keepNote, ::closeAndLeave, Modifier.safeDrawingPadding(),
+                            sittingRecorder::addOvertime,
+                        )
                     }
                 }
             }

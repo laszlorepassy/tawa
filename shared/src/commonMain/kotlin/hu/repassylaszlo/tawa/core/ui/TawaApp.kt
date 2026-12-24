@@ -63,20 +63,40 @@ private fun TawaNavigation(
 ) {
     var route by rememberSaveable { mutableStateOf(startRoute) }
     if (resetToTodaySignal > 0) OpenTodayEffect(resetToTodaySignal) { route = TODAY }
-    LaunchedEffect(openTimerSignal) { if (openTimerSignal > 0) route = TawaRoute.Main(MainScreen.TIMER) }
+    // The timer shown for a reminder's sitting is not the screen to open the app on next time.
+    var onReminderSitting by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(openTimerSignal) {
+        if (openTimerSignal > 0) {
+            onReminderSitting = true
+            route = TawaRoute.Main(MainScreen.TIMER)
+        }
+    }
     val sittingViewModel: SittingViewModel = tawaViewModel()
     SittingQuestion(sittingViewModel)
     val updateViewModel: UpdateViewModel = tawaViewModel()
     LookForUpdates(updateViewModel)
     when (val current = route) {
         is TawaRoute.Main -> {
-            LaunchedEffect(current.screen) { onScreen(current.screen) }
-            MainMenu(current.screen, onSelect = { route = TawaRoute.Main(it) }) {
+            LaunchedEffect(current.screen) {
+                if (!(onReminderSitting && current.screen == MainScreen.TIMER)) onScreen(current.screen)
+            }
+            val select: (MainScreen) -> Unit = {
+                onReminderSitting = false
+                route = TawaRoute.Main(it)
+            }
+            MainMenu(current.screen, onSelect = select) {
                 // The timer stays quiet: someone may be sitting in front of it.
                 val notice: @Composable () -> Unit =
                     { if (current.screen != MainScreen.TIMER) UpdateNotice(updateViewModel) }
                 CompositionLocalProvider(LocalNotice provides notice) {
-                    MainRoute(current.screen, sittingViewModel, settings, onNavigate = { route = it })
+                    MainRoute(
+                        current.screen, sittingViewModel, settings,
+                        onNavigate = { route = it },
+                        onSitting = { sitting ->
+                            onReminderSitting = sitting
+                            route = if (sitting) TawaRoute.Main(MainScreen.TIMER) else TODAY
+                        },
+                    )
                 }
             }
         }
@@ -115,9 +135,11 @@ private fun MainRoute(
     sittingViewModel: SittingViewModel,
     settings: @Composable (onOpenPresets: () -> Unit) -> Unit,
     onNavigate: (TawaRoute) -> Unit,
+    /** `true` shows the timer for a reminder's sitting, `false` returns from it. */
+    onSitting: (Boolean) -> Unit,
 ) {
     when (screen) {
-        MainScreen.TIMER -> TimerRoute(sittingViewModel)
+        MainScreen.TIMER -> TimerRoute(sittingViewModel, onLeaveReminderSitting = { onSitting(false) })
 
         MainScreen.MANTRAS -> MantrasRoute(
             onEdit = { onNavigate(TawaRoute.PracticeEditor(it, TawaRoute.EditorOrigin.Mantras)) },
@@ -139,7 +161,7 @@ private fun MainRoute(
             },
             onStartSitting = { row, slot ->
                 sittingViewModel.startSlot(row.practiceId, slot.slotId)
-                onNavigate(TawaRoute.Main(MainScreen.TIMER))
+                onSitting(true)
             },
         )
     }

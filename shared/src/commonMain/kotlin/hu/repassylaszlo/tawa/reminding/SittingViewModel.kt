@@ -48,6 +48,8 @@ class SittingViewModel @Inject constructor(
 
     fun keepNote(sitting: SittingOutcome, note: String) = recorder.keepNote(sitting, note)
 
+    fun addOvertime(sitting: SittingOutcome, minutes: Int) = recorder.addOvertime(sitting, minutes)
+
     fun closeOutcome() = recorder.forgetOutcome()
 
     /** `null` for "don't record". */

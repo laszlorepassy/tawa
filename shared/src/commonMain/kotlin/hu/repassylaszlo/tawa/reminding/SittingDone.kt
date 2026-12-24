@@ -12,6 +12,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,7 +20,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -28,14 +31,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import hu.repassylaszlo.tawa.core.time.elapsedMillis
 import hu.repassylaszlo.tawa.core.ui.component.PrimaryPillButton
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
+import hu.repassylaszlo.tawa.core.ui.platform.KeepScreenOn
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import kotlinx.coroutines.delay
 
 private const val TYPING_PAUSE_MILLIS = 500L
+private const val TICK_MILLIS = 250L
+private const val MILLIS_PER_SECOND = 1000L
+private const val SECONDS_PER_MINUTE = 60
+private const val MAX_OVERTIME_MILLIS = 2 * 60 * 60 * MILLIS_PER_SECOND
 private val MARK_SIZE = 72.dp
 
 /**
@@ -48,6 +57,7 @@ fun SittingDone(
     onNote: (SittingOutcome, String) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    onAddOvertime: (SittingOutcome, Int) -> Unit = { _, _ -> },
 ) {
     Column(
         modifier = modifier
@@ -73,9 +83,35 @@ fun SittingDone(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        outcome.overtimeSince?.let { since -> key(since) { Overtime(since) { onAddOvertime(outcome, it) } } }
         // Another sitting begins with its own note.
-        key(outcome.copy(note = null)) { NoteField(outcome.note.orEmpty()) { onNote(outcome, it) } }
+        key(outcome.practiceId, outcome.date, outcome.slotId) { NoteField(outcome.note.orEmpty()) { onNote(outcome, it) } }
         PrimaryPillButton(stringResource(Str.timer_close), onClick = onClose)
+    }
+}
+
+/** The time sat on after the end, counting up, and the button that adds its whole minutes to the sitting. */
+@Composable
+private fun Overtime(since: Long, onAdd: (Int) -> Unit) {
+    var over by remember { mutableLongStateOf(elapsedMillis() - since) }
+    LaunchedEffect(Unit) {
+        while (over < MAX_OVERTIME_MILLIS) {
+            delay(TICK_MILLIS)
+            over = elapsedMillis() - since
+        }
+    }
+    // Left open for hours, the screen is not a sitting any more.
+    if (over >= MAX_OVERTIME_MILLIS) return
+    KeepScreenOn()
+    val seconds = (over / MILLIS_PER_SECOND).coerceAtLeast(0L)
+    val minutes = (seconds / SECONDS_PER_MINUTE).toInt()
+    Text(
+        text = "+%d:%02d".format(seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE),
+        style = MaterialTheme.typography.displaySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    OutlinedButton(onClick = { onAdd(minutes) }, enabled = minutes > 0) {
+        Text(stringResource(Str.sitting_add_overtime, minutes))
     }
 }
 

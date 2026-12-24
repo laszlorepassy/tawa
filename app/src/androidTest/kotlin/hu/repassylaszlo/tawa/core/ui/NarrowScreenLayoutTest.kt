@@ -81,11 +81,8 @@ class NarrowScreenLayoutTest {
 
     @Test
     fun mantras() = onEveryPhone({ SampleScreens.Mantras() }) { context, phone ->
-        listOf(R.string.mantras_count, R.string.mantras_add, R.string.mantras_add_one).map(context::getString).forEach {
-            val labels = nodes(hasText(it))
-            assertEquals("$phone: one button for each mantra", 2, labels.size)
-            labels.forEach { label -> assertOneLine(label, "$phone: $it") }
-        }
+        val buttons = nodes(hasContentDescription(context.getString(R.string.mantras_add_one)))
+        assertEquals("$phone: one button for each mantra", 2, buttons.size)
     }
 
     @Test

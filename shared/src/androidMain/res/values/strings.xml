@@ -292,13 +292,14 @@
     <string name="about_licences_supporting">GNU GPL 3 or later, and those of what it is built on</string>
     <string name="about_author">Author</string>
     <string name="about_author_name">László Répássy</string>
-    <string name="about_cookie" translatable="false">🍪 Buy me a cookie</string>
+    <string name="about_cookie">🍪 Buy me a cookie</string>
     <string name="timer_start">Start</string>
     <string name="today_start_a11y">Start the countdown for %1$s</string>
     <string name="timer_recorded_for">Recorded for %1$s</string>
     <string name="sitting_done">Sitting complete</string>
     <string name="sitting_stopped">Stopped early</string>
     <string name="sitting_note">Note</string>
+    <string name="sitting_add_overtime">Add %1$d min</string>
     <string name="timer_waiting_sitting">You sat for %1$d min. Add a timed practice to record it.</string>
     <string name="sitting_question_title">Which practice was it?</string>
     <string name="sitting_question_body">You sat for %1$d min.</string>
@@ -315,7 +316,6 @@
         <item quantity="one">%1$d mala added</item>
         <item quantity="other">%1$d malas added</item>
     </plurals>
-    <string name="mantras_mantras">%1$s mantras</string>
     <string name="mantras_today">Malas today: %1$d</string>
     <string name="mantras_week">Last 7 days: %1$d</string>
     <string name="mantras_add">Add malas</string>
@@ -325,10 +325,7 @@
     <string name="mantras_total_supporting">%1$s mantras. The daily counts do not change.</string>
     <string name="mantras_empty">No mantra yet. Tap + to add one.</string>
     <string name="mantras_add_one">+1 mala</string>
-    <string name="mantras_count">Count</string>
     <string name="mantras_count_one">Count one mantra</string>
-    <string name="mantras_count_hint">Tap anywhere to count a mantra</string>
-    <string name="mantras_step_back">−1 mantra</string>
     <string name="mantras_days">Daily malas</string>
     <string name="mantras_edit">Edit</string>
     <string name="mantras_new">New mantra</string>

@@ -245,9 +245,11 @@
     <string name="timer_start">Indítás</string>
     <string name="today_start_a11y">Visszaszámlálás indítása: %1$s</string>
     <string name="timer_recorded_for">Rögzítve: %1$s</string>
-    <string name="sitting_done">Megvolt az ülés</string>
+    <string name="about_cookie">🍪 Hívj meg egy sütire!</string>
+    <string name="sitting_done">Váljék minden lény javára</string>
     <string name="sitting_stopped">Korábban leállítva</string>
     <string name="sitting_note">Megjegyzés</string>
+    <string name="sitting_add_overtime">%1$d perc hozzáadása</string>
     <string name="timer_waiting_sitting">%1$d percet ültél. Vegyél fel egy időzített gyakorlást, hogy rögzíteni lehessen.</string>
     <string name="sitting_question_title">Melyik gyakorlás volt?</string>
     <string name="sitting_question_body">%1$d percet ültél.</string>
@@ -264,7 +266,6 @@
         <item quantity="one">%1$d málá hozzáadva</item>
         <item quantity="other">%1$d málá hozzáadva</item>
     </plurals>
-    <string name="mantras_mantras">%1$s mantra</string>
     <string name="mantras_today">Mai málák: %1$d</string>
     <string name="mantras_week">Utolsó 7 nap: %1$d</string>
     <string name="mantras_add">Több málá</string>
@@ -274,10 +275,7 @@
     <string name="mantras_total_supporting">%1$s mantra. A napi számok nem változnak.</string>
     <string name="mantras_empty">Még nincs mantra. A + gombbal vehetsz fel egyet.</string>
     <string name="mantras_add_one">+1 málá</string>
-    <string name="mantras_count">Számlálás</string>
     <string name="mantras_count_one">Egy mantra számlálása</string>
-    <string name="mantras_count_hint">Koppints bárhová egy mantra számlálásához</string>
-    <string name="mantras_step_back">−1 mantra</string>
     <string name="mantras_days">Napi málák</string>
     <string name="mantras_edit">Szerkesztés</string>
     <string name="mantras_new">Új mantra</string>

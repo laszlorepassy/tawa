@@ -5,12 +5,15 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -30,7 +33,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.ui.component.ScreenTopBar
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
@@ -64,6 +66,11 @@ fun MantraCounterScreen(
                 navigationIcon = TawaIcons.ChevronStart,
                 navigationLabel = stringResource(Str.action_back),
                 onNavigate = onBack,
+                actions = {
+                    IconButton(onClick = onOpenDays) {
+                        Icon(TawaIcons.Bars, contentDescription = stringResource(Str.mantras_days))
+                    }
+                },
             )
         },
     ) { padding ->
@@ -82,26 +89,25 @@ fun MantraCounterScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(Spacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            MalaRing(mantra)
-            val total = rememberNumberFormat().format(mantra.total)
-            Text(
-                pluralStringResource(Plural.mantras_malas, mantra.total, total),
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Detail(stringResource(Str.mantras_today, mantra.today))
-            Text(
-                stringResource(Str.mantras_count_hint),
-                style = MaterialTheme.typography.bodyLarge,
-                textAlign = TextAlign.Center,
-            )
-            OutlinedButton(onClick = onStepBack, enabled = mantra.canStepBack) {
-                Text(stringResource(Str.mantras_step_back))
+            // Holds the ring in the middle, between the top and the undo button.
+            Spacer(Modifier)
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            ) {
+                MalaRing(mantra)
+                val total = rememberNumberFormat().format(mantra.total)
+                Text(
+                    pluralStringResource(Plural.mantras_malas, mantra.total, total),
+                    style = MaterialTheme.typography.headlineMedium,
+                )
+                Detail(stringResource(Str.mantras_today, mantra.today))
             }
-            MantraWeek(mantra.days, mantra.colorArgb)
-            Detail(stringResource(Str.mantras_week, mantra.week))
-            OutlinedButton(onClick = onOpenDays) { Text(stringResource(Str.mantras_days)) }
+            OutlinedButton(onClick = onStepBack, enabled = mantra.canStepBack) {
+                Text(stringResource(Str.mantras_undo))
+            }
         }
     }
 }
@@ -116,10 +122,7 @@ private fun MalaRing(mantra: MantraStats) {
             strokeWidth = RING_STROKE,
             trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         )
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(mantra.looseMantras.toString(), style = MaterialTheme.typography.displayLarge)
-            Detail("/ $MANTRAS_PER_MALA")
-        }
+        Text(mantra.looseMantras.toString(), style = MaterialTheme.typography.displayLarge)
     }
 }
 

@@ -138,9 +138,17 @@ class ScreensTest {
             onNode(hasSetTextAction()).performTextInput("Nyugodt, tiszta ülés.")
             waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.single().note != null }
             picture("sitting-done")
+            // The time sat after the end can be added.
+            val addOvertime = texts.get(Str.sitting_add_overtime, 1)
+            await(addOvertime)
+            val sat = checkNotNull(runBlocking { app.entries(id) }.single().minutes)
+            click(addOvertime)
+            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.single().minutes == sat + 1 }
             onNode(hasSetTextAction()).performTextInput(" Este.")
             click(texts.get(Str.timer_close))
-            await(texts.get(Str.timer_start))
+            // Back on the reminders, where it was started from.
+            await(texts.get(Str.menu_reminders))
+            onNodeWithText(texts.get(Str.timer_start)).assertDoesNotExist()
             waitUntil(timeoutMillis = WAIT_MILLIS) {
                 runBlocking { app.entries(id) }.single().note == "Nyugodt, tiszta ülés. Este."
             }
@@ -161,6 +169,7 @@ class ScreensTest {
             val id = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single().id
             suspend fun malas() = app.entries(id).associate { it.date to it.value }
             open(MainScreen.MANTRAS)
+            onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
             click(texts.get(Str.mantras_add))
             onNode(hasSetTextAction()).performTextInput("4")
             picture("malas-of-a-day")
@@ -172,8 +181,9 @@ class ScreensTest {
             click(texts.get(Str.mala_count_save))
             waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { malas() } == mapOf(yesterday.toString() to 4) }
 
-            click(texts.get(Str.mantras_count))
-            onNodeWithText(texts.get(Str.mantras_days)).performScrollTo().performClick()
+            onNodeWithText("4 málá").performClick()
+            picture("mantra-counter")
+            onNodeWithContentDescription(texts.get(Str.mantras_days)).performClick()
             waitForIdle()
             picture("mantra-days")
             onNode(hasText("4 málá", substring = true)).performClick()

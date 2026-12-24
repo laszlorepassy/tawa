@@ -1,6 +1,8 @@
 package hu.repassylaszlo.tawa.tracking
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -14,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.ScreenTopBar
@@ -26,6 +29,7 @@ import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import java.time.LocalDate
 
 /** The malas of one mantra day by day, newest first; a tap on a day changes its number. */
@@ -47,6 +51,16 @@ fun MantraDaysScreen(mantra: MantraStats, onSetDay: (LocalDate, Int) -> Unit, on
         },
     ) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize()) {
+            item {
+                Column(
+                    Modifier.fillMaxWidth().padding(Spacing.lg),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    MantraWeek(mantra.days, mantra.colorArgb)
+                    Detail(stringResource(Str.mantras_week, mantra.week))
+                }
+                SettingsRowDivider()
+            }
             items(mantra.history, key = { it.date.toString() }) { day ->
                 SettingsNavigationRow(
                     title = nameOf(day.date),

@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -12,7 +13,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -94,15 +94,14 @@ class MantrasScreenTest {
     fun anEarlierTotalAndNewMalasAddUpWithoutTouchingTheDays(): Unit = runBlocking {
         fixture.presetCreator.create(setOf(PracticePreset.OTHER_MANTRA))
         show()
-        await(context.getString(R.string.mantras_add_one))
+        composeTestRule.waitUntilAtLeastOneExists(hasContentDescription(context.getString(R.string.mantras_add_one)), WAIT_MILLIS)
 
         chooseInMenu(R.string.mantras_set_total)
         enter("120")
         await("120 malas")
-        composeTestRule.onNodeWithText("12,960 mantras").assertIsDisplayed()
         assertEquals(0, recorded())
 
-        click(R.string.mantras_add)
+        chooseInMenu(R.string.mantras_add)
         enter("3")
         await("123 malas")
         composeTestRule.onNodeWithText(context.getString(R.string.mantras_today, 3)).assertIsDisplayed()
@@ -117,12 +116,11 @@ class MantrasScreenTest {
         await("197 malas")
         assertEquals(0, recorded())
 
-        click(R.string.mantras_add_one)
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.mantras_add_one)).performClick()
         await("198 malas")
         // The day view changes a day afterwards.
-        click(R.string.mantras_count)
-        await(context.getString(R.string.mantras_days))
-        composeTestRule.onNodeWithText(context.getString(R.string.mantras_days)).performScrollTo().performClick()
+        composeTestRule.onNodeWithText("198 malas").performClick()
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.mantras_days)).performClick()
         await("1 mala")
         composeTestRule.onNodeWithText("1 mala").performClick()
         enter("0")
@@ -144,7 +142,7 @@ class MantrasScreenTest {
         assertEquals(PracticeType.COUNT, tara.practiceType)
         assertEquals(emptyList<Any>(), fixture.practiceRepository.findSlotsFor(tara.id))
 
-        click(R.string.mantras_add_one)
+        composeTestRule.onNodeWithContentDescription(context.getString(R.string.mantras_add_one)).performClick()
         await("1 mala")
         chooseInMenu(R.string.practice_list_delete)
         composeTestRule.onNodeWithText(context.getString(R.string.mantras_delete_body, "1 mala")).assertIsDisplayed()
@@ -159,15 +157,16 @@ class MantrasScreenTest {
         val id = dao.observePractices().first().single().id
         dao.setLoose(id, MANTRAS_PER_MALA - 1)
         show()
-        click(R.string.mantras_count)
+        await("0 malas")
+        composeTestRule.onNodeWithText("0 malas").performClick()
         await("107")
 
-        composeTestRule.onNodeWithText(context.getString(R.string.mantras_count_hint), substring = true).performClick()
+        composeTestRule.onNodeWithText("107").performClick()
         await("1 mala")
         assertEquals(1, recorded())
         assertEquals(0, dao.findLoose(id))
 
-        click(R.string.mantras_step_back)
+        click(R.string.mantras_undo)
         await("107")
         assertEquals(0, recorded())
 
