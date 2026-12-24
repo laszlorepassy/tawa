@@ -87,6 +87,13 @@ internal class Device(val app: TestApp, private val name: String, private val cl
         read()
     }
 
+    suspend fun setMantraGoal(mantras: Int?) {
+        pass()
+        val dao = graph.database.practiceDao()
+        dao.update(dao.findAllSnapshot().single().copy(mantraGoal = mantras))
+        read()
+    }
+
     suspend fun malas(number: Int, date: LocalDate = TODAY) {
         pass()
         graph.counter.add(mantra(), date, number)

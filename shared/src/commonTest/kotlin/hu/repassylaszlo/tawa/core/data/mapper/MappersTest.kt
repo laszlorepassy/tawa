@@ -28,6 +28,7 @@ class MappersTest {
             timerMinutes = 25,
             practiceType = PracticeType.COUNT,
             dailyGoal = 12,
+            mantraGoal = 100_000,
         )
 
         assertEquals(practice, practice.toEntity().toDomain())

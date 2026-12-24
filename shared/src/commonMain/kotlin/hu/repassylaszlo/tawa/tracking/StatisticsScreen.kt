@@ -17,18 +17,22 @@ import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import java.time.LocalDate
 
 /** The Statistics screen: what was done on each day. */
 @Composable
 fun StatisticsRoute(viewModel: StatisticsViewModel = tawaViewModel()) {
     val days by viewModel.days.collectAsState()
-    StatisticsScreen(days ?: return)
+    StatisticsScreen(days ?: return, viewModel::setMinutes)
 }
 
 @Composable
-fun StatisticsScreen(days: List<PracticeDay>) {
+fun StatisticsScreen(
+    days: List<PracticeDay>,
+    onChangeMinutes: (Long, LocalDate, Map<Long, Int>) -> Unit = { _, _, _ -> },
+) {
     Scaffold(topBar = { MenuTopBar(stringResource(Str.menu_statistics)) }) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) { PracticeDayList(days) }
+        Box(Modifier.padding(padding).fillMaxSize()) { PracticeDayList(days, onChangeMinutes) }
     }
 }
 

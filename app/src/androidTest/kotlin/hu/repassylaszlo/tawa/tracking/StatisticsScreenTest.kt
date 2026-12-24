@@ -42,7 +42,7 @@ class StatisticsScreenTest {
     fun tearDown() = fixture.close()
 
     private fun show() {
-        val viewModel = fixture.register(StatisticsViewModel(fixture.database.statisticsDao()))
+        val viewModel = fixture.register(StatisticsViewModel(fixture.database.statisticsDao(), fixture.database.entryDao()))
         composeTestRule.setContent { StatisticsRoute(viewModel = viewModel) }
     }
 

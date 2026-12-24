@@ -151,8 +151,10 @@ class TodayViewModel @Inject constructor(
     fun answer(practiceId: Long, slot: TodaySlot, status: InAppEntryStatus) {
         val date = uiState.value.date
         viewModelScope.launch {
-            val value = slot.value.takeIf { status == InAppEntryStatus.COMPLETED }
-            entryWriter.answerInApp(practiceId, date, slot.slotId, status, slot.occurrenceId, value)
+            val done = slot.takeIf { status == InAppEntryStatus.COMPLETED }
+            entryWriter.answerInApp(
+                practiceId, date, slot.slotId, status, slot.occurrenceId, done?.value, done?.minutes,
+            )
         }
     }
 

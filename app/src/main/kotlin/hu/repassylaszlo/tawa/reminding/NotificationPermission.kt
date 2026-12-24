@@ -13,22 +13,26 @@ private const val RUNTIME_GATE_SDK = 33
 
 /**
  * Whether it was asked for before stands in for `shouldShowRequestPermissionRationale`, which needs an Activity and
- * cannot tell "never asked" from "blocked".
+ * cannot tell "never asked" from "blocked". Reminders that are turned off in the system's settings, with or without
+ * the permission, are [NotificationPermissionDecision.BLOCKED] too: only there can they be turned on again.
  */
 fun decideNotificationPermission(
     sdkInt: Int,
     hasPermission: Boolean,
     hasRequestedBefore: Boolean,
+    canPost: Boolean = true,
 ): NotificationPermissionDecision = when {
+    !canPost && (sdkInt < RUNTIME_GATE_SDK || hasPermission) -> NotificationPermissionDecision.BLOCKED
     sdkInt < RUNTIME_GATE_SDK -> NotificationPermissionDecision.NOT_APPLICABLE
     hasPermission -> NotificationPermissionDecision.GRANTED
     hasRequestedBefore -> NotificationPermissionDecision.BLOCKED
     else -> NotificationPermissionDecision.SHOULD_REQUEST
 }
 
-/** Where the notification permission stands. */
+/** Whether the reminders can reach the user. */
 class NotificationPermission @Inject constructor(
     @ApplicationContext private val context: Context,
+    private val poster: NotificationPoster,
 ) : NotificationAccess {
     fun hasPermission(sdkInt: Int = Build.VERSION.SDK_INT): Boolean =
         sdkInt < RUNTIME_GATE_SDK ||
@@ -39,5 +43,5 @@ class NotificationPermission @Inject constructor(
         decide(hasRequestedBefore, Build.VERSION.SDK_INT)
 
     fun decide(hasRequestedBefore: Boolean, sdkInt: Int): NotificationPermissionDecision =
-        decideNotificationPermission(sdkInt, hasPermission(sdkInt), hasRequestedBefore)
+        decideNotificationPermission(sdkInt, hasPermission(sdkInt), hasRequestedBefore, poster.canPost())
 }

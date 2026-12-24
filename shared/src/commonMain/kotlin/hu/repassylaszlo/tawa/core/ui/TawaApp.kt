@@ -87,20 +87,15 @@ private fun TawaNavigation(
                 onReminderSitting = false
                 route = TawaRoute.Main(it)
             }
-            MainMenu(current.screen, onSelect = select) {
-                // The timer stays quiet: someone may be sitting in front of it.
-                val notice: @Composable () -> Unit =
-                    { if (current.screen != MainScreen.TIMER) UpdateNotice(updateViewModel) }
-                CompositionLocalProvider(LocalNotice provides notice) {
-                    MainRoute(
-                        current.screen, sittingViewModel, settings,
-                        onNavigate = { route = it },
-                        onSitting = { sitting ->
-                            onReminderSitting = sitting
-                            route = if (sitting) TawaRoute.Main(MainScreen.TIMER) else TODAY
-                        },
-                    )
-                }
+            MenuAndNotice(current.screen, updateViewModel, select) {
+                MainRoute(
+                    current.screen, sittingViewModel, settings,
+                    onNavigate = { route = it },
+                    onSitting = { sitting ->
+                        onReminderSitting = sitting
+                        route = if (sitting) TawaRoute.Main(MainScreen.TIMER) else TODAY
+                    },
+                )
             }
         }
 
@@ -130,6 +125,18 @@ private fun TawaNavigation(
             )
         }
     }
+}
+
+@Composable
+private fun MenuAndNotice(
+    screen: MainScreen,
+    updates: UpdateViewModel,
+    onSelect: (MainScreen) -> Unit,
+    content: @Composable () -> Unit,
+) = MainMenu(screen, onSelect = onSelect) {
+    // The timer stays quiet: someone may be sitting in front of it.
+    val notice: @Composable () -> Unit = { if (screen != MainScreen.TIMER) UpdateNotice(updates) }
+    CompositionLocalProvider(LocalNotice provides notice, content = content)
 }
 
 @Composable

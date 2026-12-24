@@ -10,11 +10,13 @@ import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
 import hu.repassylaszlo.tawa.tracking.InAppEntryStatus
 import hu.repassylaszlo.tawa.tracking.entryWriter
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlin.math.abs
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.After
@@ -41,6 +43,7 @@ class SittingRecorderTest {
         recorder = SittingRecorder(
             store, fixture.practiceRepository, fixture.database.entryDao(),
             fixture.database.reminderOccurrenceDao(), fixture.entryWriter(),
+            WaitingReminders(store, fixture.database.reminderOccurrenceDao(), mockk(relaxed = true), fixture.timeProvider),
         )
     }
 
@@ -229,6 +232,8 @@ class SittingRecorderTest {
         val settings = mockk<SittingSettingsStore> {
             coEvery { currentDoNotDisturb() } returns false
             coEvery { currentSignal() } returns SittingSignal.CHIME
+            every { preparationSeconds } returns flowOf(0)
+            every { intervalGong } returns flowOf(IntervalGong.OFF)
         }
         return SittingTimer(AndroidSittingSignals(context, fixture.timeProvider), store, settings, fixture.timeProvider, recorder)
     }

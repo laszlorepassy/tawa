@@ -15,6 +15,8 @@ import hu.repassylaszlo.tawa.core.data.daos
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
+import hu.repassylaszlo.tawa.portability.AutoBackup
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -37,6 +39,7 @@ private const val YESTERDAY = "2026-09-01"
 class ReconcileWorkerTest {
     private lateinit var database: AppDatabase
     private lateinit var alarmScheduler: AlarmScheduler
+    private val autoBackup = mockk<AutoBackup>(relaxed = true)
     private val now: Instant = Instant.parse("2026-09-02T01:00:00Z")
 
     @Before
@@ -61,7 +64,7 @@ class ReconcileWorkerTest {
         )
         val factory = object : WorkerFactory() {
             override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
-                ReconcileWorker(appContext, workerParameters, resolver, FakeTimeProvider(now))
+                ReconcileWorker(appContext, workerParameters, resolver, FakeTimeProvider(now), autoBackup)
         }
         return TestListenableWorkerBuilder<ReconcileWorker>(context).setWorkerFactory(factory).build()
     }
@@ -71,6 +74,13 @@ class ReconcileWorkerTest {
             PracticeEntity(name = "Read", colorArgb = 0, notes = null, archivedAt = null, createdAt = now.toString()),
         )
         return practiceId
+    }
+
+    @Test
+    fun theWeeklyBackupIsMadeHereWhenItIsDue() = runBlocking {
+        buildWorker().doWork()
+
+        coVerify(exactly = 1) { autoBackup.saveIfDue() }
     }
 
     @Test

@@ -16,11 +16,14 @@ import hu.repassylaszlo.tawa.core.ui.LanguageLocale
 import hu.repassylaszlo.tawa.core.ui.MarkdownTextsFactory
 import hu.repassylaszlo.tawa.core.ui.platform.runningBuild
 import hu.repassylaszlo.tawa.onboarding.OnboardingViewModel
+import hu.repassylaszlo.tawa.portability.AutoBackup
+import hu.repassylaszlo.tawa.portability.AutoBackupViewModel
 import hu.repassylaszlo.tawa.portability.BackupExporter
 import hu.repassylaszlo.tawa.portability.BackupImporter
 import hu.repassylaszlo.tawa.portability.DataPortabilityViewModel
 import hu.repassylaszlo.tawa.portability.MarkdownExportViewModel
 import hu.repassylaszlo.tawa.portability.MarkdownExporter
+import hu.repassylaszlo.tawa.portability.SafetyCopies
 import hu.repassylaszlo.tawa.practice.DefaultPractice
 import hu.repassylaszlo.tawa.practice.PracticeEditorViewModel
 import hu.repassylaszlo.tawa.practice.PracticeListViewModel
@@ -33,9 +36,11 @@ import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.reminding.SittingRecorder
 import hu.repassylaszlo.tawa.reminding.SittingSettingsStore
+import hu.repassylaszlo.tawa.reminding.SittingSettingsViewModel
 import hu.repassylaszlo.tawa.reminding.SittingStore
 import hu.repassylaszlo.tawa.reminding.SittingTimer
 import hu.repassylaszlo.tawa.reminding.SittingViewModel
+import hu.repassylaszlo.tawa.reminding.WaitingReminders
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.OccurrenceResolver
 import hu.repassylaszlo.tawa.scheduling.ReminderFireHandler
@@ -93,6 +98,9 @@ class AppGraph(
     internal val counter = MantraCounter(database, database.mantraDao(), database.entryDao())
     internal val exporter = BackupExporter(daos, timeProvider)
     internal val importer = BackupImporter(daos, database, alarms, planner)
+    private val backupPlaces = DesktopBackupPlaces(folder)
+    internal val safetyCopies = SafetyCopies(backupPlaces)
+    internal val autoBackup = AutoBackup(dataStore, backupPlaces, exporter, timeProvider)
     internal val presetCreator =
         PresetCreator(repository, database.practiceDao(), database, timeProvider, PresetNames(texts))
     internal val reminderSettings = ReminderSettingsStore(dataStore)
@@ -100,15 +108,17 @@ class AppGraph(
     internal val sittingStore = SittingStore(FileSittingDisk(folder))
     private val recorder = SittingRecorder(
         sittingStore, repository, database.entryDao(), database.reminderOccurrenceDao(), entryWriter,
+        WaitingReminders(sittingStore, daos.reminderOccurrenceDao, alarms, timeProvider),
     )
     private val signals = DesktopSittingSignals(gong, scope, keepAwake) { settings.choices.value.sittingGong }
-    private val timer = SittingTimer(signals, sittingStore, SittingSettingsStore(dataStore), timeProvider, recorder)
+    internal val sittingSettings = SittingSettingsStore(dataStore)
+    internal val timer = SittingTimer(signals, sittingStore, sittingSettings, timeProvider, recorder)
 
     private val reminders = ReminderLoop(
         daos,
         planner,
         OccurrenceResolver(daos, alarms, RESOLVE_DEADLINE_HOURS),
-        ReminderFireHandler(daos, notices, timeProvider),
+        ReminderFireHandler(daos, notices, timeProvider, sittingStore),
         notices,
         timeProvider,
     )
@@ -130,6 +140,7 @@ class AppGraph(
         day = today
         // By itself: the reminders do not wait for the network.
         scope.launch { updates.look(runningBuild()) }
+        scope.launch { autoBackup.saveIfDue() }
         reminders.tick(paused, presenting)
     }
 
@@ -161,16 +172,20 @@ class AppGraph(
             PracticeListViewModel(repository, database.entryDao(), LanguageLocale(texts))
         },
         PracticeEditorViewModel::class.java to { PracticeEditorViewModel(repository, timeProvider) },
-        SittingViewModel::class.java to { SittingViewModel(sittingStore, timer, recorder, repository) },
+        SittingViewModel::class.java to {
+            SittingViewModel(sittingStore, timer, recorder, repository, sittingSettings)
+        },
+        SittingSettingsViewModel::class.java to { SittingSettingsViewModel(sittingSettings) },
         MantrasViewModel::class.java to {
             MantrasViewModel(database.mantraDao(), MantraWriters(counter, repository), dates, timeProvider)
         },
-        StatisticsViewModel::class.java to { StatisticsViewModel(database.statisticsDao()) },
+        StatisticsViewModel::class.java to { StatisticsViewModel(database.statisticsDao(), database.entryDao()) },
         SyncViewModel::class.java to { SyncViewModel(sync) },
         UpdateViewModel::class.java to { UpdateViewModel(updates) },
         DataPortabilityViewModel::class.java to {
-            DataPortabilityViewModel(exporter, importer)
+            DataPortabilityViewModel(exporter, importer, safetyCopies)
         },
+        AutoBackupViewModel::class.java to { AutoBackupViewModel(autoBackup) },
         MarkdownExportViewModel::class.java to {
             val exporter = MarkdownExporter(repository, database.entryDao(), MarkdownTextsFactory(texts))
             MarkdownExportViewModel(exporter, timeProvider)

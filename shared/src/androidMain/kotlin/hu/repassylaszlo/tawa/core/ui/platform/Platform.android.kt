@@ -1,3 +1,6 @@
+// One for each thing the systems do in their own way.
+@file:Suppress("TooManyFunctions")
+
 package hu.repassylaszlo.tawa.core.ui.platform
 
 import android.content.ClipData
@@ -87,6 +90,14 @@ actual fun rememberOpenPicker(mimeType: String, onPicked: (PickedFile) -> Unit):
         uri?.let { onPicked(ContentFile(content, it)) }
     }
     return { launcher.launch(arrayOf(mimeType)) }
+}
+
+@Composable
+actual fun rememberFolderPicker(onPicked: (String) -> Unit): () -> Unit {
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        uri?.let { onPicked(it.toString()) }
+    }
+    return { launcher.launch(null) }
 }
 
 /** A document provider may refuse with either exception, long after the file was picked. */

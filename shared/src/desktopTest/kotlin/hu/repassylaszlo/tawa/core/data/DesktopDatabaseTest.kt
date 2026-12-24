@@ -115,6 +115,27 @@ class DesktopDatabaseTest {
         assertEquals(PracticeType.UNTIMED, practiceTypeOf(yoga.practiceType))
     }
 
+    @Test
+    fun `a version 3 database keeps everything and has no mantra goal yet`() = runBlocking {
+        createVersion(3) { old ->
+            old.execSQL(
+                "INSERT INTO practices (id, name, colorArgb, archived, createdAt, timerMinutes, practiceType, " +
+                    "dailyGoal, malaOffset, looseMantras) " +
+                    "VALUES (4, 'Vajrasattva', 7, 0, '2026-01-01T00:00:00Z', 5, 'COUNT', 3, 120, 12)",
+            )
+            old.execSQL("INSERT INTO reminder_slots VALUES (9, 4, 480, 1, NULL)")
+        }
+
+        withDatabase { database ->
+            val practice = requireNotNull(database.practiceDao().findById(4))
+            assertEquals(listOf(3, 120, 12), listOf(practice.dailyGoal, practice.malaOffset, practice.looseMantras))
+            assertNull(practice.mantraGoal)
+            assertEquals(480, database.reminderSlotDao().findByPracticeId(4).single().minuteOfDay)
+            database.practiceDao().update(practice.copy(mantraGoal = 111_111))
+            assertEquals(111_111, database.mantraDao().observePractices().first().single().mantraGoal)
+        }
+    }
+
     private suspend fun <T> withDatabase(block: suspend (AppDatabase) -> T): T {
         val database = AppDatabase.open(file)
         return try {

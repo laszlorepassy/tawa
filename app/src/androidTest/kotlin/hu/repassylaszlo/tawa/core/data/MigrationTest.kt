@@ -102,6 +102,26 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun aVersion3DatabaseKeepsEverythingAndHasNoMantraGoalYet() = runBlocking {
+        createVersion(3).use { old ->
+            old.execSQL(
+                "INSERT INTO practices (id, name, colorArgb, archived, createdAt, timerMinutes, practiceType, " +
+                    "dailyGoal, malaOffset, looseMantras) " +
+                    "VALUES (4, 'Vajrasattva', 7, 0, '2026-01-01T00:00:00Z', 5, 'COUNT', 3, 120, 12)",
+            )
+        }
+
+        val database = AppDatabase.open(context, NAME)
+        try {
+            val practice = requireNotNull(database.practiceDao().findById(4))
+            assertEquals(listOf(3, 120, 12), listOf(practice.dailyGoal, practice.malaOffset, practice.looseMantras))
+            assertNull(practice.mantraGoal)
+        } finally {
+            database.close()
+        }
+    }
+
     /** From the exported schema, which is in the assets of the tests. */
     private fun createVersion(version: Int): SQLiteDatabase {
         val assets = InstrumentationRegistry.getInstrumentation().context.assets

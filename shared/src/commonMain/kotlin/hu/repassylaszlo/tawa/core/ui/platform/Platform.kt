@@ -1,3 +1,6 @@
+// One for each thing the systems do in their own way.
+@file:Suppress("TooManyFunctions")
+
 package hu.repassylaszlo.tawa.core.ui.platform
 
 import androidx.compose.runtime.Composable
@@ -51,3 +54,7 @@ expect fun rememberSavePicker(mimeType: String, onPicked: (PickedFile) -> Unit):
 /** The system's "open" dialog. */
 @Composable
 expect fun rememberOpenPicker(mimeType: String, onPicked: (PickedFile) -> Unit): () -> Unit
+
+/** The system's folder picker; it gives the address of the folder, for `BackupPlaces`. */
+@Composable
+expect fun rememberFolderPicker(onPicked: (String) -> Unit): () -> Unit

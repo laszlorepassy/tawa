@@ -12,7 +12,9 @@ class MantraStatsTest {
     @Test
     fun `the total holds earlier malas, the days only recorded ones`() {
         val stats = mantraStats(
-            practices = listOf(MalaPractice(1, "Vajrasattva", colorArgb = 0, malaOffset = 100, looseMantras = 8)),
+            practices = listOf(
+                MalaPractice(1, "Vajrasattva", colorArgb = 0, malaOffset = 100, looseMantras = 8, mantraGoal = 100_000),
+            ),
             recorded = listOf(
                 MalaDay(practiceId = 1, date = "2026-09-10", malas = 2, extras = 1),
                 MalaDay(practiceId = 1, date = "2026-09-04", malas = 3),
@@ -24,6 +26,7 @@ class MantraStatsTest {
 
         assertEquals(110, stats.total)
         assertEquals(11_888L, stats.mantras)
+        assertEquals(100_000, stats.mantraGoal)
         assertEquals(2, stats.today)
         assertEquals(5, stats.week)
         assertEquals(1, stats.todayExtras)

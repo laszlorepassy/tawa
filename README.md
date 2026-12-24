@@ -44,8 +44,11 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 ### Reminders and sittings
 
 - **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, asks for the number of malas, or simply records that it was done; *No* lets that time go.
-- **A sitting timer.** From 1 to 90 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. A sitting can also be started at any time in *Timer*. When one ends, the screen says what was recorded, and you can write a note about it.
+- **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. A sitting can also be started at any time in *Timer*. When one ends, the screen says what was recorded, and you can write a note about it.
 - **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both (*Settings*, *Start and end signal*).
+- **Preparation time, and a gong during the sitting.** Both are optional and off by default (*Settings*). The start gong can wait 10, 20 or 30 seconds, which are not part of the sitting; and the gong can sound halfway, or every 5 to 60 minutes, with the phone locked too.
+- **Refuge and intention, and dedication of merit.** Both are optional and off by default (*Settings*). A short text can be shown before the sitting, during the preparation time or else in the first half minute, and another on the screen of the ended sitting. Each starts out with a traditional verse that you can replace with your own.
+- **No reminder interrupts a sitting.** It waits for the end, and does not come if the sitting answered it.
 - **Do Not Disturb while you sit.** On a phone; optional and off by default. Alarms still get through, the end signal among them.
 - **Practices without a timer**, for a set of Qigong, Tai Chi or Yoga, for example: they are only done or not done, and nothing measures how long they took.
 - **Ready-made practices.** Eight sittings a day from 06:00 to 22:00, of 10 minutes the first and the last and of 5 the others; Zazen, 25 minutes at 06:45 and at 20:00; the Avalokiteshvara mantra, a mantra of your own, the five Ngöndro practices, or *Qigong or Tai Chi or Yoga* without a timer. Only this last one is ticked at first; only what is ticked is created, and everything can be edited.
@@ -55,12 +58,14 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 - **Every collection on a coloured card**, with its total (1 mala = 108 mantras), today and the last 7 days. One tap adds a mala; *Change malas* in the card's menu corrects today or an earlier day.
 - **A counting screen** counts single mantras with a tap anywhere. Its *Daily malas* lists the days, each of which can be corrected.
 - **Your own mantras**, with a colour and an order, with or without a reminder. They can continue a count begun elsewhere: enter it as *Earlier malas* in *Mantra settings*.
+- **A goal for all of them,** if you have set yourself a number, such as 100,000 or 111,111 for a Ngöndro: enter it there as *Mantras in all*. The card then also shows how many of them there are, without a deadline or a warning.
 
 ### Your records
 
-- **A daily record.** Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes.
+- **A daily record.** Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes. The minutes of a sitting can be entered or corrected later, with the pencil.
 - **Markdown export.** Any range of days as tables, saved to a file or shared with another app.
-- **Backup and restore.** Save everything to a file and load it again.
+- **Backup and restore.** Save everything to a file and load it again. Before an import Tawa saves the present data by itself, so it can be brought back later.
+- **Weekly backup** into a folder you choose, keeping the last five. Off by default (*Settings*). On a PC it is made while the app runs.
 - **Sync between phones and PCs.** Optional: scan or paste a code once, and the devices keep each other up to date. See [Sync](#sync).
 - **Light and dark, English and Hungarian.** The look follows the system. So does the language: Hungarian on a Hungarian device, English on any other, or as chosen in *Settings*.
 - **Tells you when there is a new version.** With a small notice that leads to the download. It installs nothing by itself, and can be turned off in *Settings*. See [Privacy](#privacy).
@@ -116,8 +121,9 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 - Malas said on different devices add up: each device has its own count for a day, and the day is their sum. Only whole malas are synced; the mantras of an unfinished one stay on the device where you count them, until they fill it. Where the same thing was changed on several, the latest change stays, by the clocks of the devices. What you delete on one is deleted on all.
 - A reminder time has one answer a day. If you answered it on two devices before they met, the later answer stays.
 - A ready-made practice, or one with the same name and type, that several devices had when they were connected becomes one, with the reminder times of all. A ready-made practice's times that you changed replace the original ones.
-- If the devices had different earlier counts for the same mantras (*Set current total*), the largest one stays; they are not added.
+- If the devices had different earlier counts for the same mantras (*Earlier malas* in *Mantra settings*), the largest one stays; they are not added.
 - All devices need a Tawa from 2026-12-25 or later, or all an earlier one. Otherwise they say that the other has another version, and wait without losing anything until it is updated.
+- The goal for all the mantras is synced too. The preparation time, the gong during the sitting, the texts at its start and end, and the folder of the weekly backup are set on each device separately.
 - Reminders come on every device. One answered on one goes from the screen of the others only while they are connected.
 
 </details>
@@ -141,15 +147,16 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 - **Keep the code to yourself:** it is all one needs to read your records.
 - **Looking for a new version:** at every start, and then every two hours at most, Tawa asks GitHub for the title and the notes of the latest release. A phone app does this only while you use it, the desktop app also while it runs in the tray. It sends nothing about you, your records or your version, but as with any website, GitHub sees your internet address. *Look for new versions* in *Settings* turns this off.
 - Malas are kept by day only: no time of day is saved for them, on the device, in a backup or in the sync.
+- Backups, the weekly ones too, are files without encryption: anyone who can open the chosen folder can read them. If a cloud service syncs that folder, they go there too.
 - The QR code is read by the scanner of Google Play services, so the app needs no camera permission.
-- Android's automatic cloud backup and the transfer to a new phone are switched off for the app. If you lose the phone or uninstall Tawa, the records are gone unless you saved a backup elsewhere (*Settings*, then *Export data*).
+- Android's automatic cloud backup and the transfer to a new phone are switched off for the app. If you lose the phone or uninstall Tawa, the records are gone unless you saved a backup elsewhere (*Settings*, *Export data* or *Weekly backup*).
 
 ## Android permissions
 
 | Permission | What it is for |
 | --- | --- |
 | Notifications | Showing the reminders and the end of a sitting. Without it no reminder can reach you. |
-| Exact alarms | Reminders and the end signal on time, with the phone locked too. Without it they may be a few minutes late. |
+| Exact alarms | Reminders, the gong during a sitting and the end signal on time, with the phone locked too. Without it they may be a few minutes late. |
 | Do Not Disturb access | Only for the optional setting above; asked for when you turn it on. |
 | Vibration, start at boot | Granted by Android without asking: the vibration signal, and the reminders after a restart. |
 | Internet | Granted without asking: for looking for a new version at every start and then every two hours at most, which can be turned off, and for sync, once you connect another device. |
@@ -157,12 +164,12 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 
 ## Good to know
 
-- The start and end signals follow the phone's alarm volume and alarm vibration, not the notification settings.
+- The signals at the start, during and at the end of a sitting follow the phone's alarm volume and alarm vibration, not the notification settings.
 - A sitting started in *Timer* is recorded for the nearest open reminder time, or as an extra sitting. With several timed practices the app asks which one it was.
 - A sitting stopped early keeps its whole minutes in the record, but does not count towards the goal. If you had already answered *Yes* on the notification, that time stays done.
-- A *Yes* given without the timer has no known length, so no minutes are shown for it.
+- A *Yes* given without the timer has no known length, so no minutes are shown for it until you enter them.
 - A backup that has a practice without a timer can only be restored in a Tawa from 2026-12-25 or later; an earlier one refuses the file and changes nothing.
-- Restoring a backup replaces everything in the app. It can be undone right afterwards, before you leave the screen. With sync on, it replaces everything on the other devices too.
+- Restoring a backup replaces everything in the app. It can be undone right afterwards, and later *Restore the data from before the last import* in *Settings* brings the old data back. With sync on, it replaces everything on the other devices too.
 
 ## Feedback
 

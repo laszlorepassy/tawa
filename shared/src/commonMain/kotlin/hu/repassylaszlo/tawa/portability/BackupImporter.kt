@@ -26,6 +26,9 @@ sealed interface ImportFailure {
 
     /** A newer [BackupFile.formatVersion] refuses the whole import instead of importing partially. */
     data class UnsupportedVersion(val fileVersion: Int) : ImportFailure
+
+    /** The present data could not be put away first, see [SafetyCopies]. */
+    data object NoSafetyCopy : ImportFailure
 }
 
 /** Thrown by [BackupImporter.parseAndValidate], so before anything is written. */

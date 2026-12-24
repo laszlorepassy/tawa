@@ -10,15 +10,21 @@ import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
 private const val KEY_RUNNING = "running"
 private const val KEY_UNASSIGNED = "unassigned"
 private const val KEY_INTERRUPTED = "interrupted"
 private const val KEY_LAST_MINUTES = "lastMinutes"
+private const val KEY_WAITING_REMINDERS = "waitingReminders"
 private const val MILLIS_PER_MINUTE = 60_000L
 private val ONE = Sitting.serializer()
 private val WAITING = ListSerializer(Sitting.serializer())
+private val OCCURRENCES = ListSerializer(Long.serializer())
+
+/** More never wait for one sitting; it only keeps what was deleted meanwhile from piling up. */
+private const val MAX_WAITING_REMINDERS = 50
 
 /** The reminder time a sitting was started from; [slotId] is `null` for a practice without one. */
 @Serializable
@@ -27,7 +33,7 @@ data class SittingSlot(val practiceId: Long, val slotId: Long?)
 /** One countdown. [date] is the day it is recorded on, [startMinute] when it began. */
 @Serializable
 data class Sitting(
-    /** On the [elapsedMillis] clock, which restarts with a phone; hence [boot]. */
+    /** On the [elapsedMillis] clock, which restarts with a phone; hence [boot]. A preparation precedes [minutes]. */
     val endAt: Long,
     val boot: Int,
     val minutes: Int,
@@ -40,6 +46,10 @@ data class Sitting(
     val recorded: Boolean = false,
     /** Stopped before its end; [minutes] is then what was sat. */
     val interrupted: Boolean = false,
+    /** When it is signalled before its end, on the clock of [endAt]; see [sittingMarks]. */
+    val marks: List<Long> = emptyList(),
+    /** A preparation came before it. */
+    val prepared: Boolean = false,
 ) {
     val isOver: Boolean get() = endAt <= elapsedMillis()
 
@@ -103,6 +113,24 @@ class SittingStore @Inject constructor(private val disk: SittingDisk) {
     fun setInterrupted(sitting: Sitting?) {
         write(KEY_INTERRUPTED, ONE, sitting)
         mutableInterrupted.value = sitting
+    }
+
+    /** The occurrences whose reminder came due during a sitting, and has not been dealt with since. */
+    @get:Synchronized
+    var waitingReminders: List<Long> = read(KEY_WAITING_REMINDERS, OCCURRENCES).orEmpty()
+        private set
+
+    @Synchronized
+    fun hold(occurrenceId: Long) =
+        setWaiting((waitingReminders - occurrenceId + occurrenceId).takeLast(MAX_WAITING_REMINDERS))
+
+    @Synchronized
+    fun forget(occurrenceId: Long) = setWaiting(waitingReminders - occurrenceId)
+
+    private fun setWaiting(occurrences: List<Long>) {
+        if (occurrences == waitingReminders) return
+        write(KEY_WAITING_REMINDERS, OCCURRENCES, occurrences.ifEmpty { null })
+        waitingReminders = occurrences
     }
 
     private fun <T> read(key: String, format: KSerializer<T>): T? = disk.read(key)?.let { json ->

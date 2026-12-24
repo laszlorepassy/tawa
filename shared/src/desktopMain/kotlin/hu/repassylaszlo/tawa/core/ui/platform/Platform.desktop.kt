@@ -1,3 +1,6 @@
+// One for each thing the systems do in their own way.
+@file:Suppress("TooManyFunctions")
+
 package hu.repassylaszlo.tawa.core.ui.platform
 
 import androidx.compose.runtime.Composable
@@ -13,6 +16,8 @@ import java.io.File
 import java.io.IOException
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import javax.swing.JFileChooser
+import javax.swing.UIManager
 
 /** The desktop app runs on Windows and on Linux. */
 val isLinux: Boolean = System.getProperty("os.name") == "Linux"
@@ -74,6 +79,20 @@ private fun pickFile(mode: Int, name: String, onPicked: (PickedFile) -> Unit) = 
     }
     dialog.isVisible = true
     dialog.files.firstOrNull()?.let { onPicked(DiskFile(it)) }
+}
+
+@Composable
+actual fun rememberFolderPicker(onPicked: (String) -> Unit): () -> Unit = { pickFolder(onPicked) }
+
+/** Java's own window, because its system dialog cannot pick a folder; on Windows it at least looks like one. */
+private fun pickFolder(onPicked: (String) -> Unit) = EventQueue.invokeLater {
+    val usualLook = UIManager.getLookAndFeel()
+    if (!isLinux) UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())
+    val chooser = JFileChooser()
+    chooser.fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
+    val answer = chooser.showDialog(null, null)
+    UIManager.setLookAndFeel(usualLook)
+    if (answer == JFileChooser.APPROVE_OPTION) onPicked(chooser.selectedFile.path)
 }
 
 private class DiskFile(private val file: File) : PickedFile {

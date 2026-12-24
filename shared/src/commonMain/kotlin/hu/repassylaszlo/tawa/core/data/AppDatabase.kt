@@ -28,7 +28,7 @@ import hu.repassylaszlo.tawa.core.data.entity.SyncItemEntity
         ReminderOccurrenceEntity::class,
         SyncItemEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
 )
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -54,7 +54,7 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
 
 /** Every migration, so that an update keeps the data. */
 internal fun RoomDatabase.Builder<AppDatabase>.addAllMigrations(): RoomDatabase.Builder<AppDatabase> =
-    addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+    addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
 
 /**
  * For the Mantras screen, the order of the mantras and the single ones counted towards the next mala; for the reminder
@@ -69,6 +69,7 @@ private val MIGRATION_1_2 = object : Migration(1, 2) {
 }
 
 private const val WITH_SYNC = 3
+private const val WITH_MANTRA_GOAL = 4
 
 private const val IS_MALA_DAY = "slotId < 0 AND value IS NOT NULL"
 private const val SAME_DAY = "other.practiceId = entries.practiceId AND other.date = entries.date " +
@@ -97,5 +98,12 @@ private val MIGRATION_2_3 = object : Migration(2, WITH_SYNC) {
         connection.execSQL(
             "UPDATE entries SET answeredAt = date || 'T00:00:00Z', minuteOfDay = NULL WHERE value IS NOT NULL",
         )
+    }
+}
+
+/** The goal of all the mantras of a practice. */
+private val MIGRATION_3_4 = object : Migration(WITH_SYNC, WITH_MANTRA_GOAL) {
+    override fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE practices ADD COLUMN mantraGoal INTEGER")
     }
 }

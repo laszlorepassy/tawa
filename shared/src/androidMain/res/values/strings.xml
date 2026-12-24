@@ -207,7 +207,7 @@
     <string name="portability_export_success">Backup saved.</string>
     <string name="portability_export_failed">The backup could not be written. Choose another place.</string>
     <string name="portability_import_confirm_title">Replace all data?</string>
-    <string name="portability_import_confirm_body">Importing this file replaces every practice, reminder and entry currently on this device, and on those it is in sync with. You can only undo it right after the import, before leaving this screen.</string>
+    <string name="portability_import_confirm_body">Importing this file replaces every practice, reminder and entry currently on this device, and on those it is in sync with. The present data is saved first, and you can bring it back here later.</string>
     <string name="portability_import_confirm_action">Replace</string>
     <string name="portability_import_success">Import complete.</string>
     <string name="portability_import_undo">Undo</string>
@@ -217,6 +217,25 @@
     <string name="portability_import_error_unreadable_file">The backup file could not be read.</string>
     <string name="portability_import_error_malformed_file">This file is not a valid Tawa backup.</string>
     <string name="portability_import_error_unsupported_version">This backup was created with a newer version of Tawa (format %1$d) and can\'t be imported here.</string>
+    <string name="portability_import_error_no_safety_copy">Nothing was imported, because the present data could not be saved first. The storage may be full.</string>
+    <!-- Settings row, shown once something has been imported -->
+    <string name="portability_restore_action">Restore the data from before the last import</string>
+    <!-- %1$s: a date -->
+    <string name="portability_restore_supporting">Saved on %1$s</string>
+    <string name="portability_restore_confirm_body">The data from before the last import replaces every practice, reminder and entry currently on this device, and on those it is in sync with. The present data is saved first, and you can bring it back here later.</string>
+    <string name="auto_backup_title">Weekly backup</string>
+    <!-- The weekly backup is off -->
+    <string name="auto_backup_off">Off. Tap to choose a folder for it.</string>
+    <!-- %1$s: name of the folder, %2$s: a date -->
+    <string name="auto_backup_last">%1$s, last saved on %2$s</string>
+    <!-- %1$s: name of the folder; there is nothing to save yet -->
+    <string name="auto_backup_none_yet">%1$s, nothing saved yet</string>
+    <!-- %1$s: name of the folder -->
+    <string name="auto_backup_failed">%1$s: the last backup could not be written. Check the folder, or choose another.</string>
+    <!-- %1$d: always more than one -->
+    <string name="auto_backup_body">Once a week, Tawa saves all your data into the folder you chose, and keeps the last %1$d backups there. “Import data” can read them back.</string>
+    <string name="auto_backup_change">Another folder</string>
+    <string name="auto_backup_turn_off">Turn off</string>
 
     <!-- The export to a Markdown file, and the words inside it. -->
     <string name="markdown_export_title">Export to Markdown</string>
@@ -270,6 +289,8 @@
         <item quantity="other">%1$d times</item>
     </plurals>
     <string name="timer_done">Time is up</string>
+    <!-- Under the seconds counted down before the sitting begins. -->
+    <string name="timer_preparation">Prepare</string>
     <string name="timer_stop">Stop</string>
     <string name="timer_close">Close</string>
     <string name="practice_editor_timer_label">Meditation length</string>
@@ -286,11 +307,32 @@
     <string name="practice_editor_goal_times">Daily goal (times)</string>
     <string name="practice_editor_earlier_malas">Earlier malas</string>
     <string name="practice_editor_earlier_malas_hint">Counted before you used Tawa. They are in the total, but not in the days.</string>
+    <string name="practice_editor_mantra_goal">Mantras in all</string>
+    <string name="practice_editor_mantra_goal_hint">If you have set yourself a number, such as 100,000 or 111,111. The Mantras screen then shows how many of them there are.</string>
     <string name="settings_sitting_section_title">Sitting</string>
     <string name="settings_sitting_signal">Start and end signal</string>
     <string name="settings_sitting_signal_chime">Chime</string>
     <string name="settings_sitting_signal_vibration">Vibration</string>
     <string name="settings_sitting_signal_both">Chime and vibration</string>
+    <string name="settings_sitting_preparation">Preparation time</string>
+    <!-- Seconds. -->
+    <string name="settings_sitting_preparation_value">%1$d seconds before the start gong</string>
+    <string name="settings_sitting_interval">Gong during the sitting</string>
+    <string name="settings_sitting_interval_halfway">Halfway</string>
+    <!-- 5 or more minutes. -->
+    <string name="settings_sitting_interval_every">Every %1$d minutes</string>
+    <string name="settings_opening">Refuge and intention at the start</string>
+    <string name="settings_opening_supporting">A short text during the preparation time or, without one, in the first half minute of the sitting.</string>
+    <string name="settings_opening_text">Text of the refuge and intention</string>
+    <!-- The traditional verse of refuge and bodhicitta. -->
+    <string name="sitting_opening_default">In the Buddha, the Dharma and the Sangha I take refuge until awakening. Through the merit of my practice, may I attain buddhahood for the benefit of all beings.</string>
+    <string name="settings_dedication">Dedication of merit at the end</string>
+    <string name="settings_dedication_supporting">A short text on the screen of the ended sitting.</string>
+    <string name="settings_dedication_text">Text of the dedication</string>
+    <string name="sitting_dedication_default">I dedicate the merit of this practice to all beings. May they be happy, be free from suffering, and attain awakening.</string>
+    <string name="settings_text_restore">Original text</string>
+    <!-- Of a setting. -->
+    <string name="settings_off">Off</string>
     <string name="settings_sitting_dnd_toggle">Do Not Disturb while sitting</string>
     <string name="settings_sitting_dnd_toggle_supporting">Only alarms get through, the end signal among them. Needs Do Not Disturb access.</string>
     <string name="menu_open">Open menu</string>
@@ -328,6 +370,10 @@
     <string name="stats_extra">extra</string>
     <string name="stats_interrupted">stopped early</string>
     <string name="stats_done">Done</string>
+    <!-- On the pencil beside a timed practice of a day, and in the dialog that changes an answer. -->
+    <string name="stats_change_minutes">Change minutes</string>
+    <string name="stats_minutes_question">How many minutes did you sit?</string>
+    <string name="stats_minutes">Minutes</string>
     <plurals name="mantras_malas">
         <item quantity="one">%1$s mala</item>
         <item quantity="other">%1$s malas</item>
@@ -337,6 +383,8 @@
         <item quantity="other">%1$d malas added</item>
     </plurals>
     <string name="mantras_today">Malas today: %1$d</string>
+    <!-- %1$s is how many mantras there are, %2$s the goal of all of them -->
+    <string name="mantras_of_goal">%1$s of %2$s mantras</string>
     <string name="mantras_week">Last 7 days: %1$d</string>
     <string name="mantras_change">Change malas</string>
     <string name="mantras_new_total">New total: %1$s</string>

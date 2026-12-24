@@ -58,7 +58,7 @@ fun TimerRoute(viewModel: SittingViewModel, onLeaveReminderSitting: () -> Unit =
             if (leaves) onLeaveReminderSitting()
         },
     )
-    TimerScreen(running, outcome, actions, viewModel.lastMinutes) {
+    TimerScreen(running, outcome, actions, viewModel.lastMinutes, viewModel.texts.words()) {
         ExactAlarmNotice()
         if (practices?.isEmpty() == true) {
             unassigned.firstOrNull()?.let { WaitingSitting(it.minutes, onDrop = { viewModel.assign(null) }) }
@@ -90,22 +90,28 @@ data class TimerActions(
 )
 
 /** [notices] come above the length of the next sitting. */
+@Suppress("LongParameterList")
 @Composable
 fun TimerScreen(
     running: Sitting?,
     outcome: SittingOutcome?,
     actions: TimerActions,
     lastMinutes: Int = DEFAULT_TIMER_MINUTES,
+    words: SittingWords = SittingWords(),
     notices: @Composable () -> Unit = {},
 ) {
     var minutes by rememberSaveable(lastMinutes) { mutableIntStateOf(lastMinutes) }
     Scaffold(topBar = { MenuTopBar(stringResource(Str.menu_timer)) }) { padding ->
         if (running != null) {
             KeepScreenOn()
-            Countdown(running.endAt, running.minutes, actions.onStop, Modifier.padding(padding), running.name)
+            Countdown(
+                running.endAt, running.minutes, actions.onStop, Modifier.padding(padding), running.name,
+                running.opening(words.opening),
+            )
         } else if (outcome != null) {
             SittingDone(
                 outcome, actions.onNote, actions.onClose, Modifier.padding(padding), actions.onAddOvertime,
+                words.dedication,
             )
         } else {
             Column(

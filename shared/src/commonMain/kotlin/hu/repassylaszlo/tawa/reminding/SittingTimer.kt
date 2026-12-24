@@ -3,13 +3,19 @@ package hu.repassylaszlo.tawa.reminding
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.core.time.elapsedMillis
 import java.time.temporal.ChronoField
+import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 
 private const val MAX_WAIT_MILLIS = 1000L
+
+/** A gong later than this, as after a PC that slept, would only mislead. */
+private const val MAX_MARK_DELAY_MILLIS = 60_000L
 
 /**
  * Starts and stops the one countdown the app can run, whichever screen asks for it: the reminder's
@@ -24,9 +30,12 @@ class SittingTimer @Inject constructor(
     private val timeProvider: TimeProvider,
     private val recorder: SittingRecorder,
 ) {
+    /** The gong before the end that was given last. */
+    private val marked = AtomicLong(-1L)
+
     /**
      * Replaces whatever is running, as if that had been stopped. [date] is the day the sitting belongs to, if
-     * not the present one.
+     * not the present one. With a preparation, the sitting itself begins only after that.
      */
     suspend fun start(
         length: Int,
@@ -36,9 +45,13 @@ class SittingTimer @Inject constructor(
         date: String? = null,
     ): Sitting {
         val doNotDisturb = settings.currentDoNotDisturb()
-        val start = timeProvider.now().atZone(timeProvider.zone())
+        val preparation = settings.preparationSeconds.first().seconds
+        val interval = settings.intervalGong.first()
+        val start = timeProvider.now().plusMillis(preparation.inWholeMilliseconds).atZone(timeProvider.zone())
+        val startAt = elapsedMillis() + preparation.inWholeMilliseconds
+        val isPrepared = preparation.isPositive()
         val sitting = Sitting(
-            endAt = elapsedMillis() + length.minutes.inWholeMilliseconds,
+            endAt = startAt + length.minutes.inWholeMilliseconds,
             boot = store.boot,
             minutes = length,
             date = date ?: start.toLocalDate().toString(),
@@ -46,12 +59,15 @@ class SittingTimer @Inject constructor(
             name = name,
             slot = slot,
             recorded = recorded,
+            marks = sittingMarks(startAt, length, interval, isPrepared),
+            prepared = isPrepared,
         )
         store.running.value?.let(::keepMinutes)
         store.setRunning(sitting)
         signals.scheduleEnd(sitting.endAt, name)
+        signals.scheduleMark(sitting.marks.firstOrNull())
         if (doNotDisturb) signals.beginQuiet(sitting.endAt)
-        signals.signalStart(settings.currentSignal())
+        if (!isPrepared) signals.signalStart(settings.currentSignal())
         return sitting
     }
 
@@ -67,12 +83,30 @@ class SittingTimer @Inject constructor(
             if (sitting == null) return@collectLatest
             val left = sitting.endAt - elapsedMillis()
             if (left > 0) signals.keepAlive(sitting.name, left)
-            while (!sitting.isOver) {
-                delay((sitting.endAt - elapsedMillis()).coerceIn(1L, MAX_WAIT_MILLIS))
+            sitting.marks.filter { it > elapsedMillis() }.forEach {
+                waitUntil(it)
+                mark(it)
             }
+            waitUntil(sitting.endAt)
             signals.finish(sitting.endAt, sitting.name, settings.currentSignal())
             recorder.settle()
         }
+    }
+
+    @Suppress("RedundantSuspendModifier")
+    private suspend fun waitUntil(at: Long) {
+        while (elapsedMillis() < at) delay((at - elapsedMillis()).coerceIn(1L, MAX_WAIT_MILLIS))
+    }
+
+    /**
+     * Gives the gong of the running sitting that is due at [at], and has the next one scheduled. Both the alarm and
+     * [followToEnd] report it; the first one counts.
+     */
+    suspend fun mark(at: Long) {
+        val sitting = store.running.value?.takeIf { at in it.marks } ?: return
+        if (marked.getAndUpdate { maxOf(it, at) } >= at) return
+        signals.scheduleMark(sitting.marks.firstOrNull { it > at })
+        if (elapsedMillis() - at <= MAX_MARK_DELAY_MILLIS) signals.mark(settings.currentSignal())
     }
 
     /** For an app start: the end alarm does not survive a force stop. */
@@ -82,6 +116,7 @@ class SittingTimer @Inject constructor(
             recorder.settleSoon()
         } else {
             signals.scheduleEnd(running.endAt, running.name)
+            signals.scheduleMark(running.marks.firstOrNull { it > elapsedMillis() })
         }
         signals.endQuietIfOver()
     }
@@ -103,6 +138,8 @@ class SittingTimer @Inject constructor(
         if (running?.isOver != true) {
             running?.let(::keepMinutes)
             store.setRunning(null)
+            // Also without minutes to record: a reminder may be waiting for the end.
+            recorder.settleSoon()
         }
         signals.silence(endAt)
         signals.endQuiet()

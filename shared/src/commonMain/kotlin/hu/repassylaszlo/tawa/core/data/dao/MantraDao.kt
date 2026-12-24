@@ -11,6 +11,7 @@ data class MalaPractice(
     val colorArgb: Int,
     val malaOffset: Int,
     val looseMantras: Int = 0,
+    val mantraGoal: Int? = null,
 )
 
 /** The malas recorded for one practice on one day; [extras] of them answer no reminder. */
@@ -23,7 +24,7 @@ data class MalaDay(val practiceId: Long, val date: String, val malas: Int, val e
 @Dao
 interface MantraDao {
     @Query(
-        "SELECT id, name, colorArgb, malaOffset, looseMantras FROM practices " +
+        "SELECT id, name, colorArgb, malaOffset, looseMantras, mantraGoal FROM practices " +
             "WHERE archived = 0 AND practiceType = 'COUNT' ORDER BY mantraOrder IS NULL, mantraOrder, id",
     )
     fun observePractices(): Flow<List<MalaPractice>>

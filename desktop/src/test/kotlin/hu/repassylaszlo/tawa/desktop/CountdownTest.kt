@@ -28,6 +28,8 @@ import hu.repassylaszlo.tawa.core.ui.theme.DarkColors
 import hu.repassylaszlo.tawa.core.ui.theme.LightColors
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.reminding.Countdown
+import hu.repassylaszlo.tawa.reminding.Sitting
+import hu.repassylaszlo.tawa.reminding.opening
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
@@ -89,6 +91,56 @@ class CountdownTest {
         setContent { Shown(dark = false, fontScale = 2f) { Countdown(endAt, 90, {}, name = NAME) } }
         assertShare(2 / 3f, picture("countdown-small"))
         assertInside(width = 280, height = 440)
+    }
+
+    @Test
+    fun `the longest sitting fits into the ring, also after a preparation`() =
+        runDesktopComposeUiTest(width = 280, height = 440) {
+            var endAt by mutableStateOf(elapsedMillis() + 180 * MINUTE)
+            setContent { Shown(dark = false, fontScale = 2f) { Countdown(endAt, 180, {}, name = NAME) } }
+            picture("countdown-long")
+            assertInsideRing("3:00:00")
+            endAt = elapsedMillis() + 180 * MINUTE + 20_000
+            picture("countdown-preparation")
+            assertInsideRing(texts.get(Str.timer_preparation))
+            assertInside(width = 280, height = 440)
+        }
+
+    @Test
+    fun `the opening text is there until its time is over, and leaves the rest its place`() {
+        for ((width, height, fontScale) in listOf(Triple(460, 780, 1f), Triple(280, 440, 2f), Triple(640, 260, 1f))) {
+            runDesktopComposeUiTest(width, height) {
+                val text = texts.get(Str.sitting_opening_default)
+                val now = elapsedMillis()
+                fun sitting(gong: Long) =
+                    Sitting(gong + 5 * MINUTE, boot = 0, minutes = 5, date = "", startMinute = 0, prepared = true)
+                var sitting by mutableStateOf(sitting(now + 25_000))
+                setContent {
+                    Shown(dark = false, fontScale) {
+                        Countdown(sitting.endAt, 5, {}, name = NAME, opening = sitting.opening(text))
+                    }
+                }
+                picture("opening-$width")
+                onNodeWithText(text).assertExists()
+                val stop = onNodeWithText(texts.get(Str.timer_stop)).getBoundsInRoot()
+                assertTrue(stop.bottom - stop.top >= 16.dp && stop.bottom <= height.dp, "$stop")
+                val time = onNode(hasText(":", substring = true)).getBoundsInRoot()
+                assertTrue(time.right - time.left >= 60.dp, "$time")
+                sitting = sitting(now - 1000)
+                waitForIdle()
+                onNodeWithText(text).assertDoesNotExist()
+                // Without a preparation it stays for the first half minute.
+                sitting = sitting.copy(prepared = false)
+                waitForIdle()
+                onNodeWithText(text).assertExists()
+            }
+        }
+    }
+
+    /** Within the line of the ring, which is 176 dp wide on this screen. */
+    private fun DesktopComposeUiTest.assertInsideRing(text: String) {
+        val bounds = onNodeWithText(text).getBoundsInRoot()
+        assertTrue(bounds.right - bounds.left < 160.dp, "$text: $bounds")
     }
 
     @Composable

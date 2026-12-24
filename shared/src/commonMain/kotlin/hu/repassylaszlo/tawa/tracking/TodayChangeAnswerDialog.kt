@@ -18,7 +18,7 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 
-/** Changes the answer of a reminder time. */
+/** Changes the answer of a reminder time; [onChangeMinutes] is `null` where there is no length to change. */
 @Suppress("LongParameterList")
 @Composable
 fun ChangeAnswerDialog(
@@ -28,6 +28,7 @@ fun ChangeAnswerDialog(
     onSelect: (InAppEntryStatus) -> Unit,
     onClear: () -> Unit,
     onDismiss: () -> Unit,
+    onChangeMinutes: (() -> Unit)? = null,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -59,7 +60,11 @@ fun ChangeAnswerDialog(
                 }
             }
         },
-        confirmButton = {},
+        confirmButton = {
+            onChangeMinutes?.let {
+                TextButton(onClick = it) { Text(stringResource(Str.stats_change_minutes)) }
+            }
+        },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Str.action_cancel)) } },
     )
 }

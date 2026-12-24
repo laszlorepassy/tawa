@@ -115,6 +115,7 @@ private fun MantraCard(
                         style = MaterialTheme.typography.headlineMedium,
                     )
                     Detail(stringResource(Str.mantras_today, mantra.today))
+                    MantraGoal(mantra)
                 }
                 AddOneButton(
                     color = color,
@@ -125,6 +126,14 @@ private fun MantraCard(
             }
         }
     }
+}
+
+/** How many there are of the mantras to be said, only as two numbers: neither what is left nor by when. */
+@Composable
+internal fun MantraGoal(mantra: MantraStats) {
+    val goal = mantra.mantraGoal ?: return
+    val numbers = rememberNumberFormat()
+    Detail(stringResource(Str.mantras_of_goal, numbers.format(mantra.mantras), numbers.format(goal)))
 }
 
 @Composable

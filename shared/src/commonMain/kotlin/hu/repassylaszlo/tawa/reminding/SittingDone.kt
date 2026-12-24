@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.time.elapsedMillis
 import hu.repassylaszlo.tawa.core.ui.component.PrimaryPillButton
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
-import hu.repassylaszlo.tawa.core.ui.platform.KeepScreenOn
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
@@ -48,9 +47,10 @@ private const val MAX_OVERTIME_MILLIS = 2 * 60 * 60 * MILLIS_PER_SECOND
 private val MARK_SIZE = 72.dp
 
 /**
- * What is left on the screen of a sitting that has ended: that it is recorded, and room for a note about it. The
- * note is kept as it is typed, so no way of leaving the screen loses it.
+ * What is left on the screen of a sitting that has ended: that it is recorded, the [dedication] if any, and room
+ * for a note about it. The note is kept as it is typed, so no way of leaving the screen loses it.
  */
+@Suppress("LongParameterList")
 @Composable
 fun SittingDone(
     outcome: SittingOutcome,
@@ -58,6 +58,7 @@ fun SittingDone(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     onAddOvertime: (SittingOutcome, Int) -> Unit = { _, _ -> },
+    dedication: String? = null,
 ) {
     Column(
         modifier = modifier
@@ -89,14 +90,20 @@ fun SittingDone(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        dedication?.let { SittingWordsText(it) }
         outcome.overtimeSince?.let { since -> key(since) { Overtime(since) { onAddOvertime(outcome, it) } } }
         // Another sitting begins with its own note.
-        key(outcome.practiceId, outcome.date, outcome.slotId) { NoteField(outcome.note.orEmpty()) { onNote(outcome, it) } }
+        key(outcome.practiceId, outcome.date, outcome.slotId) {
+            NoteField(outcome.note.orEmpty()) { onNote(outcome, it) }
+        }
         PrimaryPillButton(stringResource(Str.timer_close), onClick = onClose)
     }
 }
 
-/** The time sat on after the end, counting up, and the button that adds its whole minutes to the sitting. */
+/**
+ * The time sat on after the end, counting up, and the button that adds its whole minutes to the sitting. It counts with
+ * the screen off too, so it does not keep that on.
+ */
 @Composable
 private fun Overtime(since: Long, onAdd: (Int) -> Unit) {
     var over by remember { mutableLongStateOf(elapsedMillis() - since) }
@@ -108,11 +115,10 @@ private fun Overtime(since: Long, onAdd: (Int) -> Unit) {
     }
     // Left open for hours, the screen is not a sitting any more.
     if (over >= MAX_OVERTIME_MILLIS) return
-    KeepScreenOn()
     val seconds = (over / MILLIS_PER_SECOND).coerceAtLeast(0L)
     val minutes = (seconds / SECONDS_PER_MINUTE).toInt()
     Text(
-        text = "+%d:%02d".format(seconds / SECONDS_PER_MINUTE, seconds % SECONDS_PER_MINUTE),
+        text = "+" + clockText(seconds),
         style = MaterialTheme.typography.displaySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )

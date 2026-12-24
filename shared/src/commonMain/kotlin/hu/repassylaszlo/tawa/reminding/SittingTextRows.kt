@@ -1,0 +1,104 @@
+package hu.repassylaszlo.tawa.reminding
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
+import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
+import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
+import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.stringResource
+
+private const val MAX_TEXT_LENGTH = 1000
+private const val TEXT_LINES = 4
+
+/** Each [SittingText] with its switch and, while that is on, its wording. */
+@Composable
+internal fun SittingTextRows(viewModel: SittingSettingsViewModel) {
+    val choices by viewModel.texts.collectAsState()
+    SittingText.entries.forEach { text ->
+        val choice = choices[text] ?: SittingTextChoice()
+        SettingsSwitchRow(
+            title = stringResource(if (text == SittingText.OPENING) Str.settings_opening else Str.settings_dedication),
+            subtitle = stringResource(
+                when (text) {
+                    SittingText.OPENING -> Str.settings_opening_supporting
+                    SittingText.DEDICATION -> Str.settings_dedication_supporting
+                },
+            ),
+            checked = choice.isShown,
+            onCheckedChange = { viewModel.setTextShown(text, it) },
+        )
+        SettingsRowDivider()
+        if (choice.isShown) WordingRow(text, choice.own) { viewModel.setOwnText(text, it) }
+    }
+}
+
+@Composable
+private fun WordingRow(text: SittingText, own: String?, onSave: (String?) -> Unit) {
+    var isOpen by rememberSaveable(text) { mutableStateOf(false) }
+    val title = stringResource(
+        if (text == SittingText.OPENING) Str.settings_opening_text else Str.settings_dedication_text,
+    )
+    val default = stringResource(text.default)
+    SettingsNavigationRow(title = title, subtitle = own ?: default, onClick = { isOpen = true })
+    SettingsRowDivider()
+    if (isOpen) {
+        WordingDialog(
+            title = title,
+            wording = own ?: default,
+            default = default,
+            onSave = { typed ->
+                isOpen = false
+                // The traditional one is not kept as the owner's, so it still follows the language.
+                onSave(typed.trim().takeIf { it.isNotEmpty() && it != default })
+            },
+            onDismiss = { isOpen = false },
+        )
+    }
+}
+
+@Composable
+private fun WordingDialog(
+    title: String,
+    wording: String,
+    default: String,
+    onSave: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var typed by rememberSaveable { mutableStateOf(wording) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                OutlinedTextField(
+                    value = typed,
+                    onValueChange = { typed = it.take(MAX_TEXT_LENGTH) },
+                    minLines = TEXT_LINES,
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                TextButton(onClick = { typed = default }, enabled = typed != default) {
+                    Text(stringResource(Str.settings_text_restore))
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = { onSave(typed) }) { Text(stringResource(Str.mala_count_save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Str.action_cancel)) } },
+    )
+}

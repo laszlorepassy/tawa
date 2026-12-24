@@ -49,6 +49,9 @@ import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.CustomColorDialog
 import hu.repassylaszlo.tawa.practice.PRACTICE_COLOR_HUE_SLIDER_TEST_TAG
+import hu.repassylaszlo.tawa.reminding.IntervalGong
+import hu.repassylaszlo.tawa.reminding.SittingText
+import hu.repassylaszlo.tawa.reminding.SittingTextChoice
 import hu.repassylaszlo.tawa.update.Release
 import java.awt.image.BufferedImage
 import java.io.File
@@ -139,8 +142,10 @@ class ScreensTest {
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
             click(texts.get(Str.onboarding_action_finish))
+            runBlocking { SittingText.entries.forEach { app.graph.sittingSettings.setTextShown(it, true) } }
             state.actions.onYes(app.graph.notices.shown.value.single())
             await(texts.get(Str.timer_stop))
+            await(texts.get(Str.sitting_opening_default))
             picture("sitting")
             assertEquals("COMPLETED", runBlocking { app.entries(id) }.single().status)
             assertEquals(emptyList(), app.shown)
@@ -152,6 +157,7 @@ class ScreensTest {
             waitUntil(timeoutMillis = WAIT_MILLIS) {
                 onAllNodes(hasContentDescription(texts.get(Str.sitting_done))).fetchSemanticsNodes().isNotEmpty()
             }
+            onNodeWithText(texts.get(Str.sitting_dedication_default)).assertExists()
             onNode(hasSetTextAction()).performTextInput("Nyugodt, tiszta ülés.")
             waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.single().note != null }
             picture("sitting-done")
@@ -172,6 +178,11 @@ class ScreensTest {
             open(MainScreen.STATISTICS)
             await("Nyugodt, tiszta ülés. Este.")
             picture("statistics-note")
+            onNodeWithContentDescription(texts.get(Str.stats_change_minutes)).performClick()
+            onNode(hasSetTextAction()).performTextReplacement("25")
+            picture("sitting-minutes")
+            click(texts.get(Str.mala_count_save))
+            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.single().minutes == 25 }
         }
     }
 
@@ -328,6 +339,70 @@ class ScreensTest {
             System.clearProperty(property)
         }
     }
+
+    @Test
+    fun `the optional parts of a sitting and the goal of a mantra are set, and shown`() =
+        runDesktopComposeUiTest(width = 460, height = 780) {
+            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+                val state = DesktopState(app.graph, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                click(texts.get(Str.preset_avalokiteshvara))
+                click(texts.get(Str.onboarding_action_finish))
+                await(texts.get(Str.today_section_later))
+                val practices = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }
+                val id = practices.single { it.practiceType == "COUNT" }.id
+
+                open(MainScreen.SETTINGS)
+                onNodeWithText(texts.get(Str.settings_sitting_preparation)).performScrollTo().performClick()
+                click(texts.get(Str.settings_sitting_preparation_value, 20))
+                onNodeWithText(texts.get(Str.settings_sitting_interval)).performScrollTo().performClick()
+                picture("interval-gong")
+                click(texts.get(Str.settings_sitting_interval_halfway))
+                waitUntil(timeoutMillis = WAIT_MILLIS) {
+                    runBlocking {
+                        app.graph.sittingSettings.preparationSeconds.first() == 20 &&
+                            app.graph.sittingSettings.intervalGong.first() == IntervalGong.HALFWAY
+                    }
+                }
+                await(texts.get(Str.settings_sitting_interval_halfway))
+                picture("settings-sitting")
+                val settings = onNode(hasScrollToNodeAction())
+                for (switch in listOf(Str.settings_opening, Str.settings_dedication)) {
+                    onNodeWithText(texts.get(switch)).performScrollTo().performClick()
+                }
+                val wording = texts.get(Str.settings_dedication_text)
+                await(wording)
+                onNodeWithText(wording).performScrollTo()
+                picture("settings-texts")
+                onNodeWithText(wording).performClick()
+                onNode(hasSetTextAction()).performTextReplacement("Minden lény javára.")
+                picture("dedication-text")
+                click(texts.get(Str.mala_count_save))
+                waitUntil(timeoutMillis = WAIT_MILLIS) {
+                    runBlocking { app.graph.sittingSettings.texts.first() } == mapOf(
+                        SittingText.OPENING to SittingTextChoice(true),
+                        SittingText.DEDICATION to SittingTextChoice(true, "Minden lény javára."),
+                    )
+                }
+                settings.performScrollToNode(hasText(texts.get(Str.auto_backup_title)))
+                picture("settings-data")
+
+                open(MainScreen.MANTRAS)
+                onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
+                click(texts.get(Str.mantras_settings))
+                await(texts.get(Str.practice_editor_mantra_goal_hint))
+                val goal = onNode(hasSetTextAction() and hasText(texts.get(Str.practice_editor_mantra_goal)))
+                goal.performScrollTo().performTextInput("111111")
+                picture("mantra-goal")
+                click(texts.get(Str.practice_editor_save))
+                waitUntil(timeoutMillis = WAIT_MILLIS) {
+                    runBlocking { app.graph.database.practiceDao().findById(id)?.mantraGoal } == 111_111
+                }
+                val progress = hasText("/ 111", substring = true)
+                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(progress).fetchSemanticsNodes().isNotEmpty() }
+                picture("mantra-of-goal")
+            }
+        }
 
     /** The picker says the whole date of a day, in the language of the computer. */
     private fun dayCell(date: LocalDate) = SemanticsMatcher("the day $date") { node ->

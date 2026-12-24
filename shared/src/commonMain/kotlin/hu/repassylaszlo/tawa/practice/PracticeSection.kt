@@ -17,13 +17,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.domain.model.MAX_MANTRA_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 
 /**
  * What a "Yes" means for this practice (a timed sitting, a number of malas, or only that it was done), the
- * timer's length for the first kind, how much of it makes a day complete, and the malas from before the app for the
- * second kind.
+ * timer's length for the first kind, how much of it makes a day complete, and the malas from before the app and the
+ * goal of all the mantras for the second kind.
  */
 @Composable
 fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAction) -> Unit) {
@@ -56,22 +57,40 @@ fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAct
         }
         if (state.practiceType == PracticeType.COUNT) {
             EarlierMalasField(state.earlierMalas) { onPracticeChange(PracticeAction.EarlierMalas(it)) }
+            MantraGoalField(state.mantraGoal) { onPracticeChange(PracticeAction.MantraGoal(it)) }
         }
     }
 }
 
+@Composable
+private fun EarlierMalasField(malas: Int, onChange: (Int) -> Unit) = AmountField(
+    label = stringResource(Str.practice_editor_earlier_malas),
+    hint = stringResource(Str.practice_editor_earlier_malas_hint),
+    amount = malas,
+    highest = MAX_EARLIER_MALAS,
+    onChange = onChange,
+)
+
+@Composable
+private fun MantraGoalField(mantras: Int?, onChange: (Int) -> Unit) = AmountField(
+    label = stringResource(Str.practice_editor_mantra_goal),
+    hint = stringResource(Str.practice_editor_mantra_goal_hint),
+    amount = mantras ?: 0,
+    highest = MAX_MANTRA_GOAL,
+    onChange = onChange,
+)
+
 /** Zero is an empty field, so that typing does not add digits to the zero. */
 @Composable
-private fun EarlierMalasField(malas: Int, onChange: (Int) -> Unit) {
-    val label = stringResource(Str.practice_editor_earlier_malas)
+private fun AmountField(label: String, hint: String, amount: Int, highest: Int, onChange: (Int) -> Unit) {
     FieldLabel(label, modifier = Modifier.padding(top = Spacing.md))
     OutlinedTextField(
-        value = if (malas == 0) "" else malas.toString(),
+        value = if (amount == 0) "" else amount.toString(),
         onValueChange = { typed ->
-            onChange(typed.filter(Char::isDigit).take(MAX_EARLIER_MALAS.toString().length).toIntOrNull() ?: 0)
+            onChange(typed.filter(Char::isDigit).take(highest.toString().length).toIntOrNull() ?: 0)
         },
         placeholder = { Text("0") },
-        supportingText = { Text(stringResource(Str.practice_editor_earlier_malas_hint)) },
+        supportingText = { Text(hint) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
         modifier = Modifier.fillMaxWidth().fieldLabel(label),

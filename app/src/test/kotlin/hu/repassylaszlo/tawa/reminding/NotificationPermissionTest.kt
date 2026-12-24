@@ -24,7 +24,8 @@ private const val SDK_37 = 37
 /** Notification Permission Scope. */
 class NotificationPermissionTest {
     private val context = mockk<Context>(relaxed = true)
-    private val permission = NotificationPermission(context)
+    private val poster = mockk<NotificationPoster>()
+    private val permission = NotificationPermission(context, poster)
 
     @Before
     fun setUp() = mockkStatic(ContextCompat::class)
@@ -65,6 +66,21 @@ class NotificationPermissionTest {
         assertEquals(
             NotificationPermissionDecision.BLOCKED,
             decideNotificationPermission(SDK_37, hasPermission = false, hasRequestedBefore = true),
+        )
+    }
+
+    @Test
+    fun `reminders turned off in the system's settings are blocked on every version`() {
+        every { poster.canPost() } returns false
+        every { ContextCompat.checkSelfPermission(any(), any()) } returns PackageManager.PERMISSION_GRANTED
+        listOf(SDK_31, SDK_33, SDK_37).forEach { sdk ->
+            assertEquals(NotificationPermissionDecision.BLOCKED, permission.decide(hasRequestedBefore = false, sdk))
+        }
+
+        every { ContextCompat.checkSelfPermission(any(), any()) } returns PackageManager.PERMISSION_DENIED
+        assertEquals(
+            NotificationPermissionDecision.SHOULD_REQUEST,
+            permission.decide(hasRequestedBefore = false, SDK_37),
         )
     }
 

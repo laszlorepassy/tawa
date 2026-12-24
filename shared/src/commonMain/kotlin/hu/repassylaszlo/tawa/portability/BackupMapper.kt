@@ -9,6 +9,7 @@ import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
 import hu.repassylaszlo.tawa.core.data.mapper.practiceTypeOf
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.MAX_DAILY_GOAL
+import hu.repassylaszlo.tawa.domain.model.MAX_MANTRA_GOAL
 import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_TIMER_MINUTES
@@ -34,6 +35,7 @@ fun PracticeEntity.toBackup(slots: List<BackupSlot>, entries: List<BackupEntry>)
         malaOffset = malaOffset,
         mantraOrder = mantraOrder,
         looseMantras = looseMantras,
+        mantraGoal = mantraGoal,
     )
 
 /** `id = 0` lets Room give a new id; those of the file are never reused. */
@@ -51,6 +53,7 @@ fun BackupPractice.toEntity(): PracticeEntity = PracticeEntity(
     malaOffset = malaOffset,
     mantraOrder = mantraOrder,
     looseMantras = looseMantras.coerceIn(0, MANTRAS_PER_MALA - 1),
+    mantraGoal = mantraGoal?.takeIf { it > 0 }?.coerceAtMost(MAX_MANTRA_GOAL),
 )
 
 fun ReminderSlotEntity.toBackup(): BackupSlot =

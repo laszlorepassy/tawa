@@ -164,7 +164,7 @@
     <string name="portability_export_success">A mentés elkészült.</string>
     <string name="portability_export_failed">A mentést nem sikerült kiírni. Válassz másik helyet.</string>
     <string name="portability_import_confirm_title">Lecseréled az összes adatot?</string>
-    <string name="portability_import_confirm_body">A fájl importálása lecseréli az eszközön, és azokon is, amelyekkel szinkronban van, az összes gyakorlást, emlékeztetőt és bejegyzést. Visszavonni csak közvetlenül az importálás után lehet, amíg el nem hagyod ezt a képernyőt.</string>
+    <string name="portability_import_confirm_body">A fájl importálása lecseréli az eszközön, és azokon is, amelyekkel szinkronban van, az összes gyakorlást, emlékeztetőt és bejegyzést. A mostani adatokról előbb mentés készül, és itt később is visszahozhatod őket.</string>
     <string name="portability_import_confirm_action">Csere</string>
     <string name="portability_import_success">Az importálás kész.</string>
     <string name="portability_import_undo">Visszavonás</string>
@@ -173,6 +173,18 @@
     <string name="portability_import_error_unreadable_file">A mentésfájlt nem sikerült beolvasni.</string>
     <string name="portability_import_error_malformed_file">Ez a fájl nem érvényes Tawa-mentés.</string>
     <string name="portability_import_error_unsupported_version">Ez a mentés a Tawa újabb változatával készült (%1$d. formátum), ezért itt nem importálható.</string>
+    <string name="portability_import_error_no_safety_copy">Nem történt importálás, mert a mostani adatokat nem sikerült előbb elmenteni. Lehet, hogy betelt a tárhely.</string>
+    <string name="portability_restore_action">Az utolsó importálás előtti adatok visszaállítása</string>
+    <string name="portability_restore_supporting">Mentve: %1$s</string>
+    <string name="portability_restore_confirm_body">Az utolsó importálás előtti adatok lecserélik az eszközön, és azokon is, amelyekkel szinkronban van, az összes gyakorlást, emlékeztetőt és bejegyzést. A mostani adatokról előbb mentés készül, és itt később is visszahozhatod őket.</string>
+    <string name="auto_backup_title">Heti automatikus mentés</string>
+    <string name="auto_backup_off">Kikapcsolva. Koppints, és válassz neki mappát.</string>
+    <string name="auto_backup_last">%1$s, utolsó mentés: %2$s</string>
+    <string name="auto_backup_none_yet">%1$s, még nincs mentés</string>
+    <string name="auto_backup_failed">%1$s: az utolsó mentést nem sikerült kiírni. Ellenőrizd a mappát, vagy válassz másikat.</string>
+    <string name="auto_backup_body">A Tawa hetente egyszer elmenti az összes adatodat a választott mappába, és ott az utolsó %1$d mentést tartja meg. Az „Adatok importálása” vissza tudja olvasni őket.</string>
+    <string name="auto_backup_change">Másik mappa</string>
+    <string name="auto_backup_turn_off">Kikapcsolás</string>
     <string name="markdown_export_title">Exportálás Markdownba</string>
     <string name="markdown_export_supporting">A választott napok gyakorlásai táblázatban.</string>
     <string name="markdown_export_from">Ettől</string>
@@ -219,6 +231,7 @@
         <item quantity="other">%1$d alkalom</item>
     </plurals>
     <string name="timer_done">Letelt az idő</string>
+    <string name="timer_preparation">Felkészülés</string>
     <string name="timer_stop">Leállítás</string>
     <string name="timer_close">Bezárás</string>
     <string name="practice_editor_timer_label">A meditáció hossza</string>
@@ -235,11 +248,28 @@
     <string name="practice_editor_goal_times">Napi cél (alkalom)</string>
     <string name="practice_editor_earlier_malas">Korábbi málák</string>
     <string name="practice_editor_earlier_malas_hint">Amit a Tawa használata előtt mondtál el. Az összegbe beleszámít, a napokba nem.</string>
+    <string name="practice_editor_mantra_goal">Összes mantra</string>
+    <string name="practice_editor_mantra_goal_hint">Ha vállaltál egy számot, például 100 000-et vagy 111 111-et. A Mantrák képernyő ekkor mutatja, ennyiből mennyi van meg.</string>
     <string name="settings_sitting_section_title">Ülés</string>
     <string name="settings_sitting_signal">Kezdő és záró jelzés</string>
     <string name="settings_sitting_signal_chime">Hang</string>
     <string name="settings_sitting_signal_vibration">Rezgés</string>
     <string name="settings_sitting_signal_both">Hang és rezgés</string>
+    <string name="settings_sitting_preparation">Felkészülési idő</string>
+    <string name="settings_sitting_preparation_value">%1$d másodperc a kezdő gong előtt</string>
+    <string name="settings_sitting_interval">Gong ülés közben</string>
+    <string name="settings_sitting_interval_halfway">Félidőben</string>
+    <string name="settings_sitting_interval_every">%1$d percenként</string>
+    <string name="settings_opening">Menedék és szándék az ülés elején</string>
+    <string name="settings_opening_supporting">Rövid szöveg a felkészülési idő alatt, vagy ha az nincs, az ülés első fél percében.</string>
+    <string name="settings_opening_text">A menedék és szándék szövege</string>
+    <string name="sitting_opening_default">A Buddhában, a Dharmában és a Szanghában a megvilágosodásig menedéket veszek. Gyakorlásom érdeméből érjem el a buddhaságot minden érző lény javára.</string>
+    <string name="settings_dedication">Az érdemek felajánlása az ülés végén</string>
+    <string name="settings_dedication_supporting">Rövid szöveg a véget ért ülés képernyőjén.</string>
+    <string name="settings_dedication_text">A felajánlás szövege</string>
+    <string name="sitting_dedication_default">E gyakorlás érdemét minden érző lénynek felajánlom. Legyenek boldogok, szabaduljanak meg a szenvedéstől, és érjék el a megvilágosodást.</string>
+    <string name="settings_text_restore">Eredeti szöveg</string>
+    <string name="settings_off">Ki</string>
     <string name="settings_sitting_dnd_toggle">Ne zavarjanak mód ülés közben</string>
     <string name="settings_sitting_dnd_toggle_supporting">Csak az ébresztések szólnak, köztük a záró jelzés. A „Ne zavarjanak” hozzáférés szükséges hozzá.</string>
     <string name="menu_open">Menü megnyitása</string>
@@ -276,6 +306,9 @@
     <string name="stats_extra">külön</string>
     <string name="stats_interrupted">megszakítva</string>
     <string name="stats_done">Megvolt</string>
+    <string name="stats_change_minutes">Percek módosítása</string>
+    <string name="stats_minutes_question">Hány percet ültél?</string>
+    <string name="stats_minutes">Perc</string>
     <plurals name="mantras_malas">
         <item quantity="one">%1$s málá</item>
         <item quantity="other">%1$s málá</item>
@@ -285,6 +318,7 @@
         <item quantity="other">%1$d málá hozzáadva</item>
     </plurals>
     <string name="mantras_today">Mai málák: %1$d</string>
+    <string name="mantras_of_goal">%1$s / %2$s mantra</string>
     <string name="mantras_week">Utolsó 7 nap: %1$d</string>
     <string name="mantras_change">Málák módosítása</string>
     <string name="mantras_new_total">Összesen így: %1$s</string>

@@ -45,6 +45,32 @@ class SyncTest : SyncDevices() {
     }
 
     @Test
+    fun `the mantra goal goes over, and so does taking it away`() = pair { phone, pc ->
+        phone.add("Mantra", type = "COUNT")
+        meet(phone, pc)
+        phone.setMantraGoal(111_111)
+        meet(phone, pc)
+        assertEquals(listOf<Int?>(111_111, 111_111), listOf(phone, pc).map { it.practices().single().mantraGoal })
+        pc.setMantraGoal(null)
+        meet(phone, pc)
+        assertEquals(listOf<Int?>(null, null), listOf(phone, pc).map { it.practices().single().mantraGoal })
+    }
+
+    @Test
+    fun `corrected minutes go over`() = pair { phone, pc ->
+        phone.add("Shiné", LocalTime.of(8, 0))
+        phone.answer(malas = 0)
+        meet(phone, pc)
+        val practice = pc.practices().single().id
+        val entry = pc.app.entries(practice).single()
+        pc.pass()
+        pc.graph.database.entryDao().correctMinutes(practice, entry.date, entry.slotId, 25)
+        pc.read()
+        meet(phone, pc)
+        assertEquals(25, phone.app.entries(phone.practices().single().id).single().minutes)
+    }
+
+    @Test
     fun `single mantras stay on their device until they fill a mala`() = pair { phone, pc ->
         phone.add("Mantra", type = "COUNT")
         meet(phone, pc)

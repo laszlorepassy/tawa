@@ -46,12 +46,15 @@ class SyncMerge(private val presets: PresetNames) {
         return items
     }
 
-    /** The practice both had goes on under one name, and keeps the notes whichever of them had. */
+    /** The practice both had goes on under one name, and keeps the notes and the mantra goal whichever of them had. */
     private fun MutableMap<SyncKey, SyncItem>.unite(twins: Twins) {
         val (kept, dropped) = twins
         this[dropped.key] = dropped.removed(aliasOf = kept.key.practice)
-        val notes = kept.practice?.notes ?: dropped.practice?.notes
-        if (notes != kept.practice?.notes) this[kept.key] = kept.changed(kept.practice?.copy(notes = notes))
+        val united = kept.practice?.copy(
+            notes = kept.practice?.notes ?: dropped.practice?.notes,
+            mantraGoal = kept.practice?.mantraGoal ?: dropped.practice?.mantraGoal,
+        )
+        if (united != kept.practice) this[kept.key] = kept.changed(united)
     }
 
     /** The malas of [independent] practices were said apart, so those are not copies. */

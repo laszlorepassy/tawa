@@ -38,7 +38,7 @@ class SittingViewModelTest {
             coEvery { findSittingMinutes(1, 7) } returns 10
         }
 
-        SittingViewModel(store, timer, recorder, practices).startSlot(practiceId = 1, slotId = 7)
+        SittingViewModel(store, timer, recorder, practices, mockk(relaxed = true)).startSlot(practiceId = 1, slotId = 7)
 
         coVerify { timer.start(10, "Meditate", SittingSlot(1, 7)) }
     }

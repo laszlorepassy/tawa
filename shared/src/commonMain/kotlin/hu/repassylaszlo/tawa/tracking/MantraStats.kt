@@ -14,7 +14,8 @@ data class MantraDay(val date: LocalDate, val malas: Int)
  * One mantra practice on the Mantras screen: [total] whole malas and [looseMantras] of the next one. [days] is the last
  * week, oldest first, today last; [todayExtras] of today's malas were said without a reminder. [history] is the last
  * week and every earlier day with malas, newest first. [balance] is the total before zero is made of a negative one,
- * which is left when days are lowered after the total was set below them, as former versions could.
+ * which is left when days are lowered after the total was set below them, as former versions could. [mantraGoal] is
+ * what [mantras] are to reach, if anything.
  */
 data class MantraStats(
     val practiceId: Long,
@@ -26,6 +27,7 @@ data class MantraStats(
     val todayExtras: Int = 0,
     val history: List<MantraDay> = days.asReversed(),
     val balance: Int = total,
+    val mantraGoal: Int? = null,
 ) {
     val mantras: Long get() = total.toLong() * MANTRAS_PER_MALA + looseMantras
     val lastDay: LocalDate get() = days.last().date
@@ -61,6 +63,7 @@ fun mantraStats(practices: List<MalaPractice>, recorded: List<MalaDay>, today: L
             todayExtras = malas[today.toString()]?.extras ?: 0,
             history = days.asReversed() + earlier.sortedByDescending { it.date },
             balance = balance,
+            mantraGoal = practice.mantraGoal,
         )
     }
 }

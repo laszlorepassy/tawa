@@ -2,6 +2,7 @@ package hu.repassylaszlo.tawa.reminding
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,9 +14,11 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 
@@ -24,16 +27,20 @@ private const val FULL_CIRCLE = 360f
 private const val TOP = -90f
 private val STROKE = 8.dp
 
-/** Of the ring's width: the largest letters with which `90:00` still fits inside. */
+/** Of the ring's width: the largest letters with which `59:59` still fits inside, and `3:00:00`. */
 private const val LARGEST_TEXT = 0.3f
+private const val LARGEST_LONG_TEXT = 0.22f
+private const val SHORT_LENGTH = 5
+private const val LARGEST_LABEL = 0.1f
+private const val LINE_HEIGHT = 1.2f
 
 /** What is left of a sitting of [minutes], from 1 at its start to 0 at its end. */
 internal fun countdownFraction(leftMillis: Long, minutes: Int): Float =
     if (minutes <= 0) 0f else (leftMillis / (minutes * MILLIS_PER_MINUTE)).coerceIn(0f, 1f)
 
-/** The time left in a ring that empties with it, [fraction] of it still coloured. Fills its square. */
+/** The time left in a ring that empties with it, [fraction] of it still coloured, over a [label]. Fills its square. */
 @Composable
-internal fun CountdownRing(fraction: Float, text: String, modifier: Modifier = Modifier) {
+internal fun CountdownRing(fraction: Float, text: String, modifier: Modifier = Modifier, label: String? = null) {
     val track = MaterialTheme.colorScheme.surfaceVariant
     val rest = MaterialTheme.colorScheme.primary
     BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
@@ -48,7 +55,14 @@ internal fun CountdownRing(fraction: Float, text: String, modifier: Modifier = M
                 drawArc(rest, TOP, FULL_CIRCLE * fraction, useCenter = false, corner, square, style = stroke)
             }
         }
-        RingText(text, min(maxWidth, maxHeight), isTime = fraction > 0f)
+        val ring = min(maxWidth, maxHeight)
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            RingText(text, ring, isTime = fraction > 0f)
+            if (label != null) {
+                val style = MaterialTheme.typography.bodyLarge
+                Text(label, style = style.copy(fontSize = fitting(style, ring * LARGEST_LABEL)), softWrap = false)
+            }
+        }
     }
 }
 
@@ -56,9 +70,17 @@ internal fun CountdownRing(fraction: Float, text: String, modifier: Modifier = M
 private fun RingText(text: String, ring: Dp, isTime: Boolean) {
     if (isTime) {
         val style = MaterialTheme.typography.displayLarge
-        val size = with(LocalDensity.current) { min(style.fontSize.toDp(), ring * LARGEST_TEXT).toSp() }
-        Text(text, style = style.copy(fontSize = size, fontWeight = FontWeight.Light), softWrap = false)
+        val largest = ring * if (text.length > SHORT_LENGTH) LARGEST_LONG_TEXT else LARGEST_TEXT
+        val size = fitting(style, largest)
+        // Its own line height grows with the text size of the system, and would push the label out of the ring.
+        val fitted = style.copy(fontSize = size, lineHeight = size * LINE_HEIGHT, fontWeight = FontWeight.Light)
+        Text(text, style = fitted, softWrap = false)
     } else {
         Text(text, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
     }
 }
+
+/** The letters of [style], but no larger than [largest]. */
+@Composable
+private fun fitting(style: TextStyle, largest: Dp): TextUnit =
+    with(LocalDensity.current) { min(style.fontSize.toDp(), largest).toSp() }

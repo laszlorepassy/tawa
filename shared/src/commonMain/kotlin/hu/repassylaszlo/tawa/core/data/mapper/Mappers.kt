@@ -30,6 +30,7 @@ fun PracticeEntity.toDomain(): Practice = Practice(
     timerMinutes = timerMinutes,
     practiceType = practiceTypeOf(practiceType),
     dailyGoal = dailyGoal.coerceIn(MIN_DAILY_GOAL, MAX_DAILY_GOAL),
+    mantraGoal = mantraGoal,
 )
 
 /** An unknown name (a file or row from a newer version) falls back to a timed practice. */
@@ -47,6 +48,7 @@ fun Practice.toEntity(): PracticeEntity = PracticeEntity(
     timerMinutes = timerMinutes,
     practiceType = practiceType.name,
     dailyGoal = dailyGoal,
+    mantraGoal = mantraGoal,
 )
 
 fun ReminderSlotEntity.toDomain(): ReminderSlot = ReminderSlot(

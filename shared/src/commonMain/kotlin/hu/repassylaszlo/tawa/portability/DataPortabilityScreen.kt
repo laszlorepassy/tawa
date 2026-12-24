@@ -25,13 +25,16 @@ import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import java.time.LocalDate
 
 private const val BACKUP_JSON_MIME_TYPE = "application/json"
 
 @Composable
 fun DataPortabilitySection(viewModel: DataPortabilityViewModel = tawaViewModel()) {
     var pendingImport by remember { mutableStateOf<PickedFile?>(null) }
+    var restores by rememberSaveable { mutableStateOf(false) }
     val result by viewModel.result.collectAsState()
+    val safetyCopy by viewModel.safetyCopy.collectAsState()
     var exportsMarkdown by rememberSaveable { mutableStateOf(false) }
 
     val pickExport = rememberSavePicker(BACKUP_JSON_MIME_TYPE, viewModel::export)
@@ -44,12 +47,17 @@ fun DataPortabilitySection(viewModel: DataPortabilityViewModel = tawaViewModel()
         onImport = pickImport,
         onUndoImport = viewModel::undoImport,
         onDismissResult = viewModel::dismissResult,
+        more = {
+            safetyCopy?.let { copy -> RestoreRow(copy.savedAt.toLocalDate(), onClick = { restores = true }) }
+            AutoBackupRow()
+        },
     )
 
     MarkdownExport(open = exportsMarkdown, onClose = { exportsMarkdown = false })
 
     pendingImport?.let { file ->
         ImportConfirmDialog(
+            body = stringResource(Str.portability_import_confirm_body),
             onConfirm = {
                 viewModel.confirmImport(file)
                 pendingImport = null
@@ -57,9 +65,33 @@ fun DataPortabilitySection(viewModel: DataPortabilityViewModel = tawaViewModel()
             onDismiss = { pendingImport = null },
         )
     }
+    if (restores) {
+        ImportConfirmDialog(
+            body = stringResource(Str.portability_restore_confirm_body),
+            onConfirm = {
+                safetyCopy?.let { viewModel.confirmImport(it.file) }
+                restores = false
+            },
+            onDismiss = { restores = false },
+        )
+    }
 }
 
-/** Presentational half of [DataPortabilitySection]: the three actions and how the last one ended. */
+/** Brings back what an import replaced, the next day too. */
+@Composable
+private fun RestoreRow(savedOn: LocalDate, onClick: () -> Unit) {
+    SettingsNavigationRow(
+        title = stringResource(Str.portability_restore_action),
+        subtitle = stringResource(Str.portability_restore_supporting, longDate(savedOn)),
+        onClick = onClick,
+    )
+    SettingsRowDivider()
+}
+
+/**
+ * Presentational half of [DataPortabilitySection]: the three actions, the rows in [more], and how the last action
+ * ended.
+ */
 @Suppress("LongParameterList")
 @Composable
 fun DataPortabilitySectionContent(
@@ -69,6 +101,7 @@ fun DataPortabilitySectionContent(
     onImport: () -> Unit,
     onUndoImport: () -> Unit,
     onDismissResult: () -> Unit,
+    more: @Composable () -> Unit = {},
 ) {
     Column {
         SectionHeader(stringResource(Str.portability_section_title))
@@ -82,6 +115,7 @@ fun DataPortabilitySectionContent(
         SettingsRowDivider()
         SettingsNavigationRow(title = stringResource(Str.portability_import_action), onClick = onImport)
         SettingsRowDivider()
+        more()
         Column(modifier = Modifier.padding(horizontal = Spacing.lg)) {
             PortabilityResultMessage(result, onUndoImport = onUndoImport, onDismiss = onDismissResult)
         }
@@ -123,15 +157,16 @@ fun importFailureMessage(failure: ImportFailure): String = when (failure) {
     ImportFailure.MalformedFile -> stringResource(Str.portability_import_error_malformed_file)
     is ImportFailure.UnsupportedVersion ->
         stringResource(Str.portability_import_error_unsupported_version, failure.fileVersion)
+    ImportFailure.NoSafetyCopy -> stringResource(Str.portability_import_error_no_safety_copy)
 }
 
 /** Import replaces everything, so it is confirmed first. */
 @Composable
-private fun ImportConfirmDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
+private fun ImportConfirmDialog(body: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Str.portability_import_confirm_title)) },
-        text = { Text(stringResource(Str.portability_import_confirm_body)) },
+        text = { Text(body) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
                 Text(

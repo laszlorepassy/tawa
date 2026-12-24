@@ -55,6 +55,8 @@ class PortabilityResultMessageComposeTest {
                 context.getString(R.string.portability_import_error_malformed_file),
             PortabilityResult.ImportFailed(ImportFailure.UnsupportedVersion(fileVersion = 99)) to
                 context.getString(R.string.portability_import_error_unsupported_version, 99),
+            PortabilityResult.ImportFailed(ImportFailure.NoSafetyCopy) to
+                context.getString(R.string.portability_import_error_no_safety_copy),
         ).forEach { (shown, message) ->
             result = shown
             composeTestRule.waitForIdle()

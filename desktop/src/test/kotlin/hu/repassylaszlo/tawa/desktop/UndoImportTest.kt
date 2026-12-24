@@ -42,11 +42,36 @@ class UndoImportTest {
             val empty = app.graph.exporter.serialize(app.graph.exporter.buildBackup())
             app.addPractice("Mine")
             val importer = spyk(app.graph.importer)
-            val viewModel = DataPortabilityViewModel(app.graph.exporter, importer)
+            val viewModel = DataPortabilityViewModel(app.graph.exporter, importer, app.graph.safetyCopies)
             viewModel.confirmImport(TextFile(empty))
             viewModel.await(PortabilityResult.Imported)
             assertEquals(emptyList(), app.practices())
             test(app, importer, viewModel)
+        }
+    }
+
+    @Test
+    fun `what an import replaced can be brought back after the screen was left`() = afterImport { app, _, _ ->
+        val later = DataPortabilityViewModel(app.graph.exporter, app.graph.importer, app.graph.safetyCopies)
+        val copy = checkNotNull(later.safetyCopy.value)
+        assertEquals(TODAY.atTime(LocalTime.NOON), copy.savedAt)
+
+        later.confirmImport(copy.file)
+        later.await(PortabilityResult.Imported)
+        assertEquals(listOf("Mine"), app.practices())
+    }
+
+    @Test
+    fun `without room for the copy nothing is imported`() = runBlocking {
+        TestApp(folder.root, now = LocalTime.NOON).use { app ->
+            val empty = app.graph.exporter.serialize(app.graph.exporter.buildBackup())
+            app.addPractice("Mine")
+            // A file where the folder should be.
+            folder.root.resolve("before-import").writeText("")
+            val viewModel = DataPortabilityViewModel(app.graph.exporter, app.graph.importer, app.graph.safetyCopies)
+            viewModel.confirmImport(TextFile(empty))
+            viewModel.await(PortabilityResult.ImportFailed(ImportFailure.NoSafetyCopy))
+            assertEquals(listOf("Mine"), app.practices())
         }
     }
 

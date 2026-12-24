@@ -6,6 +6,7 @@ import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -20,10 +21,12 @@ class SittingViewModel @Inject constructor(
     private val timer: SittingTimer,
     private val recorder: SittingRecorder,
     private val practiceRepository: PracticeRepository,
+    settings: SittingSettingsStore,
 ) : ViewModel() {
     val running: StateFlow<Sitting?> = store.running
     val unassigned: StateFlow<List<Sitting>> = store.unassigned
     val outcome: StateFlow<SittingOutcome?> = recorder.outcome
+    val texts: Flow<Map<SittingText, SittingTextChoice>> = settings.texts
 
     /** What the Timer screen offers for the next free sitting. */
     val lastMinutes: Int get() = store.lastMinutes ?: DEFAULT_TIMER_MINUTES

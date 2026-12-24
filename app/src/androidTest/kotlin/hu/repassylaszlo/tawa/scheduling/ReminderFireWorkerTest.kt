@@ -16,6 +16,8 @@ import hu.repassylaszlo.tawa.core.data.daos
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.reminding.NotificationPoster
+import hu.repassylaszlo.tawa.reminding.SittingDisk
+import hu.repassylaszlo.tawa.reminding.SittingStore
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
@@ -48,10 +50,21 @@ class ReminderFireWorkerTest {
     @After
     fun tearDown() = database.close()
 
+    /** Nothing is running. */
+    private val sittings = SittingStore(
+        object : SittingDisk {
+            override val boot = 1
+
+            override fun read(key: String): String? = null
+
+            override fun write(key: String, value: String?) = Unit
+        },
+    )
+
     private fun buildWorker(occId: Long, now: Instant): ReminderFireWorker {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val daos = database.daos()
-        val handler = ReminderFireHandler(daos, notificationPoster, FakeTimeProvider(now))
+        val handler = ReminderFireHandler(daos, notificationPoster, FakeTimeProvider(now), sittings)
         val inputData = Data.Builder().putLong(ReminderFireWorker.KEY_OCCURRENCE_ID, occId).build()
         val factory = object : WorkerFactory() {
             override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =

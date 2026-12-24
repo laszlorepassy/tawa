@@ -1,11 +1,18 @@
 package hu.repassylaszlo.tawa.desktop
 
+import hu.repassylaszlo.tawa.core.time.elapsedMillis
+import hu.repassylaszlo.tawa.reminding.Sitting
+import hu.repassylaszlo.tawa.reminding.SittingSlot
 import java.time.LocalTime
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
@@ -98,6 +105,61 @@ class ReminderLoopTest {
 
         app.tick(NOON.plusMinutes(20))
         assertEquals(listOf("Shiné"), app.shown)
+    }
+
+    private fun sit(left: Long, slot: SittingSlot? = null) = Sitting(
+        endAt = elapsedMillis() + left,
+        boot = app.graph.sittingStore.boot,
+        minutes = 60,
+        date = TODAY.toString(),
+        startMinute = 11 * 60 + 30,
+        name = "Shiné",
+        slot = slot,
+    ).also(app.graph.sittingStore::setRunning)
+
+    private suspend fun until(condition: suspend () -> Boolean) =
+        withTimeout(10.seconds) { while (!condition()) delay(20) }
+
+    @Test
+    fun `what comes during a sitting waits for its end`() = runBlocking {
+        app.addPractice("Shiné", NOON)
+        app.tick()
+        val sitting = sit(left = 60 * 60_000L)
+        app.tick(NOON)
+        app.tick(NOON.plusMinutes(1))
+        assertEquals(emptyList(), app.shown)
+        // It outlives the app.
+        assertEquals(1, app.graph.sittingStore.waitingReminders.size)
+
+        // Later than any other reminder may be.
+        app.time.time = LocalTime.of(13, 45)
+        app.graph.timer.stop(sitting.endAt)
+        until {
+            app.tick()
+            app.shown.isNotEmpty()
+        }
+        assertEquals(listOf("Shiné"), app.shown)
+        assertEquals(emptyList(), app.graph.sittingStore.waitingReminders)
+    }
+
+    @Test
+    fun `what the sitting answered does not come after it`() = runBlocking {
+        val id = app.addPractice("Shiné", NOON)
+        app.tick()
+        val slot = app.graph.repository.findSlotsFor(id).single().id
+        sit(left = 2_000, SittingSlot(id, slot))
+        app.tick(NOON)
+        assertEquals(1, app.graph.sittingStore.waitingReminders.size)
+
+        app.scope.launch { app.graph.followSittings() }
+        until { app.graph.sittingStore.running.value == null }
+        until {
+            app.tick(NOON.plusMinutes(30))
+            app.graph.sittingStore.waitingReminders.isEmpty()
+        }
+        app.tick(NOON.plusMinutes(31))
+        assertEquals(emptyList(), app.shown)
+        assertEquals(60, app.entries(id).single().minutes)
     }
 
     @Test

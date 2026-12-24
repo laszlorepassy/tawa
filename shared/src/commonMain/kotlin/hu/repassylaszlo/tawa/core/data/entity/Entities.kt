@@ -33,6 +33,8 @@ data class PracticeEntity(
     val mantraOrder: Int? = null,
     /** Mantras counted one by one towards the next mala. A full mala becomes an entry of its day. */
     @ColumnInfo(defaultValue = "0") val looseMantras: Int = 0,
+    /** The mantras to be said in all; `null` without such a goal. */
+    val mantraGoal: Int? = null,
 )
 
 @Entity(

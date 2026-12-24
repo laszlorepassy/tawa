@@ -26,7 +26,7 @@ data class PracticeOfDay(
 
 /**
  * [minuteOfDay] is the reminder time it answered; [extra] when it was beyond those, [interrupted] when it was
- * stopped early.
+ * stopped early. [slotId] is that of its entry.
  */
 data class DoneSitting(
     val minuteOfDay: Int?,
@@ -34,6 +34,7 @@ data class DoneSitting(
     val minutes: Int?,
     val interrupted: Boolean = false,
     val note: String? = null,
+    val slotId: Long = 0,
 )
 
 /** Groups [entries] by day and practice, in the order they come. */
@@ -48,7 +49,9 @@ private fun practiceOfDay(entries: List<DoneEntry>): PracticeOfDay {
         name = practice.name,
         colorArgb = practice.colorArgb,
         type = practiceTypeOf(practice.practiceType),
-        sittings = entries.map { DoneSitting(it.minuteOfDay, it.slotId < 0, it.minutes, it.interrupted, it.note) },
+        sittings = entries.map {
+            DoneSitting(it.minuteOfDay, it.slotId < 0, it.minutes, it.interrupted, it.note, it.slotId)
+        },
         malas = entries.sumOf { it.value ?: 0 },
     )
 }

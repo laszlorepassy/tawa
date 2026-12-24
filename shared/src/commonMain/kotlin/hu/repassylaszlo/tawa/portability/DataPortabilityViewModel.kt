@@ -38,9 +38,15 @@ sealed interface PortabilityResult {
 class DataPortabilityViewModel @Inject constructor(
     private val exporter: BackupExporter,
     private val importer: BackupImporter,
+    private val safetyCopies: SafetyCopies,
 ) : ViewModel() {
     private val mutableResult = MutableStateFlow<PortabilityResult>(PortabilityResult.Idle)
     val result: StateFlow<PortabilityResult> = mutableResult.asStateFlow()
+
+    private val mutableSafetyCopy = MutableStateFlow(safetyCopies.latest())
+
+    /** The data from before the last import, also after this screen was left. */
+    val safetyCopy: StateFlow<SafetyCopy?> = mutableSafetyCopy.asStateFlow()
 
     /** What the last import replaced, as long as this screen lives. */
     private var replaced: String? = null
@@ -62,9 +68,14 @@ class DataPortabilityViewModel @Inject constructor(
                 mutableResult.value = failed(ImportFailure.UnreadableFile)
                 return@launch
             }
-            val present = exporter.serialize(exporter.buildBackup())
-            mutableResult.value = import(text)
-            if (mutableResult.value == PortabilityResult.Imported) replaced = present
+            val present = exporter.buildBackup()
+            val presentText = exporter.serialize(present)
+            mutableResult.value = import(text) {
+                // An empty app has nothing to lose, and must not push out a copy that has something.
+                present.practices.isEmpty() || safetyCopies.keep(exporter.fileName(), presentText)
+            }
+            if (mutableResult.value == PortabilityResult.Imported) replaced = presentText
+            mutableSafetyCopy.value = safetyCopies.latest()
         }
     }
 
@@ -82,9 +93,15 @@ class DataPortabilityViewModel @Inject constructor(
         }
     }
 
-    private suspend fun import(text: String): PortabilityResult = try {
-        importer.replaceAll(importer.parseAndValidate(text))
-        PortabilityResult.Imported
+    /** [putAway] is called when the file has proved good, and only if it returns `true` is anything replaced. */
+    private suspend fun import(text: String, putAway: () -> Boolean = { true }): PortabilityResult = try {
+        val backup = importer.parseAndValidate(text)
+        if (putAway()) {
+            importer.replaceAll(backup)
+            PortabilityResult.Imported
+        } else {
+            failed(ImportFailure.NoSafetyCopy)
+        }
     } catch (e: BackupException) {
         failed(e.failure)
     } catch (_: SQLiteException) {

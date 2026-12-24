@@ -24,7 +24,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import hu.repassylaszlo.tawa.core.ui.LocalNotice
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
+import hu.repassylaszlo.tawa.core.ui.rememberTimeOfDayFormat
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.PracticePreset
 
@@ -91,13 +93,10 @@ fun TodayScreen(
     onAddPresets: (Set<PracticePreset>) -> Unit = {},
     onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
 ) {
-    // The answered time whose dialog is open.
-    var changeDialogTarget by remember { mutableStateOf<ChangeDialogTarget?>(null) }
-    // A "Yes" on a practice that counts malas needs the number first, wherever it was given.
-    var malaTarget by remember { mutableStateOf<ChangeDialogTarget?>(null) }
+    val dialogs = remember { TodayDialogState() }
     val answer: (ChangeDialogTarget, InAppEntryStatus) -> Unit = { target, status ->
         if (status == InAppEntryStatus.COMPLETED && target.type == PracticeType.COUNT) {
-            malaTarget = target
+            dialogs.malas = target
         } else {
             onAnswer(target.practiceId, target.slot.copy(value = null), status)
         }
@@ -107,7 +106,7 @@ fun TodayScreen(
     val actions = remember(onAnswer, onToggleExpanded, startSitting) {
         SlotActions(
             onAnswer = { row, slot, status -> answer(ChangeDialogTarget(row, slot), status) },
-            onOpenChangeDialog = { row, slot -> changeDialogTarget = ChangeDialogTarget(row, slot) },
+            onOpenChangeDialog = { row, slot -> dialogs.change = ChangeDialogTarget(row, slot) },
             onToggleExpanded = onToggleExpanded,
             onStartSitting = startSitting,
         )
@@ -116,33 +115,8 @@ fun TodayScreen(
         TodayHeaderActions(onManagePractices, onPreviousDay, onNextDay, onToday)
     }
     val progress = remember(state.rows) { todayProgress(state.rows) }
-    changeDialogTarget?.let { target ->
-        ChangeAnswerDialog(
-            practiceName = target.practiceName,
-            current = target.slot.status,
-            showNotAnsweredOption = !state.isPastDay,
-            onSelect = { status ->
-                answer(target, status)
-                changeDialogTarget = null
-            },
-            onClear = {
-                onClearAnswer(target.practiceId, target.slot)
-                changeDialogTarget = null
-            },
-            onDismiss = { changeDialogTarget = null },
-        )
-    }
-    malaTarget?.let { target ->
-        MalaCountDialog(
-            practiceName = target.practiceName,
-            initial = target.slot.value,
-            onConfirm = { malas ->
-                onAnswer(target.practiceId, target.slot.copy(value = malas), InAppEntryStatus.COMPLETED)
-                malaTarget = null
-            },
-            onDismiss = { malaTarget = null },
-        )
-    }
+    ChangeDialog(dialogs, state.isPastDay, answer, onClearAnswer)
+    AmountDialogs(dialogs, onAnswer)
     Scaffold(
         topBar = { TodayTopBar(state, progress, headerActions) },
         floatingActionButton = { if (!state.isPastDay) TodayAddPracticeFab(onAddPractice) },
@@ -178,6 +152,74 @@ private data class ChangeDialogTarget(
     val slot: TodaySlot,
 ) {
     constructor(row: TodayPracticeRow, slot: TodaySlot) : this(row.practiceId, row.practiceName, row.goal.type, slot)
+}
+
+private class TodayDialogState {
+    /** The answered time whose dialog is open. */
+    var change by mutableStateOf<ChangeDialogTarget?>(null)
+
+    /** A "Yes" on a practice that counts malas needs the number first, wherever it was given. */
+    var malas by mutableStateOf<ChangeDialogTarget?>(null)
+    var minutes by mutableStateOf<ChangeDialogTarget?>(null)
+}
+
+@Composable
+private fun ChangeDialog(
+    dialogs: TodayDialogState,
+    isPastDay: Boolean,
+    onAnswer: (ChangeDialogTarget, InAppEntryStatus) -> Unit,
+    onClearAnswer: (Long, TodaySlot) -> Unit,
+) {
+    val target = dialogs.change ?: return
+    val wasSat = target.type == PracticeType.TIMED && target.slot.status == EntryStatus.COMPLETED
+    ChangeAnswerDialog(
+        practiceName = target.practiceName,
+        current = target.slot.status,
+        showNotAnsweredOption = !isPastDay,
+        onSelect = { status ->
+            onAnswer(target, status)
+            dialogs.change = null
+        },
+        onClear = {
+            onClearAnswer(target.practiceId, target.slot)
+            dialogs.change = null
+        },
+        onDismiss = { dialogs.change = null },
+        onChangeMinutes = {
+            dialogs.minutes = target
+            dialogs.change = null
+        }.takeIf { wasSat },
+    )
+}
+
+/** How many malas a "Yes" means, or how long the sitting behind one was. */
+@Composable
+private fun AmountDialogs(dialogs: TodayDialogState, onAnswer: (Long, TodaySlot, InAppEntryStatus) -> Unit) {
+    dialogs.malas?.let { target ->
+        MalaCountDialog(
+            practiceName = target.practiceName,
+            initial = target.slot.value,
+            onConfirm = { malas ->
+                onAnswer(target.practiceId, target.slot.copy(value = malas), InAppEntryStatus.COMPLETED)
+                dialogs.malas = null
+            },
+            onDismiss = { dialogs.malas = null },
+        )
+    }
+    dialogs.minutes?.let { target ->
+        val time = target.slot.minuteOfDay?.let { rememberTimeOfDayFormat().format(it) }
+        SittingMinutesDialog(
+            practiceName = target.practiceName,
+            sittings = listOf(SittingLength(0, time, target.slot.minutes)),
+            onSave = { changed ->
+                changed.values.firstOrNull()?.let {
+                    onAnswer(target.practiceId, target.slot.copy(minutes = it), InAppEntryStatus.COMPLETED)
+                }
+                dialogs.minutes = null
+            },
+            onDismiss = { dialogs.minutes = null },
+        )
+    }
 }
 
 @Composable

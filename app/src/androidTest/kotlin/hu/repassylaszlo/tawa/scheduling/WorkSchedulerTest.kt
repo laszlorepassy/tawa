@@ -38,7 +38,7 @@ class WorkSchedulerTest {
         override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
             when (workerClassName) {
                 ReconcileWorker::class.java.name ->
-                    ReconcileWorker(appContext, workerParameters, occurrenceResolver, timeProvider)
+                    ReconcileWorker(appContext, workerParameters, occurrenceResolver, timeProvider, mockk(relaxed = true))
                 else -> null
             }
     }

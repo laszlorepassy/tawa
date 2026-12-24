@@ -16,6 +16,9 @@ const val MIN_DAILY_GOAL = 1
 const val MAX_DAILY_GOAL = 108
 const val MAX_SUGGESTED_DAILY_GOAL = 6
 
+/** The highest [Practice.mantraGoal]. */
+const val MAX_MANTRA_GOAL = 99_999_999
+
 /**
  * What answering "Yes" means for a practice. [TIMED] starts the sitting's countdown and each "Yes" is one
  * sitting; [COUNT] (mantra accumulation) has no timer and asks for a number of malas instead, stored in
@@ -48,6 +51,8 @@ data class Practice(
     val timerMinutes: Int = DEFAULT_TIMER_MINUTES,
     val practiceType: PracticeType = PracticeType.TIMED,
     val dailyGoal: Int = MIN_DAILY_GOAL,
+    /** The mantras, not malas, to be said in all, as for a ngöndro; `null` without such a goal. */
+    val mantraGoal: Int? = null,
 ) {
     val goal: DailyGoal get() = DailyGoal(dailyGoal, practiceType)
 }

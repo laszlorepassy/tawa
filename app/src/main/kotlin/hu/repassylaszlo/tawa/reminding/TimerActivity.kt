@@ -4,7 +4,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.os.SystemClock
-import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,6 +18,7 @@ import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.ui.MainActivity
 import hu.repassylaszlo.tawa.core.ui.isFromRecents
 import hu.repassylaszlo.tawa.core.ui.localized
+import hu.repassylaszlo.tawa.core.ui.platform.KeepScreenOn
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
 import javax.inject.Inject
@@ -42,6 +42,8 @@ class TimerActivity : ComponentActivity() {
 
     @Inject lateinit var sittingStore: SittingStore
 
+    @Inject lateinit var sittingSettings: SittingSettingsStore
+
     /** `0` until the sitting's length has been read. */
     private var endAt = 0L
     private var starting: Job? = null
@@ -64,7 +66,6 @@ class TimerActivity : ComponentActivity() {
         } else {
             recordYes(intent)
         }
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         lifecycleScope.launch { sittingTimer.followToEnd() }
         // Still 0 after a recreation means the length was not read yet: start again, without recording the
         // answer a second time.
@@ -128,19 +129,26 @@ class TimerActivity : ComponentActivity() {
     private fun showCountdown() {
         val target = endAt
         // 0 for one that is over, which has an empty ring.
-        val minutes = sittingStore.running.value?.takeIf { it.endAt == target }?.minutes ?: 0
+        val sitting = sittingStore.running.value?.takeIf { it.endAt == target }
+        val minutes = sitting?.minutes ?: 0
         setContent {
             TawaTheme {
                 Surface(Modifier.fillMaxSize()) {
                     val running by sittingStore.running.collectAsState()
                     val outcome by sittingRecorder.outcome.collectAsState()
+                    val words = sittingSettings.texts.words()
                     val ended = outcome.takeIf { running == null }
                     if (ended == null) {
-                        Countdown(target, minutes, ::stopAndLeave, Modifier.safeDrawingPadding())
+                        // Left open after the end, the screen goes off as any other.
+                        if (running != null) KeepScreenOn()
+                        Countdown(
+                            target, minutes, ::stopAndLeave, Modifier.safeDrawingPadding(),
+                            opening = sitting?.opening(words.opening),
+                        )
                     } else {
                         SittingDone(
                             ended, sittingRecorder::keepNote, ::closeAndLeave, Modifier.safeDrawingPadding(),
-                            sittingRecorder::addOvertime,
+                            sittingRecorder::addOvertime, words.dedication,
                         )
                     }
                 }

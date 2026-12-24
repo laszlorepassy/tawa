@@ -26,7 +26,11 @@ class PracticeDaysTest {
         assertEquals(listOf("2026-12-02", "2026-12-01").map(LocalDate::parse), days.map { it.date })
         val (first, second) = days.first().practices
         assertEquals(
-            listOf(DoneSitting(420, false, 10, note = "Calm"), DoneSitting(720, false, null), DoneSitting(null, true, 15)),
+            listOf(
+                DoneSitting(420, false, 10, note = "Calm", slotId = 5),
+                DoneSitting(720, false, null, slotId = 6),
+                DoneSitting(null, true, 15, slotId = -1),
+            ),
             first.sittings,
         )
         assertEquals(25, first.minutes)

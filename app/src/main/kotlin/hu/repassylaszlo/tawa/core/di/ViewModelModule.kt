@@ -9,6 +9,7 @@ import dagger.multibindings.ClassKey
 import dagger.multibindings.IntoMap
 import hu.repassylaszlo.tawa.core.ui.FirstRunGateViewModel
 import hu.repassylaszlo.tawa.onboarding.OnboardingViewModel
+import hu.repassylaszlo.tawa.portability.AutoBackupViewModel
 import hu.repassylaszlo.tawa.portability.DataPortabilityViewModel
 import hu.repassylaszlo.tawa.portability.MarkdownExportViewModel
 import hu.repassylaszlo.tawa.practice.PracticeEditorViewModel
@@ -27,6 +28,11 @@ import hu.repassylaszlo.tawa.update.UpdateViewModel
 @InstallIn(ActivityComponent::class)
 @Suppress("TooManyFunctions") // One for each ViewModel.
 interface ViewModelModule {
+    @Binds
+    @IntoMap
+    @ClassKey(AutoBackupViewModel::class)
+    fun bindAutoBackupViewModel(impl: AutoBackupViewModel): ViewModel
+
     @Binds
     @IntoMap
     @ClassKey(DataPortabilityViewModel::class)

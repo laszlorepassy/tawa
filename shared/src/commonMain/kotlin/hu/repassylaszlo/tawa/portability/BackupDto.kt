@@ -45,9 +45,10 @@ data class BackupPractice(
     val dailyGoal: Int,
     /** Malas from before the app. */
     val malaOffset: Int,
-    /** As in `PracticeEntity`, like [looseMantras]. Files of earlier versions have neither. */
+    /** As in `PracticeEntity`, like [looseMantras] and [mantraGoal]. Files of earlier versions have none of them. */
     val mantraOrder: Int? = null,
     val looseMantras: Int = 0,
+    val mantraGoal: Int? = null,
 )
 
 @Serializable

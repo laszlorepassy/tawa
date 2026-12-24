@@ -201,7 +201,7 @@ internal object SampleScreens {
 
     private val mantras
         @Composable get() = listOf(
-            stats(2, PracticePreset.AVALOKITESHVARA, 1240, 3, 1, 0, 4, 2, 3, 0),
+            stats(2, PracticePreset.AVALOKITESHVARA, 1240, 3, 1, 0, 4, 2, 3, 0).copy(mantraGoal = 600_000),
             stats(3, PracticePreset.OTHER_MANTRA, 18, 0, 1, 1, 0, 0, 0, 1).copy(looseMantras = 45, todayExtras = 1),
         )
 

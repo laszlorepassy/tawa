@@ -61,9 +61,15 @@ class DesktopSittingSignals(
     /** The app and the open timer screen both report the end. */
     private var finished = 0L
 
-    override fun signalStart(signal: SittingSignal) = ring()
+    override fun signalStart(signal: SittingSignal) {
+        if (isAudible()) gong.play()
+    }
 
     override fun scheduleEnd(endAt: Long, name: String?) = Unit
+
+    override fun scheduleMark(at: Long?) = Unit
+
+    override fun mark(signal: SittingSignal) = signalStart(signal)
 
     override fun keepAlive(name: String?, leftMillis: Long) {
         awake?.cancel()
@@ -80,7 +86,7 @@ class DesktopSittingSignals(
     override fun finish(endAt: Long, name: String?, signal: SittingSignal) {
         if (finished == endAt) return
         finished = endAt
-        ring()
+        signalStart(signal)
     }
 
     override fun silence(endAt: Long) {
@@ -94,8 +100,4 @@ class DesktopSittingSignals(
     override fun endQuiet() = Unit
 
     override fun endQuietIfOver() = Unit
-
-    private fun ring() {
-        if (isAudible()) gong.play()
-    }
 }

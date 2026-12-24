@@ -19,6 +19,7 @@ import javax.inject.Singleton
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 fun nearestPendingSlot(row: TodayPracticeRow, startMinute: Int): TodaySlot? = row.slots
     .filter { it.status == EntryStatus.UNKNOWN }
@@ -67,6 +69,7 @@ class SittingRecorder @Inject constructor(
     private val entryDao: EntryDao,
     private val reminderOccurrenceDao: ReminderOccurrenceDao,
     private val entryWriter: EntryWriter,
+    private val waitingReminders: WaitingReminders,
 ) {
     private val mutex = Mutex()
     private val mutableOutcome = MutableStateFlow<SittingOutcome?>(null)
@@ -119,16 +122,22 @@ class SittingRecorder @Inject constructor(
     /**
      * Records the minutes of a stopped sitting, and the running one if it is over. One from the Timer screen goes
      * to the only timed practice there is. With several, or none, it waits in [SittingStore.unassigned] for
-     * [assign], as does one whose practice was deleted meanwhile.
+     * [assign], as does one whose practice was deleted meanwhile. The reminders that waited for the end come after it,
+     * as only then is it known which of them it answered. It is always carried through: [SittingTimer.followToEnd],
+     * which calls it, is cut short when the sitting is taken away.
      */
-    suspend fun settle() = mutex.withLock {
-        store.interrupted.value?.let {
-            place(it)
-            if (store.interrupted.value == it) store.setInterrupted(null)
+    suspend fun settle() = withContext(NonCancellable) {
+        mutex.withLock {
+            store.interrupted.value?.let {
+                place(it)
+                if (store.interrupted.value == it) store.setInterrupted(null)
+            }
+            store.running.value?.takeIf { it.isOver }?.let {
+                place(it)
+                if (store.running.value == it) store.setRunning(null)
+            }
         }
-        val sitting = store.running.value?.takeIf { it.isOver } ?: return@withLock
-        place(sitting)
-        if (store.running.value == sitting) store.setRunning(null)
+        waitingReminders.release()
     }
 
     private suspend fun place(sitting: Sitting) {

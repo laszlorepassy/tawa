@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.model.MAX_DAILY_GOAL
+import hu.repassylaszlo.tawa.domain.model.MAX_MANTRA_GOAL
 import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_TIMER_MINUTES
@@ -66,6 +67,7 @@ class PracticeEditorViewModel @Inject constructor(
                 timerMinutes = practice.timerMinutes,
                 practiceType = practice.practiceType,
                 chosenGoal = practice.dailyGoal,
+                mantraGoal = practice.mantraGoal,
                 earlierMalas = practiceRepository.findEarlierMalas(practiceId),
                 slots = slots,
             )
@@ -90,6 +92,8 @@ class PracticeEditorViewModel @Inject constructor(
                 state.copy(chosenGoal = action.target.coerceIn(MIN_DAILY_GOAL, MAX_DAILY_GOAL))
 
             is PracticeAction.EarlierMalas -> state.copy(earlierMalas = action.malas.coerceIn(0, MAX_EARLIER_MALAS))
+            is PracticeAction.MantraGoal ->
+                state.copy(mantraGoal = action.mantras.coerceIn(0, MAX_MANTRA_GOAL).takeIf { it > 0 })
         }
     }
 
@@ -139,6 +143,7 @@ class PracticeEditorViewModel @Inject constructor(
                 timerMinutes = state.timerMinutes,
                 practiceType = state.practiceType,
                 dailyGoal = state.dailyGoal,
+                mantraGoal = state.mantraGoal,
             )
             val earlierMalas = state.earlierMalas
                 .takeIf { state.practiceType == PracticeType.COUNT && it != pristineForm.earlierMalas }
@@ -188,6 +193,9 @@ sealed interface PracticeAction {
     data class Type(val type: PracticeType) : PracticeAction
     data class TimerMinutes(val minutes: Int) : PracticeAction
     data class DailyGoal(val target: Int) : PracticeAction
+
+    /** Zero is no goal. */
+    data class MantraGoal(val mantras: Int) : PracticeAction
     data class EarlierMalas(val malas: Int) : PracticeAction
 }
 

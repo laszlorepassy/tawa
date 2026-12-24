@@ -43,6 +43,7 @@ fun SittingSection(viewModel: SittingSettingsViewModel = tawaViewModel()) {
             viewModel.setDoNotDisturb(enabled)
             if (enabled && !hasAccess) openAccessSettings(context)
         },
+        course = { SittingCourseRows(viewModel) },
     )
 }
 
@@ -53,6 +54,7 @@ fun SittingSectionContent(
     onSelectSignal: (SittingSignal) -> Unit,
     doNotDisturb: Boolean,
     onDoNotDisturbChange: (Boolean) -> Unit,
+    course: @Composable () -> Unit = {},
 ) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.settings_sitting_signal)
@@ -60,6 +62,7 @@ fun SittingSectionContent(
         SectionHeader(stringResource(R.string.settings_sitting_section_title))
         SettingsNavigationRow(title = title, subtitle = signalLabel(signal), onClick = { choosing = true })
         SettingsRowDivider()
+        course()
         SettingsSwitchRow(
             title = stringResource(R.string.settings_sitting_dnd_toggle),
             subtitle = stringResource(R.string.settings_sitting_dnd_toggle_supporting),

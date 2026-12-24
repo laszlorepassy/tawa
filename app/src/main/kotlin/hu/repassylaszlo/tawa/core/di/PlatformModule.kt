@@ -6,6 +6,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import hu.repassylaszlo.tawa.core.ui.AndroidTextSource
 import hu.repassylaszlo.tawa.core.ui.text.TextSource
+import hu.repassylaszlo.tawa.portability.AndroidBackupPlaces
+import hu.repassylaszlo.tawa.portability.BackupPlaces
 import hu.repassylaszlo.tawa.reminding.AndroidSittingSignals
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermission
@@ -35,6 +37,9 @@ interface PlatformModule {
 
     @Binds
     fun bindSittingSignals(impl: AndroidSittingSignals): SittingSignals
+
+    @Binds
+    fun bindBackupPlaces(impl: AndroidBackupPlaces): BackupPlaces
 
     @Binds
     fun bindTextSource(impl: AndroidTextSource): TextSource

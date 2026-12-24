@@ -1,6 +1,7 @@
 package hu.repassylaszlo.tawa.sync
 
 import hu.repassylaszlo.tawa.domain.model.MAX_DAILY_GOAL
+import hu.repassylaszlo.tawa.domain.model.MAX_MANTRA_GOAL
 import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_TIMER_MINUTES
@@ -12,7 +13,10 @@ import hu.repassylaszlo.tawa.portability.isTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Raised when an older app could misunderstand what this one sends. Since 3 there are untimed practices. */
+/**
+ * Raised when an older app could misunderstand what this one sends. Since 3 there are untimed practices and mantra
+ * goals.
+ */
 const val SYNC_VERSION = 3
 
 /** What the devices say to each other, encrypted. Each message reaches all that are connected. */
@@ -60,6 +64,7 @@ private fun SyncItem.isValid(): Boolean = when (val it = content) {
 
 private fun PracticeContent.isValid(): Boolean =
     isInstant(createdAt) && (archivedAt == null || isDate(archivedAt)) && isLength(timerMinutes) &&
+        (mantraGoal == null || mantraGoal in 1..MAX_MANTRA_GOAL) &&
         dailyGoal in MIN_DAILY_GOAL..MAX_DAILY_GOAL && PracticeType.entries.any { it.name == practiceType }
 
 private fun EntryContent.isValid(): Boolean =

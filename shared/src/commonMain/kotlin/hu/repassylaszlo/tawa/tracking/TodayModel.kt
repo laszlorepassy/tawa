@@ -33,7 +33,7 @@ data class TodayPracticeRow(
 
 /**
  * [occurrenceId] is the open occurrence of this time, if any: an answer closes it. [value] is the number of malas
- * recorded.
+ * recorded, [minutes] the length of the sitting if it is known.
  */
 data class TodaySlot(
     val slotId: Long?,
@@ -41,6 +41,7 @@ data class TodaySlot(
     val status: EntryStatus,
     val occurrenceId: Long?,
     val value: Int? = null,
+    val minutes: Int? = null,
 )
 
 /** The day's data of all practices, for [buildTodayPracticeRow]. */
@@ -105,6 +106,7 @@ private fun toTodaySlot(
         status = entry?.status ?: EntryStatus.UNKNOWN,
         occurrenceId = occurrence?.id,
         value = entry?.value,
+        minutes = entry?.minutes,
     )
 }
 

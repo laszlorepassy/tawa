@@ -95,6 +95,13 @@ interface EntryDao {
     )
     suspend fun setMinutes(practiceId: Long, date: String, slotId: Long, minutes: Int)
 
+    /** The length of a sitting as the owner gives it afterwards, of one stopped early too. */
+    @Query(
+        "UPDATE entries SET minutes = :minutes WHERE practiceId = :practiceId AND date = :date AND slotId = :slotId " +
+            "AND (status = 'COMPLETED' OR (status = 'SKIPPED' AND slotId < 0))",
+    )
+    suspend fun correctMinutes(practiceId: Long, date: String, slotId: Long, minutes: Int)
+
     @Query("UPDATE entries SET note = :note WHERE practiceId = :practiceId AND date = :date AND slotId = :slotId")
     suspend fun setNote(practiceId: Long, date: String, slotId: Long, note: String?)
 

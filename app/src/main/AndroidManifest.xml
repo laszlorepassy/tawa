@@ -80,6 +80,10 @@
             android:name=".reminding.TimerEndReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".reminding.SittingMarkReceiver"
+            android:exported="false" />
+
         <service
             android:name=".reminding.SittingService"
             android:exported="false"

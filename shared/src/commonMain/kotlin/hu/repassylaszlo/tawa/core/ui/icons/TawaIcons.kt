@@ -66,6 +66,9 @@ object TawaIcons {
     /** Closing a screen. */
     val Close: ImageVector by lazy { strokeIcon("Close", STROKE_MEDIUM, "M7 7l10 10M17 7L7 17") }
 
+    /** A pencil: change this. */
+    val Pencil: ImageVector by lazy { strokeIcon("Pencil", STROKE_REGULAR, "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3") }
+
     /** The multi-reminder expander; the caller rotates it half a turn while expanded. */
     val ChevronDown: ImageVector by lazy { strokeIcon("ChevronDown", STROKE_REGULAR, "M6 9l6 6 6-6") }
 

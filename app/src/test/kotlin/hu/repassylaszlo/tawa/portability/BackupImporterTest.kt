@@ -39,11 +39,21 @@ class BackupImporterTest {
             malaOffset = 120,
             mantraOrder = 2,
             looseMantras = 45,
+            mantraGoal = 111_111,
         )
         val exported = entity.toBackup(file.slots, file.entries.map { it.copy(value = 7) })
 
         assertEquals(entity, exported.toEntity())
         assertEquals(7, exported.entryEntities(practiceId = 1L, slotIds = emptyMap()).single().value)
+    }
+
+    @Test
+    fun `a file without a mantra goal has none, and one that cannot be is left out or cut`() {
+        val practice = importer.parseAndValidate(validBackupJson()).practices.single()
+
+        assertEquals(null, practice.toEntity().mantraGoal)
+        assertEquals(null, practice.copy(mantraGoal = 0).toEntity().mantraGoal)
+        assertEquals(99_999_999, practice.copy(mantraGoal = Int.MAX_VALUE).toEntity().mantraGoal)
     }
 
     @Test

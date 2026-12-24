@@ -86,12 +86,17 @@ class ReminderLoop(
         if (paused || !presenting) fireDue(now, paused)
     }
 
-    /** Of the missed ones only the latest is shown, if it is not too old either; the others just stay on Today. */
+    /**
+     * Of the missed ones only the latest is shown, if it is not too old either; the others just stay on Today. One that
+     * waited for the end of a sitting is not missed.
+     */
     private suspend fun fireDue(now: Instant, paused: Boolean) {
         val due = daos.reminderOccurrenceDao.findUnresolved()
             .filter { it.state == OccurrenceState.ARMED && it.scheduledAtEpochMs <= now.toEpochMilli() }
             .sortedByDescending { it.scheduledAtEpochMs }
-        val (onTime, missed) = due.partition { now.toEpochMilli() - it.scheduledAtEpochMs <= ON_TIME.toMillis() }
+        val (onTime, missed) = due.partition {
+            now.toEpochMilli() - it.scheduledAtEpochMs <= ON_TIME.toMillis() || fireHandler.hasWaited(it.id)
+        }
         var shown = false
         // The earliest first, as they come one by one.
         onTime.asReversed().forEach { if (fireHandler.fire(it.id, silent = paused)) shown = true }

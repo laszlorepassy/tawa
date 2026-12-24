@@ -104,6 +104,7 @@ fun MantraCounterScreen(
                     style = MaterialTheme.typography.headlineMedium,
                 )
                 Detail(stringResource(Str.mantras_today, mantra.today))
+                MantraGoal(mantra)
             }
             OutlinedButton(onClick = onStepBack, enabled = mantra.canStepBack) {
                 Text(stringResource(Str.mantras_undo))
