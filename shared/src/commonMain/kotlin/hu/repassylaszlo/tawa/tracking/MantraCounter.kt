@@ -45,9 +45,4 @@ class MantraCounter @Inject constructor(
     /** Makes the malas of [date] [total]. */
     suspend fun setDay(practiceId: Long, date: LocalDate, total: Int) =
         database.inTransaction { entryDao.setMalasOfDay(practiceId, date, total) }
-
-    /** Lists the mantras in the order of [practiceIds]. */
-    suspend fun reorder(practiceIds: List<Long>) = database.inTransaction {
-        practiceIds.forEachIndexed { place, practiceId -> mantraDao.setOrder(practiceId, place) }
-    }
 }

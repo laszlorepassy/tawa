@@ -613,10 +613,10 @@ class TodayViewModelTest {
     private fun twoSlots() = listOf(slot(MORNING_SLOT_ID, MORNING_MINUTE), slot(EVENING_SLOT_ID, EVENING_MINUTE))
 
     @Test
-    fun `a new practice is offered only while no practice is active`() = runTest {
-        assertTrue(buildViewModel(practices = emptyList()).uiState.value.hasNoPractice)
-        assertTrue(buildViewModel(practices = listOf(practice().copy(archived = true))).uiState.value.hasNoPractice)
-        assertEquals(false, buildViewModel().uiState.value.hasNoPractice)
+    fun `a day without any reminder says so`() = runTest {
+        assertTrue(buildViewModel(practices = emptyList()).uiState.value.hasNoReminder)
+        assertTrue(buildViewModel(practices = listOf(practice().copy(archived = true))).uiState.value.hasNoReminder)
+        assertEquals(false, buildViewModel().uiState.value.hasNoReminder)
     }
 
     @Suppress("LongParameterList")

@@ -87,7 +87,7 @@ class TodaySlotRowComposeTest {
             DeviceConfigurationOverride(
                 DeviceConfigurationOverride.WindowSize(DpSize(PHONE_WIDTH_DP.dp, PHONE_HEIGHT_DP.dp)),
             ) {
-                TodayRoute(onManagePractices = {}, viewModel = viewModel)
+                TodayRoute(viewModel = viewModel)
             }
         }
     }

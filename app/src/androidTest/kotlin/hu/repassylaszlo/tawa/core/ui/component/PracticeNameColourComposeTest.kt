@@ -17,11 +17,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.core.ui.theme.LightColors
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.domain.model.Practice
-import hu.repassylaszlo.tawa.practice.PracticeListRoute
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
+import hu.repassylaszlo.tawa.practice.PracticesOf
 import hu.repassylaszlo.tawa.tracking.TodayRoute
 import hu.repassylaszlo.tawa.tracking.todayViewModel
-import java.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -31,6 +30,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.Instant
 
 private const val WAIT_TIMEOUT_MS = 5_000L
 private const val PRACTICE_NAME = "Stretch"
@@ -58,7 +58,7 @@ class PracticeNameColourComposeTest {
         val viewModel = fixture.todayViewModel()
 
         composeTestRule.setContent {
-            TawaTheme { TodayRoute(onManagePractices = {}, viewModel = viewModel) }
+            TawaTheme { TodayRoute(viewModel = viewModel) }
         }
         awaitNodeWithText(PRACTICE_NAME)
 
@@ -88,7 +88,7 @@ class PracticeNameColourComposeTest {
 
         composeTestRule.setContent {
             TawaTheme {
-                PracticeListRoute(onBack = {}, onCreatePractice = {}, onEditPractice = {}, viewModel = viewModel)
+                PracticesOf(viewModel)
             }
         }
         awaitNodeWithText("Read")

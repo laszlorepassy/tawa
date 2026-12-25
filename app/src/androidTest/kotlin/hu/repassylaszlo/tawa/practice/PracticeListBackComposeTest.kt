@@ -34,7 +34,9 @@ class PracticeListBackComposeTest {
     @Before
     fun setUp() {
         fixture = PracticeRepositoryTestFixture(ApplicationProvider.getApplicationContext<Context>())
-        runBlocking { fixture.practiceRepository.create(newPractice(PRACTICE_NAME)) }
+        runBlocking {
+            fixture.practiceRepository.setArchived(fixture.practiceRepository.create(newPractice(PRACTICE_NAME)), true)
+        }
     }
 
     @After
@@ -53,21 +55,12 @@ class PracticeListBackComposeTest {
         composeTestRule.waitUntil(WAIT_TIMEOUT_MS) { nodeCountWithText(text) == 0 }
     }
 
-    private class ListHost(var backCount: Int = 0)
-
-    private fun launchList(): ListHost {
-        val host = ListHost()
+    private fun launchArchived() {
         val viewModel = fixture.practiceListViewModel()
-        composeTestRule.setContent {
-            PracticeListRoute(
-                onBack = { host.backCount++ },
-                onCreatePractice = {},
-                onEditPractice = {},
-                viewModel = viewModel,
-            )
-        }
+        composeTestRule.setContent { PracticesOf(viewModel) }
+        composeTestRule.onNodeWithContentDescription(text(R.string.practice_list_more_options)).performClick()
+        composeTestRule.onNodeWithText(text(R.string.practice_list_archived)).performClick()
         waitForNodeWithText(PRACTICE_NAME)
-        return host
     }
 
     private fun pressSystemBack() {
@@ -82,23 +75,19 @@ class PracticeListBackComposeTest {
     }
 
     @Test
-    fun theSystemBackGestureLeavesTheListInsteadOfClosingTheApp() {
-        val host = launchList()
+    fun theSystemBackGestureLeavesTheArchivedOnesInsteadOfClosingTheApp() {
+        launchArchived()
 
         pressSystemBack()
-        composeTestRule.waitUntil(WAIT_TIMEOUT_MS) { host.backCount == 1 }
+        waitForNoNodeWithText(PRACTICE_NAME)
 
-        assertFalse("back closed the app instead of leaving the list", composeTestRule.activity.isFinishing)
-        assertEquals(1, host.backCount)
-
-        composeTestRule.onNodeWithContentDescription(text(R.string.action_back)).performClick()
-        composeTestRule.waitForIdle()
-        assertEquals("the back arrow does the same", 2, host.backCount)
+        assertFalse("back closed the app instead of leading to the list", composeTestRule.activity.isFinishing)
+        waitForNodeWithText(text(R.string.practice_list_empty_active))
     }
 
     @Test
     fun systemBackWhileTheConfirmationIsUpCancelsTheDeleteAndKeepsTheList() {
-        val host = launchList()
+        launchArchived()
         openDeleteDialog()
         composeTestRule.onNodeWithText(text(R.string.practice_delete_dialog_confirm)).assertExists()
 
@@ -106,7 +95,6 @@ class PracticeListBackComposeTest {
         waitForNoNodeWithText(text(R.string.practice_delete_dialog_confirm))
 
         assertFalse("back closed the app instead of cancelling the delete", composeTestRule.activity.isFinishing)
-        assertEquals(0, host.backCount)
         composeTestRule.onNodeWithText(PRACTICE_NAME).assertExists()
         assertEquals(
             listOf(PRACTICE_NAME),

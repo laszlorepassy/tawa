@@ -50,7 +50,7 @@ class TodayComposeTest {
         fixture.practiceRepository.create(newPractice("Stretch").copy(dailyGoal = 2), slots)
         viewModel.awaitOneRowWithSlots(2)
 
-        composeTestRule.setContent { TodayRoute(onManagePractices = {}, viewModel = viewModel) }
+        composeTestRule.setContent { TodayRoute(viewModel = viewModel) }
 
         composeTestRule.onNodeWithContentDescription(text(R.string.today_expand)).assertExists()
         composeTestRule.onAllNodes(isAnswerYesButton()).assertCountEquals(0)

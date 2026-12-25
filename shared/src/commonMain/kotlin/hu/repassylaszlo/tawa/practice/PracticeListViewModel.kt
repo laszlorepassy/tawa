@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 class PracticeListViewModel @Inject constructor(
     private val practiceRepository: PracticeRepository,
     entryDao: EntryDao,
+    private val order: PracticeOrder,
     private val language: LanguageLocale,
 ) : ViewModel() {
     private val showArchived = MutableStateFlow(false)
@@ -30,17 +31,24 @@ class PracticeListViewModel @Inject constructor(
             practiceRepository.reminderSlots,
             showArchived,
             entryDao.observeCountsByPractice(),
-        ) { practices, slots, archivedFilter, counts ->
+            order.places,
+        ) { practices, slots, archivedFilter, counts, places ->
+            val arranged = compareBy<Practice> { places[it.id] ?: Int.MAX_VALUE }.then(byName(language.current()))
             PracticeListUiState(
                 items = practices.filter { it.archived == archivedFilter }
-                    .sortedWith(byName(language.current()))
+                    .sortedWith(arranged)
                     .map { PracticeListItem(it, slots[it.id].orEmpty()) },
                 showArchived = archivedFilter,
                 entryCounts = counts.associate { it.practiceId to it.count },
+                isLoaded = true,
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, PracticeListUiState())
 
     fun toggleShowArchived() = showArchived.update { !it }
+
+    fun arrange(practiceIds: List<Long>) {
+        viewModelScope.launch { order.arrange(practiceIds) }
+    }
 
     fun setArchived(practiceId: Long, archived: Boolean) {
         viewModelScope.launch { practiceRepository.setArchived(practiceId, archived) }
@@ -63,4 +71,6 @@ data class PracticeListUiState(
     val items: List<PracticeListItem> = emptyList(),
     val showArchived: Boolean = false,
     val entryCounts: Map<Long, Int> = emptyMap(),
+    /** `false` until the practices are read. */
+    val isLoaded: Boolean = false,
 )

@@ -1,6 +1,9 @@
 package hu.repassylaszlo.tawa.practice
 
 import android.content.Context
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
@@ -9,19 +12,19 @@ import hu.repassylaszlo.tawa.core.data.AppDatabase
 import hu.repassylaszlo.tawa.core.data.daos
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
 import hu.repassylaszlo.tawa.core.time.TimeProvider
-import hu.repassylaszlo.tawa.core.ui.LanguageLocale
 import hu.repassylaszlo.tawa.core.ui.AndroidTextSource
+import hu.repassylaszlo.tawa.core.ui.LanguageLocale
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
 import hu.repassylaszlo.tawa.scheduling.FakeTimeProvider
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.insertPractice
 import io.mockk.mockk
-import java.time.Instant
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import java.time.Instant
 
 private const val RESOLVE_DEADLINE_HOURS = 24L
 private const val STATE_ARMED = "ARMED"
@@ -92,7 +95,14 @@ class PracticeRepositoryTestFixture(internal val context: Context) {
     }
 
     fun practiceListViewModel(): PracticeListViewModel =
-        register(PracticeListViewModel(practiceRepository, database.entryDao(), LanguageLocale(AndroidTextSource(context))))
+        register(
+            PracticeListViewModel(
+                practiceRepository,
+                database.entryDao(),
+                PracticeOrder(database, database.mantraDao()),
+                LanguageLocale(AndroidTextSource(context)),
+            ),
+        )
 
     fun practiceEditorViewModel(): PracticeEditorViewModel =
         register(PracticeEditorViewModel(practiceRepository, timeProvider))
@@ -122,3 +132,15 @@ fun newPractice(name: String = "Read"): Practice = Practice(
     archivedAt = null,
     createdAt = FIXED_INSTANT,
 )
+
+/** The list of practices over [viewModel], without what the rows do. */
+@Composable
+internal fun PracticesOf(viewModel: PracticeListViewModel) {
+    val state by viewModel.uiState.collectAsState()
+    val actions = PracticeListActions(
+        onToggleShowArchived = viewModel::toggleShowArchived,
+        onRestore = { viewModel.setArchived(it, false) },
+        onDelete = viewModel::delete,
+    )
+    PracticeListScreen(state, actions)
+}

@@ -23,13 +23,10 @@ class ReminderSettingsStoreTest {
     fun `onboarding defaults to not done and stays done once recorded`() = runBlocking {
         val store = newStore()
         assertFalse(store.onboardingDone.first())
-        assertFalse(store.defaultPracticeOffered.first())
 
         store.setOnboardingDone()
 
         assertTrue(store.onboardingDone.first())
-        // It is among the templates.
-        assertTrue(store.defaultPracticeOffered.first())
     }
 
     @Test

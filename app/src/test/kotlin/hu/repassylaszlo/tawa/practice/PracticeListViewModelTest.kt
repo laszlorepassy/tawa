@@ -44,6 +44,9 @@ class PracticeListViewModelTest {
 
     private fun entryDao(): EntryDao = mockk { every { observeCountsByPractice() } returns flowOf(emptyList()) }
 
+    private fun order(places: Map<Long, Int> = emptyMap()): PracticeOrder =
+        mockk { every { this@mockk.places } returns flowOf(places) }
+
     private fun PracticeListUiState.names() = items.map { it.practice.name }
 
     @Before
@@ -71,7 +74,7 @@ class PracticeListViewModelTest {
             every { observeAll() } returns practices
             every { reminderSlots } returns MutableStateFlow(emptyMap())
         }
-        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), language)
+        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), order(), language)
 
         viewModel.uiState.test {
             assertEquals(
@@ -90,7 +93,7 @@ class PracticeListViewModelTest {
             every { observeAll() } returns practices
             every { reminderSlots } returns MutableStateFlow(emptyMap())
         }
-        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), language)
+        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), order(), language)
 
         viewModel.uiState.test {
             assertTrue(awaitItem().items.isEmpty())
@@ -109,7 +112,7 @@ class PracticeListViewModelTest {
             every { observeAll() } returns practices
             every { reminderSlots } returns MutableStateFlow(emptyMap())
         }
-        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), language)
+        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), order(), language)
 
         viewModel.uiState.test {
             val state = awaitItem()
@@ -126,7 +129,7 @@ class PracticeListViewModelTest {
             every { observeAll() } returns practices
             every { reminderSlots } returns MutableStateFlow(emptyMap())
         }
-        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), language)
+        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), order(), language)
 
         viewModel.uiState.test {
             assertEquals(listOf("Read"), awaitItem().names())
@@ -149,7 +152,7 @@ class PracticeListViewModelTest {
                 practices.value = practices.value.map { it.copy(archived = true) }
             }
         }
-        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), language)
+        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), order(), language)
 
         viewModel.uiState.test {
             assertEquals(listOf("Read"), awaitItem().names())
@@ -172,7 +175,7 @@ class PracticeListViewModelTest {
                 practices.value = practices.value.map { it.copy(archived = false) }
             }
         }
-        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), language)
+        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), order(), language)
 
         viewModel.uiState.test {
             assertTrue(awaitItem().items.isEmpty())
@@ -194,7 +197,7 @@ class PracticeListViewModelTest {
             every { observeAll() } returns practices
             every { reminderSlots } returns slots
         }
-        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), language)
+        val viewModel = PracticeListViewModel(practiceRepository, entryDao(), order(), language)
 
         viewModel.uiState.test {
             val items = awaitItem().items

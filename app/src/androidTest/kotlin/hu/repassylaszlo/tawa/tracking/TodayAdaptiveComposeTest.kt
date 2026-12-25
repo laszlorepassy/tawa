@@ -64,7 +64,7 @@ class TodayAdaptiveComposeTest {
             DeviceConfigurationOverride(
                 DeviceConfigurationOverride.WindowSize(DpSize(SW_600DP_WIDTH.dp, SW_600DP_HEIGHT.dp)),
             ) {
-                TodayRoute(onManagePractices = {}, viewModel = viewModel)
+                TodayRoute(viewModel = viewModel)
             }
         }
         composeTestRule.onNodeWithContentDescription(text(R.string.today_expand)).performClick()

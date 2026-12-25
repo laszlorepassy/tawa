@@ -55,11 +55,9 @@ private val DATE_FONT_SIZE = 20.sp
 
 /** The header's actions. */
 data class TodayHeaderActions(
-    val onManagePractices: () -> Unit,
     val onPreviousDay: () -> Unit,
     val onNextDay: () -> Unit,
     val onToday: () -> Unit,
-    val onAddPractice: () -> Unit,
 )
 
 /**
@@ -93,7 +91,7 @@ fun TodayHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            TodayMoreButton(isPastDay, actions, reminders)
+            if (reminders != null) TodayMoreButton(reminders)
         }
         reminders?.let { PausedBar(it) }
         DayNavigation(date, isPastDay, actions)
@@ -111,26 +109,16 @@ fun TodayHeader(
     }
 }
 
-/**
- * The practices, and the switches of the [reminders] where they have any: then all of it is in a sheet. A new practice
- * starts today, so a past day has none here.
- */
+/** Opens the pause and the sound of the [reminders]. */
 @Composable
-private fun TodayMoreButton(isPastDay: Boolean, actions: TodayHeaderActions, reminders: ReminderControls?) {
-    val items = buildList {
-        add(MoreItem(stringResource(Str.today_manage_practices), onClick = actions.onManagePractices))
-        if (!isPastDay) {
-            add(MoreItem(stringResource(Str.today_add_practice), onClick = actions.onAddPractice))
-        }
-    }
+private fun TodayMoreButton(reminders: ReminderControls) {
     var isSheetOpen by rememberSaveable { mutableStateOf(false) }
-    val sheet = MoreItem(stringResource(Str.practice_list_more_options)) { isSheetOpen = true }
     MoreButton(
-        if (reminders == null) items else listOf(sheet),
+        listOf(MoreItem(stringResource(Str.practice_list_more_options)) { isSheetOpen = true }),
         modifier = Modifier.size(Dimens.CompactIconButton),
         iconSize = HEADER_ICON_SIZE,
     )
-    if (reminders != null && isSheetOpen) ReminderSheet(reminders, items) { isSheetOpen = false }
+    if (isSheetOpen) ReminderSheet(reminders) { isSheetOpen = false }
 }
 
 /** The day in the middle, between its arrows, which stay at the two edges whatever is between them. */
@@ -188,16 +176,5 @@ private fun CentredWithAside(modifier: Modifier, aside: @Composable () -> Unit, 
 private fun DayChevron(icon: ImageVector, description: String, onClick: () -> Unit, isEnabled: Boolean = true) {
     IconButton(onClick = onClick, modifier = Modifier.size(Dimens.CompactIconButton), enabled = isEnabled) {
         Icon(icon, contentDescription = description, modifier = Modifier.size(CHEVRON_ICON_SIZE))
-    }
-}
-
-@Composable
-fun TodayPastDayEmptyState(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxWidth().padding(Spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(stringResource(Str.today_empty_past), color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

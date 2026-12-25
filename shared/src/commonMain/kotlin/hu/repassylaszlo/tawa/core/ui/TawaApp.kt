@@ -6,7 +6,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
@@ -21,18 +20,21 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.onboarding.OnboardingRoute
 import hu.repassylaszlo.tawa.portability.ExportRoute
-import hu.repassylaszlo.tawa.practice.DefaultPractice
 import hu.repassylaszlo.tawa.practice.PracticeEditorRoute
 import hu.repassylaszlo.tawa.practice.PracticeListRoute
+import hu.repassylaszlo.tawa.practice.PracticeListViewModel
+import hu.repassylaszlo.tawa.practice.PracticePageExits
+import hu.repassylaszlo.tawa.practice.PracticePageRoute
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
+import hu.repassylaszlo.tawa.reminding.SetupOwner
 import hu.repassylaszlo.tawa.reminding.SignalSettings
 import hu.repassylaszlo.tawa.reminding.SittingQuestion
 import hu.repassylaszlo.tawa.reminding.SittingSettingsContent
 import hu.repassylaszlo.tawa.reminding.SittingViewModel
 import hu.repassylaszlo.tawa.reminding.TimerRoute
+import hu.repassylaszlo.tawa.reminding.setupKey
 import hu.repassylaszlo.tawa.sync.SyncScreen
 import hu.repassylaszlo.tawa.sync.SyncViewModel
-import hu.repassylaszlo.tawa.tracking.MantrasRoute
 import hu.repassylaszlo.tawa.tracking.ReminderControls
 import hu.repassylaszlo.tawa.tracking.StatisticsRoute
 import hu.repassylaszlo.tawa.tracking.TodayRoute
@@ -42,12 +44,11 @@ import hu.repassylaszlo.tawa.update.UpdateNotice
 import hu.repassylaszlo.tawa.update.UpdateViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private val TODAY = TawaRoute.Main(MainScreen.REMINDERS)
+private val HOME = TawaRoute.Main(MainScreen.PRACTICES)
 
 private sealed interface TawaRoute : java.io.Serializable {
     data class Main(val screen: MainScreen) : TawaRoute
@@ -55,14 +56,13 @@ private sealed interface TawaRoute : java.io.Serializable {
     /** The page that leads to the main screens under it. */
     data object More : TawaRoute
 
-    data object PracticeList : TawaRoute
+    data class Practice(val practiceId: Long) : TawaRoute
 
-    enum class EditorOrigin { PracticeList, Today, Mantras }
+    /** A new practice without an id. It returns to [from]. */
+    data class PracticeEditor(val practiceId: Long?, val from: TawaRoute = HOME) : TawaRoute
 
-    data class PracticeEditor(val practiceId: Long?, val origin: EditorOrigin = EditorOrigin.PracticeList) : TawaRoute
-
-    /** The settings behind the three dots of a screen, or behind a row of Settings; [from] is where they opened. */
-    data class SittingSettings(val from: MainScreen) : TawaRoute
+    /** The timer settings of a practice, or without one the general ones, from Settings. */
+    data class SittingSettings(val practiceId: Long?) : TawaRoute
 }
 
 /**
@@ -78,90 +78,102 @@ class AppSettings(
     val scanSyncCode: @Composable (onCode: (String) -> Unit) -> Unit = {},
 )
 
-/** [TawaRoute.PracticeList] is opened from Today and returns to it. [onScreen] gets each main screen shown. */
+/** A sitting covers whatever is shown, and when it is closed that is there again. */
 @Composable
-@Suppress("LongMethod")
 private fun TawaNavigation(
     startRoute: TawaRoute,
     settings: AppSettings,
-    onScreen: (MainScreen) -> Unit,
     resetToTodaySignal: Int = 0,
     openTimerSignal: Int = 0,
 ) {
     var route by rememberSaveable { mutableStateOf(startRoute) }
     val sittingViewModel: SittingViewModel = tawaViewModel()
-    if (resetToTodaySignal > 0) OpenTodayEffect(resetToTodaySignal) { route = TODAY }
-    // The timer shown for a reminder's sitting is not the screen to open the app on next time.
-    var onReminderSitting by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(openTimerSignal) {
-        if (openTimerSignal > 0) {
-            onReminderSitting = true
-            route = TawaRoute.Main(MainScreen.TIMER)
+    if (resetToTodaySignal > 0) {
+        OpenTodayEffect(resetToTodaySignal) {
+            route = TODAY
+            sittingViewModel.closeOutcome()
         }
     }
+    // The sitting of a reminder: it is there by itself, and after it come the reminders.
+    LaunchedEffect(openTimerSignal) { if (openTimerSignal > 0) route = TODAY }
     SittingQuestion(sittingViewModel)
     val updateViewModel: UpdateViewModel = tawaViewModel()
     LookForUpdates(updateViewModel)
-    val select: (MainScreen) -> Unit = {
-        onReminderSitting = false
-        route = TawaRoute.Main(it)
+    OpenEditorWhenEmpty(isHome = route == HOME) { route = TawaRoute.PracticeEditor(practiceId = null) }
+    if (isInSitting(sittingViewModel)) {
+        TimerRoute(sittingViewModel)
+    } else {
+        RouteContent(route, sittingViewModel, updateViewModel, settings, onRoute = { route = it })
     }
-    when (val current = route) {
-        is TawaRoute.Main -> {
-            LaunchedEffect(current.screen) {
-                if (!(onReminderSitting && current.screen == MainScreen.TIMER)) onScreen(current.screen)
-            }
-            NavigationAndNotice(current.screen, sittingViewModel, updateViewModel, select, { route = TawaRoute.More }) {
-                MainRoute(
-                    current.screen, sittingViewModel, settings,
-                    onNavigate = { route = it },
-                    onSitting = { sitting ->
-                        onReminderSitting = sitting
-                        route = if (sitting) TawaRoute.Main(MainScreen.TIMER) else TODAY
-                    },
-                )
-            }
+}
+
+@Composable
+private fun RouteContent(
+    route: TawaRoute,
+    sittings: SittingViewModel,
+    updates: UpdateViewModel,
+    settings: AppSettings,
+    onRoute: (TawaRoute) -> Unit,
+) {
+    when (route) {
+        is TawaRoute.Main -> NavigationAndNotice(route.screen, updates, onRoute) {
+            MainRoute(route.screen, sittings, settings, onRoute)
         }
 
-        is TawaRoute.More ->
-            NavigationAndNotice(null, sittingViewModel, updateViewModel, select, onMore = {}) {
-                MoreScreen(hasSync = tawaViewModel<SyncViewModel>().isAvailable, onSelect = select)
-            }
-
-        is TawaRoute.SittingSettings ->
-            SittingSettingsRoute(settings, current.from, sittingViewModel) { route = TawaRoute.Main(current.from) }
-
-        is TawaRoute.PracticeList -> PageWidth {
-            PracticeListRoute(
-                onBack = { route = TODAY },
-                onCreatePractice = { route = TawaRoute.PracticeEditor(practiceId = null) },
-                onEditPractice = { practiceId -> route = TawaRoute.PracticeEditor(practiceId) },
+        is TawaRoute.More -> NavigationAndNotice(null, updates, onRoute) {
+            MoreScreen(
+                hasSync = tawaViewModel<SyncViewModel>().isAvailable,
+                onSelect = { onRoute(TawaRoute.Main(it)) },
             )
         }
 
-        is TawaRoute.PracticeEditor -> {
-            val leaveTo = leaveEditorTo(current.origin)
-            PageWidth {
-                PracticeEditorRoute(
-                    practiceId = current.practiceId,
-                    onDone = { route = leaveTo },
-                    onBack = { route = leaveTo },
-                )
-            }
+        is TawaRoute.Practice -> NavigationAndNotice(MainScreen.PRACTICES, updates, onRoute) {
+            val exits = PracticePageExits(
+                onBack = { onRoute(HOME) },
+                onEdit = { onRoute(TawaRoute.PracticeEditor(route.practiceId, from = route)) },
+                onTimerSettings = { onRoute(TawaRoute.SittingSettings(route.practiceId)) },
+            )
+            PracticePageRoute(route.practiceId, sittings, settings.signal, exits)
         }
+
+        is TawaRoute.SittingSettings -> SittingSettingsRoute(settings, route.practiceId, sittings) {
+            onRoute(route.practiceId?.let(TawaRoute::Practice) ?: TawaRoute.Main(MainScreen.SETTINGS))
+        }
+
+        is TawaRoute.PracticeEditor -> PageWidth {
+            val leave = { onRoute(route.from) }
+            PracticeEditorRoute(practiceId = route.practiceId, onDone = leave, onBack = leave)
+        }
+    }
+}
+
+/**
+ * Without a practice the app begins with a new one. Only once: whoever leaves that, or has archived the last one, is
+ * shown the empty list.
+ */
+@Composable
+private fun OpenEditorWhenEmpty(isHome: Boolean, onOpen: () -> Unit) {
+    var isDecided by rememberSaveable { mutableStateOf(false) }
+    if (isDecided || !isHome) return
+    val list by tawaViewModel<PracticeListViewModel>().uiState.collectAsState()
+    LaunchedEffect(list.isLoaded) {
+        if (!list.isLoaded) return@LaunchedEffect
+        isDecided = true
+        if (list.items.isEmpty()) onOpen()
     }
 }
 
 @Composable
 private fun SittingSettingsRoute(
     settings: AppSettings,
-    from: MainScreen,
+    practiceId: Long?,
     sittings: SittingViewModel,
     onBack: () -> Unit,
 ) {
-    val choice by sittings.choice.collectAsState()
-    // From the timer they are those of the practice chosen there.
-    val owner = if (from == MainScreen.TIMER) choice.owner() else null
+    val practices by sittings.timedPractices.collectAsState()
+    val owner = practices?.find { it.id == practiceId }?.let { SetupOwner(it.setupKey, it.name) }
+    // Not the general ones while the practice is being read.
+    if (practiceId != null && owner == null) return
     PageWidth {
         SettingsPage(stringResource(Str.sitting_settings), onBack) {
             SittingSettingsContent(owner, settings.signal, settings.phone)
@@ -171,28 +183,23 @@ private fun SittingSettingsRoute(
 
 /** [screen]: `null` on the page "More". */
 @Composable
-@Suppress("LongParameterList")
 private fun NavigationAndNotice(
     screen: MainScreen?,
-    sittings: SittingViewModel,
     updates: UpdateViewModel,
-    onSelect: (MainScreen) -> Unit,
-    onMore: () -> Unit,
+    onRoute: (TawaRoute) -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val isTimer = screen == MainScreen.TIMER
+    val onMore = { onRoute(TawaRoute.More) }
     val isUnderMore = screen?.isUnderMore == true
     // Before the content, whose own handlers come first.
     BackHandler(enabled = isUnderMore, onBack = onMore)
-    MainNavigation(screen, onSelect, onMore, isHidden = isTimer && isInSitting(sittings)) {
-        // The timer stays quiet: someone may be sitting in front of it.
-        val notice: @Composable () -> Unit = { if (!isTimer) UpdateNotice(updates) }
+    MainNavigation(screen, onSelect = { onRoute(TawaRoute.Main(it)) }, onMore) {
+        val notice: @Composable () -> Unit = { UpdateNotice(updates) }
         CompositionLocalProvider(
             LocalNotice provides notice,
             LocalBackToMore provides onMore.takeIf { isUnderMore },
         ) {
-            // The ring of the timer has use for all the space.
-            if (isTimer) content() else PageWidth(content)
+            PageWidth(content)
         }
     }
 }
@@ -208,22 +215,20 @@ private fun isInSitting(sittings: SittingViewModel): Boolean {
 @Composable
 private fun MainRoute(
     screen: MainScreen,
-    sittingViewModel: SittingViewModel,
+    sittings: SittingViewModel,
     settings: AppSettings,
-    onNavigate: (TawaRoute) -> Unit,
-    /** `true` shows the timer for a reminder's sitting, `false` returns from it. */
-    onSitting: (Boolean) -> Unit,
+    onRoute: (TawaRoute) -> Unit,
 ) {
     when (screen) {
-        MainScreen.TIMER -> TimerRoute(
-            sittingViewModel,
-            settings.signal,
-            onLeaveReminderSitting = { onSitting(false) },
-            onOpenSettings = { onNavigate(TawaRoute.SittingSettings(from = screen)) },
+        MainScreen.PRACTICES -> PracticeListRoute(
+            sittings,
+            onOpen = { onRoute(TawaRoute.Practice(it)) },
+            onCreate = { onRoute(TawaRoute.PracticeEditor(practiceId = null)) },
         )
 
-        MainScreen.MANTRAS -> MantrasRoute(
-            onEdit = { onNavigate(TawaRoute.PracticeEditor(it, TawaRoute.EditorOrigin.Mantras)) },
+        MainScreen.REMINDERS -> TodayRoute(
+            reminders = settings.reminders,
+            onStartSitting = { row, slot -> sittings.startSlot(row.practiceId, slot.slotId) },
         )
 
         MainScreen.STATISTICS -> StatisticsRoute()
@@ -232,29 +237,10 @@ private fun MainRoute(
 
         MainScreen.SYNC -> SyncScreen(settings.scanSyncCode)
 
-        MainScreen.SETTINGS -> settings.screen { onNavigate(TawaRoute.SittingSettings(from = screen)) }
+        MainScreen.SETTINGS -> settings.screen { onRoute(TawaRoute.SittingSettings(practiceId = null)) }
 
         MainScreen.ABOUT -> AboutScreen()
-
-        MainScreen.REMINDERS -> TodayRoute(
-            onManagePractices = { onNavigate(TawaRoute.PracticeList) },
-            // The editor's exits follow `origin`, so it has to be Today.
-            onAddPractice = {
-                onNavigate(TawaRoute.PracticeEditor(practiceId = null, origin = TawaRoute.EditorOrigin.Today))
-            },
-            reminders = settings.reminders,
-            onStartSitting = { row, slot ->
-                sittingViewModel.startSlot(row.practiceId, slot.slotId)
-                onSitting(true)
-            },
-        )
     }
-}
-
-private fun leaveEditorTo(origin: TawaRoute.EditorOrigin): TawaRoute = when (origin) {
-    TawaRoute.EditorOrigin.PracticeList -> TawaRoute.PracticeList
-    TawaRoute.EditorOrigin.Mantras -> TawaRoute.Main(MainScreen.MANTRAS)
-    TawaRoute.EditorOrigin.Today -> TODAY
 }
 
 /**
@@ -271,35 +257,21 @@ private fun OpenTodayEffect(signal: Int, onLandOnToday: () -> Unit) {
 }
 
 class FirstRunGateViewModel @Inject constructor(
-    private val settingsStore: ReminderSettingsStore,
+    settingsStore: ReminderSettingsStore,
     private val dates: CurrentDateSource,
-    defaultPractice: DefaultPractice,
 ) : ViewModel() {
-    init {
-        viewModelScope.launch { defaultPractice.addOnce() }
-    }
-
     /** `null` until the settings are read. */
-    val startupState: StateFlow<StartupState?> =
-        combine(settingsStore.onboardingDone, settingsStore.lastScreen, ::StartupState)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val onboardingDone: StateFlow<Boolean?> =
+        settingsStore.onboardingDone.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** The app came to the front: it may have been away over midnight. */
     fun refreshDate() = dates.refresh()
-
-    /** About is not a screen to open the app on. */
-    fun remember(screen: MainScreen) {
-        if (screen == MainScreen.ABOUT) return
-        viewModelScope.launch { settingsStore.setLastScreen(screen) }
-    }
 }
-
-data class StartupState(val onboardingDone: Boolean, val lastScreen: MainScreen)
 
 /**
  * The whole app but its theme: the first pages, then the screens. [openToday]: the app was started from a
- * notification, so it does not open on the last screen; it goes to Today at each new [resetToTodaySignal] too, and to
- * the timer at each new [openTimerSignal].
+ * notification, so it opens on the reminders; it goes there at each new [resetToTodaySignal] too, and at each new
+ * [openTimerSignal], for a sitting that is already running.
  */
 @Composable
 fun TawaApp(
@@ -313,21 +285,16 @@ fun TawaApp(
         viewModel.refreshDate()
         onPauseOrDispose {}
     }
-    val startupState by viewModel.startupState.collectAsState()
-    val firstRoute by rememberSaveable { mutableStateOf<TawaRoute?>(if (openToday) TODAY else null) }
-    when (val state = startupState) {
+    val onboardingDone by viewModel.onboardingDone.collectAsState()
+    when (onboardingDone) {
         // Nothing to draw yet: the window background already has the right colour.
         null -> Unit
-        else -> if (state.onboardingDone) {
-            TawaNavigation(
-                settings = settings,
-                startRoute = firstRoute ?: TawaRoute.Main(state.lastScreen),
-                onScreen = viewModel::remember,
-                resetToTodaySignal = resetToTodaySignal,
-                openTimerSignal = openTimerSignal,
-            )
-        } else {
-            OnboardingRoute()
-        }
+        true -> TawaNavigation(
+            startRoute = if (openToday) TODAY else HOME,
+            settings = settings,
+            resetToTodaySignal = resetToTodaySignal,
+            openTimerSignal = openTimerSignal,
+        )
+        false -> OnboardingRoute()
     }
 }

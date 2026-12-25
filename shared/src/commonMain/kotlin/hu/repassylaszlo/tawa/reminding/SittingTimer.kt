@@ -49,7 +49,6 @@ class SittingTimer @Inject constructor(
             recorded = plan.recorded,
             marks = sittingMarks(startAt, plan.minutes, setup.intervalGong),
             practiceId = plan.practiceId,
-            isOpen = plan.isOpen,
             setup = setup,
         )
         store.running.value?.let(::keepMinutes)

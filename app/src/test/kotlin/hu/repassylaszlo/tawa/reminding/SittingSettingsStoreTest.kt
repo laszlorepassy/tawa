@@ -3,16 +3,22 @@ package hu.repassylaszlo.tawa.reminding
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import hu.repassylaszlo.tawa.domain.model.Practice
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
+import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 private const val SETTINGS_FILE_NAME = "sitting_settings_test.preferences_pb"
+
+/** When two practices were made, which is what their setups are kept by. */
+private val A = Instant.EPOCH
+private val B = Instant.EPOCH.plusSeconds(1)
 
 /** A sitting chimes at its two ends only, and leaves Do Not Disturb alone, until the owner chooses otherwise. */
 class SittingSettingsStoreTest {
@@ -46,22 +52,22 @@ class SittingSettingsStoreTest {
         val store = SittingSettingsStore(
             PreferenceDataStoreFactory.create(produceFile = { tempFolder.newFile(SETTINGS_FILE_NAME) }),
         )
-        store.change("a", SetupChoices(intervalGong = IntervalGong.HALFWAY, opening = true))
-        store.change("a", SetupChoices(opening = false))
-        store.change("a", SetupChoices(minutes = 20, practiceMinutes = 5))
+        store.change(A.toString(), SetupChoices(intervalGong = IntervalGong.HALFWAY, opening = true))
+        store.change(A.toString(), SetupChoices(opening = false))
+        store.change(A.toString(), SetupChoices(minutes = 20, practiceMinutes = 5))
         store.change(null, SetupChoices(startSound = GongSound.GONG, opening = true))
 
         val setups = store.setups.first()
-        assertEquals(SittingSetup(startSound = GongSound.GONG, opening = true), setups.of("b"))
-        assertEquals(setups.of("b"), setups.of(null))
+        assertEquals(SittingSetup(startSound = GongSound.GONG, opening = true), setups.of(B.toString()))
+        assertEquals(setups.of(B.toString()), setups.of(null))
         assertEquals(
             SittingSetup(startSound = GongSound.GONG, intervalGong = IntervalGong.HALFWAY, opening = false),
-            setups.of("a"),
+            setups.of(A.toString()),
         )
-        assertEquals(20, setups.minutesOf("a", practiceMinutes = 5))
+        assertEquals(20, setups.lengthOf(practice(A, timerMinutes = 5)))
         // Changed since in the editor of the practice.
-        assertEquals(null, setups.minutesOf("a", practiceMinutes = 10))
-        assertEquals(null, setups.minutesOf("b", practiceMinutes = 5))
+        assertEquals(10, setups.lengthOf(practice(A, timerMinutes = 10)))
+        assertEquals(5, setups.lengthOf(practice(B, timerMinutes = 5)))
     }
 
     @Test
@@ -70,6 +76,11 @@ class SittingSettingsStoreTest {
         assertEquals(mapOf("a" to SetupChoices(minutes = 7, endSound = GongSound.GONG)), storedSetups(text))
         listOf("no", "[]", """{"a": 1}""", null).forEach { assertEquals(emptyMap(), storedSetups(it)) }
     }
+
+    private fun practice(createdAt: Instant, timerMinutes: Int) = Practice(
+        id = 1, name = "TAWA", colorArgb = 0, notes = null, archived = false, archivedAt = null,
+        createdAt = createdAt, timerMinutes = timerMinutes,
+    )
 
     private fun storedSetups(text: String?): Map<String, SetupChoices> = runBlocking {
         val file = tempFolder.newFolder().resolve(SETTINGS_FILE_NAME)

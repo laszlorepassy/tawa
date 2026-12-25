@@ -12,9 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import hu.repassylaszlo.tawa.core.ui.component.MoreItem
-import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
-import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SettingsSheet
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Str
@@ -30,19 +27,10 @@ class ReminderControls(
     val switches: @Composable () -> Unit,
 )
 
-/** Behind the three dots of the Reminders screen: its switches, then the [items] that lead to the practices. */
+/** Behind the three dots of the Reminders screen. */
 @Composable
-internal fun ReminderSheet(controls: ReminderControls, items: List<MoreItem>, onClose: () -> Unit) =
-    SettingsSheet(stringResource(Str.menu_reminders), onClose) {
-        controls.switches()
-        items.forEach { item ->
-            SettingsNavigationRow(item.label, onClick = {
-                onClose()
-                item.onClick()
-            })
-            SettingsRowDivider()
-        }
-    }
+internal fun ReminderSheet(controls: ReminderControls, onClose: () -> Unit) =
+    SettingsSheet(stringResource(Str.menu_reminders), onClose) { controls.switches() }
 
 /** While the reminders are paused; a tap anywhere on it ends that. */
 @Composable

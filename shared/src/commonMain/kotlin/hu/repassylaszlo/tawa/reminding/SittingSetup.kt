@@ -7,7 +7,7 @@ import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
-/** Where the setup of the open sittings is kept, also before the [OpenPractice] is there. */
+/** Where an earlier version kept the setup of the open sittings; see [OpenPractice.adoptSetup]. */
 const val OPEN_SETUP_KEY = "open"
 
 /** Where the setup of this practice is kept. Unlike its id, it is the same after a backup is restored. */
@@ -96,9 +96,11 @@ data class SittingSetups(
     /** `null` is the general one. */
     fun of(key: String?): SittingSetup = own[key.orEmpty()]?.over(general) ?: general
 
-    /** The length chosen last for a practice of [practiceMinutes]; a later change of that in its editor wins. */
-    fun minutesOf(key: String, practiceMinutes: Int): Int? =
-        own[key]?.takeIf { it.practiceMinutes == practiceMinutes }?.minutes?.takeIf { it > 0 }
+    /** The length chosen last on the page of [practice]; a later change in its editor wins. */
+    fun lengthOf(practice: Practice): Int = own[practice.setupKey]
+        ?.takeIf { it.practiceMinutes == practice.timerMinutes }
+        ?.minutes?.takeIf { it > 0 }
+        ?: practice.timerMinutes
 }
 
 internal fun Map<String, SetupChoices>.toText(): String = FORMAT.encodeToString(OWN, this)

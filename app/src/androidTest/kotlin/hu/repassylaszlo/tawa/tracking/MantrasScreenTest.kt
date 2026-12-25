@@ -2,31 +2,26 @@ package hu.repassylaszlo.tawa.tracking
 
 import android.content.Context
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.core.time.SelfReschedulingCurrentDateSource
-import hu.repassylaszlo.tawa.core.ui.theme.PracticeColor
-import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
-import hu.repassylaszlo.tawa.practice.practiceColorSwatchTestTag
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -38,7 +33,7 @@ import org.junit.runner.RunWith
 
 private const val WAIT_MILLIS = 10_000L
 
-/** The Mantras screen over a real database. */
+/** What the page of a mantra does, over a real database. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 class MantrasScreenTest {
@@ -60,16 +55,35 @@ class MantrasScreenTest {
     @After
     fun tearDown() = fixture.close()
 
+    /** What the page of the one mantra has of it. */
     private fun show() {
         val viewModel = fixture.register(
-            MantrasViewModel(
-                dao,
-                MantraWriters(counter, fixture.practiceRepository),
-                SelfReschedulingCurrentDateSource(fixture.timeProvider),
-                fixture.timeProvider,
-            ),
+            MantrasViewModel(dao, counter, SelfReschedulingCurrentDateSource(fixture.timeProvider)),
         )
-        composeTestRule.setContent { MantrasRoute(onEdit = {}, viewModel = viewModel) }
+        composeTestRule.setContent {
+            val mantra = viewModel.mantras.collectAsState().value?.singleOrNull()
+            var isCounting by remember { mutableStateOf(false) }
+            when {
+                mantra == null -> Unit
+                isCounting -> MantraCounterScreen(
+                    mantra = mantra,
+                    onCount = { viewModel.count(mantra.practiceId) },
+                    onStepBack = { viewModel.stepBack(mantra.practiceId) },
+                    onOpenDays = {},
+                    onBack = { isCounting = false },
+                )
+
+                else -> Column {
+                    MantraTodayCard(
+                        mantra = mantra,
+                        goal = null,
+                        onAddMala = { viewModel.addMala(mantra.practiceId) },
+                        onSetToday = { viewModel.setDay(mantra.practiceId, mantra.lastDay, it) },
+                    )
+                    MantraCounterCard(mantra) { isCounting = true }
+                }
+            }
+        }
     }
 
     private fun await(text: String) = composeTestRule.waitUntilAtLeastOneExists(hasText(text), WAIT_MILLIS)
@@ -79,14 +93,6 @@ class MantrasScreenTest {
         composeTestRule.onNodeWithText(context.getString(label)).performClick()
     }
 
-    /** That of the last mantra, or of the screen when there is none. */
-    private fun chooseInMenu(@StringRes label: Int) {
-        composeTestRule.onAllNodesWithContentDescription(context.getString(R.string.practice_list_more_options))
-            .onLast()
-            .performClick()
-        click(label)
-    }
-
     private fun enter(text: String) {
         composeTestRule.onNode(hasSetTextAction()).performTextReplacement(text)
         composeTestRule.onNodeWithText(context.getString(R.string.mala_count_save)).performClick()
@@ -94,79 +100,31 @@ class MantrasScreenTest {
 
     private suspend fun recorded(): Int = dao.observeDays().first().sumOf { it.malas }
 
-    private suspend fun names(): List<String> = dao.observePractices().first().map { it.name }
+    private fun awaitToday(malas: String) = await(context.getString(R.string.practice_on_this_day, malas))
 
     @Test
-    fun theMalasOfADayAreChangedAndTheRestOfTheTotalStays(): Unit = runBlocking {
+    fun theMalasOfTodayAreAddedAndTypedAndTheRestOfTheTotalStays(): Unit = runBlocking {
         fixture.presetCreator.create(PracticePreset.OTHER_MANTRA)
         // Set in a former version, which kept it apart from the days.
         val practices = fixture.database.practiceDao()
         practices.update(practices.findAllSnapshot().single().copy(malaOffset = 194, looseMantras = 5))
         show()
-        await("194 malas")
+        awaitToday("0 malas")
+        click(R.string.mantras_add_one)
+        awaitToday("1 mala")
 
-        chooseInMenu(R.string.mantras_change)
-        composeTestRule.onNodeWithText(context.getString(R.string.practice_editor_decrement)).assertIsNotEnabled()
-        composeTestRule.onNode(hasSetTextAction()).performTextReplacement("4")
-        composeTestRule.onNodeWithText(context.getString(R.string.practice_editor_decrement)).performClick()
-        await(context.getString(R.string.mantras_new_total, "197 malas"))
-        assertEquals(0, recorded())
-        click(R.string.mala_count_save)
-        await("197 malas")
-        composeTestRule.onNodeWithText(context.getString(R.string.mantras_today, 3)).assertIsDisplayed()
-        assertEquals(3, recorded())
-
-        // Holding the button asks the same, with the number of the day in it.
-        composeTestRule.onNodeWithText(context.getString(R.string.mantras_add_one))
-            .performTouchInput { longClick() }
-        await(context.getString(R.string.mantras_new_total, "197 malas"))
-        composeTestRule.onNode(hasSetTextAction()).assert(hasText("3"))
-        click(R.string.action_cancel)
-        assertEquals(3, recorded())
-
-        chooseInMenu(R.string.mantras_change)
+        val name = practices.findAllSnapshot().single().name
+        val pencil = context.getString(R.string.mantras_type_a11y, name)
+        composeTestRule.onNodeWithContentDescription(pencil).performClick()
+        enter("4")
+        awaitToday("4 malas")
+        assertEquals(4, recorded())
+        composeTestRule.onNodeWithContentDescription(pencil).performClick()
         enter("0")
-        await("194 malas")
+        awaitToday("0 malas")
         assertEquals(0, recorded())
-        assertEquals(5, practices.findAllSnapshot().single().looseMantras)
-
-        composeTestRule.onNodeWithText(context.getString(R.string.mantras_add_one)).performClick()
-        await("195 malas")
-        click(R.string.mantras_undo)
-        await("194 malas")
-        composeTestRule.onNodeWithText(context.getString(R.string.mantras_add_one)).performClick()
-        await("195 malas")
-        // The day view changes a day afterwards.
-        click(R.string.mantras_counter)
-        composeTestRule.onNodeWithContentDescription(context.getString(R.string.mantras_days)).performClick()
-        await("1 mala")
-        composeTestRule.onNodeWithText("1 mala").performClick()
-        enter("0")
-        composeTestRule.waitUntil(WAIT_MILLIS) { runBlocking { recorded() } == 0 }
-    }
-
-    @Test
-    fun aNewMantraNeedsNoReminderAndIsDeletedWithItsHistory(): Unit = runBlocking {
-        show()
-        await(context.getString(R.string.mantras_empty))
-
-        chooseInMenu(R.string.mantras_new)
-        composeTestRule.onNodeWithTag(practiceColorSwatchTestTag(PracticeColor.CLAY.argb)).performClick()
-        enter(" Tara ")
-        await("Tara")
-        val tara = fixture.practiceRepository.observeAll().first().single()
-        assertEquals("Tara", tara.name)
-        assertEquals(PracticeColor.CLAY.argb, tara.colorArgb)
-        assertEquals(PracticeType.COUNT, tara.practiceType)
-        assertEquals(emptyList<Any>(), fixture.practiceRepository.findSlotsFor(tara.id))
-
-        composeTestRule.onNodeWithText(context.getString(R.string.mantras_add_one)).performClick()
-        await("1 mala")
-        chooseInMenu(R.string.practice_list_delete)
-        composeTestRule.onNodeWithText(context.getString(R.string.mantras_delete_body, "1 mala")).assertIsDisplayed()
-        click(R.string.practice_delete_dialog_confirm)
-        await(context.getString(R.string.mantras_empty))
-        assertEquals(0, recorded())
+        val mantra = practices.findAllSnapshot().single()
+        assertEquals(194 to 5, mantra.malaOffset to mantra.looseMantras)
     }
 
     @Test
@@ -175,7 +133,6 @@ class MantrasScreenTest {
         val id = dao.observePractices().first().single().id
         dao.setLoose(id, MANTRAS_PER_MALA - 1)
         show()
-        await("0 malas")
         click(R.string.mantras_counter)
         await("107")
 
@@ -197,23 +154,19 @@ class MantrasScreenTest {
     }
 
     @Test
-    fun theChosenOrderStaysAndANewMantraComesLast(): Unit = runBlocking {
+    fun theChosenOrderStaysAfterAnEditAndANewPracticeComesLast(): Unit = runBlocking {
         listOf(PracticePreset.AVALOKITESHVARA, PracticePreset.OTHER_MANTRA).forEach { fixture.presetCreator.create(it) }
-        val (first, second) = names()
-        show()
-        // The first three dots are those of the screen, the others are the mantras'.
-        composeTestRule.onAllNodesWithContentDescription(context.getString(R.string.practice_list_more_options))[0]
-            .performClick()
-        click(R.string.mantras_order)
-        composeTestRule.onNodeWithContentDescription(context.getString(R.string.mantras_move_up, first))
-            .assertIsNotEnabled()
-        composeTestRule.onNodeWithContentDescription(context.getString(R.string.mantras_move_up, second)).performClick()
-        composeTestRule.waitUntil(WAIT_MILLIS) { runBlocking { names() } == listOf(second, first) }
+        val viewModel = fixture.practiceListViewModel()
+        suspend fun awaitNames(vararg names: String) =
+            viewModel.uiState.first { state -> state.items.map { it.practice.name } == names.toList() }
 
-        // An edit keeps the place.
-        val moved = fixture.practiceRepository.observeAll().first().single { it.name == second }
-        fixture.practiceRepository.update(moved.copy(name = "Tara"))
-        fixture.practiceRepository.create(moved.copy(id = 0, name = "Manjushri"))
-        assertEquals(listOf("Tara", first, "Manjushri"), names())
+        val before = viewModel.uiState.first { it.items.size == 2 }.items.map { it.practice }
+        val (first, second) = before
+        viewModel.arrange(listOf(second.id, first.id))
+        awaitNames(second.name, first.name)
+
+        fixture.practiceRepository.update(second.copy(name = "Tara"))
+        fixture.practiceRepository.create(second.copy(id = 0, name = "Aaron"))
+        awaitNames("Tara", first.name, "Aaron")
     }
 }

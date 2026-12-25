@@ -15,6 +15,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
@@ -71,8 +72,29 @@ internal fun DesktopComposeUiTest.picture(name: String) {
     ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", file)
 }
 
-/** The first start asks nothing on a computer. */
-internal fun DesktopComposeUiTest.finishOnboarding() = awaitScreen(MainScreen.REMINDERS)
+/** The first start asks nothing on a computer. An app without a practice begins with a new one, which is left here. */
+internal fun DesktopComposeUiTest.finishOnboarding() {
+    val name = texts.get(Str.practice_editor_name_label)
+    val add = "+ ${texts.get(Str.practice_list_add_practice)}"
+    waitUntil(timeoutMillis = SCREEN_WAIT) {
+        !isGone(name) || !isGone(add) && isGone(texts.get(Str.practice_list_empty_active))
+    }
+    if (!isGone(name)) onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
+    awaitScreen(MainScreen.PRACTICES)
+}
+
+/** The page of [practice], from the list. */
+internal fun DesktopComposeUiTest.openPractice(practice: String) {
+    open(MainScreen.PRACTICES)
+    click(practice)
+    waitUntil(timeoutMillis = SCREEN_WAIT) { isGone("+ ${texts.get(Str.practice_list_add_practice)}") }
+}
+
+/** One of the things under the three dots. */
+internal fun DesktopComposeUiTest.chooseMore(item: Str) {
+    onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
+    click(texts.get(item))
+}
 
 /** An entry of the navigation; the title of a screen can be the same text. */
 private fun entry(label: Str) = hasText(texts.get(label)) and isSelectable()

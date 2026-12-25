@@ -5,9 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.Practice
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -35,19 +33,19 @@ class SittingViewModel @Inject constructor(
     /** The text of the running sitting that is open. */
     val openText: StateFlow<SittingText?> = store.openText
 
-    private val mutableChoice = MutableStateFlow(store.freeChoice)
-
     /** `null` until they are read. */
     val timedPractices: StateFlow<List<Practice>?> =
         recorder.timedPractices.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** The next free sitting: its practice is the last choice, or the only one there is. */
-    val choice: StateFlow<TimerChoice> =
-        combine(mutableChoice, recorder.freePractices, settings.setups, ::timerChoice)
-            .stateIn(viewModelScope, SharingStarted.Eagerly, TimerChoice(store.lastMinutes ?: DEFAULT_TIMER_MINUTES))
+    /** How long the next sitting of each timed practice will be, by the id of the practice. */
+    val lengths: StateFlow<Map<Long, Int>> =
+        combine(recorder.timedPractices, settings.setups) { practices, setups ->
+            practices.associate { it.id to setups.lengthOf(it) }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     init {
         viewModelScope.launch { timer.followToEnd() }
+        viewModelScope.launch { slotSittings.adoptOldSetup() }
     }
 
     /** The words of the running or just ended sitting. */
@@ -63,36 +61,15 @@ class SittingViewModel @Inject constructor(
         slotSittings.plan(SittingSlot(practiceId, slotId))?.let { timer.start(it) }
     }
 
-    /** As the Timer screen is set; [openName] is shown until there is a practice for the open ones. */
-    fun startFree(openName: String) = start {
-        val setups = settings.setups.first()
-        val next = timerChoice(mutableChoice.value, recorder.freePractices.first(), setups)
-        val practice = next.practice
-        // Else it would be the length of any other sitting next time.
-        if (practice == null) keepMinutes(next, next.minutes)
-        timer.start(
-            SittingPlan(
-                next.minutes,
-                practice?.name ?: next.open?.name ?: openName,
-                practiceId = practice?.id,
-                isOpen = practice == null,
-                setup = setups.of(next.setupKey),
-            ),
-        )
+    /** A sitting of the practice, not at one of its reminder times. */
+    fun start(practiceId: Long) = start {
+        slotSittings.plan(practiceId)?.let { timer.start(it) }
     }
 
-    /** The length of the sittings of the practice chosen now. */
-    fun choose(minutes: Int) {
-        val chosen = choice.value
-        viewModelScope.launch { keepMinutes(chosen, minutes) }
-    }
-
-    private suspend fun keepMinutes(choice: TimerChoice, minutes: Int) =
-        settings.change(choice.setupKey, SetupChoices(minutes = minutes, practiceMinutes = choice.practiceMinutes))
-
-    fun choosePractice(practiceId: Long?) {
-        store.freeChoice = FreeChoice(practiceId)
-        mutableChoice.value = store.freeChoice
+    /** The length of the next sittings of [practice]. */
+    fun choose(practice: Practice, minutes: Int) {
+        val choices = SetupChoices(minutes = minutes, practiceMinutes = practice.timerMinutes)
+        viewModelScope.launch { settings.change(practice.setupKey, choices) }
     }
 
     /** `null` closes the open text. */
@@ -111,23 +88,6 @@ class SittingViewModel @Inject constructor(
     /** `null` for "don't record". */
     fun assign(practiceId: Long?) {
         viewModelScope.launch { recorder.assign(practiceId) }
-    }
-
-    /** `null` is an open sitting. Without a choice that still holds, it is the only practice there is. */
-    private fun practiceOf(choice: FreeChoice?, practices: List<Practice>): Practice? {
-        val chosen = practices.find { it.id == choice?.practiceId }
-        val isOpen = choice != null && choice.practiceId == null
-        return chosen ?: practices.singleOrNull()?.takeIf { !isOpen }
-    }
-
-    private fun timerChoice(chosen: FreeChoice?, free: FreePractices, setups: SittingSetups): TimerChoice {
-        val practice = practiceOf(chosen, free.practices)
-        val choice = TimerChoice(practiceId = practice?.id, practices = free.practices, open = free.open)
-        val minutes = setups.minutesOf(choice.setupKey, choice.practiceMinutes)
-            ?: practice?.timerMinutes
-            ?: store.lastMinutes
-            ?: DEFAULT_TIMER_MINUTES
-        return choice.copy(minutes = minutes)
     }
 
     /** A running sitting is never replaced from here: it has to be stopped first. */

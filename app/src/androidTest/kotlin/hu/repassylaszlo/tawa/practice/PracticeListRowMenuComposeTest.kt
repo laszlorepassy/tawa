@@ -55,7 +55,7 @@ class PracticeListRowMenuComposeTest {
         val viewModel = fixture.practiceListViewModel()
         composeTestRule.setContent {
             Box(modifier = Modifier.width(ROW_WIDTH_DP.dp)) {
-                PracticeListRoute(onBack = {}, onCreatePractice = {}, onEditPractice = {}, viewModel = viewModel)
+                PracticesOf(viewModel)
             }
         }
         composeTestRule.waitUntil(WAIT_TIMEOUT_MS) {

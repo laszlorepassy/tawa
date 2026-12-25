@@ -33,11 +33,14 @@ class TimerScreenTest {
     private fun text(resId: Int) = context.getString(resId)
 
     @Test
-    fun aFreeSittingStartsAtFiveMinutes() {
+    fun theSittingOfAPracticeStartsWithItsLength() {
         var starts = 0
-        composeTestRule.setContent { TimerScreen(null, null, TimerActions(onStart = { starts++ })) }
+        val practice = PracticePreset.TAWA.practice.toPractice("TAWA", Instant.EPOCH)
+        composeTestRule.setContent {
+            TimerSetupCard(practice, minutes = 20, SignalSettings({ null }, {}), onMinutes = {}, onBegin = { starts++ })
+        }
 
-        composeTestRule.onNodeWithText("5:00").assertIsDisplayed()
+        composeTestRule.onNodeWithText("20:00").assertIsDisplayed()
         composeTestRule.onNodeWithText(text(R.string.timer_begin)).performClick()
 
         assertEquals(1, starts)
@@ -73,7 +76,7 @@ class TimerScreenTest {
         composeTestRule.onNode(hasSetTextAction()).performTextInput("Calm")
         composeTestRule.onNodeWithText(text(R.string.timer_close)).performClick()
 
-        composeTestRule.onNodeWithText(text(R.string.timer_begin)).assertIsDisplayed()
+        assertEquals(null, outcome)
         assertEquals("Calm", notes.last())
     }
 

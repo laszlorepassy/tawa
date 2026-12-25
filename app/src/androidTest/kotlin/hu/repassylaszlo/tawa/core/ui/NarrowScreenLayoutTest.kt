@@ -87,9 +87,8 @@ class NarrowScreenLayoutTest {
     fun statistics() = onEveryPhone({ SampleScreens.Statistics() })
 
     @Test
-    fun mantras() = onEveryPhone({ SampleScreens.Mantras() }) { context, phone ->
-        val buttons = nodes(hasText(context.getString(R.string.mantras_add_one)))
-        assertEquals("$phone: one button for each mantra", 2, buttons.size)
+    fun mantraPage() = onEveryPhone({ SampleScreens.MantraPage() }) { context, phone ->
+        assertOneLine(nodes(hasText(context.getString(R.string.mantras_add_one))).single(), "$phone: one more mala")
     }
 
     @Test
@@ -98,15 +97,12 @@ class NarrowScreenLayoutTest {
     }
 
     @Test
-    fun mantraOrder() = onEveryPhone({ SampleScreens.MantraOrder() })
+    fun practiceOrder() = onEveryPhone({ SampleScreens.PracticeOrder() })
 
     @Test
     fun changeMalas() = onEveryPhone({ SampleScreens.ChangeMalas() }) { _, phone ->
         assertOneLine(nodes(hasSetTextAction()).single(), "$phone: malas of the day")
     }
-
-    @Test
-    fun newMantra() = onEveryPhone({ SampleScreens.NewMantra() })
 
     @Test
     fun settings() = onEveryPhone({ SampleScreens.Settings(AppLanguage.SYSTEM) })
@@ -146,7 +142,7 @@ class NarrowScreenLayoutTest {
                 CompositionLocalProvider(LocalDensity provides Density(DENSITY)) {
                     TawaTheme {
                         Box(Modifier.size(WIDTH_DP.dp, PHONE_HEIGHT_DP.dp)) {
-                            TodayRoute(onManagePractices = {}, onStartSitting = { _, _ -> }, viewModel = viewModel)
+                            TodayRoute(onStartSitting = { _, _ -> }, viewModel = viewModel)
                         }
                     }
                 }

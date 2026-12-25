@@ -51,17 +51,12 @@ data class SittingOutcome(
     val note: String? = null,
     /** When the sitting ran out, on the `elapsedRealtime` clock; `null` with no time to add after it. */
     val overtimeSince: Long? = null,
-    /** Started from a reminder time, not on the Timer screen: closing it leads back to the reminders. */
-    val fromReminder: Boolean = false,
     /** That of the sitting; see [Sitting.setup]. */
     val setup: SittingSetup? = null,
 ) {
     fun isSameEntry(other: SittingOutcome): Boolean =
         practiceId == other.practiceId && date == other.date && slotId == other.slotId
 }
-
-/** The timed [practices] but the [OpenPractice], and that one; `null` before it is there. */
-data class FreePractices(val practices: List<Practice> = emptyList(), val open: Practice? = null)
 
 /**
  * Records finished sittings. The end alarm, the open screen and the next app start may all report the same
@@ -83,15 +78,9 @@ class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
     /** The last sitting that was recorded, until its screen is closed or the next one starts. */
     val outcome: StateFlow<SittingOutcome?> = mutableOutcome.asStateFlow()
 
-    /** The practices a freely started sitting can belong to. */
+    /** The practices a sitting can belong to. */
     val timedPractices: Flow<List<Practice>> = practiceRepository.observeAll()
         .map { practices -> practices.filter { !it.archived && it.practiceType == PracticeType.TIMED } }
-
-    /** What can be chosen before a free sitting. */
-    val freePractices: Flow<FreePractices> = timedPractices.map { practices ->
-        val open = openPractice.find()
-        FreePractices(practices.filter { it.id != open?.id }, open)
-    }
 
     fun forgetOutcome() {
         mutableOutcome.value = null
@@ -132,9 +121,9 @@ class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
     }
 
     /**
-     * Records the minutes of a stopped sitting, and the running one if it is over. One from the Timer screen goes
-     * to the practice chosen for it, and an open one to the [OpenPractice]. One whose practice was deleted meanwhile
-     * waits in [SittingStore.unassigned] for [assign], as those of former versions without a practice may do. The
+     * Records the minutes of a stopped sitting, and the running one if it is over. One from the page of a practice
+     * goes to that. One whose practice was deleted meanwhile waits in [SittingStore.unassigned] for [assign], as may
+     * those that former versions began without a practice, unless the [OpenPractice] they kept for them is there. The
      * reminders that waited for the end come after it, as only then is it known which of them it answered. It is always
      * carried through: [SittingTimer.followToEnd], which calls it, is cut short when the sitting is taken away.
      */
@@ -155,6 +144,7 @@ class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
     private suspend fun place(sitting: Sitting) {
         val slot = sitting.slot?.takeIf { practiceRepository.findById(it.practiceId) != null }
         val chosen = sitting.practiceId?.takeIf { practiceRepository.findById(it) != null }
+        val formerOpen = if (sitting.isOpen) openPractice.find()?.id else null
         val onlyPractice = timedPractices.first().singleOrNull()
         when {
             // Its "Yes" was written at the start; how long it was is only known now.
@@ -168,7 +158,7 @@ class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
 
             chosen != null -> record(chosen, sitting)
 
-            sitting.isOpen -> record(openPractice.findOrAdd(), sitting)
+            formerOpen != null -> record(formerOpen, sitting)
 
             onlyPractice != null && sitting.name == null -> record(onlyPractice.id, sitting)
 
@@ -219,7 +209,6 @@ class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
         mutableOutcome.value = SittingOutcome(
             practiceId, practice.name, sitting.date, slotId, sitting.minutes, sitting.interrupted, entry.note,
             overtimeSince = sitting.endAt.takeIf { !sitting.interrupted && sitting.boot == store.boot },
-            fromReminder = sitting.slot != null,
             setup = sitting.setup,
         )
     }

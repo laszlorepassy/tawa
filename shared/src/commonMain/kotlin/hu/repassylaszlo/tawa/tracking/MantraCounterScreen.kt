@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -26,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -39,15 +42,17 @@ import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.KeepScreenOn
 import hu.repassylaszlo.tawa.core.ui.platform.VolumeButtons
-import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
-import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
-import hu.repassylaszlo.tawa.core.ui.theme.practiceColor
 
 private val RING_SIZE = 240.dp
 private val RING_STROKE = 14.dp
+private const val TRACK_ALPHA = 0.18f
+
+/** The background of the counter and of the way to it, which nothing else has: here a tap counts. */
+@Composable
+internal fun counterColor(): Color = MaterialTheme.colorScheme.tertiaryContainer
 
 /**
  * One mantra on the whole screen: a tap anywhere counts one, and the ring fills with the mala. The volume buttons of a
@@ -67,6 +72,8 @@ fun MantraCounterScreen(
     FullMalaVibration(mantra.total)
     val progress = "${mantra.looseMantras} / $MANTRAS_PER_MALA"
     Scaffold(
+        containerColor = counterColor(),
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
         topBar = {
             ScreenTopBar(
                 title = { Text(mantra.name) },
@@ -78,6 +85,7 @@ fun MantraCounterScreen(
                         Icon(TawaIcons.Bars, contentDescription = stringResource(Str.mantras_days))
                     }
                 },
+                containerColor = Color.Transparent,
             )
         },
     ) { padding ->
@@ -100,24 +108,30 @@ fun MantraCounterScreen(
         ) {
             // Holds the ring in the middle, between the top and the undo button.
             Spacer(Modifier)
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+            RingAndTotals(mantra)
+            OutlinedButton(
+                onClick = onStepBack,
+                enabled = mantra.canStepBack,
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalContentColor.current),
             ) {
-                MalaRing(mantra)
-                val total = rememberNumberFormat().format(mantra.total)
-                Text(
-                    pluralStringResource(Plural.mantras_malas, mantra.total, total),
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-                Detail(stringResource(Str.mantras_today, mantra.today))
-                MantraGoal(mantra)
-            }
-            OutlinedButton(onClick = onStepBack, enabled = mantra.canStepBack) {
                 Text(stringResource(Str.mantras_undo))
             }
         }
     }
+}
+
+@Composable
+private fun RingAndTotals(mantra: MantraStats) = Column(
+    horizontalAlignment = Alignment.CenterHorizontally,
+    verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+) {
+    MalaRing(mantra)
+    Text(
+        stringResource(Str.practice_on_this_day, malasText(mantra.today)),
+        style = MaterialTheme.typography.headlineSmall,
+    )
+    val total = mantra.mantraGoal?.let { mantrasOfGoalText(mantra.mantras, it) } ?: malasText(mantra.total)
+    Text("${stringResource(Str.practice_total)}: $total", style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable
@@ -126,9 +140,9 @@ private fun MalaRing(mantra: MantraStats) {
         CircularProgressIndicator(
             progress = { mantra.looseMantras.toFloat() / MANTRAS_PER_MALA },
             modifier = Modifier.size(RING_SIZE).clearAndSetSemantics {},
-            color = practiceColor(mantra.colorArgb),
+            color = LocalContentColor.current,
             strokeWidth = RING_STROKE,
-            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            trackColor = LocalContentColor.current.copy(alpha = TRACK_ALPHA),
         )
         Text(mantra.looseMantras.toString(), style = MaterialTheme.typography.displayLarge)
     }

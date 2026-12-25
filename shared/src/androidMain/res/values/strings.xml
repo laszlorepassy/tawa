@@ -14,21 +14,32 @@
     <string name="notification_action_no">No</string>
     <string name="notification_action_later">Later</string>
 
-    <string name="practice_list_title">Practices</string>
     <string name="practice_list_add_practice">Add practice</string>
-    <string name="practice_list_show_archived">Show archived</string>
-    <string name="practice_list_empty_active">No practices yet. Tap + to add one.</string>
+    <string name="practice_list_archived">Archived practices</string>
+    <string name="practice_list_empty_active">You have no practice yet.</string>
     <string name="practice_list_empty_archived">No archived practices.</string>
     <string name="practice_list_archive">Archive</string>
     <string name="practice_list_unarchive">Un-archive</string>
 
-    <plurals name="practice_list_summary_reminder_count">
-        <item quantity="one">%1$d reminder</item>
-        <item quantity="other">%1$d reminders</item>
-    </plurals>
 
     <!-- Says how many records go with the practice. -->
     <string name="practice_list_more_options">More options</string>
+    <string name="menu_practices">My practices</string>
+    <string name="practice_edit">Edit</string>
+    <string name="practice_on_this_day">On this day: %1$s</string>
+    <string name="practice_today">Today: %1$s</string>
+    <string name="practice_done">done</string>
+    <string name="practice_not_done">not yet done</string>
+    <string name="practice_finish">Done</string>
+    <string name="practice_finish_a11y">Done: %1$s</string>
+    <string name="practice_take_back_a11y">Not done: %1$s</string>
+    <string name="practice_total">Total</string>
+    <string name="practice_week">Last 7 days</string>
+    <string name="practice_no_reminder">none</string>
+    <string name="mantras_malas_of_goal">%1$d / %2$d malas</string>
+    <string name="mantras_type_a11y">Type the malas: %1$s</string>
+    <string name="mantras_add_one_a11y">+1 mala: %1$s</string>
+    <string name="mantras_counter_info">A tap for each mantra · %1$d / %2$d</string>
     <string name="practice_list_delete">Delete</string>
     <string name="practice_delete_dialog_title">Delete %1$s?</string>
     <plurals name="practice_delete_dialog_body">
@@ -84,13 +95,11 @@
     <string name="practice_editor_slot_enabled_label">Enabled</string>
 
     <!-- Shown while a practice has no reminder time. -->
-    <string name="practice_editor_reminder_time_none">No reminder set. The practice is still on the Reminders screen every day.</string>
+    <string name="practice_editor_reminder_time_none">No reminder. The practice is on its own page under My practices.</string>
 
-    <string name="today_manage_practices">Manage practices</string>
     <!-- A bar shown while the reminders are paused; a tap on it resumes them. -->
     <string name="today_paused">Paused · Resume</string>
-    <string name="today_empty">No practices for today.</string>
-    <string name="today_empty_add">Add a new practice</string>
+    <string name="today_empty">No reminders for today. You can set times when editing a practice.</string>
     <!-- The templates in the editor of a new practice. -->
     <string name="presets_title">Practice templates</string>
     <!-- The templates' names: TAWA and Zazen are names in every language. A practice made from a template keeps the
@@ -113,11 +122,10 @@
     <string name="presets_detail_count">Counted in malas, reminder at %1$s</string>
     <string name="presets_detail_untimed">Done or not, without a timer or reminders</string>
     <string name="presets_detail_ngondro">Ngöndro, counted in malas, its reminder is off</string>
-    <string name="today_add_practice">New practice</string>
     <string name="today_previous_day">Previous day</string>
     <string name="today_next_day">Next day</string>
     <string name="today_back_to_today">Today</string>
-    <string name="today_empty_past">No practices on this day.</string>
+    <string name="today_empty_past">No reminders on this day.</string>
     <string name="today_status_all_completed">All done</string>
     <string name="today_status_partial">In progress</string>
     <string name="today_status_all_skipped">Skipped</string>
@@ -308,11 +316,11 @@
     <string name="practice_editor_earlier_malas">Earlier malas</string>
     <string name="practice_editor_earlier_malas_hint">Counted before you used Tawa. They are in the total, but not in the days.</string>
     <string name="practice_editor_mantra_goal">Mantras in all</string>
-    <string name="practice_editor_mantra_goal_hint">If you have set yourself a number, such as 100,000 or 111,111. The Mantras screen then shows how many of them there are.</string>
+    <string name="practice_editor_mantra_goal_hint">If you have set yourself a number, such as 100,000 or 111,111. The page of the practice then shows how many of them there are.</string>
     <string name="settings_sitting_section_title">Timer</string>
     <string name="sitting_settings">Timer settings</string>
     <string name="sitting_settings_supporting">Signal and sounds, gongs, opening and closing texts.</string>
-    <string name="sitting_settings_general">For every practice, until something else is set for it on the timer.</string>
+    <string name="sitting_settings_general">For every practice, until something else is set for it on its page.</string>
     <string name="sitting_settings_practice">For this practice: %1$s. The sittings started from its reminders use them too.</string>
     <string name="sitting_settings_common">The same for every practice.</string>
     <string name="sitting_settings_common_wording">The wording is the same for every practice.</string>
@@ -353,8 +361,6 @@
     <string name="settings_sitting_dnd_toggle">Do Not Disturb while sitting</string>
     <string name="settings_sitting_dnd_toggle_supporting">Only alarms get through, the end signal among them. Needs Do Not Disturb access.</string>
     <string name="menu_reminders">Reminders</string>
-    <string name="menu_timer">Timer</string>
-    <string name="menu_mantras">Mantras</string>
     <string name="menu_more">More</string>
     <string name="menu_statistics">Statistics</string>
     <string name="menu_settings">Settings</string>
@@ -380,8 +386,6 @@
     <string name="timer_length_done">Done</string>
     <string name="timer_length_field">Minutes</string>
     <string name="hours_value">%1$d h</string>
-    <string name="timer_practice">Practice</string>
-    <string name="timer_practice_of">Practice: %1$s</string>
     <string name="timer_quick_texts">Prayers</string>
     <!-- A sitting without a chosen practice, and the practice it is recorded to -->
     <string name="timer_open_practice">Open practice</string>
@@ -393,7 +397,6 @@
     <string name="practice_note_title">What did you practise?</string>
     <string name="practice_note_skip">Skip</string>
     <string name="sitting_add_overtime">Add %1$d min</string>
-    <string name="timer_waiting_sitting">You sat for %1$d min. Add a timed practice to record it.</string>
     <string name="sitting_question_title">Which practice was it?</string>
     <string name="sitting_question_body">You sat for %1$d min.</string>
     <string name="sitting_question_none">Don\'t record</string>
@@ -417,31 +420,26 @@
     <string name="stats_change_minutes">Change minutes</string>
     <string name="stats_minutes_question">How many minutes did you sit?</string>
     <string name="stats_minutes">Minutes</string>
+    <plurals name="practice_times">
+        <item quantity="one">%1$d time</item>
+        <item quantity="other">%1$d times</item>
+    </plurals>
     <plurals name="mantras_malas">
         <item quantity="one">%1$s mala</item>
         <item quantity="other">%1$s malas</item>
     </plurals>
-    <plurals name="mantras_added">
-        <item quantity="one">%1$d mala added</item>
-        <item quantity="other">%1$d malas added</item>
-    </plurals>
-    <string name="mantras_today">Malas today: %1$d</string>
     <!-- %1$s is how many mantras there are, %2$s the goal of all of them -->
     <string name="mantras_of_goal">%1$s of %2$s mantras</string>
-    <string name="mantras_week">Last 7 days: %1$d</string>
     <string name="mantras_change">Change malas</string>
     <string name="mantras_new_total">New total: %1$s</string>
     <string name="mantras_undo">Undo</string>
-    <string name="mantras_empty">No mantra yet. The three dots at the top right add one.</string>
     <string name="mantras_add_one">+1 mala</string>
     <string name="mantras_counter">Mantra counter</string>
     <string name="mantras_count_one">Count one mantra</string>
     <string name="mantras_days">Daily malas</string>
-    <string name="mantras_settings">Mantra settings</string>
-    <string name="mantras_new">New mantra</string>
-    <string name="mantras_order">Change order</string>
-    <string name="mantras_order_done">Done</string>
-    <string name="mantras_move_up">Move up: %1$s</string>
-    <string name="mantras_move_down">Move down: %1$s</string>
+    <string name="practice_order">Change order</string>
+    <string name="practice_order_done">Done</string>
+    <string name="practice_move_up">Move up: %1$s</string>
+    <string name="practice_move_down">Move down: %1$s</string>
     <string name="mantras_delete_body">The total so far (%1$s), the daily history and any reminders will be permanently deleted. This cannot be undone.</string>
 </resources>

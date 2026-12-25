@@ -57,7 +57,7 @@ fun MantraDaysScreen(mantra: MantraStats, onSetDay: (LocalDate, Int) -> Unit, on
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     MantraWeek(mantra.days, mantra.colorArgb)
-                    Detail(stringResource(Str.mantras_week, mantra.week))
+                    Detail("${stringResource(Str.practice_week)}: ${malasText(mantra.week)}")
                 }
                 SettingsRowDivider()
             }
@@ -86,7 +86,7 @@ fun MantraDaysScreen(mantra: MantraStats, onSetDay: (LocalDate, Int) -> Unit, on
 
 /** Asks how many malas a day had in all. Zero is a valid answer. */
 @Composable
-private fun MalasOfDayDialog(day: String, current: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
+internal fun MalasOfDayDialog(day: String, current: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(current.toString()) }
     val malas = text.toIntOrNull()
     AlertDialog(

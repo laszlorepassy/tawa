@@ -41,12 +41,9 @@ class CoreFlowTestFixture(private val context: Context) {
         settings.edit { it.clear() }
     }
 
-    /** Starts the app past the onboarding, without the default practice unless it is still to be offered. */
-    suspend fun seedOnboardingDone(defaultPracticeOffered: Boolean = true) {
-        settings.edit {
-            it[ReminderSettingsStore.ONBOARDING_DONE_KEY] = true
-            it[ReminderSettingsStore.DEFAULT_PRACTICE_OFFERED_KEY] = defaultPracticeOffered
-        }
+    /** Starts the app past the onboarding. */
+    suspend fun seedOnboardingDone() {
+        settings.edit { it[ReminderSettingsStore.ONBOARDING_DONE_KEY] = true }
     }
 
     suspend fun practiceNamed(name: String): PracticeEntity? =

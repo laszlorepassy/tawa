@@ -6,9 +6,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.ui.MainScreen
@@ -28,34 +32,37 @@ class OpeningTest {
     @get:Rule
     val folder = TemporaryFolder()
 
+    private suspend fun TestApp.addMeditation() = addPractice("Meditáció")
+
     @Test
-    fun `the app opens where it was left, and its navigation is hidden during a sitting`() =
+    fun `the app opens on the practices, and a sitting covers whatever it was started on`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
-                var state by mutableStateOf(DesktopState(app.graph, app.scope, inTray = false))
-                setContent { key(state) { Themed { WindowContent(app.graph, state, BackHandlers()) } } }
+                runBlocking { app.addMeditation() }
+                val state = DesktopState(app.graph, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
-                open(MainScreen.TIMER)
-                waitUntil(timeoutMillis = SCREEN_WAIT) {
-                    runBlocking { app.graph.reminderSettings.lastScreen.first() } == MainScreen.TIMER
+                fun sit(start: () -> Unit) {
+                    start()
+                    await(texts.get(Str.timer_stop))
+                    assertTrue(!hasNavigation())
+                    click(texts.get(Str.timer_stop))
+                    waitUntil(timeoutMillis = SCREEN_WAIT) { app.graph.sittingStore.running.value == null }
+                    awaitScreen(MainScreen.PRACTICES)
                 }
-                state.closeWindow()
-                state.openWindow()
-                awaitScreen(MainScreen.TIMER)
-
-                // The next start.
-                state = DesktopState(app.graph, app.scope, inTray = false)
-                awaitScreen(MainScreen.TIMER)
-                click(texts.get(Str.timer_begin))
-                await(texts.get(Str.timer_stop))
-                assertTrue(!hasNavigation())
-                click(texts.get(Str.timer_stop))
-                waitUntil(timeoutMillis = SCREEN_WAIT) { app.graph.sittingStore.running.value == null }
+                val play = hasContentDescription(texts.get(Str.today_start_a11y, "Meditáció"))
+                sit { onNode(play).performClick() }
+                onNode(play).assertExists()
+                openPractice("Meditáció")
+                sit { click(texts.get(Str.timer_begin)) }
+                await(texts.get(Str.timer_begin))
+                onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
+                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
             }
         }
 
     @Test
-    fun `a screen under More leads back to it, also after a start on it`() =
+    fun `a screen under More leads back to it, and the next start is on the practices`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
                 var state by mutableStateOf(DesktopState(app.graph, app.scope, inTray = false))
@@ -69,43 +76,63 @@ class OpeningTest {
                 onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
                 await(texts.get(Str.menu_about))
                 open(MainScreen.SETTINGS)
-                waitUntil(timeoutMillis = SCREEN_WAIT) {
-                    runBlocking { app.graph.reminderSettings.lastScreen.first() } == MainScreen.SETTINGS
-                }
-
-                state = DesktopState(app.graph, app.scope, inTray = false)
                 await(texts.get(Str.settings_language))
-                awaitScreen(MainScreen.SETTINGS)
                 assertTrue(runOnIdle { handlers.back() })
                 await(texts.get(Str.menu_about))
                 onNodeWithContentDescription(texts.get(Str.action_back)).assertDoesNotExist()
+
+                runBlocking { app.addMeditation() }
+                state = DesktopState(app.graph, app.scope, inTray = false)
+                finishOnboarding()
+                await("Meditáció")
             }
         }
 
     @Test
     fun `a wide window has the navigation at its side`() = runDesktopComposeUiTest(width = 1000, height = 700) {
         show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+            val names = mapOf("Meditáció" to "TIMED", "Mantra" to "COUNT", "Jóga" to "UNTIMED")
+            names.entries.forEachIndexed { minute, (name, type) ->
+                app.time.time = LocalTime.of(20, minute)
+                runBlocking { app.addPractice(name, LocalTime.of(21, minute), type = type) }
+            }
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
             finishOnboarding()
             val more = onNodeWithText(texts.get(Str.menu_more)).getBoundsInRoot()
             assertTrue(more.right < 200.dp && more.bottom < 500.dp)
+            picture("practices-wide")
+            open(MainScreen.REMINDERS)
             picture("reminders-wide")
-            open(MainScreen.MANTRAS)
-            picture("mantras-wide")
+            for (name in names.keys) {
+                openPractice(name)
+                picture("page-wide-${names[name]?.lowercase()}")
+            }
         }
     }
 
     @Test
-    fun `an empty Today says where a practice can be added`() = runDesktopComposeUiTest(width = 460, height = 780) {
-        show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
-            var state by mutableStateOf(DesktopState(app.graph, app.scope, inTray = false))
-            setContent { key(state) { Themed { WindowContent(app.graph, state, BackHandlers()) } } }
-            finishOnboarding()
-            await(texts.get(Str.today_empty))
-            picture("reminders-empty")
-            click(texts.get(Str.today_empty_add))
-            await(texts.get(Str.practice_editor_name_label))
+    fun `an app without a practice begins with a new one, and only once`() =
+        runDesktopComposeUiTest(width = 460, height = 780) {
+            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+                val state = DesktopState(app.graph, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                await(texts.get(Str.practice_editor_name_label))
+                picture("first-practice")
+                finishOnboarding()
+                await(texts.get(Str.practice_list_empty_active))
+                picture("practices-empty")
+                open(MainScreen.REMINDERS)
+                await(texts.get(Str.today_empty))
+                picture("reminders-empty")
+                open(MainScreen.PRACTICES)
+                await(texts.get(Str.practice_list_empty_active))
+                click("+ ${texts.get(Str.practice_list_add_practice)}")
+                onNode(hasSetTextAction() and hasText(texts.get(Str.practice_editor_name_label)))
+                    .performTextInput("Csend")
+                click(texts.get(Str.practice_editor_save))
+                awaitScreen(MainScreen.PRACTICES)
+                await("Csend")
+            }
         }
-    }
 }

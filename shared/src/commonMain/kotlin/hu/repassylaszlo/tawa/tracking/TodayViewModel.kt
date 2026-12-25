@@ -11,7 +11,6 @@ import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
-import hu.repassylaszlo.tawa.reminding.OpenPractice
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import kotlinx.coroutines.delay
@@ -48,7 +47,6 @@ class TodayViewModel @Inject constructor(
     private val notificationAccess: NotificationAccess,
     private val reminderSettingsStore: ReminderSettingsStore,
     private val currentDateSource: CurrentDateSource,
-    private val openPractice: OpenPractice? = null,
 ) : ViewModel() {
     private data class TodayDate(val clock: LocalDate, val navigated: LocalDate? = null) {
         val viewed: LocalDate get() = navigated ?: clock
@@ -93,12 +91,10 @@ class TodayViewModel @Inject constructor(
         ) { practices, entriesToday, unresolved, expanded, banners ->
             val snapshot = TodaySnapshot(entriesToday, unresolved, view.date)
             val active = practices.filterNot { it.archived }
-            val open = openPractice?.find()?.id
+            // The others are only on their own pages.
             val rows = active.mapNotNull { practice ->
-                val slots = practiceRepository.findSlotsFor(practice.id)
-                // Without a reminder time an open sitting is nothing to be asked about every day.
-                if (practice.id == open && slots.isEmpty()) return@mapNotNull null
-                buildTodayPracticeRow(practice, slots, snapshot)
+                practiceRepository.findSlotsFor(practice.id).takeIf { slots -> slots.any { it.enabled } }
+                    ?.let { buildTodayPracticeRow(practice, it, snapshot) }
             }
             val sections = groupTodayRows(rows, view.date, currentDateSource.zone(), banners.now)
             TodayUiState(
@@ -108,7 +104,7 @@ class TodayViewModel @Inject constructor(
                 date = view.date,
                 isPastDay = view.isPastDay,
                 minuteNow = minuteReached(view.date, banners.now, currentDateSource.zone()),
-                hasNoPractice = rows.isEmpty(),
+                hasNoReminder = rows.isEmpty(),
                 canScheduleExactAlarms = banners.canScheduleExactAlarms,
                 notificationPermission = banners.notificationPermission,
             )
@@ -235,10 +231,10 @@ data class TodayUiState(
     /** See [minuteReached]. */
     val minuteNow: Int = 0,
     /**
-     * There is no active practice at all, so an empty Today offers to add one. `false` until the first emission has
-     * said so, or the offer would flash on every start.
+     * No active practice has a reminder time, and an empty screen says so. `false` until the first emission has
+     * said so, or the text would flash on every start.
      */
-    val hasNoPractice: Boolean = false,
+    val hasNoReminder: Boolean = false,
     val canScheduleExactAlarms: Boolean = true,
     /** The default shows no notice. */
     val notificationPermission: NotificationPermissionDecision = NotificationPermissionDecision.GRANTED,

@@ -47,9 +47,11 @@ class PracticeDeleteDialogComposeTest {
     }
 
     private fun showContentFor(practiceId: Long) {
-        val viewModel = fixture.practiceListViewModel()
+        // The active ones are deleted on their own page, with the same question.
+        runBlocking { fixture.practiceRepository.setArchived(practiceId, true) }
+        val viewModel = fixture.practiceListViewModel().apply { toggleShowArchived() }
         composeTestRule.setContent {
-            PracticeListRoute(onBack = {}, onCreatePractice = {}, onEditPractice = {}, viewModel = viewModel)
+            PracticesOf(viewModel)
         }
         waitForNodeWithText(requireNotNull(runBlocking { fixture.practiceRepository.findById(practiceId) }).name)
     }

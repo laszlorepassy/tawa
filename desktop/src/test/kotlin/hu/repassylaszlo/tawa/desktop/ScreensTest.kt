@@ -14,6 +14,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isOff
@@ -93,6 +94,7 @@ class ScreensTest {
                 app.graph.presetCreator.create(PracticePreset.TAWA)
                 app.graph.presetCreator.create(PracticePreset.AVALOKITESHVARA)
             }
+            open(MainScreen.REMINDERS)
             await(texts.get(Str.today_section_later))
             picture("reminders")
             click("TAWA")
@@ -106,7 +108,7 @@ class ScreensTest {
             click(texts.get(Str.today_back_to_today))
             onNodeWithText(texts.get(Str.today_back_to_today)).assertDoesNotExist()
             // This app has no relay, so nothing to sync with.
-            for (screen in MainScreen.entries.drop(1) - MainScreen.SYNC) {
+            for (screen in MainScreen.entries - MainScreen.SYNC) {
                 open(screen)
                 picture(screen.name.lowercase())
             }
@@ -199,9 +201,8 @@ class ScreensTest {
             waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(id) }.single().minutes == sat + 1 }
             onNode(hasSetTextAction()).performTextInput(" Este.")
             click(texts.get(Str.timer_close))
-            // Back on the reminders, where it was started from.
-            await(texts.get(Str.menu_reminders))
-            onNodeWithText(texts.get(Str.timer_begin)).assertDoesNotExist()
+            // After the sitting of a reminder come the reminders.
+            awaitScreen(MainScreen.REMINDERS)
             waitUntil(timeoutMillis = SCREEN_WAIT) {
                 runBlocking { app.entries(id) }.single().note == "Nyugodt, tiszta ülés. Este."
             }
@@ -238,41 +239,59 @@ class ScreensTest {
         }
     }
 
+    @Suppress("LongMethod")
     @Test
     fun `what is only done or not is ticked, taken back and answered without a timer`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
                 val evening = LocalTime.of(20, 10)
-                val id = runBlocking {
-                    app.graph.presetCreator.createDefault()
-                    app.addPractice("Taichi", evening, type = "UNTIMED")
-                }
+                val id = runBlocking { app.addPractice("Taichi", evening, type = "UNTIMED") }
+                app.time.time = LocalTime.of(20, 1)
+                val plain = runBlocking { app.addPractice("Jóga", type = "UNTIMED") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
-                await("Taichi")
-                val movement = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single { it.id != id }
-                val yes = hasContentDescription(texts.get(Str.today_answer_yes_a11y, movement.name))
-                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(yes).fetchSemanticsNodes().isNotEmpty() }
-                assertEquals("UNTIMED", movement.practiceType)
-                picture("untimed")
-                onNode(yes).performClick()
+                fun has(description: Str, name: String) =
+                    onAllNodes(hasContentDescription(texts.get(description, name))).fetchSemanticsNodes().isNotEmpty()
+
+                fun tap(description: Str, name: String) {
+                    waitUntil(timeoutMillis = SCREEN_WAIT) { has(description, name) }
+                    onNodeWithContentDescription(texts.get(description, name)).performClick()
+                }
+
+                // In the list, and on its page.
+                tap(Str.practice_finish_a11y, "Jóga")
+                waitUntil(timeoutMillis = SCREEN_WAIT) { has(Str.practice_take_back_a11y, "Jóga") }
+                assertEquals("COMPLETED", runBlocking { app.entries(plain) }.single().status)
+                picture("untimed-list")
+                openPractice("Jóga")
+                await(texts.get(Str.practice_on_this_day, texts.get(Str.practice_done)))
+                picture("page-untimed")
+                click(texts.get(Str.mantras_undo))
+                await(texts.get(Str.practice_on_this_day, texts.get(Str.practice_not_done)))
+                assertTrue(runBlocking { app.entries(plain) }.none { it.status == "COMPLETED" })
+                click(texts.get(Str.practice_finish))
+                await(texts.get(Str.practice_on_this_day, texts.get(Str.practice_done)))
+
+                // At its reminder.
+                open(MainScreen.REMINDERS)
+                tap(Str.today_answer_yes_a11y, "Taichi")
+                onNodeWithText("Jóga").assertDoesNotExist()
                 await(texts.get(Str.practice_note_title))
                 // It is recorded already, whatever becomes of the question.
-                waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(movement.id) }.isNotEmpty() }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(id) }.isNotEmpty() }
                 onNode(hasSetTextAction()).performTextInput("Napüdvözlet")
                 picture("untimed-note")
                 click(texts.get(Str.mala_count_save))
                 waitUntil(timeoutMillis = SCREEN_WAIT) {
-                    runBlocking { app.entries(movement.id) }.single().note == "Napüdvözlet"
+                    runBlocking { app.entries(id) }.single().note == "Napüdvözlet"
                 }
-                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(yes).fetchSemanticsNodes().isEmpty() }
-                assertEquals(null, runBlocking { app.entries(movement.id) }.single().minutes)
+                waitUntil(timeoutMillis = SCREEN_WAIT) { !has(Str.today_answer_yes_a11y, "Taichi") }
                 picture("untimed-done")
-                click(movement.name)
+                click("Taichi")
                 click(texts.get(Str.today_answer_not_answered))
-                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(yes).fetchSemanticsNodes().isNotEmpty() }
-                assertTrue(runBlocking { app.entries(movement.id) }.none { it.status == "COMPLETED" })
+                waitUntil(timeoutMillis = SCREEN_WAIT) { has(Str.today_answer_yes_a11y, "Taichi") }
+                assertTrue(runBlocking { app.entries(id) }.none { it.status == "COMPLETED" })
 
                 runBlocking {
                     app.tick()
@@ -293,17 +312,15 @@ class ScreensTest {
     @Test
     fun `malas are added to an earlier day and changed there`() = runDesktopComposeUiTest(width = 460, height = 780) {
         show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+            app.graph.settings.setLanguage(AppLanguage.HUNGARIAN)
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
             finishOnboarding()
             runBlocking { app.graph.presetCreator.create(PracticePreset.AVALOKITESHVARA) }
-            await(texts.get(Str.today_section_later))
-            val practices = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }
-            val id = practices.single { it.practiceType == "COUNT" }.id
+            openPractice(texts.get(Str.preset_avalokiteshvara))
+            val id = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single().id
             suspend fun malas() = app.entries(id).associate { it.date to it.value }
-            open(MainScreen.MANTRAS)
-            onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
-            click(texts.get(Str.mantras_change))
+            chooseMore(Str.mantras_change)
             onNode(hasSetTextAction()).performTextInput("7")
             await(texts.get(Str.mantras_new_total, "7 málá"))
             picture("malas-of-a-day")
@@ -321,26 +338,28 @@ class ScreensTest {
             click(texts.get(Str.mala_count_save))
             waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { malas() } == mapOf(yesterday.toString() to 4) }
 
-            onNodeWithText("4 málá").performClick()
+            // In the total and in the week, but not today.
+            waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(hasText("4 málá")).fetchSemanticsNodes().size == 2 }
+            await(texts.get(Str.practice_on_this_day, "0 málá"))
             click(texts.get(Str.mantras_counter))
             onNodeWithContentDescription(texts.get(Str.mantras_days)).performClick()
             waitForIdle()
             picture("mantra-days")
-            onNode(hasText("4 málá", substring = true)).performClick()
+            onNode(hasText("4 málá", substring = true) and hasClickAction()).performClick()
             onNode(hasSetTextAction()).performTextReplacement("2")
             click(texts.get(Str.mala_count_save))
             waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { malas() } == mapOf(yesterday.toString() to 2) }
             await("2 málá")
 
             // The malas from before the app are in the total, but on no day.
-            // From the days to the counter, and from there to the list.
+            // From the days to the counter, and from there to the page.
             repeat(2) {
                 onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
                 waitForIdle()
             }
             onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
             picture("mantra-menu")
-            click(texts.get(Str.mantras_settings))
+            click(texts.get(Str.practice_edit))
             await(texts.get(Str.practice_editor_earlier_malas_hint))
             val earlier = onNode(hasSetTextAction() and hasText(texts.get(Str.practice_editor_earlier_malas)))
             earlier.performScrollTo().performTextInput("50000")
@@ -384,7 +403,8 @@ class ScreensTest {
                 val notice = texts.get(Str.update_banner, TODAY.toString())
                 await(notice)
                 picture("update-notice")
-                open(MainScreen.TIMER)
+                click(texts.get(Str.preset_tawa))
+                await(texts.get(Str.timer_begin))
                 onNodeWithText(notice).assertDoesNotExist()
                 open(MainScreen.SETTINGS)
                 onNodeWithText(notice).assertExists()
@@ -409,13 +429,13 @@ class ScreensTest {
     fun `the optional parts of a sitting and the goal of a mantra are set, and shown`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+                app.graph.settings.setLanguage(AppLanguage.HUNGARIAN)
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
                 runBlocking { app.graph.presetCreator.create(PracticePreset.AVALOKITESHVARA) }
-                await(texts.get(Str.today_section_later))
-                val practices = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }
-                val id = practices.single { it.practiceType == "COUNT" }.id
+                await(texts.get(Str.preset_avalokiteshvara))
+                val id = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single().id
 
                 open(MainScreen.SETTINGS)
                 onNodeWithText(texts.get(Str.sitting_settings)).performScrollTo().performClick()
@@ -463,9 +483,8 @@ class ScreensTest {
                 picture("settings-data")
                 onNodeWithText(texts.get(Str.export_title)).assertDoesNotExist()
 
-                open(MainScreen.MANTRAS)
-                onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
-                click(texts.get(Str.mantras_settings))
+                openPractice(texts.get(Str.preset_avalokiteshvara))
+                chooseMore(Str.practice_edit)
                 await(texts.get(Str.practice_editor_mantra_goal_hint))
                 val goal = onNode(hasSetTextAction() and hasText(texts.get(Str.practice_editor_mantra_goal)))
                 goal.performScrollTo().performTextInput("111111")
@@ -481,7 +500,7 @@ class ScreensTest {
         }
 
     @Test
-    fun `the length and the practice of a free sitting are chosen before it`() =
+    fun `the length of a sitting is chosen on the page of its practice`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
                 runBlocking { app.addPractice("Shiné") }
@@ -489,16 +508,14 @@ class ScreensTest {
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
-                await("Tonglen")
-                open(MainScreen.TIMER)
-                onNodeWithContentDescription(texts.get(Str.sitting_settings)).performClick()
-                await(texts.get(Str.sitting_settings_practice, texts.get(Str.timer_open_practice)))
+                picture("practices-timed")
+                openPractice("Tonglen")
+                chooseMore(Str.sitting_settings)
+                await(texts.get(Str.sitting_settings_practice, "Tonglen"))
                 onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
                 await(texts.get(Str.timer_begin))
 
-                click(texts.get(Str.timer_practice_of, texts.get(Str.timer_open_practice)))
-                picture("timer-practice")
-                click("Tonglen")
+                picture("page-timed")
                 click("5:00")
                 await(texts.get(Str.timer_length))
                 waitForIdle()
@@ -532,13 +549,14 @@ class ScreensTest {
     fun `a template fills the form of a new practice, and malas can have a note`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
-                val id = runBlocking { app.addPractice("Mani", type = "COUNT") }
+                val id = runBlocking { app.addPractice("Mani", LocalTime.of(20, 30), type = "COUNT") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
-                val yes = hasContentDescription(texts.get(Str.today_answer_yes_a11y, "Mani"))
-                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(yes).fetchSemanticsNodes().isNotEmpty() }
-                onNode(yes).performClick()
+                open(MainScreen.REMINDERS)
+                val type = hasContentDescription(texts.get(Str.mantras_type_a11y, "Mani"))
+                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(type).fetchSemanticsNodes().isNotEmpty() }
+                onNode(type).performClick()
                 onAllNodes(hasSetTextAction())[0].performTextInput("2")
                 onAllNodes(hasSetTextAction())[1].performTextInput("A stúpánál")
                 picture("mala-note")
@@ -547,21 +565,8 @@ class ScreensTest {
                     runBlocking { app.entries(id) }.singleOrNull()?.let { it.value to it.note } == (2 to "A stúpánál")
                 }
 
-                waitForIdle()
-                val dots = onNodeWithContentDescription(texts.get(Str.practice_list_more_options))
-                dots.performClick()
-                click(texts.get(Str.today_manage_practices))
-                await(texts.get(Str.practice_list_show_archived))
-                picture("practices")
-                onNodeWithContentDescription(texts.get(Str.practice_list_add_practice)).performClick()
-                await(texts.get(Str.practice_editor_name_label))
-                repeat(2) {
-                    onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
-                    waitForIdle()
-                }
-                awaitScreen(MainScreen.REMINDERS)
-                dots.performClick()
-                click(texts.get(Str.today_add_practice))
+                open(MainScreen.PRACTICES)
+                click("+ ${texts.get(Str.practice_list_add_practice)}")
                 await(texts.get(Str.practice_editor_name_label))
                 assertTrue(!hasNavigation())
                 click(texts.get(Str.presets_title))

@@ -47,6 +47,15 @@ class SittingSettingsStore @Inject constructor(
         }
     }
 
+    /** What is kept at [from] goes to [to], where what is there already is kept. */
+    suspend fun move(from: String, to: String) {
+        dataStore.edit { prefs ->
+            val own = practiceSetups(prefs[PRACTICE_SETUPS_KEY])
+            val moved = own[from] ?: return@edit
+            prefs[PRACTICE_SETUPS_KEY] = (own - from + (to to (own[to] ?: moved))).toText()
+        }
+    }
+
     /** That of [sitting], or the general one for a sitting that has none, as those begun by an earlier version. */
     suspend fun setupOf(sitting: Sitting?): SittingSetup = sitting?.setup ?: setups.first().general
 

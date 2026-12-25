@@ -49,7 +49,7 @@ class TodayOneLineRowComposeTest {
     fun everyInteractiveElementInTheRowMeetsTheMinimumTouchTarget(): Unit = runBlocking {
         fixture.seedPracticeWithEnabledSlot(name = PRACTICE_NAME, minuteOfDay = MORNING_MINUTE)
         viewModel.awaitRows(1)
-        composeTestRule.setContent { TodayRoute(onManagePractices = {}, viewModel = viewModel) }
+        composeTestRule.setContent { TodayRoute(viewModel = viewModel) }
 
         val minimumPx = with(composeTestRule.density) { Dimens.MinTouchTarget.toPx() }
         val yes = composeTestRule.onNode(isAnswerYesButton()).fetchSemanticsNode()

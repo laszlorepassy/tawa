@@ -2,7 +2,6 @@ package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.SyncItemEntity
-import hu.repassylaszlo.tawa.practice.DefaultPractice
 import hu.repassylaszlo.tawa.sync.SyncState
 import hu.repassylaszlo.tawa.sync.entry
 import hu.repassylaszlo.tawa.tracking.InAppEntryStatus
@@ -69,14 +68,10 @@ internal class Device(val app: TestApp, private val name: String, private val cl
         dao.update(checkNotNull(dao.findById(id)).copy(createdAt = app.time.now().toString(), malaOffset = offset))
     }
 
-    /** As at the first start of a version that has it. */
+    /** As at the first start of a former version, which came with it. */
     suspend fun addDefault() {
         pass()
-        if (!graph.reminderSettings.onboardingDone.first()) {
-            graph.reminderSettings.setOnboardingDone()
-            graph.presetCreator.createDefault()
-        }
-        DefaultPractice(graph.reminderSettings, graph.presetCreator).addOnce()
+        graph.presetCreator.createDefault()
         read()
     }
 

@@ -4,7 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
-/** A counted practice as the Mantras screen lists it. */
+/** A counted practice, as its page shows it. */
 data class MalaPractice(
     val id: Long,
     val name: String,
@@ -13,6 +13,9 @@ data class MalaPractice(
     val looseMantras: Int = 0,
     val mantraGoal: Int? = null,
 )
+
+/** Where a practice is in the list. */
+data class PracticePlace(val id: Long, val place: Int)
 
 /** The malas recorded for one practice on one day; [extras] of them answer no reminder. */
 data class MalaDay(val practiceId: Long, val date: String, val malas: Int, val extras: Int = 0)
@@ -25,7 +28,7 @@ data class MalaDay(val practiceId: Long, val date: String, val malas: Int, val e
 interface MantraDao {
     @Query(
         "SELECT id, name, colorArgb, malaOffset, looseMantras, mantraGoal FROM practices " +
-            "WHERE archived = 0 AND practiceType = 'COUNT' ORDER BY mantraOrder IS NULL, mantraOrder, id",
+            "WHERE archived = 0 AND practiceType = 'COUNT' ORDER BY id",
     )
     fun observePractices(): Flow<List<MalaPractice>>
 
@@ -35,6 +38,9 @@ interface MantraDao {
             "WHERE status = 'COMPLETED' AND value IS NOT NULL GROUP BY practiceId, date",
     )
     fun observeDays(): Flow<List<MalaDay>>
+
+    @Query("SELECT id, mantraOrder AS place FROM practices WHERE mantraOrder IS NOT NULL")
+    fun observePlaces(): Flow<List<PracticePlace>>
 
     @Query("SELECT looseMantras FROM practices WHERE id = :practiceId")
     suspend fun findLoose(practiceId: Long): Int?

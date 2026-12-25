@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -13,126 +12,55 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
-import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
-import hu.repassylaszlo.tawa.core.ui.component.MoreButton
-import hu.repassylaszlo.tawa.core.ui.component.MoreItem
 import hu.repassylaszlo.tawa.core.ui.platform.KeepScreenOn
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.domain.model.Practice
-import hu.repassylaszlo.tawa.tracking.ExactAlarmNotice
 
-/** The Timer screen: the running sitting, the one that has just ended, or the setting up of a free one. */
+/** The timer: the running sitting, or the one that has just ended until it is closed. */
 @Composable
-fun TimerRoute(
-    viewModel: SittingViewModel,
-    signal: SignalSettings,
-    onLeaveReminderSitting: () -> Unit = {},
-    onOpenSettings: () -> Unit = {},
-) {
+fun TimerRoute(viewModel: SittingViewModel) {
     val openText by viewModel.openText.collectAsState()
     val running by viewModel.running.collectAsState()
     val outcome by viewModel.outcome.collectAsState()
-    val unassigned by viewModel.unassigned.collectAsState()
-    val practices by viewModel.timedPractices.collectAsState()
-    val openName = stringResource(Str.timer_open_practice)
     val actions = TimerActions(
-        onStart = { viewModel.startFree(openName) },
-        onMinutes = viewModel::choose,
-        onPractice = viewModel::choosePractice,
-        onStop = {
-            // Under a minute nothing is recorded, so there is no ended screen to close.
-            val leaves = running?.let { it.slot != null && it.interruptedNow() == null } == true
-            viewModel.stop()
-            if (leaves) onLeaveReminderSitting()
-        },
+        onStop = viewModel::stop,
         onNote = viewModel::keepNote,
         onAddOvertime = viewModel::addOvertime,
-        onClose = {
-            val leaves = outcome?.fromReminder == true
-            viewModel.closeOutcome()
-            if (leaves) onLeaveReminderSitting()
-        },
-        onOpenSettings = onOpenSettings,
+        onClose = viewModel::closeOutcome,
     )
-    val choice by viewModel.choice.collectAsState()
-    val reading = SittingReading(viewModel.words(), openText, viewModel::open)
-    TimerScreen(running, outcome, actions, choice, reading, { TimerQuickSettings(choice.owner(), signal) }) {
-        ExactAlarmNotice()
-        if (practices?.isEmpty() == true) {
-            unassigned.firstOrNull()?.let { WaitingSitting(it.minutes, onDrop = { viewModel.assign(null) }) }
-        }
-    }
-}
-
-/** A sitting there is no practice for yet; with one added, [SittingQuestion] asks about it. */
-@Composable
-fun WaitingSitting(minutes: Int, onDrop: () -> Unit) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = stringResource(Str.timer_waiting_sitting, minutes),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        TextButton(onClick = onDrop) { Text(stringResource(Str.sitting_question_none)) }
-    }
+    TimerScreen(running, outcome, actions, SittingReading(viewModel.words(), openText, viewModel::open))
 }
 
 /** [TimerScreen]'s callbacks. [onClose] leaves the ended sitting. */
 data class TimerActions(
-    val onStart: () -> Unit = {},
-    val onMinutes: (Int) -> Unit = {},
-    val onPractice: (Long?) -> Unit = {},
     val onStop: () -> Unit = {},
     val onNote: (SittingOutcome, String) -> Unit = { _, _ -> },
     val onClose: () -> Unit = {},
     val onAddOvertime: (SittingOutcome, Int) -> Unit = { _, _ -> },
-    val onOpenSettings: () -> Unit = {},
 )
 
-/** [notices] come above the next sitting, and [quick] under its length. */
-@Suppress("LongParameterList")
 @Composable
 fun TimerScreen(
     running: Sitting?,
     outcome: SittingOutcome?,
     actions: TimerActions,
-    choice: TimerChoice = TimerChoice(),
     reading: SittingReading = SittingReading(),
-    quick: @Composable () -> Unit = {},
-    notices: @Composable () -> Unit = {},
-) {
-    val isIdle = running == null && outcome == null
-    Scaffold(
-        topBar = {
-            MenuTopBar(stringResource(Str.menu_timer)) {
-                // What is changed during a sitting would only count for the next one.
-                if (isIdle) {
-                    MoreButton(listOf(MoreItem(stringResource(Str.sitting_settings), onClick = actions.onOpenSettings)))
-                }
-            }
-        },
-    ) { padding ->
-        val modifier = Modifier.padding(padding)
-        if (running != null) {
-            KeepScreenOn()
-            Countdown(running.endAt, running.minutes, actions.onStop, modifier, running.name, reading)
-        } else if (outcome != null) {
-            val dedication = reading.words.dedication
-            SittingDone(outcome, actions.onNote, actions.onClose, modifier, actions.onAddOvertime, dedication)
-        } else {
-            TimerSetup(choice, actions, modifier, quick, notices)
-        }
+) = Scaffold { padding ->
+    val modifier = Modifier.padding(padding)
+    if (running != null) {
+        KeepScreenOn()
+        Countdown(running.endAt, running.minutes, actions.onStop, modifier, running.name, reading)
+    } else if (outcome != null) {
+        val dedication = reading.words.dedication
+        SittingDone(outcome, actions.onNote, actions.onClose, modifier, actions.onAddOvertime, dedication)
     }
 }
 
 /**
- * Asks which practice an ended free sitting was. Only an answer closes it: a tap beside the dialog must not
- * lose the sitting.
+ * Asks which practice an ended sitting was that an earlier version began without one. Only an answer closes it: a tap
+ * beside the dialog must not lose the sitting.
  */
 @Composable
 fun SittingQuestion(viewModel: SittingViewModel) {

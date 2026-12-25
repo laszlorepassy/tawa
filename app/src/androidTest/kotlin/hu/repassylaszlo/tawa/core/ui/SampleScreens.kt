@@ -9,15 +9,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.core.time.elapsedMillis
+import hu.repassylaszlo.tawa.core.ui.component.CardPage
+import hu.repassylaszlo.tawa.core.ui.component.FactsCard
 import hu.repassylaszlo.tawa.core.ui.text.id
 import hu.repassylaszlo.tawa.core.ui.theme.PracticeColor
 import hu.repassylaszlo.tawa.domain.model.DailyGoal
 import hu.repassylaszlo.tawa.domain.model.DayStatus
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
-import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
 import hu.repassylaszlo.tawa.onboarding.OnboardingPermissionsPage
@@ -34,26 +36,24 @@ import hu.repassylaszlo.tawa.practice.PracticeListActions
 import hu.repassylaszlo.tawa.practice.PracticeListItem
 import hu.repassylaszlo.tawa.practice.PracticeListScreen
 import hu.repassylaszlo.tawa.practice.PracticeListUiState
+import hu.repassylaszlo.tawa.practice.PracticeOrderList
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeTemplatesDialog
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
-import hu.repassylaszlo.tawa.reminding.QuickSetting
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
+import hu.repassylaszlo.tawa.reminding.SignalSettings
 import hu.repassylaszlo.tawa.reminding.Sitting
 import hu.repassylaszlo.tawa.reminding.TimerActions
-import hu.repassylaszlo.tawa.reminding.TimerQuickButtons
 import hu.repassylaszlo.tawa.reminding.TimerScreen
+import hu.repassylaszlo.tawa.reminding.TimerSetupCard
 import hu.repassylaszlo.tawa.tracking.ChangeMalasDialog
 import hu.repassylaszlo.tawa.tracking.DoneSitting
-import hu.repassylaszlo.tawa.tracking.MantraActions
+import hu.repassylaszlo.tawa.tracking.MantraCounterCard
 import hu.repassylaszlo.tawa.tracking.MantraCounterScreen
 import hu.repassylaszlo.tawa.tracking.MantraDay
-import hu.repassylaszlo.tawa.tracking.MantraOrderList
-import hu.repassylaszlo.tawa.tracking.MantraQuestion
-import hu.repassylaszlo.tawa.tracking.MantraQuestionDialog
 import hu.repassylaszlo.tawa.tracking.MantraStats
-import hu.repassylaszlo.tawa.tracking.MantrasScreen
+import hu.repassylaszlo.tawa.tracking.MantraTodayCard
 import hu.repassylaszlo.tawa.tracking.PracticeDay
 import hu.repassylaszlo.tawa.tracking.PracticeOfDay
 import hu.repassylaszlo.tawa.tracking.StatisticsScreen
@@ -62,6 +62,8 @@ import hu.repassylaszlo.tawa.tracking.TodayScreen
 import hu.repassylaszlo.tawa.tracking.TodaySlot
 import hu.repassylaszlo.tawa.tracking.TodayUiState
 import hu.repassylaszlo.tawa.tracking.groupTodayRows
+import hu.repassylaszlo.tawa.tracking.malasText
+import hu.repassylaszlo.tawa.tracking.mantrasOfGoalText
 import hu.repassylaszlo.tawa.tracking.minuteReached
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
 import java.time.Instant
@@ -115,7 +117,6 @@ internal object SampleScreens {
                 ),
                 onToggleExpanded = {},
                 onAnswer = { _, _, _ -> },
-                onManagePractices = {},
                 onStartSitting = { _, _ -> },
             )
         }
@@ -148,10 +149,22 @@ internal object SampleScreens {
     )
 
     @Composable
-    fun Timer() = InNavigation(MainScreen.TIMER) {
-        TimerScreen(null, null, TimerActions(), quick = {
-            TimerQuickButtons(mapOf(QuickSetting.SIGNAL to stringResource(R.string.settings_on))) {}
-        })
+    fun Timer() = InNavigation(MainScreen.PRACTICES) {
+        CardPage {
+            TimerSetupCard(
+                practice = PracticePreset.TAWA.practice.toPractice("TAWA", Instant.EPOCH),
+                minutes = 5,
+                signal = SignalSettings({ stringResource(R.string.settings_on) }, {}),
+                onMinutes = {},
+                onBegin = {},
+            )
+            FactsCard(
+                listOf(
+                    stringResource(R.string.practice_week) to pluralStringResource(R.plurals.practice_times, 9, 9),
+                    stringResource(R.string.menu_reminders) to "6:00, 16:00, 20:00",
+                ),
+            )
+        }
     }
 
     /** Two thirds of a long sitting are left. */
@@ -160,7 +173,7 @@ internal object SampleScreens {
         val running = remember {
             Sitting(elapsedMillis() + 60 * 60_000, boot = 0, minutes = 90, date = "$today", startMinute = 800, name = "TAWA")
         }
-        InNavigation(MainScreen.TIMER, isHidden = true) { TimerScreen(running, null, TimerActions()) }
+        TimerScreen(running, null, TimerActions())
     }
 
     @Composable
@@ -209,21 +222,37 @@ internal object SampleScreens {
         )
 
     @Composable
-    fun Mantras() = InNavigation(MainScreen.MANTRAS) { MantrasScreen(mantras, MantraActions()) }
-
-    @Composable
-    fun MantraCounter() = InNavigation(MainScreen.MANTRAS) {
-        MantraCounterScreen(mantras.last(), onCount = {}, onStepBack = {}, onOpenDays = {}, onBack = {})
+    fun MantraPage() = InNavigation(MainScreen.PRACTICES) {
+        val mantra = mantras.first()
+        CardPage {
+            MantraTodayCard(mantra, goal = 3, onAddMala = {}, onSetToday = {})
+            MantraCounterCard(mantra) {}
+            FactsCard(
+                listOf(
+                    stringResource(R.string.practice_total) to mantrasOfGoalText(mantra.mantras, 600_000),
+                    stringResource(R.string.practice_week) to malasText(mantra.week),
+                    stringResource(R.string.menu_reminders) to stringResource(R.string.practice_no_reminder),
+                ),
+            )
+        }
     }
 
     @Composable
-    fun MantraOrder() = InNavigation(MainScreen.MANTRAS) { MantraOrderList(mantras, onReorder = {}) }
+    fun MantraCounter() =
+        MantraCounterScreen(mantras.last(), onCount = {}, onStepBack = {}, onOpenDays = {}, onBack = {})
+
+    @Composable
+    fun PracticeOrder() = InNavigation(MainScreen.PRACTICES) {
+        val presets = listOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA, PracticePreset.OTHER_MANTRA)
+        PracticeOrderList(presets.mapIndexed { index, preset -> practice(index + 1L, preset) }, onArrange = {})
+    }
+
+    @Composable
+    private fun practice(id: Long, preset: PracticePreset) =
+        preset.practice.toPractice(stringResource(preset.practice.nameRes.id), Instant.EPOCH).copy(id = id)
 
     @Composable
     fun ChangeMalas() = ChangeMalasDialog(mantras.first(), onConfirm = { _, _ -> }, onDismiss = {})
-
-    @Composable
-    fun NewMantra() = MantraQuestionDialog(MantraQuestion.New, mantras, MantraActions(), onClose = {})
 
     @Composable
     private fun done(id: Long, preset: PracticePreset, sittings: List<DoneSitting> = emptyList(), malas: Int = 0) =
@@ -273,8 +302,8 @@ internal object SampleScreens {
     fun More() = InNavigation(null) { MoreScreen(hasSync = true, onSelect = {}) }
 
     @Composable
-    private fun InNavigation(screen: MainScreen?, isHidden: Boolean = false, content: @Composable () -> Unit) =
-        MainNavigation(screen, onSelect = {}, onMore = {}, isHidden) {
+    private fun InNavigation(screen: MainScreen?, content: @Composable () -> Unit) =
+        MainNavigation(screen, onSelect = {}, onMore = {}) {
             val back = {}.takeIf { screen?.isUnderMore == true }
             CompositionLocalProvider(LocalBackToMore provides back, content = content)
         }
@@ -321,21 +350,14 @@ internal object SampleScreens {
     )
 
     @Composable
-    fun Practices() {
-        val practice = Practice(
-            id = 1, name = stringResource(PracticePreset.AVALOKITESHVARA.practice.nameRes.id), colorArgb = PracticeColor.BLUE.argb,
-            notes = null, archived = false, archivedAt = null, createdAt = Instant.EPOCH,
-        )
-        val slots = listOf(8, 20).map { ReminderSlot(id = it.toLong(), practiceId = 1, minuteOfDay = it * 60, enabled = true) }
+    fun Practices() = InNavigation(MainScreen.PRACTICES) {
+        val presets = listOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA, PracticePreset.MOVEMENT)
         PracticeListScreen(
-            state = PracticeListUiState(items = listOf(PracticeListItem(practice, slots))),
-            actions = PracticeListActions(
-                onBack = {},
-                onToggleShowArchived = {},
-                onArchiveToggle = { _, _ -> },
-                onCreatePractice = {},
-                onEditPractice = {},
+            state = PracticeListUiState(
+                items = presets.mapIndexed { index, preset -> PracticeListItem(practice(index + 1L, preset), emptyList()) },
+                isLoaded = true,
             ),
+            actions = PracticeListActions(),
         )
     }
 

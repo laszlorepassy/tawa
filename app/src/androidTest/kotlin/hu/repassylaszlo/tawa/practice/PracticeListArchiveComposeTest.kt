@@ -27,11 +27,12 @@ class PracticeListArchiveComposeTest {
     val composeTestRule = createComposeRule()
 
     private lateinit var fixture: PracticeRepositoryTestFixture
+    private var practiceId = 0L
 
     @Before
     fun setUp() {
         fixture = PracticeRepositoryTestFixture(ApplicationProvider.getApplicationContext<Context>())
-        runBlocking {
+        practiceId = runBlocking {
             fixture.practiceRepository.create(
                 Practice(
                     id = 0,
@@ -71,27 +72,20 @@ class PracticeListArchiveComposeTest {
     fun archivingAndUnArchivingRoundTripsThePracticeThroughTheListsFilter() {
         val viewModel = fixture.practiceListViewModel()
         composeTestRule.setContent {
-            PracticeListRoute(onBack = {}, onCreatePractice = {}, onEditPractice = {}, viewModel = viewModel)
+            PracticesOf(viewModel)
         }
-        val archiveLabel = text(R.string.practice_list_archive)
-        val unarchiveLabel = text(R.string.practice_list_unarchive)
-        val showArchivedLabel = text(R.string.practice_list_show_archived)
-
         waitForNodeWithText(PRACTICE_NAME)
-        openOverflowMenu()
-        composeTestRule.onNodeWithText(archiveLabel).performClick()
+        viewModel.setArchived(practiceId, true)
         waitForNoNodeWithText(PRACTICE_NAME)
 
-        composeTestRule.onNodeWithText(showArchivedLabel).performClick()
+        openOverflowMenu()
+        composeTestRule.onNodeWithText(text(R.string.practice_list_archived)).performClick()
         waitForNodeWithText(PRACTICE_NAME)
         openOverflowMenu()
-        composeTestRule.onNodeWithText(unarchiveLabel).performClick()
+        composeTestRule.onNodeWithText(text(R.string.practice_list_unarchive)).performClick()
         waitForNoNodeWithText(PRACTICE_NAME)
 
-        composeTestRule.onNodeWithText(showArchivedLabel).performClick()
+        composeTestRule.onNodeWithContentDescription(text(R.string.action_back)).performClick()
         waitForNodeWithText(PRACTICE_NAME)
-        // A click closes the menu.
-        openOverflowMenu()
-        composeTestRule.onNodeWithText(archiveLabel).assertExists()
     }
 }

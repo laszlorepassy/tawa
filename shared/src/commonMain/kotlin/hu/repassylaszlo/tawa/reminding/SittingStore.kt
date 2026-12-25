@@ -16,10 +16,8 @@ import kotlinx.serialization.json.Json
 private const val KEY_RUNNING = "running"
 private const val KEY_UNASSIGNED = "unassigned"
 private const val KEY_INTERRUPTED = "interrupted"
-private const val KEY_LAST_MINUTES = "lastMinutes"
 private const val KEY_WAITING_REMINDERS = "waitingReminders"
 private const val KEY_OPEN_PRACTICE = "openPractice"
-private const val KEY_FREE_CHOICE = "freeChoice"
 private const val MILLIS_PER_MINUTE = 60_000L
 
 /** What an earlier version kept of a sitting and this one does not know is left out. */
@@ -36,8 +34,8 @@ private const val MAX_WAITING_REMINDERS = 50
 data class SittingSlot(val practiceId: Long, val slotId: Long?)
 
 /**
- * A sitting that is to be started, [minutes] long. [practiceId] is the practice chosen for a free one; [date] is the
- * day it belongs to, if not the present one. For the rest see [Sitting].
+ * A sitting that is to be started, [minutes] long. [practiceId] is the practice it was begun on the page of; [date] is
+ * the day it belongs to, if not the present one. For the rest see [Sitting].
  */
 data class SittingPlan(
     val minutes: Int,
@@ -46,7 +44,6 @@ data class SittingPlan(
     val recorded: Boolean = false,
     val date: String? = null,
     val practiceId: Long? = null,
-    val isOpen: Boolean = false,
     /** `null` for the general one. */
     val setup: SittingSetup? = null,
 )
@@ -69,9 +66,9 @@ data class Sitting(
     val interrupted: Boolean = false,
     /** When it is signalled before its end, on the clock of [endAt]; see [sittingMarks]. */
     val marks: List<Long> = emptyList(),
-    /** The practice chosen before a free sitting. */
+    /** The practice whose sitting it is; `null` in one of an earlier version begun without a practice. */
     val practiceId: Long? = null,
-    /** A free sitting without one, which goes to the [OpenPractice]. */
+    /** Begun without a practice by an earlier version; it goes to the [OpenPractice]. */
     val isOpen: Boolean = false,
     /** As it was at the start; `null` from an earlier version. */
     val setup: SittingSetup? = null,
@@ -85,9 +82,6 @@ data class Sitting(
         return if (sat < 1) null else copy(minutes = sat, interrupted = true)
     }
 }
-
-/** The practice of the free sittings; with `null` they are open ones. */
-data class FreeChoice(val practiceId: Long?)
 
 /** Where [SittingStore] keeps its texts. */
 interface SittingDisk {
@@ -124,10 +118,6 @@ class SittingStore @Inject constructor(private val disk: SittingDisk) {
 
     val interrupted: StateFlow<Sitting?> = mutableInterrupted.asStateFlow()
 
-    /** The length of the sitting that was started last; `null` before the first one. */
-    var lastMinutes: Int? = disk.read(KEY_LAST_MINUTES)?.toIntOrNull()
-        private set
-
     /** The row of the [OpenPractice], once it was found or added. */
     var openPracticeId: Long? = disk.read(KEY_OPEN_PRACTICE)?.toLongOrNull()
         set(value) {
@@ -136,18 +126,7 @@ class SittingStore @Inject constructor(private val disk: SittingDisk) {
             field = value
         }
 
-    /** What was last chosen for the free sittings; `null` if nothing ever was. */
-    var freeChoice: FreeChoice? = disk.read(KEY_FREE_CHOICE)?.let { FreeChoice(it.toLongOrNull()) }
-        set(value) {
-            disk.write(KEY_FREE_CHOICE, value?.let { it.practiceId?.toString() ?: "open" })
-            field = value
-        }
-
     fun setRunning(sitting: Sitting?) {
-        if (sitting != null) {
-            disk.write(KEY_LAST_MINUTES, sitting.minutes.toString())
-            lastMinutes = sitting.minutes
-        }
         write(KEY_RUNNING, ONE, sitting)
         mutableRunning.value = sitting
     }

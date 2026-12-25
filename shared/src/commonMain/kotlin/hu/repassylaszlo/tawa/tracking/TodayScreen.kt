@@ -24,6 +24,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import hu.repassylaszlo.tawa.core.ui.LocalNotice
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.rememberTimeOfDayFormat
+import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.PracticeType
@@ -32,8 +34,6 @@ import java.time.LocalDate
 @Composable
 @Suppress("LongParameterList")
 fun TodayRoute(
-    onManagePractices: () -> Unit,
-    onAddPractice: () -> Unit = {},
     reminders: ReminderControls? = null,
     onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
     viewModel: TodayViewModel = tawaViewModel(),
@@ -58,8 +58,6 @@ fun TodayRoute(
         onToggleExpanded = viewModel::toggleExpanded,
         onAnswer = viewModel::answer,
         onClearAnswer = viewModel::clearAnswer,
-        onManagePractices = onManagePractices,
-        onAddPractice = onAddPractice,
         onNotificationPermissionRequested = viewModel::recordNotificationPermissionRequested,
         onPreviousDay = viewModel::showPreviousDay,
         onNextDay = viewModel::showNextDay,
@@ -90,8 +88,6 @@ fun TodayScreen(
     onToggleExpanded: (Long) -> Unit,
     onAnswer: (Long, TodaySlot, InAppEntryStatus) -> Unit,
     onClearAnswer: (Long, TodaySlot) -> Unit = { _, _ -> },
-    onManagePractices: () -> Unit,
-    onAddPractice: () -> Unit = {},
     onNotificationPermissionRequested: () -> Unit = {},
     onPreviousDay: () -> Unit = {},
     onNextDay: () -> Unit = {},
@@ -117,14 +113,15 @@ fun TodayScreen(
             onOpenChangeDialog = { row, slot -> dialogs.change = ChangeDialogTarget(row, slot) },
             onToggleExpanded = onToggleExpanded,
             onStartSitting = startSitting,
+            onAddMala = { row, slot ->
+                onAnswer(row.practiceId, slot.copy(value = 1, note = null), InAppEntryStatus.COMPLETED)
+            },
         )
     }
     val headerActions = TodayHeaderActions(
-        onManagePractices = onManagePractices,
         onPreviousDay = onPreviousDay,
         onNextDay = onNextDay,
         onToday = onToday,
-        onAddPractice = onAddPractice,
     )
     val progress = remember(state.rows) { todayProgress(state.rows) }
     ChangeDialog(dialogs, state.isPastDay, answer, onClearAnswer)
@@ -134,7 +131,7 @@ fun TodayScreen(
         topBar = { TodayTopBar(state, progress, headerActions, reminders) },
     ) { padding ->
         Box(modifier = Modifier.padding(padding)) {
-            TodayContent(state, actions, onNotificationPermissionRequested, onAddPractice)
+            TodayContent(state, actions, onNotificationPermissionRequested)
         }
     }
 }
@@ -151,6 +148,8 @@ data class SlotActions(
     val onOpenChangeDialog: (TodayPracticeRow, TodaySlot) -> Unit,
     val onToggleExpanded: (Long) -> Unit,
     val onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
+    /** Answers with one mala. */
+    val onAddMala: (TodayPracticeRow, TodaySlot) -> Unit = { _, _ -> },
 )
 
 /** The answered time whose dialog is open; the row may be gone from the list by the time it is drawn. */
@@ -259,7 +258,6 @@ private fun TodayContent(
     state: TodayUiState,
     actions: SlotActions,
     onNotificationPermissionRequested: () -> Unit,
-    onAddPractice: () -> Unit,
 ) {
     // Not one `LazyColumn`: `fillParentMaxSize` ignores the banners above, so the text would not be centred in what is
     // left.
@@ -267,8 +265,8 @@ private fun TodayContent(
         Column(modifier = Modifier.fillMaxSize()) {
             TodayPermissionBanners(state, onNotificationPermissionRequested)
             when {
-                state.isPastDay -> TodayPastDayEmptyState(modifier = Modifier.weight(1f))
-                state.hasNoPractice -> TodayEmptyState(onAddPractice, Modifier.weight(1f))
+                state.isPastDay -> TodayEmptyState(stringResource(Str.today_empty_past), Modifier.weight(1f))
+                state.hasNoReminder -> TodayEmptyState(stringResource(Str.today_empty), Modifier.weight(1f))
             }
         }
         return

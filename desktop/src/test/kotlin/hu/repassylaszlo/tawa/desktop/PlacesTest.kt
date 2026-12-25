@@ -4,12 +4,13 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.isNotEnabled
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
@@ -26,8 +27,9 @@ import kotlin.test.assertTrue
 private const val NARROW = 320
 private const val USUAL = 460
 private const val WIDE = 1200
+private const val MANTRA = "Avalokitésvara mantra"
 
-/** Where the arrows of the days and the buttons of a mantra are, in a narrow, a usual and a wide window. */
+/** Where the arrows of the days and the cards of a mantra are, in a narrow, a usual and a wide window. */
 @OptIn(ExperimentalTestApi::class)
 class PlacesTest {
     @get:Rule
@@ -39,18 +41,19 @@ class PlacesTest {
     private fun DesktopComposeUiTest.arrow(label: Str): Rect =
         onNodeWithContentDescription(texts.get(label)).fetchSemanticsNode().boundsInRoot
 
-    private fun inWindow(width: Int, test: DesktopComposeUiTest.(TestApp) -> Unit) =
+    private fun inWindow(width: Int, dark: Boolean = false, test: DesktopComposeUiTest.(TestApp) -> Unit) =
         runDesktopComposeUiTest(width = width, height = 780) {
             show(TestApp(folder.newFolder(), now = LocalTime.of(20, 0))) { app ->
-                runBlocking { app.addPractice("Avalokitésvara mantra", LocalTime.of(20, 30), type = "COUNT") }
+                runBlocking { app.addPractice(MANTRA, LocalTime.of(20, 30), type = "COUNT") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                setContent { Themed(dark) { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
                 test(app)
             }
         }
 
     private fun arrowsStay(width: Int) = inWindow(width) {
+        open(MainScreen.REMINDERS)
         val next = hasContentDescription(texts.get(Str.today_next_day))
         onNode(next and isNotEnabled()).assertExists()
         val today = arrow(Str.today_previous_day) to arrow(Str.today_next_day)
@@ -74,27 +77,57 @@ class PlacesTest {
     @Test
     fun `the arrows of the days stay in a wide window`() = arrowsStay(WIDE)
 
-    private fun buttonsAlike(width: Int) = inWindow(width) {
-        open(MainScreen.MANTRAS)
-        onNode(hasText(texts.get(Str.mantras_counter))).assertExists()
-        picture("mantras-$width")
-        val counter = bounds(texts.get(Str.mantras_counter))
+    private fun cardsInOrder(width: Int) = inWindow(width) {
+        openPractice(MANTRA)
+        await(texts.get(Str.practice_on_this_day, "0 málá"))
+        picture("page-mantra-$width")
         val add = bounds(texts.get(Str.mantras_add_one))
-        assertEquals(counter.size, add.size)
-        assertTrue(add.right <= width)
+        val type = onNodeWithContentDescription(texts.get(Str.mantras_type_a11y, MANTRA)).fetchSemanticsNode()
+            .boundsInRoot
+        val counter = bounds(texts.get(Str.mantras_counter))
+        assertTrue(type.left > add.right && type.right <= width)
+        assertEquals(add.center.y, type.center.y)
+        assertTrue(counter.top > add.bottom && bounds(texts.get(Str.practice_total)).top > counter.bottom)
+        click(texts.get(Str.mantras_counter))
+        waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.practice_total)) }
+        picture("counter-$width")
     }
 
     @Test
-    fun `the two buttons of a mantra are alike in a narrow window`() = buttonsAlike(NARROW)
+    fun `the cards of a mantra are in their order in a narrow window`() = cardsInOrder(NARROW)
 
     @Test
-    fun `the two buttons of a mantra are alike in a window of the usual size`() = buttonsAlike(USUAL)
+    fun `the cards of a mantra are in their order in a window of the usual size`() = cardsInOrder(USUAL)
 
     @Test
-    fun `the two buttons of a mantra are alike in a wide window`() = buttonsAlike(WIDE)
+    fun `the cards of a mantra are in their order in a wide window`() = cardsInOrder(WIDE)
+
+    @Test
+    fun `the malas of today are added, typed and lowered`() = inWindow(USUAL, dark = true) { app ->
+        val id = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single().id
+        fun malas() = runBlocking { app.entries(id) }.sumOf { it.value ?: 0 }
+        onNodeWithContentDescription(texts.get(Str.mantras_add_one_a11y, MANTRA)).performClick()
+        await("1 málá")
+        picture("practices-dark")
+        openPractice(MANTRA)
+        click(texts.get(Str.mantras_add_one))
+        await(texts.get(Str.practice_on_this_day, "2 málá"))
+        picture("page-mantra-dark")
+        for (number in listOf(12, 5, 0)) {
+            onNodeWithContentDescription(texts.get(Str.mantras_type_a11y, MANTRA)).performClick()
+            onNode(hasSetTextAction()).performTextReplacement("$number")
+            if (number == 5) picture("type-malas-dark")
+            click(texts.get(Str.mala_count_save))
+            await(texts.get(Str.practice_on_this_day, "$number málá"))
+            waitUntil(timeoutMillis = SCREEN_WAIT) { malas() == number }
+        }
+        click(texts.get(Str.mantras_counter))
+        picture("counter-dark")
+    }
 
     @Test
     fun `a tap on the bar of paused reminders resumes them`() = inWindow(NARROW) { app ->
+        open(MainScreen.REMINDERS)
         assertTrue(isGone(texts.get(Str.today_paused)))
         app.graph.settings.setPaused(true)
         await(texts.get(Str.today_paused))

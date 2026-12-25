@@ -47,14 +47,13 @@ private class NavigationEntry(val label: Str, val icon: ImageVector, val isSelec
 
 /**
  * The navigation, always in sight: a bar under [content], or a rail beside it in a wide window. [selected] is `null` on
- * the page "More". [isHidden]: someone is sitting in front of the screen.
+ * the page "More".
  */
 @Composable
 fun MainNavigation(
     selected: MainScreen?,
     onSelect: (MainScreen) -> Unit,
     onMore: () -> Unit,
-    isHidden: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val entries = MainScreen.entries.filterNot { it.isUnderMore }.map { screen ->
@@ -62,17 +61,17 @@ fun MainNavigation(
     } + NavigationEntry(Str.menu_more, TawaIcons.More, selected == null || selected.isUnderMore, onMore)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val isWide = maxWidth >= RAIL_MIN_WIDTH
-        val besideRail = if (isWide && !isHidden) {
+        val besideRail = if (isWide) {
             NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)
         } else {
             WindowInsets(0)
         }
         // The content keeps its place, and so its state, when the bar goes away or the window becomes wide.
         Row {
-            if (isWide && !isHidden) SideRail(entries)
+            if (isWide) SideRail(entries)
             Scaffold(
                 modifier = Modifier.weight(1f).consumeWindowInsets(besideRail),
-                bottomBar = { if (!isWide && !isHidden) BottomBar(entries) },
+                bottomBar = { if (!isWide) BottomBar(entries) },
                 contentWindowInsets = WindowInsets(0),
             ) { padding ->
                 Box(Modifier.padding(padding).consumeWindowInsets(padding)) { content() }

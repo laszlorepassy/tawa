@@ -63,7 +63,7 @@ class TodayAnsweredSlotComposeTest {
     }
 
     private fun expandRow() {
-        composeTestRule.setContent { TodayRoute(onManagePractices = {}, viewModel = viewModel) }
+        composeTestRule.setContent { TodayRoute(viewModel = viewModel) }
         composeTestRule.onNodeWithContentDescription(text(R.string.today_expand)).performClick()
     }
 
@@ -109,7 +109,7 @@ class TodayAnsweredSlotComposeTest {
         fixture.practiceRepository.create(newPractice("Read"))
         viewModel.awaitOneRowWithSlots(1)
 
-        composeTestRule.setContent { TodayRoute(onManagePractices = {}, viewModel = viewModel) }
+        composeTestRule.setContent { TodayRoute(viewModel = viewModel) }
         composeTestRule.onNode(isAnswerYesButton()).performClick()
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.COMPLETED)
         composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_completed)).assertExists()

@@ -238,7 +238,11 @@ private fun SlotRow(
 @Composable
 private fun SlotTrailing(row: TodayPracticeRow, slot: TodaySlot, actions: SlotActions) {
     if (slot.status == EntryStatus.UNKNOWN) {
-        TodayAnswerButtons(row.practiceName, actions.startSitting(row, slot)) { status ->
+        val malas = MalaButtons(
+            onAddOne = { actions.onAddMala(row, slot) },
+            onType = { actions.onAnswer(row, slot, InAppEntryStatus.COMPLETED) },
+        ).takeIf { row.goal.type == PracticeType.COUNT }
+        TodayAnswerButtons(row.practiceName, actions.startSitting(row, slot), malas) { status ->
             actions.onAnswer(row, slot, status)
         }
     } else {

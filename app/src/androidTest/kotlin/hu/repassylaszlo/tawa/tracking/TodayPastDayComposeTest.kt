@@ -78,7 +78,7 @@ class TodayPastDayComposeTest {
         val pastDate = fixture.timeProvider.today().minusDays(1)
         writePastEntry(seeded.practiceId, seeded.slotId, pastDate.toString(), EntryStatus.MISSED)
 
-        composeTestRule.setContent { TodayRoute(onManagePractices = {}, viewModel = viewModel) }
+        composeTestRule.setContent { TodayRoute(viewModel = viewModel) }
         goToPreviousDay()
         viewModel.awaitState("slot 0 missed on $pastDate") { state ->
             state.date == pastDate && state.rows.singleOrNull()?.slots?.getOrNull(0)?.status == EntryStatus.MISSED
@@ -108,32 +108,17 @@ class TodayPastDayComposeTest {
     }
 
     @Test
-    fun addPracticeAffordanceIsAbsentOnAPastDayAndReturnsAfterToday(): Unit = runBlocking {
-        fixture.seedPracticeWithEnabledSlot(name = PRACTICE_NAME, minuteOfDay = MORNING_MINUTE)
-        viewModel.awaitRows(1)
-
-        composeTestRule.setContent { TodayRoute(onManagePractices = {}, viewModel = viewModel) }
-        composeTestRule.onNodeWithContentDescription(text(R.string.practice_list_more_options)).assertIsDisplayed()
-
-        goToPreviousDay()
-        viewModel.awaitState("viewing a past day") { it.isPastDay }
-        composeTestRule.onNodeWithContentDescription(text(R.string.practice_list_more_options)).assertDoesNotExist()
-
-        goToToday()
-        viewModel.awaitState("back at the live edge") { !it.isPastDay }
-        composeTestRule.onNodeWithContentDescription(text(R.string.practice_list_more_options)).assertIsDisplayed()
-    }
-
-    @Test
-    fun anEmptyPastDayShowsThePastEmptyTextAndNoWayToAdd(): Unit = runBlocking {
-        composeTestRule.setContent { TodayRoute(onManagePractices = {}, viewModel = viewModel) }
-        composeTestRule.onNodeWithContentDescription(text(R.string.practice_list_more_options)).assertIsDisplayed()
+    fun anEmptyDaySaysSoAndAnotherTextIsForAPastOne(): Unit = runBlocking {
+        composeTestRule.setContent { TodayRoute(viewModel = viewModel) }
+        viewModel.awaitState("knowing that there is no reminder") { it.hasNoReminder }
+        composeTestRule.onNodeWithText(text(R.string.today_empty)).assertIsDisplayed()
 
         goToPreviousDay()
         viewModel.awaitState("viewing an empty past day") { it.isPastDay }
-
         composeTestRule.onNodeWithText(text(R.string.today_empty_past)).assertIsDisplayed()
-        composeTestRule.onNodeWithContentDescription(text(R.string.practice_list_more_options)).assertDoesNotExist()
-    }
 
+        goToToday()
+        viewModel.awaitState("back at the live edge") { !it.isPastDay }
+        composeTestRule.onNodeWithText(text(R.string.today_empty)).assertIsDisplayed()
+    }
 }

@@ -97,7 +97,7 @@ enum class PracticePreset(val practice: PresetPractice) {
         ),
     ),
 
-    /** Only done or not done, whenever it suits. See [DefaultPractice]. */
+    /** Only done or not done, whenever it suits. */
     MOVEMENT(PresetPractice(Str.preset_movement, PracticeType.UNTIMED, PracticeColor.LIME)),
     AVALOKITESHVARA(
         PresetPractice(Str.preset_avalokiteshvara, PracticeType.COUNT, PracticeColor.SAND, reminders = EVENING),
@@ -152,7 +152,8 @@ class PresetCreator @Inject constructor(
     private val names: PresetNames,
 ) {
     /**
-     * Adds the practice of [PracticePreset.DEFAULT], unless there is one, even an archived one, or it came from
+     * What earlier versions gave everyone once, and the sync still has to recognise on every device: adds the
+     * practice of [PracticePreset.DEFAULT], unless there is one, even an archived one, or it came from
      * another device before, even if it has been deleted since.
      */
     suspend fun createDefault() = database.inTransaction {

@@ -7,11 +7,10 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
-import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.Str
-import hu.repassylaszlo.tawa.reminding.OPEN_SETUP_KEY
 import hu.repassylaszlo.tawa.reminding.SittingSetup
+import hu.repassylaszlo.tawa.reminding.setupKey
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -42,21 +41,17 @@ class QuickSettingsTest {
         waitForIdle()
     }
 
-    private fun DesktopComposeUiTest.choosePractice(from: String, to: String) {
-        click(texts.get(Str.timer_practice_of, from))
-        click(to)
-    }
-
     private fun TestApp.setups() = runBlocking { graph.sittingSettings.setups.first() }
 
     @Test
     fun `the bell is for all the gongs, and off only when none is heard`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+                val id = runBlocking { app.addPractice("Shiné") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
-                open(MainScreen.TIMER)
+                openPractice("Shiné")
                 val interval = texts.get(Str.settings_sitting_interval)
                 val halfway = texts.get(Str.settings_sitting_interval_halfway)
                 picture("timer-quick")
@@ -71,7 +66,8 @@ class QuickSettingsTest {
                 click(interval)
                 click(texts.get(Str.settings_off))
                 awaitDescription("$signal: ${texts.get(Str.settings_off)}")
-                assertEquals(SittingSetup(isHeardOnPc = false), app.setups().of(OPEN_SETUP_KEY))
+                val key = checkNotNull(runBlocking { app.graph.repository.findById(id) }).setupKey
+                assertEquals(SittingSetup(isHeardOnPc = false), app.setups().of(key))
                 assertEquals(SittingSetup(), app.setups().general)
             }
         }
@@ -86,9 +82,7 @@ class QuickSettingsTest {
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
-                open(MainScreen.TIMER)
-                val open = texts.get(Str.timer_open_practice)
-                choosePractice(open, "Tonglen")
+                openPractice("Tonglen")
                 click("5:00")
                 click("20")
                 await("20:00")
@@ -100,10 +94,10 @@ class QuickSettingsTest {
                 awaitDescription(shown)
                 closeSheet()
 
-                choosePractice("Tonglen", "Shiné")
+                openPractice("Shiné")
                 await("5:00")
                 awaitDescription(none)
-                choosePractice("Shiné", "Tonglen")
+                openPractice("Tonglen")
                 await("20:00")
                 awaitDescription(shown)
 

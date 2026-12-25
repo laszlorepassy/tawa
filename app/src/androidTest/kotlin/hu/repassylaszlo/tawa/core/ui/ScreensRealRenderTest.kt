@@ -76,21 +76,21 @@ class ScreensRealRenderTest {
     }
 
     @Test
-    fun renderMantras() = render("ScreenMantras") { SampleScreens.Mantras() }
+    fun renderMantraPage() = render("ScreenMantraPage") { SampleScreens.MantraPage() }
 
     @Test
-    fun renderHungarianMantras() = render("ScreenHungarianMantras") {
-        InHungarian { SampleScreens.Mantras() }
+    fun renderHungarianMantraPage() = render("ScreenHungarianMantraPage") {
+        InHungarian { SampleScreens.MantraPage() }
     }
 
     @Test
-    fun renderHungarianMantrasWithLargeText() = render("ScreenHungarianMantrasLarge", fontScale = 1.5f) {
-        InHungarian { SampleScreens.Mantras() }
+    fun renderHungarianMantraPageWithLargeText() = render("ScreenHungarianMantraPageLarge", fontScale = 1.5f) {
+        InHungarian { SampleScreens.MantraPage() }
     }
 
     @Test
-    fun renderDarkHungarianMantras() = render("ScreenDarkHungarianMantras", dark = true) {
-        InHungarian { SampleScreens.Mantras() }
+    fun renderDarkHungarianMantraPage() = render("ScreenDarkHungarianMantraPage", dark = true) {
+        InHungarian { SampleScreens.MantraPage() }
     }
 
     @Test
@@ -112,13 +112,8 @@ class ScreensRealRenderTest {
     }
 
     @Test
-    fun renderHungarianMantraOrder() = render("ScreenHungarianMantraOrder") {
-        InHungarian { SampleScreens.MantraOrder() }
-    }
-
-    @Test
-    fun renderHungarianNewMantra() = render("ScreenHungarianNewMantra", dialog = true) {
-        InHungarian { SampleScreens.NewMantra() }
+    fun renderHungarianPracticeOrder() = render("ScreenHungarianPracticeOrder") {
+        InHungarian { SampleScreens.PracticeOrder() }
     }
 
     @Test

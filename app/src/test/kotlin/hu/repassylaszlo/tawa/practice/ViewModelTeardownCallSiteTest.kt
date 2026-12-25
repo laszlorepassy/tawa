@@ -106,6 +106,7 @@ class ViewModelTeardownCallSiteTest {
         /** Every ViewModel of the app. */
         val GUARDED_VIEW_MODELS = setOf(
             "TodayViewModel",
+            "PracticesTodayViewModel",
             "PracticeListViewModel",
             "PracticeEditorViewModel",
             "MantrasViewModel",

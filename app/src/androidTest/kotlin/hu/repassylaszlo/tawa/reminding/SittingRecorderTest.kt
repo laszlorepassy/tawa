@@ -27,6 +27,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.Instant
 import kotlin.math.abs
 
 /** Where a finished sitting ends up, over a real database and the real on-disk [SittingStore]. */
@@ -46,9 +47,7 @@ class SittingRecorderTest {
             store, fixture.practiceRepository, fixture.database.entryDao(),
             fixture.database.reminderOccurrenceDao(), fixture.entryWriter(),
             WaitingReminders(store, fixture.database.reminderOccurrenceDao(), mockk(relaxed = true), fixture.timeProvider),
-            OpenPractice(
-                store, fixture.practiceRepository, fixture.database, fixture.timeProvider, AndroidTextSource(context),
-            ),
+            OpenPractice(store, fixture.practiceRepository, fixture.database, AndroidTextSource(context)),
         )
     }
 
@@ -139,20 +138,22 @@ class SittingRecorderTest {
         assertTrue(store.unassigned.value.isEmpty())
     }
 
+    /** Begun by an older version, whose sittings without a practice had one of their own. */
     @Test
-    fun anOpenSittingGoesToAPracticeOfItsOwnThatIsAddedOnce() = runBlocking {
-        val tawa = tawa()
+    fun anOpenSittingGoesToThePracticeOfItsNameOrWaits() = runBlocking {
         val open = finished().copy(isOpen = true)
         store.setRunning(open)
         // On disk, as the process may end before the sitting does.
         assertEquals(true, SittingStore(SittingPreferences(context)).running.value?.isOpen)
         recorder.settle()
-        settle(open.copy(minutes = 7))
+        assertEquals(1, store.unassigned.value.size)
+        store.setUnassigned(emptyList())
 
-        val added = fixture.practiceRepository.observeAll().first().single { it.id != tawa }
-        assertEquals(context.getString(R.string.timer_open_practice), added.name)
-        assertEquals(setOf<Int?>(5, 7), entries(added.id).map { it.minutes }.toSet())
-        assertTrue(entries(tawa).isEmpty() && store.unassigned.value.isEmpty())
+        val practice = PracticePreset.TAWA.practice.toPractice(context.getString(R.string.timer_open_practice), Instant.EPOCH)
+        val id = fixture.practiceRepository.create(practice)
+        settle(open.copy(minutes = 7))
+        assertEquals(listOf<Int?>(7), entries(id).map { it.minutes })
+        assertTrue(store.unassigned.value.isEmpty())
     }
 
     @Test

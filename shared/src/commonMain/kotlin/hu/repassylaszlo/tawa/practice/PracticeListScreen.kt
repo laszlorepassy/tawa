@@ -3,7 +3,6 @@
 package hu.repassylaszlo.tawa.practice
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,19 +14,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,12 +29,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
 import hu.repassylaszlo.tawa.core.ui.component.MoreButton
 import hu.repassylaszlo.tawa.core.ui.component.MoreItem
 import hu.repassylaszlo.tawa.core.ui.component.PracticeDot
+import hu.repassylaszlo.tawa.core.ui.component.RoundIconButton
+import hu.repassylaszlo.tawa.core.ui.component.RoundTextButton
+import hu.repassylaszlo.tawa.core.ui.component.ScreenTopBar
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
@@ -50,187 +46,236 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.domain.model.Practice
+import hu.repassylaszlo.tawa.domain.model.PracticeType
+import hu.repassylaszlo.tawa.reminding.SittingViewModel
+import hu.repassylaszlo.tawa.tracking.Detail
+import hu.repassylaszlo.tawa.tracking.MantrasViewModel
+import hu.repassylaszlo.tawa.tracking.PracticesTodayViewModel
+import hu.repassylaszlo.tawa.tracking.TodayPracticeRow
+import hu.repassylaszlo.tawa.tracking.malaGoal
+import hu.repassylaszlo.tawa.tracking.malasOfGoalText
 
-/** The row's left inset, the same as on Today. */
+/** Where a row's content starts, the same inset as on the Reminders screen. */
 private val ROW_INSET = Spacing.lg
 
-/** The gap between the dot and the name, the same as on Today. */
 private val DOT_TEXT_GAP = 14.dp
 
-/** A one-line row is still a comfortable 64dp target, as on Today. */
+/** A one-line row is still a comfortable 64dp target, as on the Reminders screen. */
 private val ROW_MIN_HEIGHT = 64.dp
 
+/** The screen the app opens on. */
+@Suppress("LongParameterList")
 @Composable
 fun PracticeListRoute(
-    onBack: () -> Unit,
-    onCreatePractice: () -> Unit,
-    onEditPractice: (Long) -> Unit,
+    sittings: SittingViewModel,
+    onOpen: (Long) -> Unit,
+    onCreate: () -> Unit,
     viewModel: PracticeListViewModel = tawaViewModel(),
+    today: PracticesTodayViewModel = tawaViewModel(),
+    mantras: MantrasViewModel = tawaViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
+    val rows by today.rows.collectAsState()
+    val lengths by sittings.lengths.collectAsState()
+    val doing = PracticeDoing(
+        lengths = lengths,
+        rows = rows,
+        onStart = sittings::start,
+        onAddMala = mantras::addMala,
+        onFinish = today::finish,
+        onTakeBack = today::takeBack,
+    )
     PracticeListScreen(
         state = state,
+        doing = doing,
         actions = PracticeListActions(
-            onBack = onBack,
+            onOpen = onOpen,
+            onCreate = onCreate,
+            onArrange = viewModel::arrange,
             onToggleShowArchived = viewModel::toggleShowArchived,
-            onArchiveToggle = viewModel::setArchived,
-            onCreatePractice = onCreatePractice,
-            onEditPractice = onEditPractice,
-            onDeletePractice = viewModel::delete,
+            onRestore = { viewModel.setArchived(it, false) },
+            onDelete = viewModel::delete,
         ),
     )
 }
 
-/** [PracticeListScreen]'s callbacks. [onDeletePractice] is called only after the user has confirmed. */
+/** [PracticeListScreen]'s callbacks, most with the id of a practice. */
 data class PracticeListActions(
-    /** The way out of the list, for the top bar's arrow and the system's back gesture. */
-    val onBack: () -> Unit,
-    val onToggleShowArchived: () -> Unit,
-    val onArchiveToggle: (Long, Boolean) -> Unit,
-    val onCreatePractice: () -> Unit,
-    val onEditPractice: (Long) -> Unit,
-    val onDeletePractice: (Long) -> Unit = {},
+    val onOpen: (Long) -> Unit = {},
+    val onCreate: () -> Unit = {},
+    /** Gets the ids in their new order. */
+    val onArrange: (List<Long>) -> Unit = {},
+    val onToggleShowArchived: () -> Unit = {},
+    val onRestore: (Long) -> Unit = {},
+    /** Called only after the user has confirmed. */
+    val onDelete: (Long) -> Unit = {},
+)
+
+/** What the rows can do with one tap, and what they say of today. [lengths] and [rows] are by practice id. */
+data class PracticeDoing(
+    val lengths: Map<Long, Int> = emptyMap(),
+    val rows: Map<Long, TodayPracticeRow> = emptyMap(),
+    val onStart: (Long) -> Unit = {},
+    val onAddMala: (Long) -> Unit = {},
+    val onFinish: (TodayPracticeRow) -> Unit = {},
+    val onTakeBack: (TodayPracticeRow) -> Unit = {},
 )
 
 @Composable
-fun PracticeListScreen(state: PracticeListUiState, actions: PracticeListActions) {
-    var pendingDeleteId by rememberSaveable { mutableStateOf<Long?>(null) }
-    val pendingDeletePractice = state.items.firstOrNull { it.practice.id == pendingDeleteId }?.practice
-    BackHandler(enabled = pendingDeletePractice == null, onBack = actions.onBack)
-    if (pendingDeletePractice != null) {
-        val entryCount = state.entryCounts[pendingDeletePractice.id] ?: 0
+fun PracticeListScreen(
+    state: PracticeListUiState,
+    actions: PracticeListActions,
+    doing: PracticeDoing = PracticeDoing(),
+) {
+    if (state.showArchived) {
+        ArchivedPractices(state, actions)
+        return
+    }
+    var isOrdering by rememberSaveable { mutableStateOf(false) }
+    val practices = state.items.map { it.practice }
+    BackHandler(enabled = isOrdering) { isOrdering = false }
+    Scaffold(
+        topBar = {
+            MenuTopBar(stringResource(Str.menu_practices)) {
+                if (isOrdering) {
+                    TextButton(onClick = { isOrdering = false }) { Text(stringResource(Str.practice_order_done)) }
+                } else {
+                    val order = MoreItem(stringResource(Str.practice_order)) { isOrdering = true }
+                    val archived =
+                        MoreItem(stringResource(Str.practice_list_archived), onClick = actions.onToggleShowArchived)
+                    MoreButton(listOfNotNull(order.takeIf { practices.size > 1 }, archived))
+                }
+            }
+        },
+    ) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            if (isOrdering) {
+                PracticeOrderList(practices, actions.onArrange)
+            } else if (state.isLoaded) {
+                ActivePractices(practices, actions, doing)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ActivePractices(practices: List<Practice>, actions: PracticeListActions, doing: PracticeDoing) =
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
+        if (practices.isEmpty()) item { EmptyText(Str.practice_list_empty_active) }
+        items(practices, key = { it.id }) { practice ->
+            PracticeRow(practice, practiceInfo(practice, doing), Modifier.clickable { actions.onOpen(practice.id) }) {
+                PracticeAction(practice, doing)
+            }
+        }
+        item {
+            FilledTonalButton(onClick = actions.onCreate, modifier = Modifier.padding(ROW_INSET)) {
+                Text("+ ${stringResource(Str.practice_list_add_practice)}")
+            }
+        }
+    }
+
+/** The length of a sitting, today's malas, or whether it is done today. */
+@Composable
+private fun practiceInfo(practice: Practice, doing: PracticeDoing): String {
+    val row = doing.rows[practice.id]
+    return when (practice.practiceType) {
+        PracticeType.TIMED ->
+            stringResource(Str.minutes_value, doing.lengths[practice.id] ?: practice.timerMinutes)
+
+        PracticeType.COUNT -> malasOfGoalText(row?.done ?: 0, practice.malaGoal)
+        PracticeType.UNTIMED -> doneTodayText(row)
+    }
+}
+
+/** What is done most often with the practice: its sitting begins, it gets a mala, or it is done. */
+@Composable
+private fun PracticeAction(practice: Practice, doing: PracticeDoing) = when (practice.practiceType) {
+    PracticeType.TIMED -> RoundIconButton(TawaIcons.Play, stringResource(Str.today_start_a11y, practice.name)) {
+        doing.onStart(practice.id)
+    }
+
+    PracticeType.COUNT -> RoundTextButton("+1", stringResource(Str.mantras_add_one_a11y, practice.name)) {
+        doing.onAddMala(practice.id)
+    }
+
+    PracticeType.UNTIMED -> doing.rows[practice.id]?.let { row ->
+        val label = if (row.settled) Str.practice_take_back_a11y else Str.practice_finish_a11y
+        RoundIconButton(TawaIcons.Check, stringResource(label, practice.name), isOn = row.settled) {
+            if (row.settled) doing.onTakeBack(row) else doing.onFinish(row)
+        }
+    } ?: Unit
+}
+
+@Composable
+private fun PracticeRow(
+    practice: Practice,
+    info: String?,
+    modifier: Modifier = Modifier,
+    trailing: @Composable () -> Unit,
+) = Row(
+    modifier = modifier.fillMaxWidth().heightIn(min = ROW_MIN_HEIGHT).padding(start = ROW_INSET, end = Spacing.md),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    PracticeDot(practice.colorArgb)
+    Spacer(Modifier.width(DOT_TEXT_GAP))
+    Column(modifier = Modifier.weight(1f).padding(vertical = Spacing.sm).padding(end = Spacing.sm)) {
+        Text(
+            practice.name,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        info?.let { Detail(it) }
+    }
+    trailing()
+}
+
+@Composable
+private fun EmptyText(text: Str) = Detail(stringResource(text), Modifier.padding(ROW_INSET))
+
+/** The archived practices, to be restored or deleted. */
+@Composable
+private fun ArchivedPractices(state: PracticeListUiState, actions: PracticeListActions) {
+    var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    BackHandler(onBack = actions.onToggleShowArchived)
+    state.items.find { it.practice.id == deletingId }?.practice?.let { practice ->
+        val entries = state.entryCounts[practice.id] ?: 0
         DeletePracticeDialog(
-            practiceName = pendingDeletePractice.name,
-            body = pluralStringResource(Plural.practice_delete_dialog_body, entryCount, entryCount),
+            practiceName = practice.name,
+            body = pluralStringResource(Plural.practice_delete_dialog_body, entries, entries),
             onConfirm = {
-                actions.onDeletePractice(pendingDeletePractice.id)
-                pendingDeleteId = null
+                actions.onDelete(practice.id)
+                deletingId = null
             },
-            onDismiss = { pendingDeleteId = null },
+            onDismiss = { deletingId = null },
         )
     }
     Scaffold(
-        topBar = { PracticeListTopBar(actions.onBack, actions.onCreatePractice) },
+        topBar = {
+            ScreenTopBar(
+                title = { Text(stringResource(Str.practice_list_archived)) },
+                navigationIcon = TawaIcons.ChevronStart,
+                navigationLabel = stringResource(Str.action_back),
+                onNavigate = actions.onToggleShowArchived,
+            )
+        },
     ) { padding ->
-        Box(modifier = Modifier.padding(padding)) {
-            PracticeListContent(state, actions, onRequestDelete = { pendingDeleteId = it })
-        }
-    }
-}
-
-@Composable
-private fun PracticeListTopBar(onBack: () -> Unit, onCreatePractice: () -> Unit) {
-    TopAppBar(
-        title = { Text(stringResource(Str.practice_list_title)) },
-        navigationIcon = {
-            IconButton(onClick = onBack) {
-                Icon(TawaIcons.ChevronStart, contentDescription = stringResource(Str.action_back))
-            }
-        },
-        actions = {
-            MoreButton(listOf(MoreItem(stringResource(Str.practice_list_add_practice), onClick = onCreatePractice)))
-        },
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            scrolledContainerColor = MaterialTheme.colorScheme.background,
-        ),
-    )
-}
-
-@Composable
-private fun PracticeListContent(
-    state: PracticeListUiState,
-    actions: PracticeListActions,
-    onRequestDelete: (Long) -> Unit,
-) {
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
-        item {
-            ShowArchivedRow(state.showArchived, actions.onToggleShowArchived)
-            HorizontalDivider(modifier = Modifier.padding(horizontal = ROW_INSET))
-        }
-        if (state.items.isEmpty()) {
-            item {
-                val emptyRes = if (state.showArchived) {
-                    Str.practice_list_empty_archived
-                } else {
-                    Str.practice_list_empty_active
+        LazyColumn(Modifier.padding(padding).fillMaxSize()) {
+            if (state.items.isEmpty()) item { EmptyText(Str.practice_list_empty_archived) }
+            items(state.items.map { it.practice }, key = { it.id }) { practice ->
+                PracticeRow(practice, info = null) {
+                    MoreButton(
+                        listOf(
+                            MoreItem(stringResource(Str.practice_list_unarchive)) { actions.onRestore(practice.id) },
+                            MoreItem(stringResource(Str.practice_list_delete), isDestructive = true) {
+                                deletingId = practice.id
+                            },
+                        ),
+                    )
                 }
-                Text(
-                    stringResource(emptyRes),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(ROW_INSET),
-                )
             }
         }
-        items(state.items, key = { it.practice.id }) { item ->
-            PracticeRow(item, actions.onArchiveToggle, actions.onEditPractice, onRequestDelete)
-        }
-    }
-}
-
-/** The whole row toggles, so the switch itself takes no clicks. */
-@Composable
-private fun ShowArchivedRow(showArchived: Boolean, onToggleShowArchived: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(
-                value = showArchived,
-                onValueChange = { onToggleShowArchived() },
-                role = Role.Switch,
-            )
-            .padding(ROW_INSET),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            stringResource(Str.practice_list_show_archived),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Switch(checked = showArchived, onCheckedChange = null)
-    }
-}
-
-/** One row: dot, name, reminder subtitle and overflow menu. */
-@Composable
-private fun PracticeRow(
-    item: PracticeListItem,
-    onArchiveToggle: (Long, Boolean) -> Unit,
-    onEditPractice: (Long) -> Unit,
-    onRequestDelete: (Long) -> Unit,
-) {
-    val practice = item.practice
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onEditPractice(practice.id) }
-            .heightIn(min = ROW_MIN_HEIGHT)
-            .padding(start = ROW_INSET, end = Spacing.xs),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PracticeDot(practice.colorArgb)
-        Spacer(Modifier.width(DOT_TEXT_GAP))
-        Column(modifier = Modifier.weight(1f).padding(vertical = Spacing.md)) {
-            Text(
-                practice.name,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            ReminderSummary(item.slots)
-        }
-        val archiveRes = if (practice.archived) Str.practice_list_unarchive else Str.practice_list_archive
-        MoreButton(
-            listOf(
-                MoreItem(stringResource(archiveRes)) { onArchiveToggle(practice.id, !practice.archived) },
-                MoreItem(stringResource(Str.practice_list_delete), isDestructive = true) {
-                    onRequestDelete(practice.id)
-                },
-            ),
-        )
     }
 }
 

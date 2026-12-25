@@ -25,9 +25,9 @@ import hu.repassylaszlo.tawa.portability.MarkdownExportViewModel
 import hu.repassylaszlo.tawa.portability.MarkdownExporter
 import hu.repassylaszlo.tawa.portability.SafetyCopies
 import hu.repassylaszlo.tawa.portability.SettingsBackup
-import hu.repassylaszlo.tawa.practice.DefaultPractice
 import hu.repassylaszlo.tawa.practice.PracticeEditorViewModel
 import hu.repassylaszlo.tawa.practice.PracticeListViewModel
+import hu.repassylaszlo.tawa.practice.PracticeOrder
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import hu.repassylaszlo.tawa.practice.PresetCreator
 import hu.repassylaszlo.tawa.practice.PresetNames
@@ -57,8 +57,8 @@ import hu.repassylaszlo.tawa.sync.SyncTables
 import hu.repassylaszlo.tawa.sync.SyncViewModel
 import hu.repassylaszlo.tawa.tracking.EntryWriter
 import hu.repassylaszlo.tawa.tracking.MantraCounter
-import hu.repassylaszlo.tawa.tracking.MantraWriters
 import hu.repassylaszlo.tawa.tracking.MantrasViewModel
+import hu.repassylaszlo.tawa.tracking.PracticesTodayViewModel
 import hu.repassylaszlo.tawa.tracking.StatisticsViewModel
 import hu.repassylaszlo.tawa.tracking.TodayViewModel
 import hu.repassylaszlo.tawa.update.GitHubRelease
@@ -111,7 +111,7 @@ class AppGraph(
     internal val reminderSettings = ReminderSettingsStore(dataStore)
 
     internal val sittingStore = SittingStore(FileSittingDisk(folder))
-    private val openPractice = OpenPractice(sittingStore, repository, database, timeProvider, texts)
+    private val openPractice = OpenPractice(sittingStore, repository, database, texts)
     internal val recorder = SittingRecorder(
         sittingStore, repository, database.entryDao(), database.reminderOccurrenceDao(), entryWriter,
         WaitingReminders(sittingStore, daos.reminderOccurrenceDao, alarms, timeProvider), openPractice,
@@ -166,17 +166,23 @@ class AppGraph(
 
     private val viewModels: Map<Class<*>, () -> ViewModel> = mapOf(
         FirstRunGateViewModel::class.java to {
-            FirstRunGateViewModel(reminderSettings, dates, DefaultPractice(reminderSettings, presetCreator))
+            FirstRunGateViewModel(reminderSettings, dates)
         },
         OnboardingViewModel::class.java to { OnboardingViewModel(access, reminderSettings, alarms) },
         TodayViewModel::class.java to {
             TodayViewModel(
                 repository, database.entryDao(), database.reminderOccurrenceDao(), entryWriter, alarms, access,
-                reminderSettings, dates, openPractice,
+                reminderSettings, dates,
             )
         },
         PracticeListViewModel::class.java to {
-            PracticeListViewModel(repository, database.entryDao(), LanguageLocale(texts))
+            val order = PracticeOrder(database, database.mantraDao())
+            PracticeListViewModel(repository, database.entryDao(), order, LanguageLocale(texts))
+        },
+        PracticesTodayViewModel::class.java to {
+            PracticesTodayViewModel(
+                repository, database.entryDao(), database.reminderOccurrenceDao(), entryWriter, dates,
+            )
         },
         PracticeEditorViewModel::class.java to { PracticeEditorViewModel(repository, timeProvider) },
         SittingViewModel::class.java to {
@@ -184,7 +190,7 @@ class AppGraph(
         },
         SittingSettingsViewModel::class.java to { SittingSettingsViewModel(sittingSettings, Gong(scope)) },
         MantrasViewModel::class.java to {
-            MantrasViewModel(database.mantraDao(), MantraWriters(counter, repository), dates, timeProvider)
+            MantrasViewModel(database.mantraDao(), counter, dates)
         },
         StatisticsViewModel::class.java to {
             StatisticsViewModel(database.statisticsDao(), database.entryDao(), dates)

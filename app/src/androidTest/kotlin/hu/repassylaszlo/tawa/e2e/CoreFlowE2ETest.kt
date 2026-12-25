@@ -82,37 +82,28 @@ class CoreFlowE2ETest {
         fixture.close()
     }
 
-    /** The first start leads to an empty Today, and a template to a practice on it. */
+    /** The first start leads to a new practice, and a template to its page. */
     @Test
     fun aTemplateFillsTheFirstPractice() {
         launchFirstRunApp()
         finishOnboarding()
-
-        awaitText(string(R.string.today_empty_add))
-        compose.onNodeWithText(string(R.string.today_empty_add)).performClick()
         val mantra = string(PracticePreset.AVALOKITESHVARA.practice.nameRes.id)
         saveTemplate(context, mantra)
         awaitText(mantra)
         assertTrue(runBlocking { fixture.occurrencesFor(fixture.requirePracticeNamed(mantra).id) }.isNotEmpty())
 
-        // Nothing is recorded yet, the added mantra alone can be counted, and the timer has nothing running.
-        openFromMenu(R.string.menu_statistics)
-        awaitText(string(R.string.stats_empty))
-        openFromMenu(R.string.menu_mantras)
-        awaitText(string(PracticePreset.AVALOKITESHVARA.practice.nameRes.id))
-        compose.onNodeWithText(string(PracticePreset.OTHER_MANTRA.practice.nameRes.id)).assertDoesNotExist()
+        compose.onNodeWithText(mantra).performClick()
         theVolumeButtonsCountOnTheCountingScreen()
-        openFromMenu(R.string.menu_timer)
-        awaitText(string(R.string.timer_begin))
+        openFromMenu(R.string.menu_statistics)
+        awaitText(string(R.string.menu_statistics))
 
-        // The next start opens where the app was left; a tap on a notification opens Today.
+        // The next start opens the practices; a tap on a notification opens the reminders.
         scenario?.close()
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        awaitText(string(R.string.timer_begin))
+        awaitScreen(R.string.menu_practices)
         scenario?.close()
         scenario = ActivityScenario.launch(reminderTapIntent(context))
-        awaitReminders()
-        compose.onNodeWithText(string(R.string.timer_begin)).assertDoesNotExist()
+        awaitScreen(R.string.menu_reminders)
     }
 
     /** On the way there and back: the volume stays as it was. */
@@ -132,33 +123,14 @@ class CoreFlowE2ETest {
         awaitTextGone(string(R.string.mantras_undo))
     }
 
-    /** An app from before the default practice gets it at its next start; once deleted it stays away. */
-    @Test
-    fun theDefaultPracticeIsAddedOnceToAnAppInUse() {
-        val name = string(PracticePreset.DEFAULT.practice.nameRes.id)
-        runBlocking { fixture.seedOnboardingDone(defaultPracticeOffered = false) }
-        scenario = ActivityScenario.launch(MainActivity::class.java)
-        awaitText(name)
-        assertEquals("UNTIMED", runBlocking { fixture.requirePracticeNamed(name) }.practiceType)
-
-        scenario?.close()
-        runBlocking { fixture.database.practiceDao().deleteAll() }
-        scenario = ActivityScenario.launch(MainActivity::class.java)
-        awaitReminders()
-        compose.waitForIdle()
-        assertNull(runBlocking { fixture.practiceNamed(name) })
-    }
-
     @Test
     fun creatingAPracticeThroughTheUiDeliversItsReminderAndRecordsTheAnswerTappedOnIt() {
         grantNotificationPermission()
         launchFirstRunApp()
         finishOnboarding()
-        awaitReminders()
-        compose.onNodeWithText(string(R.string.today_notification_permission_banner)).assertDoesNotExist()
-
-        openFromTheThreeDots(context, R.string.today_add_practice)
         fillInTheEditor(REMINDED_PRACTICE)
+        clickInNavigation(R.string.menu_reminders)
+        compose.onNodeWithText(string(R.string.today_notification_permission_banner)).assertDoesNotExist()
         relaunchOnboardedApp()
         awaitText(REMINDED_PRACTICE)
 
@@ -192,11 +164,14 @@ class CoreFlowE2ETest {
 
     @Test
     fun deletingAPracticeThroughTheUiRemovesItAndItsHistoryAndSilencesItsReminder() {
-        launchOnboardedApp()
-        addPracticeThroughTheUi(DELETED_PRACTICE)
+        launchFirstRunApp()
+        finishOnboarding()
+        fillInTheEditor(DELETED_PRACTICE)
         val practice = runBlocking { fixture.requirePracticeNamed(DELETED_PRACTICE) }
         val occurrence = runBlocking { fixture.latestArmedOccurrenceFor(practice.id) }
 
+        compose.onNodeWithText(DELETED_PRACTICE).performClick()
+        awaitContentDescription(string(R.string.action_back))
         compose.onNodeWithContentDescription(string(R.string.practice_list_more_options)).performClick()
         compose.onNodeWithText(string(R.string.practice_list_delete)).performClick()
         awaitText(string(R.string.practice_delete_dialog_confirm))
@@ -205,7 +180,7 @@ class CoreFlowE2ETest {
 
         relaunchOnboardedApp()
         compose.onNodeWithText(DELETED_PRACTICE).assertDoesNotExist()
-        awaitText(string(R.string.today_empty_add))
+        awaitText(string(R.string.practice_list_empty_active))
 
         assertNull(
             "deleting a practice must remove its row, unlike archiving",
@@ -237,25 +212,13 @@ class CoreFlowE2ETest {
         compose.onNodeWithText(string(R.string.settings_language_hungarian)).performClick()
 
         awaitText(hungarian.getString(R.string.settings_language))
-        compose.onNode(hasText(hungarian.getString(R.string.menu_reminders)) and hasClickAction()).performClick()
-        openFromTheThreeDots(hungarian, R.string.today_add_practice)
+        compose.onNode(hasText(hungarian.getString(R.string.menu_practices)) and hasClickAction()).performClick()
+        val add = hungarian.getString(R.string.practice_list_add_practice)
+        compose.onNodeWithText(add, substring = true).performClick()
         saveTemplate(hungarian, mantra)
 
-        awaitText(hungarian.getString(R.string.menu_reminders))
         awaitText(mantra)
         assertTrue(runBlocking { fixture.occurrencesFor(fixture.requirePracticeNamed(mantra).id) }.isNotEmpty())
-    }
-
-    /**
-     * Today -> Manage practices -> three dots -> name -> "Add" a reminder time -> Save, ending on the practice list with
-     * the new practice visible.
-     */
-    private fun addPracticeThroughTheUi(name: String) {
-        openFromTheThreeDots(context, R.string.today_manage_practices)
-
-        awaitContentDescription(string(R.string.practice_list_add_practice))
-        compose.onNodeWithContentDescription(string(R.string.practice_list_add_practice)).performClick()
-        fillInTheEditor(name)
     }
 
     /** Fills the form of a new practice from a template and saves it. [language]: a context in the app's language. */
@@ -287,7 +250,7 @@ class CoreFlowE2ETest {
     private fun finishOnboarding() {
         val finish = string(R.string.onboarding_action_finish)
         compose.waitUntil(UI_TIMEOUT_MS) {
-            listOf(finish, string(R.string.today_empty)).any {
+            listOf(finish, string(R.string.practice_editor_save)).any {
                 compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty()
             }
         }
@@ -300,14 +263,7 @@ class CoreFlowE2ETest {
     private fun launchOnboardedApp() {
         runBlocking { fixture.seedOnboardingDone() }
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        awaitReminders()
-    }
-
-    /** [language]: a context in the language of the app. */
-    private fun openFromTheThreeDots(language: Context, label: Int) {
-        awaitContentDescription(language.getString(R.string.practice_list_more_options))
-        compose.onNodeWithContentDescription(language.getString(R.string.practice_list_more_options)).performClick()
-        compose.onNodeWithText(language.getString(label)).performClick()
+        awaitScreen(R.string.menu_practices)
     }
 
     /** Shows that what was done is stored, not only on screen. */
@@ -358,8 +314,8 @@ class CoreFlowE2ETest {
         compose.onNode(entry).performClick()
     }
 
-    private fun awaitReminders() {
-        val entry = hasText(string(R.string.menu_reminders)) and isSelected()
+    private fun awaitScreen(label: Int) {
+        val entry = hasText(string(label)) and isSelected()
         compose.waitUntil(UI_TIMEOUT_MS) { compose.onAllNodes(entry).fetchSemanticsNodes().isNotEmpty() }
     }
 

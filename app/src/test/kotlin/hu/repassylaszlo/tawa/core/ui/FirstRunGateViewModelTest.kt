@@ -12,7 +12,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -34,44 +33,43 @@ class FirstRunGateViewModelTest {
 
     /** `null` until the stored flag has been read; a flow without replay stands for that wait. */
     @Test
-    fun `startupState is null before the store's flow emits, then reflects the store`() = runTest {
+    fun `onboardingDone is null before the store's flow emits, then reflects the store`() = runTest {
         val upstream = MutableSharedFlow<Boolean>(replay = 0)
         val viewModel = viewModel(onboardingDone = upstream)
 
-        viewModel.startupState.test {
+        viewModel.onboardingDone.test {
             assertNull(awaitItem())
 
             upstream.emit(false)
-            assertEquals(StartupState(onboardingDone = false, MainScreen.MANTRAS), awaitItem())
+            assertEquals(false, awaitItem())
 
             upstream.emit(true)
-            assertEquals(StartupState(onboardingDone = true, MainScreen.MANTRAS), awaitItem())
+            assertEquals(true, awaitItem())
         }
     }
 
     @Test
-    fun `startupState surfaces false for a fresh install`() = runTest {
+    fun `onboardingDone surfaces false for a fresh install`() = runTest {
         val viewModel = viewModel(onboardingDone = MutableStateFlow(false))
 
-        viewModel.startupState.test {
-            assertEquals(StartupState(onboardingDone = false, MainScreen.MANTRAS), awaitItem())
+        viewModel.onboardingDone.test {
+            assertEquals(false, awaitItem())
         }
     }
 
     @Test
-    fun `startupState surfaces true for an install that already completed onboarding`() = runTest {
+    fun `onboardingDone surfaces true for an install that already completed onboarding`() = runTest {
         val viewModel = viewModel(onboardingDone = MutableStateFlow(true))
 
-        viewModel.startupState.test {
-            assertEquals(StartupState(onboardingDone = true, MainScreen.MANTRAS), awaitItem())
+        viewModel.onboardingDone.test {
+            assertEquals(true, awaitItem())
         }
     }
 
     private fun viewModel(onboardingDone: Flow<Boolean>): FirstRunGateViewModel {
         val settingsStore = mockk<ReminderSettingsStore> {
             every { this@mockk.onboardingDone } returns onboardingDone
-            every { lastScreen } returns flowOf(MainScreen.MANTRAS)
         }
-        return FirstRunGateViewModel(settingsStore, mockk(relaxed = true), mockk(relaxed = true))
+        return FirstRunGateViewModel(settingsStore, mockk(relaxed = true))
     }
 }

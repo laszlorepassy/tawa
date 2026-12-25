@@ -33,7 +33,7 @@ class SittingViewModelTest {
         val timer = mockk<SittingTimer>(relaxed = true)
         val recorder = mockk<SittingRecorder>(relaxed = true) { every { timedPractices } returns flowOf(emptyList()) }
         val plan = SittingPlan(10, "Meditate", SittingSlot(1, 7))
-        val slots = mockk<SlotSittings> { coEvery { plan(SittingSlot(1, 7)) } returns plan }
+        val slots = mockk<SlotSittings>(relaxed = true) { coEvery { plan(SittingSlot(1, 7)) } returns plan }
 
         SittingViewModel(store, timer, recorder, slots, mockk(relaxed = true)).startSlot(practiceId = 1, slotId = 7)
 
