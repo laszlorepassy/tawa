@@ -179,7 +179,8 @@ class ScreensRealRenderTest {
 
         val node = composeTestRule.onNode(if (dialog) isDialog() else hasTestTag(RENDER_TAG))
         val bitmap = node.captureSlowFrame().asAndroidBitmap()
-        if (!dialog) {
+        // The ground of the counter is the colour of its practice, in both themes.
+        if (!dialog && "MantraCounter" !in logTag) {
             assertEquals("$logTag is dark", dark, Color(bitmap.getPixel(0, bitmap.height / 2)).luminance() < HALF)
         }
         val encoded = ByteArrayOutputStream().use { bytes ->

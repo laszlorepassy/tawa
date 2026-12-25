@@ -30,12 +30,12 @@ These links give the latest version. The date in the file name is the version; t
 <p align="center">
   <img src="docs/screenshots/reminders.png" width="24%" alt="Reminders: today's practices, their times and the progress towards each goal">
   <img src="docs/screenshots/timer.png" width="24%" alt="Timer: a running sitting, with the time left in a ring that empties">
-  <img src="docs/screenshots/mantras.png" width="24%" alt="Mantras: a coloured card for each mantra with its total and a button that adds a mala">
+  <img src="docs/screenshots/mantras.png" width="24%" alt="The page of a practice counted in malas: a button that adds a mala, the counter, and in a sentence how many are done">
   <img src="docs/screenshots/statistics.png" width="24%" alt="Statistics: what was done on each day">
 </p>
-<p align="center"><em>Today's reminders, a running sitting, the mantras and the daily record, with sample data.</em></p>
+<p align="center"><em>Today's reminders, a running sitting, a practice counted in malas and the daily record, with sample data.</em></p>
 
-Tawa reminds you at the times you choose, times your sitting with a chime, and keeps a simple record of what you did. It suits short sittings spread through the day, one longer sitting, mantra practice counted in malas, or a set of movements that you only tick off. It was originally made for Dzogchen practitioners, but anyone can use it for meditation, Buddhist or not.
+Tawa reminds you at the times you choose, times your sitting with a chime, and keeps a simple record of what you did. It suits short sittings spread through the day, one longer sitting, practices counted in malas, or a set of movements that you only tick off. It was originally made for Dzogchen practitioners, but anyone can use it for meditation, Buddhist or not.
 
 **A reminder is an opportunity, not a duty.** You set a daily goal that can be lower than the number of reminders, a time you let pass is not counted as a failure, and once the goal is met the rest of that day's reminders stay silent.
 
@@ -43,10 +43,11 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 ### Reminders and sittings
 
-- **Everything within reach.** *My practices*, *Reminders*, *Statistics* and *More* are always in sight: at the bottom of the screen, or on the left in a wide window. Export, sync, the settings and the rest are under *More*.
-- **Every practice has its own page.** *My practices* lists them, each with a button that starts its timer, adds a mala or ticks it. Its page has the timer or the malas on top, and below them a short summary and the reminder times. The three dots open its form, where it can also be archived or deleted.
+- **Everything within reach.** *My practices*, *Reminders*, *Statistics* and *More* are always in sight: at the bottom of the screen, or on the left in a wide window. Backup and restore, sync, the settings and the rest are under *More*.
+- **Every practice has its own page.** *My practices* lists them, each with a button that starts its timer, adds a mala or ticks it. Its page has the timer or the malas under its description, and below them a short summary and the reminder times. The three dots open its form, where it can also be archived or deleted.
 - **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, asks for the number of malas, or simply records that it was done; *No* lets that time go, and *Later* puts the notification away and leaves the time open.
-- **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has one length. Set it on its page, with a tap on the number, and start a sitting there at any time. Each practice remembers its sounds and its prayers too. When one ends, the screen says what was recorded, and you can write a note about it.
+- **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has one length. Set it on its page, with a tap on the number, and start a sitting there at any time. Each practice remembers its sounds and its prayers too. When one ends, the screen says what was recorded, and you can write a note about it, also when you stop it early.
+- **Open practice.** A simple timer at the end of *My practices*: set it and start it. It records nothing and has no reminders, and only remembers how you set it last.
 - **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both. The bell under the ring sets it for that practice. The start and the end can each have their own of five sounds: a small or a large singing bowl, a gong, a temple bell or tingsha; the gong during the sitting sounds like the start.
 - **A gong during the sitting.** Optional and off by default (also behind the bell). It can sound halfway, or every 5 to 60 minutes, with the phone locked too.
 - **An opening prayer, and dedication of merit.** Both are optional and off by default (the book under the ring). The opening prayer is there from the moment you tap *Begin*, while the time already runs; it can stay open to the end, or be folded away and opened again. In the last minute the dedication can be opened in the same way, and it is on the screen of the ended sitting too. Each starts out with a traditional prayer, which you can replace with your own text; where the two come from is in *About*.
@@ -54,21 +55,21 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 - **No reminder interrupts a sitting.** It waits for the end, and does not come if the sitting answered it.
 - **Do Not Disturb while you sit.** On a phone; optional and off by default (the moon under the ring), the same for every practice. Alarms still get through, the end signal among them.
 - **Practices without a timer**, for a set of Qigong, Tai Chi or Yoga, for example: they are only done or not done, and nothing measures how long they took.
-- **Practice templates.** Eight sittings a day from 06:00 to 22:00, of 5 minutes each; Zazen, 25 minutes at 06:45 and at 20:00; the Avalokiteshvara mantra, a mantra of your own, each of the five Ngöndro practices, or *Qigong or Tai Chi or Yoga* without a timer. They are on the page of a new practice: one tap fills it in, and you can change anything before you save it.
+- **Practice templates.** The first is *My practice*: any practice you like, 30 minutes at 07:00. Then Zazen, 25 minutes at 06:45 and at 20:00; *Qigong or Tai Chi or Yoga* without a timer; counted in malas, Avalokiteshvara, a practice of your own and each of the five Ngöndro practices, with a goal of 111,111 and a reminder at 20:00; and last Gompa, eight sittings a day of 5 minutes each, from 06:00 to 22:00. They are on the page of a new practice: one tap fills it in, and you can change anything before you save it.
 
-### Mantras
+### Practices counted in malas
 
-- **Today's malas on the page of the mantra**, with the daily goal if you have one, and the total (1 mala = 108 mantras). *+1 mala* adds one, and the pencil next to it corrects the number, of today or of any earlier day.
-- **A counting screen** (*Mantra counter* on the page) counts single mantras with a tap anywhere, or on a phone with the volume buttons, without looking at it.
-- **Your own mantras**, with a colour and in an order you choose (the three dots in *My practices*), with or without a reminder. They can continue a count begun elsewhere: enter it as *Earlier malas* in *Edit practice*.
-- **A goal for all of them,** if you have set yourself a number, such as 100,000 or 111,111 for a Ngöndro: enter it there as *Mantras in all*. The page then also shows how many of them there are, without a deadline or a warning.
+- **Today's malas on the page of the practice**, with the daily goal if you have one, and the total (1 mala = 108). *+1 mala* adds one, and the pencil next to it corrects the number, of today or of any earlier day. At the bottom of the page you can see when the last malas were recorded, and so whether something was counted twice.
+- **A counting screen** (*Counter* on the page) counts one by one with a tap anywhere, or on a phone with the volume buttons, without looking at it.
+- **Your own practices**, with a colour and in an order you choose (the three dots in *My practices*), with or without a reminder. They can continue a count begun elsewhere: enter it as *Earlier malas* in *Edit practice*.
+- **A total goal,** if you have set yourself a number, such as 100,000 or 111,111 for a Ngöndro: enter it there as *Total goal*. The page then also shows how many of them there are, without a deadline or a warning.
 
 ### Your records
 
-- **A daily record.** *Statistics* begins with a bar chart for each practice: its minutes, its malas or how many times it was done in the last days, weeks or months. You can choose which practices to see. *Daily malas* under the chart of a mantra lists its days, each of which can be corrected. Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes. The pencil corrects any day: the minutes of the sittings, the malas, or how many times it was done. The same is added up by week and by month, and a calendar marks the days on which you practised.
-- **Markdown export.** Any range of days as tables, saved to a file or shared with another app (*More*, *Export*).
-- **Backup and restore.** Save everything to a file and load it again. Before an import Tawa saves the present data by itself, so it can be brought back later.
-- **Weekly backup** into a folder you choose, keeping the last five. Off by default (*Settings*). On a PC it is made while the app runs.
+- **A daily record.** *Statistics* begins with a bar chart for each practice: its minutes, its malas or how many times it was done in the last days, weeks or months. You can choose which practices to see. *Daily malas* under the chart of one counted in malas lists its days, each of which can be corrected. Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes. The pencil corrects any day: the minutes of the sittings, the malas, or how many times it was done. The same is added up by week and by month, and a calendar marks the days on which you practised.
+- **Markdown export.** Any range of days as tables, saved to a file or shared with another app (*More*, *Backup and restore*).
+- **Backup and restore.** Save everything to a file and load it again, in the same place. Before an import Tawa saves the present data by itself, so it can be brought back later.
+- **Weekly backup** into a folder you choose, keeping the last five. Off by default (it is under *Backup and restore* too). On a PC it is made while the app runs.
 - **Sync between phones and PCs.** Optional: scan or paste a code once, and the devices keep each other up to date. See [Sync](#sync).
 - **Light and dark, English and Hungarian.** The look follows the system. So does the language: Hungarian on a Hungarian device, English on any other, or as chosen in *Settings*.
 - **Tells you when there is a new version.** With a small notice that leads to the download. It installs nothing by itself, and can be turned off in *Settings*. See [Privacy](#privacy).
@@ -81,7 +82,7 @@ You need Android 12 or newer.
 
 1. On the phone, download [tawa-2026-12-25.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-25.apk).
 2. Open the file and allow installation from this source when Android asks.
-3. Allow the notifications and the exact alarms, then add your first practice.
+3. Allow the notifications and the exact alarms, then add your first practice, or leave it for another time with *Later*.
 
 A new version installs over the old one and keeps your data. The app does not update itself, but it says when there is a new version, and *Download* in that notice leads to this page. With *Look for new versions* turned off in *Settings*, look at [the releases page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the date of the release; yours is in *About*, with the branch and the commit it was built from (a tap opens that on GitHub, a long press or a right click copies the line). If a release is corrected on the same day, the date stays, but the notice comes for it too.
 
@@ -101,7 +102,7 @@ For a new version, quit Tawa, put the new file in the place of the old one, allo
 
 ## Tawa on Windows and Linux
 
-The app for PCs has the same screens. It keeps its own records, and can sync them with other devices. Without that, *Export data* (*More*, *Export*) and *Import data* (*Settings*) carry everything over in a file, in either direction.
+The app for PCs has the same screens. It keeps its own records, and can sync them with other devices. Without that, *Export data* and *Import data* (*More*, *Backup and restore*) carry everything over in a file, in either direction.
 
 - It waits as an icon next to the clock, also after its window is closed. Clicking the icon opens it; the menu of the icon pauses the reminders or quits. Reminders only come while it runs, so *Settings* can start it with Windows, or at login on Linux.
 - A reminder pops up in the bottom right corner with a chime and with *Yes*, *No* and *Later*. *Later* leaves it open in *Reminders*. The three dots there turn the sound off, or pause the reminders; while they are paused, a bar at the top of the screen resumes them.
@@ -121,12 +122,12 @@ Any mix of phones and PCs can share their records. On one of them choose *More*,
 <summary><strong>How the records are put together</strong></summary>
 
 - Data goes over only between devices that are online at the same time, up to ten at once: Tawa open on a phone, running on a PC (its icon next to the clock is enough). They need not all be there: what one heard from another it passes on to a third. A phone also tries for a moment after you answer a reminder on the notification.
-- Malas said on different devices add up: each device has its own count for a day, and the day is their sum. Only whole malas are synced; the mantras of an unfinished one stay on the device where you count them, until they fill it. Where the same thing was changed on several, the latest change stays, by the clocks of the devices. What you delete on one is deleted on all.
+- Malas recorded on different devices add up: each device has its own count for a day, and the day is their sum. Only whole malas are synced; what is counted of an unfinished one stays on the device where you count them, until it is full. Where the same thing was changed on several, the latest change stays, by the clocks of the devices. What you delete on one is deleted on all.
 - A reminder time has one answer a day. If you answered it on two devices before they met, the later answer stays.
 - A practice made from a template, or one with the same name and type, that several devices had when they were connected becomes one, with the reminder times of all. A template's times that you changed replace the original ones.
-- If the devices had different earlier counts for the same mantras (*Earlier malas* in *Edit practice*), the largest one stays; they are not added.
+- If the devices had different earlier counts for the same practice (*Earlier malas* in *Edit practice*), the largest one stays; they are not added.
 - All devices need a Tawa from 2026-12-25 or later, or all an earlier one. Otherwise they say that the other has another version, and wait without losing anything until it is updated.
-- The goal for all the mantras is synced too. The sounds of the sitting, the gong during it, the texts at its start and end, what each practice remembers of them, and the folder of the weekly backup are set on each device separately. A backup has the settings in it too, but not that folder, nor what belongs to the device, such as the connection with the others.
+- The total goal is synced too. The sounds of the sitting, the gong during it, the texts at its start and end, what each practice remembers of them, and the folder of the weekly backup are set on each device separately. A backup has the settings in it too, but not that folder, nor what belongs to the device, such as the connection with the others.
 - Reminders come on every device. One answered on one goes from the screen of the others only while they are connected.
 
 </details>
@@ -152,7 +153,7 @@ Any mix of phones and PCs can share their records. On one of them choose *More*,
 - Malas are kept by day: a backup and the sync hold no time of day for them. Only the device itself remembers when the last 20 records of each practice were made, and shows them at the bottom of its page, so that you can see that nothing was counted twice.
 - Backups, the weekly ones too, are files without encryption: anyone who can open the chosen folder can read them. If a cloud service syncs that folder, they go there too.
 - The QR code is read by the scanner of Google Play services, so the app needs no camera permission.
-- Android's automatic cloud backup and the transfer to a new phone are switched off for the app. If you lose the phone or uninstall Tawa, the records are gone unless you saved a backup elsewhere (*More*, *Export*, *Export data*, or *Settings*, *Weekly backup*).
+- Android's automatic cloud backup and the transfer to a new phone are switched off for the app. If you lose the phone or uninstall Tawa, the records are gone unless you saved a backup elsewhere (*More*, *Backup and restore*: *Export data* or *Weekly backup*).
 
 ## Android permissions
 
@@ -172,7 +173,7 @@ Any mix of phones and PCs can share their records. On one of them choose *More*,
 - A sitting stopped early keeps its whole minutes in the record, but does not count towards the goal. If you had already answered *Yes* on the notification, that time stays done.
 - A *Yes* given without the timer has no known length, so no minutes are shown for it until you enter them.
 - A backup that has a practice without a timer can only be restored in a Tawa from 2026-12-25 or later; an earlier one refuses the file and changes nothing.
-- Restoring a backup replaces everything in the app, the settings too if the backup has them. Those made before the later build of 2026-12-25 do not, and leave the settings as they are. It can be undone right afterwards, and later *Restore the data from before the last import* in *Settings* brings the old data back. With sync on, it replaces everything on the other devices too.
+- Restoring a backup replaces everything in the app, the settings too if the backup has them. Those made before the later build of 2026-12-25 do not, and leave the settings as they are. It can be undone right afterwards, and later *Restore the data from before the last import* in *Backup and restore* brings the old data back. With sync on, it replaces everything on the other devices too.
 
 ## Feedback
 
