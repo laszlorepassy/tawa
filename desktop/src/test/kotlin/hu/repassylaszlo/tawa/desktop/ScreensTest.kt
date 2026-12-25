@@ -113,6 +113,7 @@ class ScreensTest {
                 picture(screen.name.lowercase())
             }
             onNodeWithText(texts.get(Str.about_author_name)).assertExists()
+            onNodeWithText(texts.get(Str.about_prayers)).assertExists()
             click(texts.get(Str.about_licences))
             onNodeWithText("Copyright (C) 2026 Laszlo Repassy", substring = true).assertExists()
             picture("licences")
@@ -552,7 +553,19 @@ class ScreensTest {
                 }
 
                 waitForIdle()
-                onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
+                val dots = onNodeWithContentDescription(texts.get(Str.practice_list_more_options))
+                dots.performClick()
+                click(texts.get(Str.today_manage_practices))
+                await(texts.get(Str.practice_list_show_archived))
+                picture("practices")
+                onNodeWithContentDescription(texts.get(Str.practice_list_add_practice)).performClick()
+                await(texts.get(Str.practice_editor_name_label))
+                repeat(2) {
+                    onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
+                    waitForIdle()
+                }
+                awaitScreen(MainScreen.REMINDERS)
+                dots.performClick()
                 click(texts.get(Str.today_add_practice))
                 await(texts.get(Str.practice_editor_name_label))
                 assertTrue(!hasNavigation())

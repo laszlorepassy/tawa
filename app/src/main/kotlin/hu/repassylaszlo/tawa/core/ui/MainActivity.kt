@@ -59,9 +59,9 @@ class MainActivity : ComponentActivity(), VolumeKeysOwner {
                 CompositionLocalProvider(LocalViewModelFactory provides viewModelFactory) {
                     TawaApp(
                         settings = AppSettings(
-                            screen = { links ->
+                            screen = { onOpenSittings ->
                                 SettingsScreen(
-                                    links = links,
+                                    onOpenSittings = onOpenSittings,
                                     general = { GeneralSection() },
                                 )
                             },
