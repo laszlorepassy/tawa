@@ -52,6 +52,8 @@ internal fun DesktopComposeUiTest.await(text: String) = waitUntil(timeoutMillis 
     onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
 }
 
+internal fun DesktopComposeUiTest.isGone(text: String) = onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty()
+
 internal fun DesktopComposeUiTest.click(text: String) {
     await(text)
     onNodeWithText(text).performClick()

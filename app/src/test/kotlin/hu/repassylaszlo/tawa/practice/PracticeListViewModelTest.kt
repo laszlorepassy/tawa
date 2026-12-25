@@ -103,7 +103,8 @@ class PracticeListViewModelTest {
 
     @Test
     fun `the active filter shows only non-archived practices by default`() = runTest {
-        val practices = MutableStateFlow(listOf(practice(1, "Read", archived = false), practice(2, "Old", archived = true)))
+        val practices =
+            MutableStateFlow(listOf(practice(1, "Read", archived = false), practice(2, "Old", archived = true)))
         val practiceRepository = mockk<PracticeRepository> {
             every { observeAll() } returns practices
             every { reminderSlots } returns MutableStateFlow(emptyMap())
@@ -119,7 +120,8 @@ class PracticeListViewModelTest {
 
     @Test
     fun `toggling the filter shows only archived practices`() = runTest {
-        val practices = MutableStateFlow(listOf(practice(1, "Read", archived = false), practice(2, "Old", archived = true)))
+        val practices =
+            MutableStateFlow(listOf(practice(1, "Read", archived = false), practice(2, "Old", archived = true)))
         val practiceRepository = mockk<PracticeRepository> {
             every { observeAll() } returns practices
             every { reminderSlots } returns MutableStateFlow(emptyMap())

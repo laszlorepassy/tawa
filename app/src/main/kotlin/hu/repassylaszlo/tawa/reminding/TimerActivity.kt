@@ -29,7 +29,8 @@ private const val STATE_END = "timerEnd"
 
 /**
  * A plain countdown, opened by the reminder notification's "Yes" action, then what was recorded of the sitting. Its
- * length is that of the answered reminder time, read when the answer arrives. Only Stop ends the sitting: left with Back, it runs on and is on the Timer screen.
+ * length is that of the answered reminder time, read when the answer arrives. Only Stop ends the sitting: left with
+ * Back, it runs on and is on the Timer screen.
  */
 @AndroidEntryPoint
 @Suppress("TooManyFunctions")

@@ -1,0 +1,69 @@
+package hu.repassylaszlo.tawa.desktop
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.runDesktopComposeUiTest
+import hu.repassylaszlo.tawa.core.ui.MainScreen
+import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
+import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.reminding.IntervalGong
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
+import java.time.LocalTime
+import kotlin.test.Test
+
+/** The timer as it was set, kept under a name. */
+@OptIn(ExperimentalTestApi::class)
+class SittingSetTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    @Test
+    fun `the timer is saved under a name, and set again with one tap`() =
+        runDesktopComposeUiTest(width = 460, height = 780) {
+            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+                // With one practice there is nothing to choose.
+                runBlocking { listOf("Shiné", "Tonglen").forEach { app.addPractice(it) } }
+                val state = DesktopState(app.graph, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                finishOnboarding()
+                await("Tonglen")
+                open(MainScreen.TIMER)
+                click(texts.get(Str.timer_practice))
+                click("Tonglen")
+
+                val dots = onNodeWithContentDescription(texts.get(Str.practice_list_more_options))
+                dots.performClick()
+                click(texts.get(Str.sitting_set_save))
+                await(texts.get(Str.sitting_set_supporting))
+                onNode(hasSetTextAction()).performTextReplacement("Este")
+                picture("timer-set-save")
+                click(texts.get(Str.mala_count_save))
+                await("Este")
+                runBlocking { app.graph.sittingSettings.setIntervalGong(IntervalGong.HALFWAY) }
+                click("Tonglen")
+                click(texts.get(Str.timer_practice_later))
+                await(texts.get(Str.timer_practice))
+                click("Este")
+                await("Tonglen")
+                waitUntil(timeoutMillis = SCREEN_WAIT) {
+                    runBlocking { app.graph.sittingSettings.intervalGong.first() } == IntervalGong.OFF
+                }
+                picture("timer-set")
+                dots.performClick()
+                click(texts.get(Str.sitting_set_delete))
+                waitForIdle()
+                picture("timer-set-delete")
+                onAllNodes(hasText("Este")).onLast().performClick()
+                click(texts.get(Str.practice_list_delete))
+                waitUntil(timeoutMillis = SCREEN_WAIT) { isGone("Este") }
+            }
+        }
+}

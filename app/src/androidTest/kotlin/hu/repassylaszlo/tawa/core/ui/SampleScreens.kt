@@ -130,7 +130,7 @@ internal object SampleScreens {
         slots: List<TodaySlot>,
     ) = TodayPracticeRow(
         practiceId = id,
-        practiceName = stringResource(preset.titleRes.id),
+        practiceName = stringResource(preset.practice.nameRes.id),
         dayStatus = dayStatus,
         colorArgb = preset.practice.color.argb,
         slots = slots,
@@ -219,7 +219,7 @@ internal object SampleScreens {
     private fun done(id: Long, preset: PracticePreset, sittings: List<DoneSitting> = emptyList(), malas: Int = 0) =
         PracticeOfDay(
             practiceId = id,
-            name = stringResource(preset.titleRes.id),
+            name = stringResource(preset.practice.nameRes.id),
             colorArgb = preset.practice.color.argb,
             type = preset.practice.type,
             sittings = sittings,
@@ -229,7 +229,7 @@ internal object SampleScreens {
     @Composable
     private fun stats(id: Long, preset: PracticePreset, total: Int, vararg malas: Int) = MantraStats(
         practiceId = id,
-        name = stringResource(preset.titleRes.id),
+        name = stringResource(preset.practice.nameRes.id),
         colorArgb = preset.practice.color.argb,
         total = total,
         days = malas.mapIndexed { index, count -> MantraDay(today.minusDays(malas.size - 1L - index), count) },
@@ -261,7 +261,7 @@ internal object SampleScreens {
     fun About() = InNavigation(MainScreen.ABOUT) { AboutScreen(version = "$today", builtFrom = "main@8c88871") }
 
     @Composable
-    fun More() = InNavigation(null) { MoreScreen(onSelect = {}) }
+    fun More() = InNavigation(null) { MoreScreen(hasSync = true, onSelect = {}) }
 
     @Composable
     private fun InNavigation(screen: MainScreen?, isHidden: Boolean = false, content: @Composable () -> Unit) =
@@ -314,7 +314,7 @@ internal object SampleScreens {
     @Composable
     fun Practices() {
         val practice = Practice(
-            id = 1, name = stringResource(PracticePreset.AVALOKITESHVARA.titleRes.id), colorArgb = PracticeColor.BLUE.argb,
+            id = 1, name = stringResource(PracticePreset.AVALOKITESHVARA.practice.nameRes.id), colorArgb = PracticeColor.BLUE.argb,
             notes = null, archived = false, archivedAt = null, createdAt = Instant.EPOCH,
         )
         val slots = listOf(8, 20).map { ReminderSlot(id = it.toLong(), practiceId = 1, minuteOfDay = it * 60, enabled = true) }

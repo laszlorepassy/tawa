@@ -40,7 +40,10 @@ data class TimerChoice(
     val practices: List<Practice> = emptyList(),
 )
 
-/** The Timer screen before a sitting: the [saved] sets, the practice, the length in the ring, and the button that begins it. [notices] come above them. */
+/**
+ * The Timer screen before a sitting: the [saved] sets, the practice, the length in the ring, and the button that begins
+ * it. [notices] come above them.
+ */
 @Composable
 internal fun TimerSetup(
     choice: TimerChoice,

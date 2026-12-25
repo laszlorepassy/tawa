@@ -27,7 +27,7 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.tracking.ExactAlarmNotice
 
-/** The Timer screen: the running sitting, the one that has just ended, or the length and the beginning of a free one. */
+/** The Timer screen: the running sitting, the one that has just ended, or the setting up of a free one. */
 @Composable
 fun TimerRoute(
     viewModel: SittingViewModel,
@@ -125,7 +125,8 @@ fun TimerScreen(
             KeepScreenOn()
             Countdown(running.endAt, running.minutes, actions.onStop, modifier, running.name, reading)
         } else if (outcome != null) {
-            SittingDone(outcome, actions.onNote, actions.onClose, modifier, actions.onAddOvertime, reading.words.dedication)
+            val dedication = reading.words.dedication
+            SittingDone(outcome, actions.onNote, actions.onClose, modifier, actions.onAddOvertime, dedication)
         } else {
             TimerSetup(choice, actions, modifier, saved, notices)
         }

@@ -45,7 +45,7 @@ data class SittingSet(
 internal fun List<SittingSet>.toText(): String = FORMAT.encodeToString(SETS, this)
 
 /** None if [text] cannot be read. */
-internal fun sittingSets(text: String?): List<SittingSet> = try {
+fun sittingSets(text: String?): List<SittingSet> = try {
     text?.let { FORMAT.decodeFromString(SETS, it) }.orEmpty()
 } catch (_: SerializationException) {
     emptyList()

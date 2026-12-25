@@ -521,32 +521,6 @@ class ScreensTest {
                 waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.timer_length)) }
                 picture("timer-chosen")
 
-                // Saved, changed, and brought back with one tap.
-                dots.performClick()
-                click(texts.get(Str.sitting_set_save))
-                await(texts.get(Str.sitting_set_supporting))
-                onNode(hasSetTextAction()).performTextReplacement("Este")
-                picture("timer-set-save")
-                click(texts.get(Str.mala_count_save))
-                await("Este")
-                runBlocking { app.graph.sittingSettings.setIntervalGong(IntervalGong.HALFWAY) }
-                click("Tonglen")
-                click(texts.get(Str.timer_practice_later))
-                await(texts.get(Str.timer_practice))
-                click("Este")
-                await("Tonglen")
-                waitUntil(timeoutMillis = SCREEN_WAIT) {
-                    runBlocking { app.graph.sittingSettings.intervalGong.first() } == IntervalGong.OFF
-                }
-                picture("timer-set")
-                dots.performClick()
-                click(texts.get(Str.sitting_set_delete))
-                waitForIdle()
-                picture("timer-set-delete")
-                onAllNodes(hasText("Este")).onLast().performClick()
-                click(texts.get(Str.practice_list_delete))
-                waitUntil(timeoutMillis = SCREEN_WAIT) { isGone("Este") }
-
                 click(texts.get(Str.timer_begin))
                 await(texts.get(Str.timer_stop))
                 val store = app.graph.sittingStore
@@ -600,8 +574,6 @@ class ScreensTest {
             }
         }
 
-    private fun DesktopComposeUiTest.isGone(text: String) = onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty()
-
     /** The picker says the whole date of a day, in the language of the computer. */
     private fun dayCell(date: LocalDate) = SemanticsMatcher("the day $date") { node ->
         SemanticsActions.OnClick in node.config &&
@@ -619,7 +591,8 @@ class ScreensTest {
             openMore()
             picture("more-dark")
             val rows = listOf(
-                Str.menu_statistics, Str.export_title, Str.sync_title, Str.menu_settings, Str.about_cookie, Str.menu_about,
+                Str.menu_statistics, Str.export_title, Str.sync_title,
+                Str.menu_settings, Str.about_cookie, Str.menu_about,
             ).map { onNodeWithText(texts.get(it)).getBoundsInRoot().top }
             assertEquals(rows.sorted(), rows)
             open(MainScreen.SYNC)

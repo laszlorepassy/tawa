@@ -90,7 +90,7 @@ class CoreFlowE2ETest {
 
         awaitText(string(R.string.today_empty_add))
         compose.onNodeWithText(string(R.string.today_empty_add)).performClick()
-        val mantra = string(PracticePreset.AVALOKITESHVARA.titleRes.id)
+        val mantra = string(PracticePreset.AVALOKITESHVARA.practice.nameRes.id)
         saveTemplate(context, mantra)
         awaitText(mantra)
         assertTrue(runBlocking { fixture.occurrencesFor(fixture.requirePracticeNamed(mantra).id) }.isNotEmpty())
@@ -99,8 +99,8 @@ class CoreFlowE2ETest {
         openFromMenu(R.string.menu_statistics)
         awaitText(string(R.string.stats_empty))
         openFromMenu(R.string.menu_mantras)
-        awaitText(string(PracticePreset.AVALOKITESHVARA.titleRes.id))
-        compose.onNodeWithText(string(PracticePreset.OTHER_MANTRA.titleRes.id)).assertDoesNotExist()
+        awaitText(string(PracticePreset.AVALOKITESHVARA.practice.nameRes.id))
+        compose.onNodeWithText(string(PracticePreset.OTHER_MANTRA.practice.nameRes.id)).assertDoesNotExist()
         theVolumeButtonsCountOnTheCountingScreen()
         openFromMenu(R.string.menu_timer)
         awaitText(string(R.string.timer_begin))
@@ -120,7 +120,7 @@ class CoreFlowE2ETest {
         val audio = context.getSystemService(AudioManager::class.java)
         fun volumes() = listOf(AudioManager.STREAM_MUSIC, AudioManager.STREAM_RING).map(audio::getStreamVolume)
         val before = volumes()
-        compose.onNodeWithText(string(PracticePreset.AVALOKITESHVARA.titleRes.id)).performClick()
+        compose.onNodeWithText(string(PracticePreset.AVALOKITESHVARA.practice.nameRes.id)).performClick()
         awaitText(string(R.string.mantras_undo))
         val device = UiDevice.getInstance(instrumentation)
         device.pressKeyCode(KeyEvent.KEYCODE_VOLUME_UP)
@@ -135,7 +135,7 @@ class CoreFlowE2ETest {
     /** An app from before the default practice gets it at its next start; once deleted it stays away. */
     @Test
     fun theDefaultPracticeIsAddedOnceToAnAppInUse() {
-        val name = string(PracticePreset.DEFAULT.titleRes.id)
+        val name = string(PracticePreset.DEFAULT.practice.nameRes.id)
         runBlocking { fixture.seedOnboardingDone(defaultPracticeOffered = false) }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         awaitText(name)
@@ -228,7 +228,7 @@ class CoreFlowE2ETest {
     @Test
     fun settingsSwitchTheAppToHungarianAndTheTemplatesWithIt() {
         val hungarian = context.localized(AppLanguage.HUNGARIAN)
-        val mantra = hungarian.getString(PracticePreset.AVALOKITESHVARA.titleRes.id)
+        val mantra = hungarian.getString(PracticePreset.AVALOKITESHVARA.practice.nameRes.id)
         launchOnboardedApp()
 
         openFromMenu(R.string.menu_settings)
