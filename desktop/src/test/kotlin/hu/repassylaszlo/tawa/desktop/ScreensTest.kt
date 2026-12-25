@@ -97,6 +97,11 @@ class ScreensTest {
             }
             await(texts.get(Str.today_section_later))
             picture("reminders")
+            click("TAWA")
+            onNodeWithContentDescription(texts.get(Str.today_collapse)).assertExists()
+            picture("reminders-open")
+            click("TAWA")
+            onNodeWithContentDescription(texts.get(Str.today_expand)).assertExists()
             val previousDay = onNodeWithContentDescription(texts.get(Str.today_previous_day))
             previousDay.performClick()
             picture("reminders-past")

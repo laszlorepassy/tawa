@@ -124,8 +124,8 @@ private fun SingleSlotRow(
 }
 
 /**
- * A practice with several reminder times: one segment for each, "4 done · goal: 6 · next HH:MM", and a chevron that
- * opens the times. The goal may be less than the times, so the text names it.
+ * A practice with several reminder times: one segment for each, "4 done · goal: 6 · next HH:MM", and a chevron. A tap
+ * anywhere on it opens the times. The goal may be less than the times, so the text names it.
  */
 @Composable
 private fun MultiSlotHeader(
@@ -136,9 +136,12 @@ private fun MultiSlotHeader(
     actions: SlotActions,
 ) {
     val done = section == TodaySectionKind.DONE
+    val label = stringResource(if (expanded) Str.today_collapse else Str.today_expand)
+    val onToggle = { actions.onToggleExpanded(row.practiceId) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClickLabel = label, onClick = onToggle)
             .heightIn(min = if (done) DONE_ROW_MIN_HEIGHT else LIVE_ROW_MIN_HEIGHT)
             .padding(horizontal = ROW_CONTENT_INSET),
         verticalAlignment = Alignment.CenterVertically,
@@ -153,14 +156,13 @@ private fun MultiSlotHeader(
             ReminderSummary(row, minuteNow)
         }
         Spacer(Modifier.width(Spacing.sm))
-        val labelRes = if (expanded) Str.today_collapse else Str.today_expand
         IconButton(
-            onClick = { actions.onToggleExpanded(row.practiceId) },
+            onClick = onToggle,
             modifier = Modifier.size(Dimens.CompactIconButton),
         ) {
             Icon(
                 TawaIcons.ChevronDown,
-                contentDescription = stringResource(labelRes),
+                contentDescription = label,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier
                     .size(EXPANDER_ICON_SIZE)
