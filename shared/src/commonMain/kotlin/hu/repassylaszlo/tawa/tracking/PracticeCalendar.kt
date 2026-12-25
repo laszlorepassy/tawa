@@ -58,7 +58,7 @@ fun PracticeCalendar(
     days: List<PracticeDay>,
     today: LocalDate,
     firstDay: DayOfWeek,
-    onChange: (LocalDate, PracticeOfDay) -> Unit,
+    changeOf: ChangeOfDay,
 ) {
     var month by rememberSaveable { mutableStateOf(YearMonth.from(today)) }
     var chosen by rememberSaveable { mutableStateOf<LocalDate?>(null) }
@@ -91,7 +91,7 @@ fun PracticeCalendar(
         if (shown == null) {
             Detail(stringResource(Str.stats_calendar_hint))
         } else {
-            DayCard(shown) { onChange(shown.date, it) }
+            DayCard(shown) { changeOf(shown.date, it) }
         }
     }
 }

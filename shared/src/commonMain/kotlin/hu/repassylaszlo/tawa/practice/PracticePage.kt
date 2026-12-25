@@ -120,11 +120,10 @@ private fun PracticeTopBar(practice: Practice, exits: PracticePageExits) = Scree
 
 @Composable
 private fun TimedCards(practice: Practice, sittings: SittingViewModel, signal: SignalSettings) {
-    val lengths by sittings.lengths.collectAsState()
     ExactAlarmNotice()
     TimerSetupCard(
         practice = practice,
-        minutes = lengths[practice.id] ?: practice.timerMinutes,
+        minutes = practice.timerMinutes,
         signal = signal,
         onMinutes = { sittings.choose(practice, it) },
         onBegin = { sittings.start(practice.id) },

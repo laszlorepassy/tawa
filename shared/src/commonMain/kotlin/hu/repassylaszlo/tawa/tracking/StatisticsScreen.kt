@@ -71,20 +71,23 @@ fun StatisticsRoute(
         StatisticsScreen(
             days = shown,
             today = today,
-            onChangeMinutes = viewModel::setMinutes,
-            mantraIds = mantras.orEmpty().map { it.practiceId }.toSet(),
+            corrections = DayCorrections(
+                mantras = mantras.orEmpty().associateBy { it.practiceId },
+                onMinutes = viewModel::setMinutes,
+                onMalas = mantrasViewModel::setDay,
+                onTimes = viewModel::setTimes,
+            ),
             onOpenMalas = { openMantra = it },
         )
     }
 }
 
-/** [mantraIds] are the practices whose daily malas can be opened. */
+/** The daily malas of the mantras in [corrections] can be opened. */
 @Composable
 fun StatisticsScreen(
     days: List<PracticeDay>,
     today: LocalDate,
-    onChangeMinutes: (Long, LocalDate, Map<Long, Int>) -> Unit = { _, _, _ -> },
-    mantraIds: Set<Long> = emptySet(),
+    corrections: DayCorrections = DayCorrections(),
     onOpenMalas: (Long) -> Unit = {},
 ) {
     Scaffold(
@@ -96,7 +99,7 @@ fun StatisticsScreen(
             if (days.isEmpty()) {
                 StatisticsEmptyText(stringResource(Str.stats_empty))
             } else {
-                Statistics(days, today, onChangeMinutes) { id -> { onOpenMalas(id) }.takeIf { id in mantraIds } }
+                Statistics(days, today, corrections) { id -> { onOpenMalas(id) }.takeIf { id in corrections.mantras } }
             }
         }
     }
@@ -106,7 +109,7 @@ fun StatisticsScreen(
 private fun Statistics(
     days: List<PracticeDay>,
     today: LocalDate,
-    onChangeMinutes: (Long, LocalDate, Map<Long, Int>) -> Unit,
+    corrections: DayCorrections,
     malasOf: (Long) -> (() -> Unit)?,
 ) {
     var view by rememberSaveable { mutableStateOf(StatisticsView.DAYS) }
@@ -114,10 +117,7 @@ private fun Statistics(
     var chosenIds by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     var changing by remember { mutableStateOf<Pair<LocalDate, PracticeOfDay>?>(null) }
     changing?.let { (date, practice) ->
-        DayMinutesDialog(practice, onDismiss = { changing = null }) { minutes ->
-            onChangeMinutes(practice.practiceId, date, minutes)
-            changing = null
-        }
+        DayCorrectionDialog(practice, date, corrections, onDismiss = { changing = null })
     }
     val practices = remember(days) { days.practices() }
     // One that was chosen may have been deleted since.
@@ -128,7 +128,10 @@ private fun Statistics(
     if (practices.size > 1) {
         PracticeChips(practices, chosen.map { it.practiceId }) { chosenIds = it }
     }
-    StatisticsContent(view, shownDays, today, onChange = { date, practice -> changing = date to practice }) { range ->
+    val changeOf = { date: LocalDate, practice: PracticeOfDay ->
+        { changing = date to practice }.takeIf { corrections.canChange(practice) }
+    }
+    StatisticsContent(view, shownDays, today, changeOf) { range ->
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             shown.forEach { PracticeChart(it, shownDays, range, malasOf(it.practiceId)) }
         }
@@ -140,12 +143,12 @@ private fun StatisticsContent(
     view: StatisticsView,
     days: List<PracticeDay>,
     today: LocalDate,
-    onChange: (LocalDate, PracticeOfDay) -> Unit,
+    changeOf: ChangeOfDay,
     charts: @Composable (ChartRange) -> Unit,
 ) {
     val firstDay = WeekFields.of(appLocale()).firstDayOfWeek
     when (view) {
-        StatisticsView.DAYS -> PracticeDayList(days, onChange) { charts(ChartRange(ChartStep.DAY, today, firstDay)) }
+        StatisticsView.DAYS -> PracticeDayList(days, changeOf) { charts(ChartRange(ChartStep.DAY, today, firstDay)) }
         StatisticsView.WEEKS -> {
             val dates = rememberDateNames("yMMMd")
             val weeks = remember(days, firstDay) { practiceWeeks(days, firstDay) }
@@ -160,7 +163,7 @@ private fun StatisticsContent(
                 dates(it.first)
             }
         }
-        StatisticsView.CALENDAR -> PracticeCalendar(days, today, firstDay, onChange)
+        StatisticsView.CALENDAR -> PracticeCalendar(days, today, firstDay, changeOf)
     }
 }
 

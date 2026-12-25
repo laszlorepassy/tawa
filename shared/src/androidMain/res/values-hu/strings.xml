@@ -16,6 +16,9 @@
     <string name="practice_list_empty_active">Még nincs gyakorlatod.</string>
     <string name="practice_list_empty_archived">Nincs archivált gyakorlat.</string>
     <string name="practice_list_archive">Archiválás</string>
+    <string name="practice_archive_title">Archiválod?</string>
+    <string name="practice_archive_body">Az Archivált gyakorlatok között visszaállíthatod.</string>
+    <string name="practice_archive_unsaved">A nem mentett módosítások elvesznek.</string>
     <string name="practice_list_unarchive">Visszaállítás</string>
     <string name="practice_list_more_options">További lehetőségek</string>
     <string name="menu_practices">Gyakorlatok</string>
@@ -26,7 +29,7 @@
     <string name="practice_not_done">még nincs kész</string>
     <string name="practice_finish">Kész</string>
     <string name="practice_finish_a11y">Kész: %1$s</string>
-    <string name="practice_take_back_a11y">Mégsincs kész: %1$s</string>
+    <string name="practice_done_a11y">%1$s ma már kész, az oldala megnyitása</string>
     <string name="practice_total">Összesen</string>
     <string name="practice_week">Utolsó 7 nap</string>
     <string name="practice_no_reminder">nincs</string>
@@ -344,6 +347,9 @@
     <string name="stats_next_month">Következő hónap</string>
     <string name="stats_calendar_hint">Válassz egy megjelölt napot, és itt látod, mi volt meg aznap.</string>
     <string name="stats_change_minutes">Percek módosítása</string>
+    <string name="stats_change_times">Alkalmak számának módosítása</string>
+    <string name="stats_times_done">Hányszor végezted</string>
+    <string name="stats_note_lost">A nap megjegyzése is törlődik.</string>
     <string name="stats_minutes_question">Hány percet ültél?</string>
     <string name="stats_minutes">Perc</string>
     <plurals name="practice_times">

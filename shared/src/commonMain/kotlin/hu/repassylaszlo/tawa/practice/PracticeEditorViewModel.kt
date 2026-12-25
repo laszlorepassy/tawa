@@ -100,9 +100,6 @@ class PracticeEditorViewModel @Inject constructor(
     fun onPracticeChange(action: PracticeAction) = updateState { state ->
         when (action) {
             is PracticeAction.Type -> state.copy(practiceType = action.type)
-            is PracticeAction.TimerMinutes ->
-                state.copy(timerMinutes = action.minutes.coerceIn(MIN_TIMER_MINUTES, MAX_TIMER_MINUTES))
-
             is PracticeAction.DailyGoal ->
                 state.copy(chosenGoal = action.target.coerceIn(MIN_DAILY_GOAL, MAX_DAILY_GOAL))
 
@@ -206,7 +203,6 @@ sealed interface SlotAction {
 /** A change of what the practice is: its type, its timer or its earlier malas (by the type), and its daily goal. */
 sealed interface PracticeAction {
     data class Type(val type: PracticeType) : PracticeAction
-    data class TimerMinutes(val minutes: Int) : PracticeAction
     data class DailyGoal(val target: Int) : PracticeAction
 
     /** Zero is no goal. */

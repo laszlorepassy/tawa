@@ -64,7 +64,7 @@ class SlotSittingsTest {
             val plan = app.graph.slotSittings.plan(SittingSlot(open.id, null))
             assertEquals(25 to true, plan?.minutes to plan?.setup?.opening)
             // A choice made since then is not overwritten.
-            app.graph.sittingSettings.change(app.key(open.id), SetupChoices(minutes = 40, practiceMinutes = 5))
+            app.graph.slotSittings.setLength(open.id, 40)
             app.graph.sittingSettings.change(OPEN_SETUP_KEY, SetupChoices(minutes = 25, practiceMinutes = 5))
             awaitAdopted()
             watching.cancel()

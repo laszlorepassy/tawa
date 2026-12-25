@@ -44,8 +44,7 @@ import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 
 /**
- * [removal] is below the form of a practice that exists already. What it hands to its argument is done when nothing is
- * left unsaved, or when the owner discards that.
+ * [removal] is below the form of a practice that exists already, and gets whether something in it is not saved.
  */
 @Composable
 fun PracticeEditorRoute(
@@ -53,7 +52,7 @@ fun PracticeEditorRoute(
     onDone: () -> Unit,
     onBack: () -> Unit,
     viewModel: PracticeEditorViewModel = tawaViewModel(),
-    removal: @Composable (leave: (() -> Unit) -> Unit) -> Unit = {},
+    removal: @Composable (isDirty: Boolean) -> Unit = {},
 ) {
     var hasInitialized by rememberSaveable(practiceId) { mutableStateOf(false) }
     LaunchedEffect(practiceId) {
@@ -67,12 +66,7 @@ fun PracticeEditorRoute(
     }
     val state by viewModel.uiState.collectAsState()
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
-    var leaving by remember { mutableStateOf<(() -> Unit)?>(null) }
-    val requestLeave = { leave: () -> Unit ->
-        leaving = leave
-        if (state.isDirty) showDiscardDialog = true else leave()
-    }
-    val requestBack = { requestLeave(onBack) }
+    val requestBack = { if (state.isDirty) showDiscardDialog = true else onBack() }
 
     BackHandler(enabled = !showDiscardDialog) { requestBack() }
 
@@ -87,14 +81,14 @@ fun PracticeEditorRoute(
             onBackRequest = requestBack,
             onDiscardConfirm = {
                 showDiscardDialog = false
-                (leaving ?: onBack)()
+                onBack()
             },
             onDiscardDismiss = { showDiscardDialog = false },
             onTemplate = viewModel::useTemplate,
         ),
         showDiscardDialog = showDiscardDialog,
         onSlotAction = viewModel::onSlotAction,
-        footer = { if (practiceId != null) removal(requestLeave) },
+        footer = { if (practiceId != null) removal(state.isDirty) },
     )
 }
 

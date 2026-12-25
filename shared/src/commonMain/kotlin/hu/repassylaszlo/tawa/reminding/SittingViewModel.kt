@@ -8,7 +8,6 @@ import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.domain.model.Practice
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -37,12 +36,6 @@ class SittingViewModel @Inject constructor(
     val timedPractices: StateFlow<List<Practice>?> =
         recorder.timedPractices.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
-    /** How long the next sitting of each timed practice will be, by the id of the practice. */
-    val lengths: StateFlow<Map<Long, Int>> =
-        combine(recorder.timedPractices, settings.setups) { practices, setups ->
-            practices.associate { it.id to setups.lengthOf(it) }
-        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
-
     init {
         viewModelScope.launch { timer.followToEnd() }
         viewModelScope.launch { slotSittings.adoptOldSetup() }
@@ -68,8 +61,7 @@ class SittingViewModel @Inject constructor(
 
     /** The length of the next sittings of [practice]. */
     fun choose(practice: Practice, minutes: Int) {
-        val choices = SetupChoices(minutes = minutes, practiceMinutes = practice.timerMinutes)
-        viewModelScope.launch { settings.change(practice.setupKey, choices) }
+        viewModelScope.launch { slotSittings.setLength(practice.id, minutes) }
     }
 
     /** `null` closes the open text. */

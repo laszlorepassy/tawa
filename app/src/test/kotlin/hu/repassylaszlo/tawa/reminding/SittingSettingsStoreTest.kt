@@ -12,6 +12,7 @@ import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private const val SETTINGS_FILE_NAME = "sitting_settings_test.preferences_pb"
@@ -64,10 +65,15 @@ class SittingSettingsStoreTest {
             SittingSetup(startSound = GongSound.GONG, intervalGong = IntervalGong.HALFWAY, opening = false),
             setups.of(A.toString()),
         )
-        assertEquals(20, setups.lengthOf(practice(A, timerMinutes = 5)))
+        assertEquals(20, setups.chosenLength(practice(A, timerMinutes = 5)))
         // Changed since in the editor of the practice.
-        assertEquals(10, setups.lengthOf(practice(A, timerMinutes = 10)))
-        assertEquals(5, setups.lengthOf(practice(B, timerMinutes = 5)))
+        assertNull(setups.chosenLength(practice(A, timerMinutes = 10)))
+        assertNull(setups.chosenLength(practice(B, timerMinutes = 5)))
+        store.forgetLengths(setOf(A.toString()))
+        assertEquals(
+            SetupChoices(intervalGong = IntervalGong.HALFWAY, opening = false),
+            store.setups.first().own[A.toString()],
+        )
     }
 
     @Test

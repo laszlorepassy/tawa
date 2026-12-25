@@ -3,10 +3,12 @@ package hu.repassylaszlo.tawa.practice
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -26,11 +28,11 @@ import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.tracking.MantrasViewModel
 import hu.repassylaszlo.tawa.tracking.malasText
 
-/** Archives or deletes a practice at the end of its form, and then it is [onGone]. Deleting asks first. */
+/** Archives or deletes a practice at the end of its form, and then it is [onGone]. Both ask first. */
 @Composable
 fun PracticeRemoval(
     practiceId: Long,
-    leave: (() -> Unit) -> Unit,
+    isDirty: Boolean,
     onGone: () -> Unit,
     viewModel: PracticeListViewModel = tawaViewModel(),
 ) {
@@ -44,14 +46,27 @@ fun PracticeRemoval(
             onGone()
         }
     }
-    PracticeRemovalButtons(
-        onArchive = {
-            leave {
-                viewModel.setArchived(practiceId, true)
-                onGone()
-            }
-        },
-        onDelete = { isDeleting = true },
+    var isArchiving by rememberSaveable { mutableStateOf(false) }
+    if (isArchiving) {
+        ArchiveQuestion(isDirty, onDismiss = { isArchiving = false }) {
+            isArchiving = false
+            viewModel.setArchived(practiceId, true)
+            onGone()
+        }
+    }
+    PracticeRemovalButtons(onArchive = { isArchiving = true }, onDelete = { isDeleting = true })
+}
+
+/** Also says that what is not saved is lost, if the form [isDirty]. */
+@Composable
+private fun ArchiveQuestion(isDirty: Boolean, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    val lost = stringResource(Str.practice_archive_unsaved).takeIf { isDirty }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Str.practice_archive_title)) },
+        text = { Text(listOfNotNull(stringResource(Str.practice_archive_body), lost).joinToString(" ")) },
+        confirmButton = { TextButton(onClick = onConfirm) { Text(stringResource(Str.practice_list_archive)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Str.action_cancel)) } },
     )
 }
 

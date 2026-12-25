@@ -10,14 +10,16 @@ import hu.repassylaszlo.tawa.core.data.mapper.toDomain
 import hu.repassylaszlo.tawa.core.data.mapper.toEntity
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
+import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
+import hu.repassylaszlo.tawa.domain.model.MIN_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
-import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
-import java.time.LocalDate
-import javax.inject.Inject
+import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.LocalDate
+import javax.inject.Inject
 
 class PracticeRepository @Inject constructor(
     private val daos: Daos,
@@ -45,6 +47,11 @@ class PracticeRepository @Inject constructor(
         (daos.practiceDao.findById(practiceId)?.malaOffset ?: 0).coerceAtLeast(0)
     }
 
+    /** The length of the sittings of a practice, as chosen on its page. A property for the same reason. */
+    val setTimerMinutes: suspend (practiceId: Long, minutes: Int) -> Unit = { practiceId, minutes ->
+        daos.practiceDao.setTimerMinutes(practiceId, minutes.coerceIn(MIN_TIMER_MINUTES, MAX_TIMER_MINUTES))
+    }
+
     /** The length of a sitting begun at the reminder time [slotId], or at none. */
     suspend fun findSittingMinutes(practiceId: Long, slotId: Long?): Int? =
         daos.reminderSlotDao.findSittingMinutes(practiceId, slotId)
@@ -62,13 +69,14 @@ class PracticeRepository @Inject constructor(
     suspend fun update(practice: Practice, slots: List<ReminderSlot> = emptyList(), earlierMalas: Int? = null) {
         database.inTransaction {
             // The editor knows nothing of these: an edit must not unarchive the practice, move its creation
-            // date, reset its mala counts unasked or change its place among the mantras.
+            // date, reset its mala counts unasked, or change its place among the mantras or the length of its sittings.
             val stored = daos.practiceDao.findById(practice.id)
             val edited = practice.toEntity()
             daos.practiceDao.update(
                 stored?.let {
                     edited.copy(
                         createdAt = it.createdAt,
+                        timerMinutes = it.timerMinutes,
                         malaOffset = earlierMalas ?: it.malaOffset,
                         mantraOrder = it.mantraOrder,
                         looseMantras = it.looseMantras,

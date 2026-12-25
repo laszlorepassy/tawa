@@ -205,32 +205,19 @@ class PracticeEditorViewModelTest {
     }
 
     @Test
-    fun `a new practice is saved with the default timer length unless changed`() = runTest {
+    fun `a new practice is saved with the default timer length`() = runTest {
         val saved = mutableListOf<Practice>()
         coEvery { practiceRepository.create(capture(saved), any()) } returns 42L
         val viewModel = newViewModel()
         viewModel.onNameChange("Meditate")
 
         viewModel.save()
-        viewModel.onPracticeChange(PracticeAction.TimerMinutes(25))
-        viewModel.save()
 
-        assertEquals(listOf(5, 25), saved.map { it.timerMinutes })
+        assertEquals(listOf(5), saved.map { it.timerMinutes })
     }
 
     @Test
-    fun `the timer length is clamped to 1 to 180 minutes`() = runTest {
-        val viewModel = newViewModel()
-
-        viewModel.onPracticeChange(PracticeAction.TimerMinutes(0))
-        assertEquals(1, viewModel.uiState.value.timerMinutes)
-
-        viewModel.onPracticeChange(PracticeAction.TimerMinutes(500))
-        assertEquals(180, viewModel.uiState.value.timerMinutes)
-    }
-
-    @Test
-    fun `editing loads the timer length, and saving keeps or changes it`() = runTest {
+    fun `editing loads the timer length, and saving keeps it`() = runTest {
         val existing = Practice(
             id = EXISTING_PRACTICE_ID,
             name = "Meditate",
@@ -251,11 +238,8 @@ class PracticeEditorViewModelTest {
         assertFalse(viewModel.uiState.value.isDirty)
 
         viewModel.save()
-        viewModel.onPracticeChange(PracticeAction.TimerMinutes(45))
-        assertTrue(viewModel.uiState.value.isDirty)
-        viewModel.save()
 
-        assertEquals(listOf(30, 45), saved.map { it.timerMinutes })
+        assertEquals(listOf(30), saved.map { it.timerMinutes })
     }
 
 

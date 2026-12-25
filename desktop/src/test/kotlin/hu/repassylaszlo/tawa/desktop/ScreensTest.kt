@@ -261,7 +261,7 @@ class ScreensTest {
 
                 // In the list, and on its page.
                 tap(Str.practice_finish_a11y, "Jóga")
-                waitUntil(timeoutMillis = SCREEN_WAIT) { has(Str.practice_take_back_a11y, "Jóga") }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { has(Str.practice_done_a11y, "Jóga") }
                 assertEquals("COMPLETED", runBlocking { app.entries(plain) }.single().status)
                 picture("untimed-list")
                 openPractice("Jóga")

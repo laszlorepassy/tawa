@@ -47,6 +47,16 @@ class SittingSettingsStore @Inject constructor(
         }
     }
 
+    /** Forgets the lengths at [keys], which the practices themselves have by now. */
+    suspend fun forgetLengths(keys: Set<String>) {
+        dataStore.edit { prefs ->
+            val own = practiceSetups(prefs[PRACTICE_SETUPS_KEY])
+            prefs[PRACTICE_SETUPS_KEY] = own.mapValues { (key, choices) ->
+                if (key in keys) choices.copy(minutes = null, practiceMinutes = null) else choices
+            }.toText()
+        }
+    }
+
     /** What is kept at [from] goes to [to], where what is there already is kept. */
     suspend fun move(from: String, to: String) {
         dataStore.edit { prefs ->

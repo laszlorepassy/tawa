@@ -19,6 +19,7 @@ class StatisticsViewModel @Inject constructor(
     statisticsDao: StatisticsDao,
     private val entryDao: EntryDao,
     dateSource: CurrentDateSource,
+    private val dayTimes: DayTimes,
 ) : ViewModel() {
     /** `null` until the first read. */
     val days: StateFlow<List<PracticeDay>?> = statisticsDao.observeDone().map(::practiceDays)
@@ -32,5 +33,10 @@ class StatisticsViewModel @Inject constructor(
         viewModelScope.launch {
             minutes.forEach { (slotId, length) -> entryDao.correctMinutes(practiceId, "$date", slotId, length) }
         }
+    }
+
+    /** How many times a practice that is not timed was done on a day. */
+    fun setTimes(practiceId: Long, date: LocalDate, times: Int) {
+        viewModelScope.launch { dayTimes.set(practiceId, date, times) }
     }
 }

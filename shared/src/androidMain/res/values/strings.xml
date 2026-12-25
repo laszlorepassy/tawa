@@ -19,6 +19,9 @@
     <string name="practice_list_empty_active">You have no practice yet.</string>
     <string name="practice_list_empty_archived">No archived practices.</string>
     <string name="practice_list_archive">Archive</string>
+    <string name="practice_archive_title">Archive it?</string>
+    <string name="practice_archive_body">You can restore it under Archived practices.</string>
+    <string name="practice_archive_unsaved">The unsaved changes will be lost.</string>
     <string name="practice_list_unarchive">Un-archive</string>
 
 
@@ -32,7 +35,7 @@
     <string name="practice_not_done">not yet done</string>
     <string name="practice_finish">Done</string>
     <string name="practice_finish_a11y">Done: %1$s</string>
-    <string name="practice_take_back_a11y">Not done: %1$s</string>
+    <string name="practice_done_a11y">%1$s is done today, open its page</string>
     <string name="practice_total">Total</string>
     <string name="practice_week">Last 7 days</string>
     <string name="practice_no_reminder">none</string>
@@ -416,6 +419,9 @@
     <string name="stats_next_month">Next month</string>
     <string name="stats_calendar_hint">Choose a marked day to see what you did.</string>
     <string name="stats_change_minutes">Change minutes</string>
+    <string name="stats_change_times">Change number of times</string>
+    <string name="stats_times_done">Times done</string>
+    <string name="stats_note_lost">The note of this day will be deleted too.</string>
     <string name="stats_minutes_question">How many minutes did you sit?</string>
     <string name="stats_minutes">Minutes</string>
     <plurals name="practice_times">

@@ -55,6 +55,7 @@ import hu.repassylaszlo.tawa.sync.Sync
 import hu.repassylaszlo.tawa.sync.SyncReminders
 import hu.repassylaszlo.tawa.sync.SyncTables
 import hu.repassylaszlo.tawa.sync.SyncViewModel
+import hu.repassylaszlo.tawa.tracking.DayTimes
 import hu.repassylaszlo.tawa.tracking.EntryWriter
 import hu.repassylaszlo.tawa.tracking.MantraCounter
 import hu.repassylaszlo.tawa.tracking.MantrasViewModel
@@ -193,7 +194,8 @@ class AppGraph(
             MantrasViewModel(database.mantraDao(), counter, dates)
         },
         StatisticsViewModel::class.java to {
-            StatisticsViewModel(database.statisticsDao(), database.entryDao(), dates)
+            val dayTimes = DayTimes(database, database.entryDao(), entryWriter)
+            StatisticsViewModel(database.statisticsDao(), database.entryDao(), dates, dayTimes)
         },
         SyncViewModel::class.java to { SyncViewModel(sync) },
         UpdateViewModel::class.java to { UpdateViewModel(updates) },

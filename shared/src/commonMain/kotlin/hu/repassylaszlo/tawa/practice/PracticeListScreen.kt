@@ -76,15 +76,12 @@ fun PracticeListRoute(
 ) {
     val state by viewModel.uiState.collectAsState()
     val rows by today.rows.collectAsState()
-    val lengths by sittings.lengths.collectAsState()
     FinishedNoteDialog(today)
     val doing = PracticeDoing(
-        lengths = lengths,
         rows = rows,
         onStart = sittings::start,
         onAddMala = mantras::addMala,
         onFinish = today::finish,
-        onTakeBack = today::takeBack,
     )
     PracticeListScreen(
         state = state,
@@ -112,14 +109,12 @@ data class PracticeListActions(
     val onDelete: (Long) -> Unit = {},
 )
 
-/** What the rows can do with one tap, and what they say of today. [lengths] and [rows] are by practice id. */
+/** What the rows can do with one tap, and what they say of today. [rows] are by practice id. */
 data class PracticeDoing(
-    val lengths: Map<Long, Int> = emptyMap(),
     val rows: Map<Long, TodayPracticeRow> = emptyMap(),
     val onStart: (Long) -> Unit = {},
     val onAddMala: (Long) -> Unit = {},
     val onFinish: (TodayPracticeRow) -> Unit = {},
-    val onTakeBack: (TodayPracticeRow) -> Unit = {},
 )
 
 @Composable
@@ -179,7 +174,7 @@ private fun ActivePractices(practices: List<Practice>, actions: PracticeListActi
         }
         items(practices, key = { it.id }) { practice ->
             PracticeRow(practice, practiceInfo(practice, doing), Modifier.clickable { actions.onOpen(practice.id) }) {
-                PracticeAction(practice, doing)
+                PracticeAction(practice, doing, onOpen = { actions.onOpen(practice.id) })
             }
         }
     }
@@ -190,16 +185,19 @@ private fun practiceInfo(practice: Practice, doing: PracticeDoing): String {
     val row = doing.rows[practice.id]
     return when (practice.practiceType) {
         PracticeType.TIMED ->
-            stringResource(Str.minutes_value, doing.lengths[practice.id] ?: practice.timerMinutes)
+            stringResource(Str.minutes_value, practice.timerMinutes)
 
         PracticeType.COUNT -> malasOfGoalText(row?.done ?: 0, practice.malaGoal)
         PracticeType.UNTIMED -> doneTodayText(row)
     }
 }
 
-/** What is done most often with the practice: its sitting begins, it gets a mala, or it is done. */
+/**
+ * What is done most often with the practice: its sitting begins, it gets a mala, or it is done. When all of it is done
+ * today the tick only opens its page, where that can be taken back.
+ */
 @Composable
-private fun PracticeAction(practice: Practice, doing: PracticeDoing) = when (practice.practiceType) {
+private fun PracticeAction(practice: Practice, doing: PracticeDoing, onOpen: () -> Unit) = when (practice.practiceType) {
     PracticeType.TIMED -> RoundIconButton(TawaIcons.Play, stringResource(Str.today_start_a11y, practice.name)) {
         doing.onStart(practice.id)
     }
@@ -209,9 +207,9 @@ private fun PracticeAction(practice: Practice, doing: PracticeDoing) = when (pra
     }
 
     PracticeType.UNTIMED -> doing.rows[practice.id]?.let { row ->
-        val label = if (row.settled) Str.practice_take_back_a11y else Str.practice_finish_a11y
+        val label = if (row.settled) Str.practice_done_a11y else Str.practice_finish_a11y
         RoundIconButton(TawaIcons.Check, stringResource(label, practice.name), isOn = row.settled) {
-            if (row.settled) doing.onTakeBack(row) else doing.onFinish(row)
+            if (row.settled) onOpen() else doing.onFinish(row)
         }
     } ?: Unit
 }

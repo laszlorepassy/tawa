@@ -40,11 +40,11 @@ data class SittingSetup(
 }
 
 /**
- * What was chosen of a [SittingSetup], `null` for the rest. One is kept for each practice, with the length of its
- * sittings; the names are stored.
+ * What was chosen of a [SittingSetup], `null` for the rest. One is kept for each practice; the names are stored.
  */
 @Serializable
 data class SetupChoices(
+    /** Only from an earlier version: by now the practice itself has it, see [SlotSittings]. */
     val minutes: Int? = null,
     /** The length the practice itself had when [minutes] was chosen. */
     val practiceMinutes: Int? = null,
@@ -96,11 +96,10 @@ data class SittingSetups(
     /** `null` is the general one. */
     fun of(key: String?): SittingSetup = own[key.orEmpty()]?.over(general) ?: general
 
-    /** The length chosen last on the page of [practice]; a later change in its editor wins. */
-    fun lengthOf(practice: Practice): Int = own[practice.setupKey]
+    /** The length an earlier version kept for [practice] here; `null` if that of the practice was changed since then. */
+    fun chosenLength(practice: Practice): Int? = own[practice.setupKey]
         ?.takeIf { it.practiceMinutes == practice.timerMinutes }
         ?.minutes?.takeIf { it > 0 }
-        ?: practice.timerMinutes
 }
 
 internal fun Map<String, SetupChoices>.toText(): String = FORMAT.encodeToString(OWN, this)

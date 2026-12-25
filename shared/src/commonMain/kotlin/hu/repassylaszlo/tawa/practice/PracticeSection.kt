@@ -22,9 +22,9 @@ import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 
 /**
- * What a "Yes" means for this practice (a timed sitting, a number of malas, or only that it was done), the
- * timer's length for the first kind, how much of it makes a day complete, and the malas from before the app and the
- * goal of all the mantras for the second kind.
+ * What a "Yes" means for this practice (a timed sitting, a number of malas, or only that it was done), how much of it
+ * makes a day complete, and the malas from before the app and the goal of all the mantras for the second kind. The
+ * length of the sittings is set on the page of the practice.
  */
 @Composable
 fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAction) -> Unit) {
@@ -39,12 +39,6 @@ fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAct
                     onPracticeChange(PracticeAction.Type(type))
                 }
             }
-        }
-        if (state.practiceType == PracticeType.TIMED) {
-            TimerLengthField(
-                minutes = state.timerMinutes,
-                onMinutesChange = { onPracticeChange(PracticeAction.TimerMinutes(it)) },
-            )
         }
         if (state.highestGoal > MIN_DAILY_GOAL) {
             NumberStepper(

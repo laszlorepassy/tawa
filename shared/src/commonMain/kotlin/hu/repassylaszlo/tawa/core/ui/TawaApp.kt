@@ -132,8 +132,8 @@ private fun RouteContent(
                 practiceId = route.practiceId,
                 onDone = leave,
                 onBack = leave,
-                removal = { leaveForm ->
-                    route.practiceId?.let { PracticeRemoval(it, leaveForm, onGone = { onRoute(HOME) }) }
+                removal = { isDirty ->
+                    route.practiceId?.let { PracticeRemoval(it, isDirty, onGone = { onRoute(HOME) }) }
                 },
             )
         }

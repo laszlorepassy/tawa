@@ -34,11 +34,14 @@ import java.time.LocalDate
 
 private const val SEPARATOR = " · "
 
-/** The [chart], then every day with something done, newest first; the minutes can be entered or corrected. */
+/** What corrects a practice on a day; `null` when it cannot be corrected. */
+typealias ChangeOfDay = (LocalDate, PracticeOfDay) -> (() -> Unit)?
+
+/** The [chart], then every day with something done, newest first; what was done can be corrected. */
 @Composable
 fun PracticeDayList(
     days: List<PracticeDay>,
-    onChange: (LocalDate, PracticeOfDay) -> Unit,
+    changeOf: ChangeOfDay,
     chart: @Composable () -> Unit = {},
 ) {
     LazyColumn(
@@ -48,24 +51,24 @@ fun PracticeDayList(
     ) {
         item { chart() }
         items(days, key = { it.date.toString() }) { day ->
-            DayCard(day) { onChange(day.date, it) }
+            DayCard(day) { changeOf(day.date, it) }
         }
     }
 }
 
 /** One day with all that was done on it. */
 @Composable
-fun DayCard(day: PracticeDay, onChange: (PracticeOfDay) -> Unit) {
+fun DayCard(day: PracticeDay, changeOf: (PracticeOfDay) -> (() -> Unit)?) {
     StatisticsCard(rememberDateNames("yMMMMEEEEd")(day.date)) {
         day.practices.forEach { practice ->
             PracticeLine(
                 practice,
                 trailing = {
-                    if (practice.type == PracticeType.TIMED) {
-                        IconButton(onClick = { onChange(practice) }) {
+                    changeOf(practice)?.let { change ->
+                        IconButton(onClick = change) {
                             Icon(
                                 TawaIcons.Pencil,
-                                contentDescription = stringResource(Str.stats_change_minutes),
+                                contentDescription = stringResource(changeLabelOf(practice.type)),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -115,6 +118,12 @@ private fun DoneText(practice: PracticeOfDay) {
     practice.sittings.mapNotNull { it.note }.forEach { note ->
         Text(note, style = MaterialTheme.typography.bodyMedium, fontStyle = FontStyle.Italic)
     }
+}
+
+private fun changeLabelOf(type: PracticeType): Str = when (type) {
+    PracticeType.TIMED -> Str.stats_change_minutes
+    PracticeType.COUNT -> Str.mantras_change
+    PracticeType.UNTIMED -> Str.stats_change_times
 }
 
 /** Asks for the minutes of the sittings of one day. */

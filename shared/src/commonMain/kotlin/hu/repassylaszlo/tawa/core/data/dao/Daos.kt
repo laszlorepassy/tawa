@@ -31,6 +31,9 @@ interface PracticeDao {
     @Query("SELECT * FROM practices")
     suspend fun findAllSnapshot(): List<PracticeEntity>
 
+    @Query("UPDATE practices SET timerMinutes = :minutes WHERE id = :id")
+    suspend fun setTimerMinutes(id: Long, minutes: Int)
+
     @Query("DELETE FROM practices WHERE id = :id")
     suspend fun deleteById(id: Long)
 
