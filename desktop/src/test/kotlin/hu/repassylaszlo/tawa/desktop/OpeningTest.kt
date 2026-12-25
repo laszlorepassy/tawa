@@ -71,8 +71,8 @@ class OpeningTest {
                 finishOnboarding()
                 openMore()
                 picture("more")
-                open(MainScreen.STATISTICS)
-                awaitScreen(MainScreen.STATISTICS)
+                open(MainScreen.BACKUP)
+                awaitScreen(MainScreen.BACKUP)
                 onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
                 await(texts.get(Str.menu_about))
                 open(MainScreen.SETTINGS)
@@ -133,6 +133,27 @@ class OpeningTest {
                 click(texts.get(Str.practice_editor_save))
                 awaitScreen(MainScreen.PRACTICES)
                 await("Csend")
+            }
+        }
+
+    @Test
+    fun `the first page can be put off, and does not come back at the next start`() =
+        runDesktopComposeUiTest(width = 460, height = 780) {
+            show(TestApp(folder.root, now = LocalTime.of(20, 0), relay = "ws://localhost:1")) { app ->
+                var state by mutableStateOf(DesktopState(app.graph, app.scope, inTray = false))
+                setContent { key(state) { Themed { WindowContent(app.graph, state, BackHandlers()) } } }
+                await(texts.get(Str.start_title))
+                picture("start")
+                click(texts.get(Str.start_later))
+                awaitScreen(MainScreen.PRACTICES)
+                await(texts.get(Str.practice_list_empty_active))
+                await(texts.get(Str.free_timer_supporting))
+                runBlocking { app.graph.reminderSettings.startPutOff.first { it } }
+
+                state = DesktopState(app.graph, app.scope, inTray = false)
+                await(texts.get(Str.practice_list_empty_active))
+                waitForIdle()
+                assertTrue(isGone(texts.get(Str.start_title)))
             }
         }
 }

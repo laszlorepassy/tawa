@@ -57,6 +57,7 @@ import hu.repassylaszlo.tawa.sync.SyncTables
 import hu.repassylaszlo.tawa.sync.SyncViewModel
 import hu.repassylaszlo.tawa.tracking.DayTimes
 import hu.repassylaszlo.tawa.tracking.EntryWriter
+import hu.repassylaszlo.tawa.tracking.MalaLog
 import hu.repassylaszlo.tawa.tracking.MantraCounter
 import hu.repassylaszlo.tawa.tracking.MantrasViewModel
 import hu.repassylaszlo.tawa.tracking.PracticesTodayViewModel
@@ -96,10 +97,11 @@ class AppGraph(
     private val daos = database.daos()
     private val planner = OccurrencePlanner(daos, alarms, timeProvider, RESOLVE_DEADLINE_HOURS)
     internal val repository = PracticeRepository(daos, database, planner, timeProvider, alarms)
+    internal val malaLog = MalaLog(database, dataStore, timeProvider)
     internal val entryWriter = EntryWriter(
-        database, database.entryDao(), database.reminderOccurrenceDao(), alarms, notices, timeProvider,
+        database.entryDao(), database.reminderOccurrenceDao(), alarms, notices, timeProvider, malaLog,
     )
-    internal val counter = MantraCounter(database, database.mantraDao(), database.entryDao())
+    internal val counter = MantraCounter(database.mantraDao(), database.entryDao(), malaLog)
     private val settingsBackup =
         SettingsBackup(dataStore, SittingSettingsStore.KEYS + DesktopSettings.KEYS + Updates.KEYS)
     internal val exporter = BackupExporter(daos, timeProvider, settingsBackup)
@@ -134,7 +136,7 @@ class AppGraph(
     val answers = ReminderAnswers(daos, entryWriter, timer, recorder, slotSittings)
 
     internal val syncTables = SyncTables(
-        database, daos, database.syncDao(), SyncReminders(alarms, planner), timeProvider, PresetNames(texts),
+        database, daos, SyncReminders(alarms, planner), timeProvider, PresetNames(texts), malaLog,
     )
     val sync = Sync(Relay(relay), PairingStore(dataStore), syncTables, database)
 
@@ -191,10 +193,10 @@ class AppGraph(
         },
         SittingSettingsViewModel::class.java to { SittingSettingsViewModel(sittingSettings, Gong(scope)) },
         MantrasViewModel::class.java to {
-            MantrasViewModel(database.mantraDao(), counter, dates)
+            MantrasViewModel(database.mantraDao(), counter, malaLog, dates)
         },
         StatisticsViewModel::class.java to {
-            val dayTimes = DayTimes(database, database.entryDao(), entryWriter)
+            val dayTimes = DayTimes(database, database.entryDao(), entryWriter, malaLog)
             StatisticsViewModel(database.statisticsDao(), database.entryDao(), dates, dayTimes)
         },
         SyncViewModel::class.java to { SyncViewModel(sync) },

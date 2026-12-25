@@ -11,7 +11,6 @@ import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
 import hu.repassylaszlo.tawa.core.ui.text.Str
-import hu.repassylaszlo.tawa.tracking.MantraCounter
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -44,8 +43,7 @@ class StatisticsChartTest {
         runDesktopComposeUiTest(width = 1200, height = 800) {
             show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
                 val mantra = runBlocking { app.addPractice("Tara", type = "COUNT") }
-                val counter = with(app.graph.database) { MantraCounter(this, mantraDao(), entryDao()) }
-                runBlocking { counter.add(mantra, TODAY, 3) }
+                runBlocking { app.graph.counter.add(mantra, TODAY, 3) }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()

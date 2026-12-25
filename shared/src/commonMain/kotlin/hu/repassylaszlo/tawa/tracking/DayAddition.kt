@@ -36,7 +36,7 @@ internal fun DayAdditionDialog(
     var chosen by remember { mutableStateOf<Practice?>(null) }
     if (!state.isLoaded) return
     val practice = chosen
-    val practices = state.items.map { it.practice }.filterNot { it.archived }
+    val practices = state.active.map { it.practice }
     when {
         practice != null -> AmountDialog(practice, date, onDismiss) { amount, note -> onAdd(practice, amount, note) }
         practices.isEmpty() -> AlertDialog(

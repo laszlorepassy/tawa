@@ -45,6 +45,7 @@ class MantrasScreenTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private lateinit var fixture: PracticeRepositoryTestFixture
+    private lateinit var log: MalaLog
     private lateinit var counter: MantraCounter
 
     private val dao get() = fixture.database.mantraDao()
@@ -52,7 +53,8 @@ class MantrasScreenTest {
     @Before
     fun setUp() {
         fixture = PracticeRepositoryTestFixture(context)
-        counter = MantraCounter(fixture.database, dao, fixture.database.entryDao())
+        log = fixture.malaLog()
+        counter = MantraCounter(dao, fixture.database.entryDao(), log)
     }
 
     @After
@@ -61,7 +63,7 @@ class MantrasScreenTest {
     /** What the page of the one mantra has of it. */
     private fun show() {
         val viewModel = fixture.register(
-            MantrasViewModel(dao, counter, SelfReschedulingCurrentDateSource(fixture.timeProvider)),
+            MantrasViewModel(dao, counter, log, SelfReschedulingCurrentDateSource(fixture.timeProvider)),
         )
         composeTestRule.setContent {
             val mantra = viewModel.mantras.collectAsState().value?.singleOrNull()

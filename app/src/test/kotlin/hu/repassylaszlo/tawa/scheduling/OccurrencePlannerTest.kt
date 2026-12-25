@@ -170,7 +170,9 @@ class OccurrencePlannerTest {
         coEvery { reminderSlotDao.findByPracticeId(PRACTICE_ID) } returns listOf(slot())
         coEvery { reminderOccurrenceDao.findByPracticeId(PRACTICE_ID) } returns emptyList()
         val existing = occurrence(id = 77, date = TODAY.toString(), state = "ARMED")
-        coEvery { reminderOccurrenceDao.findByPracticeSlotDate(PRACTICE_ID, SLOT_ID, TODAY.toString()) } returns existing
+        coEvery {
+            reminderOccurrenceDao.findByPracticeSlotDate(PRACTICE_ID, SLOT_ID, TODAY.toString())
+        } returns existing
         coEvery { reminderOccurrenceDao.upsert(match { it.id == 77L }) } returns 77L
 
         planner.replanAll()
@@ -185,7 +187,9 @@ class OccurrencePlannerTest {
         coEvery { reminderSlotDao.findByPracticeId(PRACTICE_ID) } returns listOf(slot())
         coEvery { reminderOccurrenceDao.findByPracticeId(PRACTICE_ID) } returns emptyList()
         val resolved = occurrence(id = 5, date = TODAY.toString(), state = "RESOLVED")
-        coEvery { reminderOccurrenceDao.findByPracticeSlotDate(PRACTICE_ID, SLOT_ID, TODAY.toString()) } returns resolved
+        coEvery {
+            reminderOccurrenceDao.findByPracticeSlotDate(PRACTICE_ID, SLOT_ID, TODAY.toString())
+        } returns resolved
 
         planner.replanAll()
 
@@ -287,7 +291,9 @@ class OccurrencePlannerTest {
         coEvery { reminderOccurrenceDao.findByPracticeId(PRACTICE_ID) } returns emptyList()
         coEvery { entryDao.findByPracticeAndDate(PRACTICE_ID, TODAY.toString()) } returns listOf(entry("COMPLETED"))
         val existing = occurrence(id = 77, date = TODAY.toString(), state = "ARMED")
-        coEvery { reminderOccurrenceDao.findByPracticeSlotDate(PRACTICE_ID, SLOT_ID, TODAY.toString()) } returns existing
+        coEvery {
+            reminderOccurrenceDao.findByPracticeSlotDate(PRACTICE_ID, SLOT_ID, TODAY.toString())
+        } returns existing
         coEvery { reminderOccurrenceDao.upsert(match { it.id == 77L }) } returns 77L
 
         planner.replanAll()

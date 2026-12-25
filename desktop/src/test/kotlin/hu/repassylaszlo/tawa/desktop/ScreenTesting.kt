@@ -11,6 +11,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
@@ -88,7 +89,10 @@ internal fun DesktopComposeUiTest.finishOnboarding() {
 internal fun DesktopComposeUiTest.openPractice(practice: String) {
     open(MainScreen.PRACTICES)
     click(practice)
-    waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.free_timer_supporting)) }
+    val edit = hasContentDescription(texts.get(Str.practice_edit))
+    waitUntil(timeoutMillis = SCREEN_WAIT) {
+        isGone(texts.get(Str.free_timer_supporting)) && onAllNodes(edit).fetchSemanticsNodes().isNotEmpty()
+    }
 }
 
 /** One of the things under the three dots. */

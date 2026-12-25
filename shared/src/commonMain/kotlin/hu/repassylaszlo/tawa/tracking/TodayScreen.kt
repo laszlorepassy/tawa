@@ -292,7 +292,7 @@ private fun TodayContent(
     ) {
         item { TodayPermissionBanners(state, onNotificationPermissionRequested) }
         state.sections.forEach { section ->
-            item(key = "section-header-${section.kind}") { TodaySectionHeader(section.kind) }
+            item(key = "section-header-${section.kind}") { TodaySectionHeader(section.kind, state.isPastDay) }
             items(section.rows, key = { it.practiceId }) { row ->
                 val expanded = row.practiceId in state.expandedPracticeIds
                 TodayPracticeRow(row, section.kind, expanded, state.minuteNow, actions)

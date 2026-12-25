@@ -31,6 +31,7 @@ import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
@@ -41,6 +42,7 @@ import hu.repassylaszlo.tawa.reminding.setupKey
 import hu.repassylaszlo.tawa.tracking.ChangeMalasDialog
 import hu.repassylaszlo.tawa.tracking.ExactAlarmNotice
 import hu.repassylaszlo.tawa.tracking.FinishedNoteDialog
+import hu.repassylaszlo.tawa.tracking.MalaRecordsCard
 import hu.repassylaszlo.tawa.tracking.MantraCounterCard
 import hu.repassylaszlo.tawa.tracking.MantraCounterScreen
 import hu.repassylaszlo.tawa.tracking.MantraStats
@@ -73,7 +75,7 @@ fun PracticePageRoute(
 ) {
     val state by viewModel.uiState.collectAsState()
     val mantras by mantrasViewModel.mantras.collectAsState()
-    val item = state.items.find { it.practice.id == practiceId }
+    val item = state.active.find { it.practice.id == practiceId }
     // Archived or deleted, here or on another device.
     if (item == null) {
         if (state.isLoaded) LaunchedEffect(practiceId) { exits.onBack() }
@@ -111,6 +113,7 @@ fun PracticePageRoute(
                 }
             }
             FactsCard(practiceFacts(practice, mantra, item.slots))
+            if (mantra != null) MalaRecordsCard(practiceId, mantrasViewModel)
         }
     }
 }
@@ -170,7 +173,7 @@ private fun practiceFacts(practice: Practice, mantra: MantraStats?, slots: List<
     buildList<Pair<String?, String>> {
         if (mantra == null) {
             if (practice.practiceType == PracticeType.TIMED) {
-                add(stringResource(Str.practice_facts_today) to sittingsTodayText(practice))
+                add(null to sittingsTodaySentence(practice))
             }
             if (practice.practiceType != PracticeType.COUNT) {
                 add(stringResource(Str.practice_week) to weekText(practice.id))
@@ -184,11 +187,20 @@ private fun practiceFacts(practice: Practice, mantra: MantraStats?, slots: List<
         add(stringResource(Str.menu_reminders) to times.ifEmpty { stringResource(Str.practice_no_reminder) })
     }
 
-/** "1 / 2 sittings", against the daily goal. */
+/** What there is of the sittings of today against the daily goal, in a sentence. */
 @Composable
-private fun sittingsTodayText(practice: Practice, viewModel: PracticesTodayViewModel = tawaViewModel()): String {
+private fun sittingsTodaySentence(practice: Practice, viewModel: PracticesTodayViewModel = tawaViewModel()): String {
     val rows by viewModel.rows.collectAsState()
-    return stringResource(Str.practice_sittings_of_goal, rows[practice.id]?.done ?: 0, practice.dailyGoal)
+    val done = rows[practice.id]?.done ?: 0
+    val goal = practice.dailyGoal
+    return when {
+        goal <= MIN_DAILY_GOAL && done == 0 -> stringResource(Str.sittings_today_none)
+        goal <= MIN_DAILY_GOAL -> pluralStringResource(Plural.sittings_today, done, done)
+        done == 0 -> stringResource(Str.sittings_today_none_of_goal, goal)
+        done < goal -> stringResource(Str.sittings_today_of_goal, done, goal)
+        done == goal -> stringResource(Str.sittings_today_goal, goal)
+        else -> stringResource(Str.sittings_today_over_goal, done, goal)
+    }
 }
 
 /** "5 times · 150 min", or without a known length "5 times". */

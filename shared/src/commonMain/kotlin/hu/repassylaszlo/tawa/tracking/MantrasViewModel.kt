@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalDateTime
 import javax.inject.Inject
 
 private const val STOP_TIMEOUT_MILLIS = 5000L
@@ -20,6 +22,7 @@ private const val STOP_TIMEOUT_MILLIS = 5000L
 class MantrasViewModel @Inject constructor(
     private val mantraDao: MantraDao,
     private val counter: MantraCounter,
+    private val log: MalaLog,
     private val dateSource: CurrentDateSource,
 ) : ViewModel() {
     /** `null` until the first read. */
@@ -29,6 +32,13 @@ class MantrasViewModel @Inject constructor(
 
     /** All the malas of one mantra, an archived one too. */
     fun total(practiceId: Long): Flow<Int> = mantraDao.observeTotal(practiceId).map { (it ?: 0).coerceAtLeast(0) }
+
+    /** What the page of a practice shows of the times its malas were recorded. */
+    fun records(practiceId: Long): Flow<List<ShownMalaRecord>> =
+        combine(log.records, dateSource.dates()) { records, today ->
+            records.filter { it.practiceId == practiceId }
+                .shownOn(today) { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), dateSource.zone()) }
+        }
 
     fun addMala(practiceId: Long) {
         viewModelScope.launch { counter.add(practiceId, dateSource.today(), 1) }

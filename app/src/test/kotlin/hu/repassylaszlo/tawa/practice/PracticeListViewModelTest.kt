@@ -139,6 +139,8 @@ class PracticeListViewModelTest {
             val state = awaitItem()
             assertEquals(listOf("Old"), state.names())
             assertTrue(state.showArchived)
+            // The dialogs of the other tabs offer these.
+            assertEquals(listOf("Read"), state.active.map { it.practice.name })
         }
     }
 
@@ -189,7 +191,8 @@ class PracticeListViewModelTest {
 
     @Test
     fun `each row carries its own practice's reminder slots`() = runTest {
-        val practices = MutableStateFlow(listOf(practice(1, "Walk", archived = false), practice(2, "Drink", archived = false)))
+        val practices =
+            MutableStateFlow(listOf(practice(1, "Walk", archived = false), practice(2, "Drink", archived = false)))
         val walk = listOf(ReminderSlot(10, 1, 570, enabled = true))
         val drink = listOf(ReminderSlot(20, 2, 600, enabled = true), ReminderSlot(21, 2, 900, enabled = true))
         val slots = MutableStateFlow(mapOf(1L to walk, 2L to drink))

@@ -138,8 +138,13 @@ private fun RouteContent(
         }
 
         is TawaRoute.Start -> PageWidth {
+            val gate: FirstRunGateViewModel = tawaViewModel()
             StartScreen(
                 onCreate = { onRoute(TawaRoute.PracticeEditor(practiceId = null)) },
+                onLater = {
+                    gate.putStartOff()
+                    onRoute(HOME)
+                },
                 onJoin = { onRoute(TawaRoute.JoinSync) },
                 onBack = { onRoute(HOME) },
             )
@@ -182,17 +187,18 @@ private fun EditorPage(route: TawaRoute.PracticeEditor, onRoute: (TawaRoute) -> 
 
 /**
  * Without a practice the app begins with adding one. Only once: whoever leaves that, or has archived the last one, is
- * shown the empty list.
+ * shown the empty list; and never again after "Later".
  */
 @Composable
-private fun BeginWhenEmpty(isHome: Boolean, onOpen: () -> Unit) {
+private fun BeginWhenEmpty(isHome: Boolean, gate: FirstRunGateViewModel = tawaViewModel(), onOpen: () -> Unit) {
     var isDecided by rememberSaveable { mutableStateOf(false) }
     if (isDecided || !isHome) return
     val list by tawaViewModel<PracticeListViewModel>().uiState.collectAsState()
-    LaunchedEffect(list.isLoaded) {
-        if (!list.isLoaded) return@LaunchedEffect
+    val isPutOff by gate.startPutOff.collectAsState()
+    LaunchedEffect(list.isLoaded, isPutOff) {
+        if (!list.isLoaded || isPutOff == null) return@LaunchedEffect
         isDecided = true
-        if (list.items.isEmpty()) onOpen()
+        if (list.active.isEmpty() && isPutOff == false) onOpen()
     }
 }
 
@@ -289,6 +295,15 @@ class FirstRunGateViewModel @Inject constructor(
 
     fun hideCounterHint() {
         viewModelScope.launch { settingsStore.setCounterHintSeen() }
+    }
+
+    /** `null` until the settings are read. */
+    val startPutOff: StateFlow<Boolean?> by lazy {
+        settingsStore.startPutOff.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    }
+
+    fun putStartOff() {
+        viewModelScope.launch { settingsStore.setStartPutOff() }
     }
 
     /** The app came to the front: it may have been away over midnight. */

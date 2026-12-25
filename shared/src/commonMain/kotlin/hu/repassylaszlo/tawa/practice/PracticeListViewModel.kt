@@ -34,10 +34,12 @@ class PracticeListViewModel @Inject constructor(
             order.places,
         ) { practices, slots, archivedFilter, counts, places ->
             val arranged = compareBy<Practice> { places[it.id] ?: Int.MAX_VALUE }.then(byName(language.current()))
+            val (archived, active) = practices.sortedWith(arranged)
+                .map { PracticeListItem(it, slots[it.id].orEmpty()) }
+                .partition { it.practice.archived }
             PracticeListUiState(
-                items = practices.filter { it.archived == archivedFilter }
-                    .sortedWith(arranged)
-                    .map { PracticeListItem(it, slots[it.id].orEmpty()) },
+                items = if (archivedFilter) archived else active,
+                active = active,
                 showArchived = archivedFilter,
                 entryCounts = counts.associate { it.practiceId to it.count },
                 isLoaded = true,
@@ -68,7 +70,10 @@ private fun byName(locale: Locale): Comparator<Practice> = Collator.getInstance(
 data class PracticeListItem(val practice: Practice, val slots: List<ReminderSlot> = emptyList())
 
 data class PracticeListUiState(
+    /** What the list shows: the archived ones while [showArchived], otherwise the [active] ones. */
     val items: List<PracticeListItem> = emptyList(),
+    /** For everything but the list: this ViewModel is shared, and the archive may be left open on its own tab. */
+    val active: List<PracticeListItem> = emptyList(),
     val showArchived: Boolean = false,
     val entryCounts: Map<Long, Int> = emptyMap(),
     /** `false` until the practices are read. */

@@ -13,7 +13,6 @@ import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -29,7 +28,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -54,6 +52,7 @@ import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.IntervalGong
 import hu.repassylaszlo.tawa.reminding.SetupChoices
 import hu.repassylaszlo.tawa.reminding.SittingText
+import hu.repassylaszlo.tawa.reminding.setupKey
 import hu.repassylaszlo.tawa.reminding.TIMER_LENGTH_FIELD_TEST_TAG
 import hu.repassylaszlo.tawa.reminding.TIMER_LENGTH_WHEEL_TEST_TAG
 import hu.repassylaszlo.tawa.update.Release
@@ -97,10 +96,13 @@ class ScreensTest {
             open(MainScreen.REMINDERS)
             await(texts.get(Str.today_section_later))
             picture("reminders")
-            click("Gompa")
+            // The name leads to its page, the chevron to its times.
+            onNodeWithContentDescription(texts.get(Str.today_expand)).performClick()
+            waitForIdle()
             onNodeWithContentDescription(texts.get(Str.today_collapse)).assertExists()
             picture("reminders-open")
-            click("Gompa")
+            onNodeWithContentDescription(texts.get(Str.today_collapse)).performClick()
+            waitForIdle()
             onNodeWithContentDescription(texts.get(Str.today_expand)).assertExists()
             val previousDay = onNodeWithContentDescription(texts.get(Str.today_previous_day))
             previousDay.performClick()
@@ -121,6 +123,7 @@ class ScreensTest {
             open(MainScreen.REMINDERS)
             onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
             picture("reminders-more")
+            click(texts.get(Str.today_more))
             click(texts.own.pauseSwitch)
             waitUntil(timeoutMillis = SCREEN_WAIT) { app.graph.settings.choices.value.paused }
             closeSheet()
@@ -169,7 +172,8 @@ class ScreensTest {
             picture("sitting")
             click(texts.get(Str.sitting_opening))
             await(prayer)
-            assertEquals("COMPLETED", runBlocking { app.entries(id) }.single().status)
+            // It is recorded only when it is over.
+            assertEquals(emptyList(), runBlocking { app.entries(id) })
             assertEquals(emptyList(), app.shown)
 
             // In the last minute the dedication can be opened, in the place of the prayer.
@@ -190,6 +194,7 @@ class ScreensTest {
                 onAllNodes(hasContentDescription(texts.get(Str.sitting_done))).fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithText(texts.get(Str.sitting_dedication_default)).assertExists()
+            assertEquals("COMPLETED", runBlocking { app.entries(id) }.single().status)
             onNode(hasSetTextAction()).performTextInput("Nyugodt, tiszta ülés.")
             waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(id) }.single().note != null }
             picture("sitting-done")
@@ -210,13 +215,15 @@ class ScreensTest {
             await("Nyugodt, tiszta ülés. Este.")
             picture("statistics-note")
             open(MainScreen.BACKUP)
+            await(texts.get(Str.auto_backup_title))
             await(texts.get(Str.markdown_export_title))
             await(texts.get(Str.portability_export_action))
             onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
             click(texts.get(Str.menu_statistics))
             await("Nyugodt, tiszta ülés. Este.")
             onNodeWithContentDescription(texts.get(Str.stats_change_minutes)).performClick()
-            onNode(hasSetTextAction()).performTextReplacement("25")
+            // The minutes, and below them the note.
+            onAllNodes(hasSetTextAction())[0].performTextReplacement("25")
             picture("sitting-minutes")
             click(texts.get(Str.mala_count_save))
             waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(id) }.single().minutes == 25 }
@@ -233,7 +240,7 @@ class ScreensTest {
             await("Nyugodt, tiszta ülés. Este.")
             picture("statistics-calendar")
             onNodeWithContentDescription(texts.get(Str.stats_change_minutes)).performClick()
-            onNode(hasSetTextAction()).performTextReplacement("30")
+            onAllNodes(hasSetTextAction())[0].performTextReplacement("30")
             click(texts.get(Str.mala_count_save))
             waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(id) }.single().minutes == 30 }
         }
@@ -264,6 +271,7 @@ class ScreensTest {
                 waitUntil(timeoutMillis = SCREEN_WAIT) { has(Str.practice_done_a11y, "Jóga") }
                 assertEquals("COMPLETED", runBlocking { app.entries(plain) }.single().status)
                 picture("untimed-list")
+                click(texts.get(Str.practice_note_skip))
                 openPractice("Jóga")
                 await(texts.get(Str.practice_today, texts.get(Str.practice_done)))
                 picture("page-untimed")
@@ -272,6 +280,7 @@ class ScreensTest {
                 assertTrue(runBlocking { app.entries(plain) }.none { it.status == "COMPLETED" })
                 click(texts.get(Str.practice_finish))
                 await(texts.get(Str.practice_today, texts.get(Str.practice_done)))
+                click(texts.get(Str.practice_note_skip))
 
                 // At its reminder.
                 open(MainScreen.REMINDERS)
@@ -288,7 +297,7 @@ class ScreensTest {
                 }
                 waitUntil(timeoutMillis = SCREEN_WAIT) { !has(Str.today_answer_yes_a11y, "Taichi") }
                 picture("untimed-done")
-                click("Taichi")
+                onNode(hasContentDescription("Taichi", substring = true) and hasClickAction()).performClick()
                 click(texts.get(Str.today_answer_not_answered))
                 waitUntil(timeoutMillis = SCREEN_WAIT) { has(Str.today_answer_yes_a11y, "Taichi") }
                 assertTrue(runBlocking { app.entries(id) }.none { it.status == "COMPLETED" })
@@ -320,7 +329,8 @@ class ScreensTest {
             openPractice(texts.get(Str.preset_avalokiteshvara))
             val id = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single().id
             suspend fun malas() = app.entries(id).associate { it.date to it.value }
-            chooseMore(Str.mantras_change)
+            await(texts.get(Str.mantra_today_none))
+            onNodeWithContentDescription(texts.get(Str.mantras_change)).performClick()
             onNode(hasSetTextAction()).performTextInput("7")
             await(texts.get(Str.mantras_new_total, "7 málá"))
             picture("malas-of-a-day")
@@ -339,11 +349,10 @@ class ScreensTest {
             waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { malas() } == mapOf(yesterday.toString() to 4) }
 
             // In the total, but not today.
-            await("4 málá")
-            await("0 málá")
-            click(texts.get(Str.mantras_counter))
-            onNodeWithContentDescription(texts.get(Str.mantras_days)).performClick()
-            waitForIdle()
+            await(texts.get(Str.count_total, "432"))
+            await(texts.get(Str.mantra_today_none))
+            open(MainScreen.STATISTICS)
+            click(texts.get(Str.mantras_days))
             picture("mantra-days")
             onNode(hasText("4 málá", substring = true) and hasClickAction()).performClick()
             onNode(hasSetTextAction()).performTextReplacement("2")
@@ -352,14 +361,10 @@ class ScreensTest {
             await("2 málá")
 
             // The malas from before the app are in the total, but on no day.
-            // From the days to the counter, and from there to the page.
-            repeat(2) {
-                onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
-                waitForIdle()
-            }
-            onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
-            picture("mantra-menu")
-            click(texts.get(Str.practice_edit))
+            onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
+            openPractice(texts.get(Str.preset_avalokiteshvara))
+            await(texts.get(Str.count_total, "216"))
+            onNodeWithContentDescription(texts.get(Str.practice_edit)).performClick()
             await(texts.get(Str.practice_editor_earlier_malas_hint))
             val earlier = onNode(hasSetTextAction() and hasText(texts.get(Str.practice_editor_earlier_malas)))
             earlier.performScrollTo().performTextInput("50000")
@@ -433,21 +438,19 @@ class ScreensTest {
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
-                runBlocking { app.graph.presetCreator.create(PracticePreset.AVALOKITESHVARA) }
-                await(texts.get(Str.preset_avalokiteshvara))
-                val id = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single().id
+                val sitting = runBlocking { app.addPractice("Shiné") }
+                val key = checkNotNull(runBlocking { app.graph.repository.findById(sitting) }).setupKey
+                fun setup() = runBlocking { app.graph.sittingSettings.setups.first() }.of(key)
 
-                openPractice(texts.get(Str.preset_avalokiteshvara))
+                openPractice("Shiné")
+                await(texts.get(Str.timer_begin))
                 onNode(hasContentDescription(texts.get(Str.sitting_settings_signal), substring = true)).performClick()
                 waitForIdle()
                 picture("sitting-settings")
                 onNodeWithText(texts.get(Str.settings_sitting_interval)).performScrollTo().performClick()
                 picture("interval-gong")
                 click(texts.get(Str.settings_sitting_interval_halfway))
-                waitUntil(timeoutMillis = SCREEN_WAIT) {
-                    val general = runBlocking { app.graph.sittingSettings.setups.first() }.general
-                    general.intervalGong == IntervalGong.HALFWAY
-                }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { setup().intervalGong == IntervalGong.HALFWAY }
                 await(texts.get(Str.settings_sitting_interval_halfway))
                 onNodeWithText(texts.get(Str.settings_sitting_sound_start)).performScrollTo().performClick()
                 click(texts.get(Str.gong_sound_large_bowl))
@@ -457,11 +460,13 @@ class ScreensTest {
                 click(texts.get(Str.gong_sound_tingsha))
                 click(texts.get(Str.action_ok))
                 waitUntil(timeoutMillis = SCREEN_WAIT) {
-                    val setup = runBlocking { app.graph.sittingSettings.setups.first() }.general
-                    (setup.startSound to setup.endSound) == (GongSound.LARGE_BOWL to GongSound.TINGSHA)
+                    (setup().startSound to setup().endSound) == (GongSound.LARGE_BOWL to GongSound.TINGSHA)
                 }
                 await(texts.get(Str.gong_sound_tingsha))
                 picture("settings-sitting")
+                closeSheet()
+                onNode(hasContentDescription(texts.get(Str.timer_quick_texts), substring = true)).performClick()
+                waitForIdle()
                 for (switch in listOf(Str.settings_opening, Str.settings_dedication)) {
                     onNodeWithText(texts.get(switch)).performScrollTo().performClick()
                 }
@@ -477,14 +482,15 @@ class ScreensTest {
                     val wordings = runBlocking { app.graph.sittingSettings.wordings.first() }
                     wordings == mapOf(SittingText.DEDICATION to "Minden lény javára.")
                 }
-                onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
-                waitForIdle()
-                onNode(hasScrollToNodeAction()).performScrollToNode(hasText(texts.get(Str.auto_backup_title)))
-                picture("settings-data")
-                onNodeWithText(texts.get(Str.export_title)).assertDoesNotExist()
+                closeSheet()
 
+                val preset = PracticePreset.AVALOKITESHVARA
+                val id = runBlocking {
+                    app.graph.presetCreator.create(preset)
+                    app.graph.database.practiceDao().findAllSnapshot()
+                }.single { it.id != sitting }.id
                 openPractice(texts.get(Str.preset_avalokiteshvara))
-                chooseMore(Str.practice_edit)
+                onNodeWithContentDescription(texts.get(Str.practice_edit)).performClick()
                 await(texts.get(Str.practice_editor_mantra_goal_hint))
                 val goal = onNode(hasSetTextAction() and hasText(texts.get(Str.practice_editor_total_goal)))
                 goal.performScrollTo().performTextInput("111111")
@@ -600,8 +606,7 @@ class ScreensTest {
             openMore()
             picture("more-dark")
             val rows = listOf(
-                Str.menu_statistics, Str.export_title, Str.sync_title,
-                Str.menu_settings, Str.about_cookie, Str.menu_about,
+                Str.export_title, Str.sync_title, Str.menu_settings, Str.about_cookie, Str.menu_about,
             ).map { onNodeWithText(texts.get(it)).getBoundsInRoot().top }
             assertEquals(rows.sorted(), rows)
             open(MainScreen.SYNC)

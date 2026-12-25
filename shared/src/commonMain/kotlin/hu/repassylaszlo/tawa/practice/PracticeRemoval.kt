@@ -37,7 +37,7 @@ fun PracticeRemoval(
     viewModel: PracticeListViewModel = tawaViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
-    val practice = state.items.find { it.practice.id == practiceId }?.practice
+    val practice = state.active.find { it.practice.id == practiceId }?.practice
     var isDeleting by rememberSaveable { mutableStateOf(false) }
     if (isDeleting && practice != null) {
         DeletePracticeQuestion(practice, state.entryCounts[practiceId] ?: 0, onDismiss = { isDeleting = false }) {

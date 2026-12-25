@@ -45,7 +45,7 @@ class TestApp(
     suspend fun addPractice(name: String, vararg times: LocalTime, type: String = "TIMED", goal: Int = 1): Long {
         val practice = PracticeEntity(
             name = name,
-            colorArgb = 7,
+            colorArgb = 0xFF00796B.toInt(),
             notes = null,
             archivedAt = null,
             createdAt = time.now().toString(),

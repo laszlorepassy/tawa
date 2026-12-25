@@ -48,7 +48,9 @@ class StatisticsScreenTest {
                 fixture.database.statisticsDao(),
                 fixture.database.entryDao(),
                 SelfReschedulingCurrentDateSource(fixture.timeProvider),
-                DayTimes(fixture.database, fixture.database.entryDao(), fixture.entryWriter()),
+                DayTimes(
+                    fixture.database, fixture.database.entryDao(), fixture.entryWriter(), fixture.malaLog(),
+                ),
             ),
         )
         composeTestRule.setContent { StatisticsRoute(viewModel = viewModel) }

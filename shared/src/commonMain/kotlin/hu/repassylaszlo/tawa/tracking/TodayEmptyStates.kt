@@ -49,7 +49,7 @@ fun ReminderPracticeDialog(
 ) {
     val state by viewModel.uiState.collectAsState()
     if (!state.isLoaded) return
-    val practices = state.items.map { it.practice }.filterNot { it.archived }
+    val practices = state.active.map { it.practice }
     if (practices.isEmpty()) {
         LaunchedEffect(Unit) { onChoose(null) }
         return

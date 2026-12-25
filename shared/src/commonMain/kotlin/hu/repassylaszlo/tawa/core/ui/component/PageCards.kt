@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -48,9 +49,24 @@ fun PageCard(
     )
 }
 
-/** A quiet card of labels with their values, each on one line; without a label the value is a sentence. */
+/**
+ * A quiet card of labels with their values, each on one line; without a label the value is a sentence. [end] comes
+ * under them.
+ */
 @Composable
-fun FactsCard(facts: List<Pair<String?, String>>) = PageCard(MaterialTheme.colorScheme.surfaceContainerLow) {
+fun FactsCard(
+    facts: List<Pair<String?, String>>,
+    title: String? = null,
+    end: @Composable ColumnScope.() -> Unit = {},
+) = PageCard(MaterialTheme.colorScheme.surfaceContainerLow) {
+    title?.let {
+        Text(
+            it,
+            modifier = Modifier.fillMaxWidth().semantics { heading() },
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+    }
     facts.forEach { (label, value) ->
         if (label == null) {
             Text(value, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge)
@@ -74,4 +90,5 @@ fun FactsCard(facts: List<Pair<String?, String>>) = PageCard(MaterialTheme.color
             )
         }
     }
+    end()
 }

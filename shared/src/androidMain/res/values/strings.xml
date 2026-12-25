@@ -32,7 +32,11 @@
     <string name="practice_facts_today">Today</string>
     <string name="practice_today">Today: %1$s</string>
     <string name="practice_list_timed">%1$d min · today %2$d / %3$d sittings</string>
-    <string name="practice_sittings_of_goal">%1$d / %2$d sittings</string>
+    <string name="sittings_today_none">No sitting done today yet.</string>
+    <string name="sittings_today_none_of_goal">None of today’s %1$d sittings done yet.</string>
+    <string name="sittings_today_of_goal">%1$d of today’s %2$d sittings done.</string>
+    <string name="sittings_today_goal">All of today’s %1$d sittings done.</string>
+    <string name="sittings_today_over_goal">%1$d sittings done today, the goal is %2$d.</string>
     <string name="practice_done">done</string>
     <string name="practice_not_done">not yet done</string>
     <string name="practice_finish">Done</string>
@@ -129,6 +133,8 @@
     <string name="today_choose_practice">For which practice?</string>
     <!-- The first screen, while there is no practice -->
     <string name="start_title">First, add your practices!</string>
+    <!-- Beside the button for a new practice: leaves it for later -->
+    <string name="start_later">Later</string>
     <string name="start_join">Connect</string>
     <string name="start_join_supporting">Would you like to use Tawa on more than one device? You can connect them, and your data stays in sync while the app is running on both.</string>
     <!-- The templates in the editor of a new practice. -->
@@ -167,9 +173,11 @@
     <string name="today_status_all_skipped">Skipped</string>
     <string name="today_status_pending">Pending</string>
     <string name="today_section_now">Due</string>
+    <!-- Instead of the one above on an earlier day -->
+    <string name="today_section_unanswered">No answer</string>
     <string name="today_section_later">Later</string>
-    <!-- Practices with nothing left to answer; an answer may also be a "No". -->
-    <string name="today_section_done">Answered</string>
+    <!-- Practices with nothing left to answer: an answer may also be a "No", and with the goal met none is needed. -->
+    <string name="today_section_done">Closed</string>
     <string name="today_expand">Show times</string>
     <string name="today_collapse">Hide times</string>
     <!-- Practices with nothing left to answer (as "Answered" above) out of all of the day. -->
@@ -188,6 +196,13 @@
     <string name="mala_count_today">today</string>
     <string name="mala_count_on_day">On this day</string>
     <string name="mala_count_save">Save</string>
+    <!-- The times of the last records at the bottom of the page of a counted practice -->
+    <string name="mala_records">When malas were recorded</string>
+    <string name="mala_records_all">Show all (%1$d)</string>
+    <!-- %1$s "3 malas", %2$s "December 22" -->
+    <string name="mala_record_of_day">%1$s, for %2$s</string>
+    <!-- %1$s "3 malas" -->
+    <string name="mala_record_synced">%1$s, from another device</string>
 
     <string name="today_slot_pending">Pending</string>
     <string name="today_slot_completed">Done</string>
@@ -469,6 +484,10 @@
     <plurals name="practice_times">
         <item quantity="one">%1$d time</item>
         <item quantity="other">%1$d times</item>
+    </plurals>
+    <plurals name="sittings_today">
+        <item quantity="one">%1$d sitting done today.</item>
+        <item quantity="other">%1$d sittings done today.</item>
     </plurals>
     <plurals name="mantras_malas">
         <item quantity="one">%1$s mala</item>

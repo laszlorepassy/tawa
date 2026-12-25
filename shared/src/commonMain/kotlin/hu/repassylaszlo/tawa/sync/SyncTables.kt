@@ -2,7 +2,6 @@ package hu.repassylaszlo.tawa.sync
 
 import hu.repassylaszlo.tawa.core.data.AppDatabase
 import hu.repassylaszlo.tawa.core.data.Daos
-import hu.repassylaszlo.tawa.core.data.dao.SyncDao
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
@@ -14,6 +13,7 @@ import hu.repassylaszlo.tawa.practice.PresetNames
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import hu.repassylaszlo.tawa.scheduling.answerSlot
+import hu.repassylaszlo.tawa.tracking.MalaLog
 import javax.inject.Inject
 
 /** What makes the reminders follow the tables. */
@@ -26,11 +26,12 @@ data class SyncReminders @Inject constructor(
 class SyncTables @Inject constructor(
     private val database: AppDatabase,
     private val daos: Daos,
-    private val syncDao: SyncDao,
     private val reminders: SyncReminders,
     private val timeProvider: TimeProvider,
     presets: PresetNames,
+    private val malaLog: MalaLog,
 ) {
+    private val syncDao = database.syncDao()
     private val merge = SyncMerge(presets)
 
     /** What this device knows now. */
@@ -40,6 +41,7 @@ class SyncTables @Inject constructor(
     suspend fun receive(theirs: SyncState, device: String): SyncState {
         var isChanged = false
         val closed = mutableListOf<Long>()
+        var entries = emptyList<EntryEntity>() to emptyList<EntryEntity>()
         val result = database.inTransaction {
             val rows = readRows()
             val journal = scan(device, rows)
@@ -48,11 +50,14 @@ class SyncTables @Inject constructor(
             if (isChanged) {
                 val occurrences = syncDao.findOccurrences()
                 save(journal, Journal(merged, TableWriter(daos, journal, merged, rows).write()))
-                closed += closeOccurrences(occurrences, rows, readRows())
+                val written = readRows()
+                closed += closeOccurrences(occurrences, rows, written)
+                entries = rows.entries to written.entries
             }
             merged
         }
         closed.forEach { reminders.alarms.cancel(it) }
+        malaLog.noteReceived(entries.first, entries.second)
         if (isChanged) reminders.planner.replanAll()
         return result
     }

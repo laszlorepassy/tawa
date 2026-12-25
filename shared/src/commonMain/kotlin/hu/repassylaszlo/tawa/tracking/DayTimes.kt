@@ -17,6 +17,7 @@ class DayTimes @Inject constructor(
     private val database: AppDatabase,
     private val entryDao: EntryDao,
     private val entryWriter: EntryWriter,
+    private val log: MalaLog,
 ) {
     /**
      * More [times] have no reminder time. Of fewer, those without a note go first, the last recorded before the others;
@@ -38,7 +39,7 @@ class DayTimes @Inject constructor(
     }
 
     /** Adds the [amount] of a practice to what the day has: minutes of one sitting, malas or times. */
-    suspend fun add(practice: Practice, date: LocalDate, amount: Int, note: String) = database.inTransaction {
+    suspend fun add(practice: Practice, date: LocalDate, amount: Int, note: String) = log.noting(practice.id, date) {
         val slotId = when (practice.practiceType) {
             PracticeType.TIMED -> entryWriter.addExtra(practice.id, date, minutes = amount)
             PracticeType.UNTIMED -> List(amount) { entryWriter.addExtra(practice.id, date) }.lastOrNull()
@@ -55,7 +56,7 @@ class DayTimes @Inject constructor(
         }
     }
 
-    suspend fun delete(practiceId: Long, date: LocalDate, slotIds: List<Long>) = database.inTransaction {
+    suspend fun delete(practiceId: Long, date: LocalDate, slotIds: List<Long>) = log.noting(practiceId, date) {
         slotIds.forEach { entryDao.deleteByPracticeDateSlot(practiceId, "$date", it) }
     }
 }

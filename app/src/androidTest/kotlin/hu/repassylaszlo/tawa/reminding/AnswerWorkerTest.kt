@@ -17,9 +17,9 @@ import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
 import hu.repassylaszlo.tawa.scheduling.FakeTimeProvider
 import hu.repassylaszlo.tawa.scheduling.insertPractice
 import hu.repassylaszlo.tawa.tracking.EntryWriter
+import hu.repassylaszlo.tawa.tracking.testMalaLog
 import io.mockk.mockk
 import io.mockk.verify
-import java.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -27,6 +27,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.Instant
 
 private const val RESOLVE_DEADLINE_MS = 24 * 3600 * 1000L
 
@@ -53,8 +54,9 @@ class AnswerWorkerTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val notificationPoster = NotificationPoster(context)
         val entryWriter = EntryWriter(
-            database, database.entryDao(), database.reminderOccurrenceDao(),
+            database.entryDao(), database.reminderOccurrenceDao(),
             alarmScheduler, notificationPoster, FakeTimeProvider(now),
+            testMalaLog(context, database, FakeTimeProvider(now)),
         )
         val responder = AnswerResponder(entryWriter)
         val inputData = Data.Builder()

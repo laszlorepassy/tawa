@@ -82,7 +82,7 @@ class PlacesTest {
         await(texts.get(Str.mantra_today_none))
         picture("page-mantra-$width")
         val add = bounds(texts.get(Str.mantras_add_one))
-        val type = onNodeWithContentDescription(texts.get(Str.mantras_type_a11y, MANTRA)).fetchSemanticsNode()
+        val type = onNodeWithContentDescription(texts.get(Str.mantras_change)).fetchSemanticsNode()
             .boundsInRoot
         val counter = bounds(texts.get(Str.mantras_counter))
         assertTrue(type.left > add.right && type.right <= width)
@@ -111,14 +111,14 @@ class PlacesTest {
         picture("practices-dark")
         openPractice(MANTRA)
         click(texts.get(Str.mantras_add_one))
-        await("2 málá")
+        await(texts.get(Str.mantra_today, "2 málá"))
         picture("page-mantra-dark")
         for (number in listOf(12, 5, 0)) {
-            onNodeWithContentDescription(texts.get(Str.mantras_type_a11y, MANTRA)).performClick()
+            onNodeWithContentDescription(texts.get(Str.mantras_change)).performClick()
             onNode(hasSetTextAction()).performTextReplacement("$number")
             if (number == 5) picture("type-malas-dark")
             click(texts.get(Str.mala_count_save))
-            await("$number málá")
+            await(if (number == 0) texts.get(Str.mantra_today_none) else texts.get(Str.mantra_today, "$number málá"))
             waitUntil(timeoutMillis = SCREEN_WAIT) { malas() == number }
         }
         click(texts.get(Str.mantras_counter))

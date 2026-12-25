@@ -18,6 +18,9 @@ class ReminderSettingsStore @Inject constructor(
     /** Whether the line about the volume buttons was put away on the mantra counter. */
     val counterHintSeen: Flow<Boolean> = dataStore.data.map { it[COUNTER_HINT_SEEN_KEY] ?: false }
 
+    /** Whether the page the app begins with while empty was answered with "Later". */
+    val startPutOff: Flow<Boolean> = dataStore.data.map { it[START_PUT_OFF_KEY] ?: false }
+
     // Suppressed because `detektMain` cannot see that `DataStore<Preferences>.edit` suspends.
     @Suppress("RedundantSuspendModifier")
     suspend fun hasRequestedNotificationPermission(): Boolean =
@@ -38,9 +41,15 @@ class ReminderSettingsStore @Inject constructor(
         dataStore.edit { it[COUNTER_HINT_SEEN_KEY] = true }
     }
 
+    @Suppress("RedundantSuspendModifier")
+    suspend fun setStartPutOff() {
+        dataStore.edit { it[START_PUT_OFF_KEY] = true }
+    }
+
     companion object {
         val REQUESTED_NOTIFICATION_PERMISSION_KEY = booleanPreferencesKey("requested_notification_permission")
         val ONBOARDING_DONE_KEY = booleanPreferencesKey("onboarding_done")
         val COUNTER_HINT_SEEN_KEY = booleanPreferencesKey("counter_hint_seen")
+        val START_PUT_OFF_KEY = booleanPreferencesKey("start_put_off")
     }
 }

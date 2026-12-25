@@ -77,7 +77,8 @@ private fun occurrence(
     state: String,
     scheduledDate: LocalDate = TODAY,
 ) = ReminderOccurrenceEntity(
-    id = id, practiceId = PRACTICE_ID, slotId = slotId, scheduledDate = scheduledDate.toString(), scheduledAtEpochMs = 0,
+    id = id, practiceId = PRACTICE_ID, slotId = slotId, scheduledDate = scheduledDate.toString(),
+    scheduledAtEpochMs = 0,
     state = state, notifiedAtEpochMs = null,
     resolveDeadlineMs = 0,
 )
@@ -266,9 +267,10 @@ class TodayViewModelTest {
                     slotFromBeforeMidnight.slotId,
                     InAppEntryStatus.COMPLETED,
                     slotFromBeforeMidnight.occurrenceId,
+                    minutes = practice().timerMinutes,
                 )
             }
-            coVerify(exactly = 0) { entryWriter.answerInApp(PRACTICE_ID, TODAY, any(), any(), any()) }
+            coVerify(exactly = 0) { entryWriter.answerInApp(PRACTICE_ID, TODAY, any(), any(), any(), any(), any()) }
         }
 
     @Test
@@ -496,7 +498,10 @@ class TodayViewModelTest {
         viewModel.answer(PRACTICE_ID, slot, InAppEntryStatus.COMPLETED)
 
         coVerify(exactly = 1) {
-            entryWriter.answerInApp(PRACTICE_ID, YESTERDAY, slot.slotId, InAppEntryStatus.COMPLETED, slot.occurrenceId)
+            entryWriter.answerInApp(
+                PRACTICE_ID, YESTERDAY, slot.slotId, InAppEntryStatus.COMPLETED, slot.occurrenceId,
+                minutes = practice().timerMinutes,
+            )
         }
     }
 
@@ -605,7 +610,11 @@ class TodayViewModelTest {
 
         cycle.forEach { status ->
             coVerify(exactly = 2) {
-                entryWriter.answerInApp(PRACTICE_ID, YESTERDAY, slot.slotId, status, slot.occurrenceId)
+                // Only what was done has a length: that of the practice.
+                entryWriter.answerInApp(
+                    PRACTICE_ID, YESTERDAY, slot.slotId, status, slot.occurrenceId,
+                    minutes = practice().timerMinutes.takeIf { status == InAppEntryStatus.COMPLETED },
+                )
             }
         }
     }
@@ -641,6 +650,7 @@ class TodayViewModelTest {
         val practiceRepository = mockk<PracticeRepository> {
             every { observeAll() } returns MutableStateFlow(practices)
             coEvery { findSlotsFor(PRACTICE_ID) } returns twoSlots()
+            coEvery { findById(PRACTICE_ID) } returns practices.find { it.id == PRACTICE_ID }
         }
         val occurrenceDao = mockk<ReminderOccurrenceDao> {
             every { observeUnresolved() } returns MutableStateFlow(unresolvedOccurrences)

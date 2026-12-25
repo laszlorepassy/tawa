@@ -26,7 +26,11 @@
     <string name="practice_facts_today">Mai napon</string>
     <string name="practice_today">Mai napon: %1$s</string>
     <string name="practice_list_timed">%1$d perc · ma %2$d / %3$d alkalom</string>
-    <string name="practice_sittings_of_goal">%1$d / %2$d alkalom</string>
+    <string name="sittings_today_none">Ma még egy alkalom sincs kész.</string>
+    <string name="sittings_today_none_of_goal">A napi %1$d alkalomból még egy sincs kész.</string>
+    <string name="sittings_today_of_goal">A napi %2$d alkalomból %1$d kész.</string>
+    <string name="sittings_today_goal">A napi %1$d alkalom kész.</string>
+    <string name="sittings_today_over_goal">Ma %1$d alkalom kész, a napi cél %2$d.</string>
     <string name="practice_done">kész</string>
     <string name="practice_not_done">még nincs kész</string>
     <string name="practice_finish">Kész</string>
@@ -102,6 +106,7 @@
     <string name="today_add_reminder">Emlékeztető hozzáadása</string>
     <string name="today_choose_practice">Melyik gyakorlathoz?</string>
     <string name="start_title">Először is vedd fel a gyakorlataidat!</string>
+    <string name="start_later">Később</string>
     <string name="start_join">Összekapcsolás</string>
     <string name="start_join_supporting">Több eszközön is használnád a Tawát? Összekapcsolhatod őket, és az adataid szinkronban maradnak, amikor az alkalmazás mindkét eszközön fut.</string>
     <string name="presets_title">Gyakorlatminták</string>
@@ -130,8 +135,9 @@
     <string name="today_status_all_skipped">Kihagyva</string>
     <string name="today_status_pending">Hátravan</string>
     <string name="today_section_now">Aktuális</string>
+    <string name="today_section_unanswered">Nincs válasz</string>
     <string name="today_section_later">Később</string>
-    <string name="today_section_done">Megválaszolva</string>
+    <string name="today_section_done">Lezárva</string>
     <string name="today_expand">Időpontok megjelenítése</string>
     <string name="today_collapse">Időpontok elrejtése</string>
     <plurals name="today_progress">
@@ -146,6 +152,10 @@
     <string name="mala_count_today">ma</string>
     <string name="mala_count_on_day">Ezen a napon</string>
     <string name="mala_count_save">Mentés</string>
+    <string name="mala_records">Málák feljegyzésének ideje</string>
+    <string name="mala_records_all">Összes (%1$d)</string>
+    <string name="mala_record_of_day">%1$s, %2$s napjához</string>
+    <string name="mala_record_synced">%1$s, másik eszközről</string>
     <string name="today_slot_pending">Hátravan</string>
     <string name="today_slot_completed">Kész</string>
     <string name="today_slot_declined">Nem</string>
@@ -387,6 +397,10 @@
     <plurals name="practice_times">
         <item quantity="one">%1$d alkalom</item>
         <item quantity="other">%1$d alkalom</item>
+    </plurals>
+    <plurals name="sittings_today">
+        <item quantity="one">Ma %1$d alkalom kész.</item>
+        <item quantity="other">Ma %1$d alkalom kész.</item>
     </plurals>
     <plurals name="mantras_malas">
         <item quantity="one">%1$s málá</item>

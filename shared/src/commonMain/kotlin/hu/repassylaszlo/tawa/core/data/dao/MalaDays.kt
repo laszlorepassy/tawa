@@ -6,8 +6,8 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 
 /*
- * Malas belong to a day, and no finer time of them is kept: those said without a reminder are one row a day, and
- * `answeredAt` of every row with malas is the start of its day.
+ * Malas belong to a day, and no finer time of them is kept here: those said without a reminder are one row a day, and
+ * `answeredAt` of every row with malas is the start of its day. When they were recorded only `MalaLog` knows.
  */
 
 /** `EntryEntity.answeredAt` of the malas of [date]. */
