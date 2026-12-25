@@ -31,6 +31,17 @@ class PracticePresetTest {
     }
 
     @Test
+    fun `the first one is for any practice, half an hour at seven in the morning`() {
+        val preset = PracticePreset.entries.first().practice
+
+        assertEquals(Str.preset_any, preset.nameRes)
+        assertEquals(PracticeType.TIMED, preset.type)
+        assertEquals(30, preset.timerMinutes)
+        assertEquals(1, preset.dailyGoal)
+        assertEquals(listOf("07:00"), preset.times())
+    }
+
+    @Test
     fun `Zazen is twenty-five minutes in the morning and in the evening`() {
         val preset = PracticePreset.ZAZEN.practice
         val practice = preset.toPractice("Zazen", CREATED_AT)

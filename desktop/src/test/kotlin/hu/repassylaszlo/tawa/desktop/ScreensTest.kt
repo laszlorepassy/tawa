@@ -563,7 +563,7 @@ class ScreensTest {
                 }
 
                 open(MainScreen.PRACTICES)
-                click("+ ${texts.get(Str.practice_list_add_practice)}")
+                chooseMore(Str.practice_list_add_practice)
                 await(texts.get(Str.practice_editor_name_label))
                 assertTrue(!hasNavigation())
                 click(texts.get(Str.presets_title))

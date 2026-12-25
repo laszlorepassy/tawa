@@ -20,6 +20,7 @@ import java.time.temporal.ChronoField
 import javax.inject.Inject
 import kotlinx.coroutines.flow.map
 
+private const val ANY_MINUTES = 30
 private const val ZAZEN_MINUTES = 25
 
 /** Minutes since midnight for each `HH:mm`. */
@@ -39,6 +40,8 @@ data class PresetPractice(
     val timerMinutes: Int = DEFAULT_TIMER_MINUTES,
     /** What earlier versions called it, in every language. */
     val formerNames: List<String> = emptyList(),
+    /** What the list of the templates says of it, besides what it fills the form with. */
+    val descriptionRes: Str? = null,
 ) {
     fun toPractice(name: String, createdAt: Instant): Practice = Practice(
         id = 0,
@@ -64,6 +67,18 @@ private val EVENING = times("20:30")
 
 /** The practice templates of a new practice: choosing one fills the editor's form, see [PracticeTemplates]. */
 enum class PracticePreset(val practice: PresetPractice) {
+    /** For whatever the user practices, of any tradition. */
+    ANY(
+        PresetPractice(
+            nameRes = Str.preset_any,
+            type = PracticeType.TIMED,
+            color = PracticeColor.TAN,
+            reminders = times("07:00"),
+            timerMinutes = ANY_MINUTES,
+            descriptionRes = Str.preset_any_supporting,
+        ),
+    ),
+
     /** A sitting in the morning and one in the evening. */
     ZAZEN(
         PresetPractice(

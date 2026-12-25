@@ -88,11 +88,13 @@ private fun TemplateRow(practice: PresetPractice, onChoose: (PresetPractice, Str
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         Text(name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
-        Text(
-            templateDetail(practice),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        listOfNotNull(practice.descriptionRes?.let { stringResource(it) }, templateDetail(practice)).forEach {
+            Text(
+                it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -101,6 +103,11 @@ private fun TemplateRow(practice: PresetPractice, onChoose: (PresetPractice, Str
 private fun templateDetail(practice: PresetPractice): String {
     val timeFormat = rememberTimeOfDayFormat()
     return when {
+        practice.type == PracticeType.TIMED && practice.reminders.size == 1 -> stringResource(
+            Str.presets_detail_timed_once,
+            practice.timerMinutes,
+            timeFormat.format(practice.reminders.first()),
+        )
         practice.type == PracticeType.TIMED && practice.reminders.size == 2 -> stringResource(
             Str.presets_detail_timed_twice,
             practice.timerMinutes,

@@ -137,6 +137,8 @@
          name it was made with. -->
     <string name="preset_tawa" translatable="false">Gompa</string>
     <string name="preset_zazen" translatable="false">Zazen</string>
+    <string name="preset_any">My practice</string>
+    <string name="preset_any_supporting">Any practice you would like.</string>
     <string name="preset_movement">Qigong or Tai Chi or Yoga</string>
     <string name="preset_avalokiteshvara">Avalokiteshvara</string>
     <string name="preset_other_mantra">Counted practice</string>
@@ -147,6 +149,8 @@
     <string name="preset_guru_yoga">Guru yoga</string>
     <!-- %1$d minutes, %2$d number of reminders, %3$s first and %4$s last time -->
     <string name="presets_detail_timed">%1$d-minute sittings, %2$d reminders a day from %3$s to %4$s</string>
+    <!-- %1$d minutes, %2$s time -->
+    <string name="presets_detail_timed_once">%1$d-minute sitting, reminder at %2$s</string>
     <!-- %1$d minutes, %2$s first and %3$s second time -->
     <string name="presets_detail_timed_twice">%1$d-minute sittings, reminders at %2$s and %3$s</string>
     <!-- %1$s time -->

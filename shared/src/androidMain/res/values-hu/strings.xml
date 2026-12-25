@@ -105,6 +105,8 @@
     <string name="start_join">Összekapcsolás</string>
     <string name="start_join_supporting">Több eszközön is használnád a Tawát? Összekapcsolhatod őket, és az adataid szinkronban maradnak, amikor az alkalmazás mindkét eszközön fut.</string>
     <string name="presets_title">Gyakorlatminták</string>
+    <string name="preset_any">Gyakorlásom</string>
+    <string name="preset_any_supporting">Egy tetszőleges gyakorlat, amit szeretnél.</string>
     <string name="preset_movement">Qigong, tai chi vagy jóga</string>
     <string name="preset_avalokiteshvara">Avalokitésvara</string>
     <string name="preset_other_mantra">Számlálós gyakorlat</string>
@@ -114,6 +116,7 @@
     <string name="preset_mandala">Mandala-felajánlás</string>
     <string name="preset_guru_yoga">Gurujóga</string>
     <string name="presets_detail_timed">%1$d perces ülések, naponta %2$d emlékeztető %3$s és %4$s között</string>
+    <string name="presets_detail_timed_once">%1$d perces ülés, emlékeztető: %2$s</string>
     <string name="presets_detail_timed_twice">%1$d perces ülések, emlékeztetők: %2$s és %3$s</string>
     <string name="presets_detail_count">Málában számolva, emlékeztető: %1$s</string>
     <string name="presets_detail_untimed">Megvolt vagy nem, időmérés és emlékeztető nélkül</string>
