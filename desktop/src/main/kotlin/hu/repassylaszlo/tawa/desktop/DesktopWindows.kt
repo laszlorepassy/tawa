@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.isTraySupported
@@ -47,6 +48,13 @@ import hu.repassylaszlo.tawa.core.ui.platform.isLinux
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.tracking.MalaCountDialog
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.awt.Dimension
 import java.awt.EventQueue
 import java.awt.Frame
@@ -55,16 +63,11 @@ import java.awt.Toolkit
 import java.util.Locale
 import javax.imageio.ImageIO
 import kotlin.time.Duration.Companion.milliseconds
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 
-private const val WIDTH = 460
-private const val HEIGHT = 820
+/** The size of the window when it is not maximised, at most [FREE_SHARE] of the screen. */
+private const val WIDTH = 1200
+private const val HEIGHT = 800
+private const val FREE_SHARE = 0.9f
 private const val LEAST_WIDTH = 380
 private const val LEAST_HEIGHT = 520
 
@@ -184,7 +187,11 @@ private class AppViewModels : ViewModelStoreOwner {
 private fun MainWindow(graph: AppGraph, state: DesktopState, icon: Painter, theme: ThemeChoice) {
     val free = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
     val windowState = rememberWindowState(
-        size = DpSize(WIDTH.dp, minOf(HEIGHT, free.height).dp),
+        placement = WindowPlacement.Maximized,
+        size = DpSize(
+            minOf(WIDTH.toFloat(), free.width * FREE_SHARE).dp,
+            minOf(HEIGHT.toFloat(), free.height * FREE_SHARE).dp,
+        ),
         position = WindowPosition(Alignment.Center),
     )
     val handlers = remember { BackHandlers() }

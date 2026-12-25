@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
+import hu.repassylaszlo.tawa.core.ui.component.PageWidth
 import hu.repassylaszlo.tawa.core.ui.component.SettingsPage
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
@@ -128,30 +129,36 @@ private fun TawaNavigation(
 
         is TawaRoute.ReminderSettings -> ReminderSettingsRoute(settings, onBack = { route = TODAY })
 
-        is TawaRoute.PracticeList -> PracticeListRoute(
-            onBack = { route = TODAY },
-            onCreatePractice = { route = TawaRoute.PracticeEditor(practiceId = null) },
-            onEditPractice = { practiceId -> route = TawaRoute.PracticeEditor(practiceId) },
-        )
+        is TawaRoute.PracticeList -> PageWidth {
+            PracticeListRoute(
+                onBack = { route = TODAY },
+                onCreatePractice = { route = TawaRoute.PracticeEditor(practiceId = null) },
+                onEditPractice = { practiceId -> route = TawaRoute.PracticeEditor(practiceId) },
+            )
+        }
 
         is TawaRoute.PracticeEditor -> {
             val leaveTo = leaveEditorTo(current.origin)
-            PracticeEditorRoute(
-                practiceId = current.practiceId,
-                onDone = { route = leaveTo },
-                onBack = { route = leaveTo },
-            )
+            PageWidth {
+                PracticeEditorRoute(
+                    practiceId = current.practiceId,
+                    onDone = { route = leaveTo },
+                    onBack = { route = leaveTo },
+                )
+            }
         }
     }
 }
 
 @Composable
 private fun SittingSettingsRoute(settings: AppSettings, onBack: () -> Unit) =
-    SettingsPage(stringResource(Str.sitting_settings), onBack, content = settings.sittings)
+    PageWidth { SettingsPage(stringResource(Str.sitting_settings), onBack, content = settings.sittings) }
 
 @Composable
 private fun ReminderSettingsRoute(settings: AppSettings, onBack: () -> Unit) =
-    SettingsPage(stringResource(Str.today_reminder_settings), onBack, content = settings.reminders ?: {})
+    PageWidth {
+        SettingsPage(stringResource(Str.today_reminder_settings), onBack, content = settings.reminders ?: {})
+    }
 
 /** [screen]: `null` on the page "More". */
 @Composable
@@ -174,8 +181,10 @@ private fun NavigationAndNotice(
         CompositionLocalProvider(
             LocalNotice provides notice,
             LocalBackToMore provides onMore.takeIf { isUnderMore },
-            content = content,
-        )
+        ) {
+            // The ring of the timer has use for all the space.
+            if (isTimer) content() else PageWidth(content)
+        }
     }
 }
 
