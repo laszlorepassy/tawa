@@ -37,9 +37,11 @@ class TimerScreenTest {
         var starts = 0
         val practice = PracticePreset.TAWA.practice.toPractice("TAWA", Instant.EPOCH)
         composeTestRule.setContent {
-            TimerSetupCard(
-                practice.setupKey, minutes = 20, SignalSettings({ null }, {}), onMinutes = {}, onBegin = { starts++ },
-            )
+            WithSittingSettings {
+                TimerSetupCard(
+                    practice.setupKey, minutes = 20, SignalSettings({ null }, {}), onMinutes = {}, onBegin = { starts++ },
+                )
+            }
         }
 
         composeTestRule.onNodeWithText("20:00").assertIsDisplayed()
@@ -79,6 +81,8 @@ class TimerScreenTest {
         composeTestRule.onNodeWithText(text(R.string.timer_close)).performClick()
 
         assertEquals(null, outcome)
+        // The note is kept as its field goes away, which is at the next frame.
+        composeTestRule.waitForIdle()
         assertEquals("Calm", notes.last())
     }
 

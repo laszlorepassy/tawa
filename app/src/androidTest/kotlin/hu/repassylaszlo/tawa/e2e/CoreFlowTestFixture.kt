@@ -41,9 +41,12 @@ class CoreFlowTestFixture(private val context: Context) {
         settings.edit { it.clear() }
     }
 
-    /** Starts the app past the onboarding. */
+    /** Starts the app past the onboarding, and past the first screen that a start without a practice has. */
     suspend fun seedOnboardingDone() {
-        settings.edit { it[ReminderSettingsStore.ONBOARDING_DONE_KEY] = true }
+        settings.edit {
+            it[ReminderSettingsStore.ONBOARDING_DONE_KEY] = true
+            it[ReminderSettingsStore.START_PUT_OFF_KEY] = true
+        }
     }
 
     suspend fun practiceNamed(name: String): PracticeEntity? =

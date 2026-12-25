@@ -53,7 +53,17 @@ class StatisticsScreenTest {
                 ),
             ),
         )
-        composeTestRule.setContent { StatisticsRoute(viewModel = viewModel) }
+        val mantraDao = fixture.database.mantraDao()
+        val log = fixture.malaLog()
+        val mantrasViewModel = fixture.register(
+            MantrasViewModel(
+                mantraDao,
+                MantraCounter(mantraDao, fixture.database.entryDao(), log),
+                log,
+                SelfReschedulingCurrentDateSource(fixture.timeProvider),
+            ),
+        )
+        composeTestRule.setContent { StatisticsRoute(viewModel, mantrasViewModel) }
     }
 
     private fun await(text: String) = composeTestRule.waitUntilAtLeastOneExists(hasText(text), WAIT_MILLIS)
@@ -74,7 +84,8 @@ class StatisticsScreenTest {
         fixture.entryWriter().answerInApp(tawa, today.minusDays(1), slot.id, InAppEntryStatus.MISSED)
 
         await("2 sittings · 10 min")
-        composeTestRule.onNodeWithText("(10 min) · extra", substring = true).assertIsDisplayed()
-        composeTestRule.onAllNodesWithText("Gompa").assertCountEquals(1)
+        composeTestRule.onNodeWithText("(10 min) · ${context.getString(R.string.stats_extra)}", substring = true).assertIsDisplayed()
+        // Its chart and today: the day it was missed on has nothing to show.
+        composeTestRule.onAllNodesWithText("Gompa").assertCountEquals(2)
     }
 }

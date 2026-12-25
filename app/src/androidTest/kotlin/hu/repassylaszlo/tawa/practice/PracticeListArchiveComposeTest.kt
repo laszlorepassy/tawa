@@ -78,8 +78,8 @@ class PracticeListArchiveComposeTest {
         viewModel.setArchived(practiceId, true)
         waitForNoNodeWithText(PRACTICE_NAME)
 
-        openOverflowMenu()
-        composeTestRule.onNodeWithText(text(R.string.practice_list_archived)).performClick()
+        // The only thing in the menu of an empty list, so its button leads there at once.
+        composeTestRule.onNodeWithContentDescription(text(R.string.practice_list_archived)).performClick()
         waitForNodeWithText(PRACTICE_NAME)
         openOverflowMenu()
         composeTestRule.onNodeWithText(text(R.string.practice_list_unarchive)).performClick()

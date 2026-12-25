@@ -22,8 +22,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 private const val YES_OCCURRENCE_ID = 9101L
-private const val UNTIMED_OCCURRENCE_ID = 9102L
+private const val TIMED_OCCURRENCE_ID = 9102L
 private const val LATER_OCCURRENCE_ID = 9103L
+private const val COUNT_OCCURRENCE_ID = 9104L
 private const val SEND_TIMEOUT_SECONDS = 5L
 private const val POLL_TIMEOUT_MS = 5_000L
 private const val POLL_INTERVAL_MS = 50L
@@ -57,24 +58,26 @@ class NotificationActionWiringInstrumentedTest {
 
     @Test
     fun tappingYesReachesActionReceiverAndEnqueuesAnswerWork() {
-        val action = postAndFindAction(YES_OCCURRENCE_ID, R.string.notification_action_yes)
+        val action = postAndFindAction(YES_OCCURRENCE_ID, R.string.notification_action_yes, PracticeType.UNTIMED)
 
+        // There is nothing to time or to ask, so no screen opens.
+        assertTrue(action.actionIntent.isBroadcast)
         send(action)
 
         // The answer, and the sync after it.
         assertEquals(2, awaitWorkInfos("answer-$YES_OCCURRENCE_ID").size)
     }
 
-    /** There is nothing to time or to ask, so no screen opens. */
+    /** A sitting answers only when it ends, and malas when they are entered: until then nothing is recorded. */
     @Test
-    fun yesToAnUntimedPracticeIsRecordedWithoutAScreen() {
-        val yes = R.string.notification_action_yes
-        val action = postAndFindAction(UNTIMED_OCCURRENCE_ID, yes, PracticeType.UNTIMED)
+    fun whatHasAScreenIsNotRecordedByTheTapItself() {
+        val begin = postAndFindAction(TIMED_OCCURRENCE_ID, R.string.timer_begin, PracticeType.TIMED)
+        val malas = postAndFindAction(COUNT_OCCURRENCE_ID, R.string.notification_action_yes, PracticeType.COUNT)
 
-        assertTrue(action.actionIntent.isBroadcast)
-        send(action)
-
-        assertEquals(2, awaitWorkInfos("answer-$UNTIMED_OCCURRENCE_ID").size)
+        assertTrue(begin.actionIntent.isActivity)
+        assertTrue(malas.actionIntent.isActivity)
+        assertEquals(0, workManager.getWorkInfosForUniqueWork("answer-$TIMED_OCCURRENCE_ID").get().size)
+        assertEquals(0, workManager.getWorkInfosForUniqueWork("answer-$COUNT_OCCURRENCE_ID").get().size)
     }
 
     /** The time stays open: the notification goes, and nothing is recorded. */

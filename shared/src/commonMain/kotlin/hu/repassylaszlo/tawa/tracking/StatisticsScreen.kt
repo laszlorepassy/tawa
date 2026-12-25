@@ -45,6 +45,9 @@ private enum class StatisticsView(val label: Str) {
     CALENDAR(Str.stats_view_calendar),
 }
 
+/** Android keeps the state of a screen only under a key that fits in a Bundle. */
+private const val STATISTICS = "statistics"
+
 /** The Statistics screen: what was done, by day, week or month. The daily malas of a mantra open over it. */
 @Composable
 fun StatisticsRoute(
@@ -67,7 +70,7 @@ fun StatisticsRoute(
         return
     }
     val shown = days ?: return
-    kept.SaveableStateProvider(Unit) {
+    kept.SaveableStateProvider(STATISTICS) {
         StatisticsScreen(
             days = shown,
             today = today,

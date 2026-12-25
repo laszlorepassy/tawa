@@ -44,15 +44,17 @@ import org.junit.Test
 
 /**
  * On a 360dp wide phone, in both languages and with text up to twice its size, no word may be broken into
- * letters, every label of the menu stays on one line, and the three buttons of a reminder time stay alike in one row.
+ * letters, every label of the navigation bar stays on one line, and the three buttons of a reminder time stay alike in one row.
  */
 class NarrowScreenLayoutTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    private var fontScale by mutableStateOf(1f)
+
     @Test
     fun reminders() = onEveryPhone({ SampleScreens.Reminders(banners = true) }) { context, phone ->
-        val name = "TAWA"
+        val name = context.getString(PracticePreset.TAWA.practice.nameRes.id)
         val buttons = listOf(R.string.today_start_a11y, R.string.today_answer_no_a11y, R.string.today_answer_yes_a11y)
             .map { nodes(hasContentDescription(context.getString(it, name))).first() }
         assertEquals("$phone: sizes", 1, buttons.map { it.size }.distinct().size)
@@ -65,14 +67,23 @@ class NarrowScreenLayoutTest {
 
     @Test
     fun more() = onEveryPhone({ SampleScreens.More() }) { context, phone ->
-        (MainScreen.entries.map { it.label } + Str.menu_more).forEach {
+        val (rows, bar) = MainScreen.entries.partition { it.isUnderMore }
+        (bar.map { it.label } + Str.menu_more).forEach {
             val label = context.getString(it.id)
             assertOneLine(nodes(hasText(label)).first(), "$phone: $label")
+        }
+        // A row of the page has room below: with the largest text a long name may go on there, whole.
+        rows.map { context.getString(it.label.id) }.forEach { label ->
+            val row = nodes(hasText(label)).first()
+            if (fontScale < LARGEST_TEXT) assertOneLine(row, "$phone: $label") else assertWhole(row, "$phone: $label")
         }
     }
 
     @Test
     fun timer() = onEveryPhone({ SampleScreens.Timer() }) { context, phone ->
+        // The settings are read from a file, so the icons come a moment later.
+        val first = context.getString(QuickSetting.entries.first().label.id)
+        composeTestRule.waitUntil(5_000) { nodes(hasContentDescription(first, substring = true)).isNotEmpty() }
         val icons = QuickSetting.entries.map { it.label }
             .map { nodes(hasContentDescription(context.getString(it.id), substring = true)).first() }
         assertEquals("$phone: one row", 1, icons.map { it.positionInRoot.y }.distinct().size)
@@ -157,7 +168,6 @@ class NarrowScreenLayoutTest {
 
     private fun onEveryPhone(screen: @Composable () -> Unit, check: (Context, String) -> Unit = { _, _ -> }) {
         var hungarian by mutableStateOf(false)
-        var fontScale by mutableStateOf(1f)
         composeTestRule.setContent {
             CompositionLocalProvider(LocalDensity provides Density(DENSITY, fontScale)) {
                 TawaTheme {
@@ -171,7 +181,7 @@ class NarrowScreenLayoutTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val broken = mutableListOf<String>()
         for (language in listOf(AppLanguage.ENGLISH, AppLanguage.HUNGARIAN)) {
-            for (scale in listOf(1f, 1.3f, 2f)) {
+            for (scale in listOf(1f, 1.3f, LARGEST_TEXT)) {
                 hungarian = language == AppLanguage.HUNGARIAN
                 fontScale = scale
                 composeTestRule.waitForIdle()
@@ -188,6 +198,12 @@ class NarrowScreenLayoutTest {
         assertEquals("$what: lines", 1, layout.lineCount)
         // Not hasVisualOverflow: that compares with the widest the text could have been.
         assertTrue("$what is cut off", layout.getLineRight(0) - layout.getLineLeft(0) <= layout.size.width + 1f)
+    }
+
+    private fun assertWhole(node: SemanticsNode, what: String) {
+        val layout = requireNotNull(node.textLayout()) { "$what has no text" }
+        assertTrue("$what: ${layout.lineCount} lines", layout.lineCount <= 2)
+        assertTrue("$what is cut off", !layout.didOverflowHeight && !layout.isLineEllipsized(layout.lineCount - 1))
     }
 
     private fun nodes(matcher: SemanticsMatcher): List<SemanticsNode> =
@@ -212,6 +228,7 @@ class NarrowScreenLayoutTest {
     private companion object {
         const val DENSITY = 2.625f
         const val WIDTH_DP = 360
+        const val LARGEST_TEXT = 2f
         const val HEIGHT_DP = 3_000
         const val PHONE_HEIGHT_DP = 800
         const val SUMMARY_MAX_HEIGHT_DP = 48

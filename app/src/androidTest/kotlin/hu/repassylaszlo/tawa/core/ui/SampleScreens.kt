@@ -37,6 +37,7 @@ import hu.repassylaszlo.tawa.practice.PracticeListUiState
 import hu.repassylaszlo.tawa.practice.PracticeOrderList
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeTemplatesDialog
+import hu.repassylaszlo.tawa.reminding.DoNotDisturbSetting
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
@@ -45,6 +46,7 @@ import hu.repassylaszlo.tawa.reminding.Sitting
 import hu.repassylaszlo.tawa.reminding.TimerActions
 import hu.repassylaszlo.tawa.reminding.TimerScreen
 import hu.repassylaszlo.tawa.reminding.TimerSetupCard
+import hu.repassylaszlo.tawa.reminding.WithSittingSettings
 import hu.repassylaszlo.tawa.reminding.setupKey
 import hu.repassylaszlo.tawa.tracking.ChangeMalasDialog
 import hu.repassylaszlo.tawa.tracking.DoneSitting
@@ -149,20 +151,22 @@ internal object SampleScreens {
 
     @Composable
     fun Timer() = InNavigation(MainScreen.PRACTICES) {
-        CardPage {
-            TimerSetupCard(
-                setupKey = PracticePreset.TAWA.practice.toPractice("Gompa", Instant.EPOCH).setupKey,
-                minutes = 5,
-                signal = SignalSettings({ stringResource(R.string.settings_on) }, {}),
-                onMinutes = {},
-                onBegin = {},
-            )
-            FactsCard(
-                listOf(
-                    stringResource(R.string.practice_week) to pluralStringResource(R.plurals.practice_times, 9, 9),
-                    stringResource(R.string.menu_reminders) to "6:00, 16:00, 20:00",
-                ),
-            )
+        WithSittingSettings {
+            CardPage {
+                TimerSetupCard(
+                    setupKey = PracticePreset.TAWA.practice.toPractice("Gompa", Instant.EPOCH).setupKey,
+                    minutes = 5,
+                    signal = SignalSettings({ stringResource(R.string.settings_on) }, {}, DoNotDisturbSetting({ false }, {})),
+                    onMinutes = {},
+                    onBegin = {},
+                )
+                FactsCard(
+                    listOf(
+                        stringResource(R.string.practice_week) to pluralStringResource(R.plurals.practice_times, 9, 9),
+                        stringResource(R.string.menu_reminders) to "6:00, 16:00, 20:00",
+                    ),
+                )
+            }
         }
     }
 

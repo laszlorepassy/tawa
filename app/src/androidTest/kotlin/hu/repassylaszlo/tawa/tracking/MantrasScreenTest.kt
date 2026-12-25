@@ -68,6 +68,7 @@ class MantrasScreenTest {
         composeTestRule.setContent {
             val mantra = viewModel.mantras.collectAsState().value?.singleOrNull()
             var isCounting by remember { mutableStateOf(false) }
+            var isChanging by remember { mutableStateOf(false) }
             when {
                 mantra == null -> Unit
                 isCounting -> MantraCounterScreen(
@@ -79,10 +80,20 @@ class MantrasScreenTest {
                 else -> Column {
                     MantraTodayCard(
                         onAddMala = { viewModel.addMala(mantra.practiceId) },
-                        onChangeMalas = {},
+                        onChangeMalas = { isChanging = true },
                     )
                     MantraCounterCard(mantra) { isCounting = true }
                     FactsCard(listOf(stringResource(Str.practice_facts_today) to malasText(mantra.today)))
+                    if (isChanging) {
+                        ChangeMalasDialog(
+                            mantra = mantra,
+                            onConfirm = { date, malas ->
+                                isChanging = false
+                                viewModel.setDay(mantra.practiceId, date, malas)
+                            },
+                            onDismiss = { isChanging = false },
+                        )
+                    }
                 }
             }
         }
@@ -115,8 +126,7 @@ class MantrasScreenTest {
         click(R.string.mantras_add_one)
         awaitToday("1 mala")
 
-        val name = practices.findAllSnapshot().single().name
-        val pencil = context.getString(R.string.mantras_type_a11y, name)
+        val pencil = context.getString(R.string.mantras_change)
         composeTestRule.onNodeWithContentDescription(pencil).performClick()
         enter("4")
         awaitToday("4 malas")
@@ -130,7 +140,7 @@ class MantrasScreenTest {
     }
 
     @Test
-    fun theHundredAndEighthTapIsAMalaOfTodayAndCanBeTakenBack(): Unit = runBlocking {
+    fun theHundredAndEighthTapIsAMalaOfTodayAndOneMantraCanBeTakenBack(): Unit = runBlocking {
         fixture.presetCreator.create(PracticePreset.OTHER_MANTRA)
         val id = dao.observePractices().first().single().id
         dao.setLoose(id, MANTRAS_PER_MALA - 1)
@@ -139,11 +149,11 @@ class MantrasScreenTest {
         await("107")
 
         composeTestRule.onNodeWithText("107").performClick()
-        await("1 mala")
+        await(context.getString(R.string.mantra_today, "1 mala"))
         assertEquals(1, recorded())
         assertEquals(0, dao.findLoose(id))
 
-        click(R.string.mantras_undo)
+        counter.stepBack(id, fixture.timeProvider.today())
         await("107")
         assertEquals(0, recorded())
 

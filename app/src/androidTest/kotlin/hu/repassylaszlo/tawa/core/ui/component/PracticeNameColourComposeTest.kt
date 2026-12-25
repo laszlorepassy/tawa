@@ -54,7 +54,8 @@ class PracticeNameColourComposeTest {
 
     @Test
     fun theDotCarriesThePracticeColourAndTheNameDoesNotOnTheTodayScreen() = runBlocking {
-        fixture.practiceRepository.create(practiceWithColor(PRACTICE_NAME, PRACTICE_COLOR_ARGB))
+        val id = fixture.practiceRepository.create(practiceWithColor(PRACTICE_NAME, PRACTICE_COLOR_ARGB))
+        fixture.insertEnabledSlot(id)
         val viewModel = fixture.todayViewModel()
 
         composeTestRule.setContent {

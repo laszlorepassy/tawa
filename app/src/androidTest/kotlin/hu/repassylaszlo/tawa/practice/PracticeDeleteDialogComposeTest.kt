@@ -10,6 +10,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
+import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -114,6 +116,17 @@ class PracticeDeleteDialogComposeTest {
         )
 
         showContentFor(practiceId)
+        // Archiving took away the ones that were to come, not those of the past.
+        fixture.database.reminderOccurrenceDao().upsert(
+            ReminderOccurrenceEntity(
+                practiceId = practiceId,
+                slotId = slotId,
+                scheduledDate = "2026-08-31",
+                scheduledAtEpochMs = 0,
+                state = OccurrenceState.RESOLVED,
+                resolveDeadlineMs = 0,
+            ),
+        )
         openDeleteDialog()
         waitForNodeWithText(text(R.string.practice_delete_dialog_title, "Read"))
         composeTestRule.onNodeWithText(text(R.string.action_cancel)).performClick()

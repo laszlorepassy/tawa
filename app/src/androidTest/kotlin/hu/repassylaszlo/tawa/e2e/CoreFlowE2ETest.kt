@@ -5,9 +5,12 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioManager
+import android.os.SystemClock
 import android.view.KeyEvent
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -21,6 +24,8 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import androidx.test.uiautomator.UiDevice
 import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
@@ -30,8 +35,7 @@ import hu.repassylaszlo.tawa.core.ui.localized
 import hu.repassylaszlo.tawa.core.ui.text.id
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.practice.PracticePreset
-import hu.repassylaszlo.tawa.reminding.SittingPreferences
-import hu.repassylaszlo.tawa.reminding.SittingStore
+import hu.repassylaszlo.tawa.reminding.TimerActivity
 import hu.repassylaszlo.tawa.reminding.reminderTapIntent
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -51,7 +55,6 @@ private const val GRANT_TIMEOUT_MS = 10_000L
 private const val GRANT_POLL_INTERVAL_MS = 50L
 private const val SEND_TIMEOUT_SECONDS = 10L
 
-/** Away from the edge, where a swipe is the system's Back. */
 private const val REMINDED_PRACTICE = "Meditate"
 private const val PRACTICE_MINUTES = 12
 private const val DELETED_PRACTICE = "Journal"
@@ -87,6 +90,7 @@ class CoreFlowE2ETest {
     fun aTemplateFillsTheFirstPractice() {
         launchFirstRunApp()
         finishOnboarding()
+        openEditorFromStart()
         val mantra = string(PracticePreset.AVALOKITESHVARA.practice.nameRes.id)
         saveTemplate(context, mantra)
         awaitText(mantra)
@@ -112,15 +116,15 @@ class CoreFlowE2ETest {
         fun volumes() = listOf(AudioManager.STREAM_MUSIC, AudioManager.STREAM_RING).map(audio::getStreamVolume)
         val before = volumes()
         compose.onNodeWithText(string(R.string.mantras_counter)).performClick()
-        awaitText(string(R.string.mantras_undo))
+        awaitText(string(R.string.mantras_counter_hint))
         val device = UiDevice.getInstance(instrumentation)
         device.pressKeyCode(KeyEvent.KEYCODE_VOLUME_UP)
-        awaitText("1")
+        awaitExactText("1")
         device.pressKeyCode(KeyEvent.KEYCODE_VOLUME_DOWN)
-        awaitText("2")
+        awaitExactText("2")
         assertEquals(before, volumes())
         compose.onNodeWithContentDescription(string(R.string.action_back)).performClick()
-        awaitTextGone(string(R.string.mantras_undo))
+        awaitTextGone(string(R.string.mantras_counter_hint))
     }
 
     @Test
@@ -147,17 +151,35 @@ class CoreFlowE2ETest {
         )
         assertNull(posted.notification.extras.getCharSequence(Notification.EXTRA_TEXT))
 
-        val yes = posted.notification.actions.first { it.title == string(R.string.timer_begin) }
-        send(yes)
+        send(posted.notification.actions.first { it.title == string(R.string.timer_begin) })
 
+        // The countdown that it opens is as long as the sittings of the practice, and answers only at its end.
+        fixture.awaitNotificationCancelled(occurrence.id.toInt())
+        val timer = requireNotNull(fixture.awaitValue { shownTimer()?.takeIf { it.sittingStore.running.value != null } })
+        val sitting = requireNotNull(timer.sittingStore.running.value)
+        assertEquals(PRACTICE_MINUTES, sitting.minutes)
+        assertTrue(runBlocking { fixture.entriesFor(practice.id) }.isEmpty())
+
+        // As if its minutes had passed.
+        timer.sittingStore.setRunning(sitting.copy(endAt = SystemClock.elapsedRealtime()))
         val entry = fixture.awaitValue { runBlocking { fixture.entriesFor(practice.id).firstOrNull() } }
-        assertNotNull("Tapping Yes must persist an Entry through AnswerWorker", entry)
+        assertNotNull("The end of the sitting must persist an Entry", entry)
         assertEquals(EntryStatus.COMPLETED.name, entry?.status)
         assertEquals("the answer credits the day the reminder was for", occurrence.scheduledDate, entry?.date)
-        fixture.awaitNotificationCancelled(occurrence.id.toInt())
-        // The countdown that Yes opens is as long as the sittings of the practice.
-        val sitting = fixture.awaitValue { SittingStore(SittingPreferences(context)).running.value }
-        assertEquals(PRACTICE_MINUTES, sitting?.minutes)
+        assertEquals("it answers the time of the reminder", occurrence.slotId, entry?.slotId)
+        assertEquals(PRACTICE_MINUTES, entry?.minutes)
+        awaitText(string(R.string.timer_close))
+        compose.onNodeWithText(string(R.string.timer_close)).performScrollTo().performClick()
+    }
+
+    /** The countdown that a notification opened. */
+    private fun shownTimer(): TimerActivity? {
+        var timer: TimerActivity? = null
+        instrumentation.runOnMainSync {
+            timer = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED)
+                .filterIsInstance<TimerActivity>().firstOrNull()
+        }
+        return timer
     }
 
     @Test
@@ -168,12 +190,14 @@ class CoreFlowE2ETest {
         val practice = runBlocking { fixture.requirePracticeNamed(DELETED_PRACTICE) }
         val occurrence = runBlocking { fixture.latestArmedOccurrenceFor(practice.id) }
 
-        compose.onNodeWithText(DELETED_PRACTICE).performClick()
-        awaitContentDescription(string(R.string.action_back))
-        compose.onNodeWithContentDescription(string(R.string.practice_list_more_options)).performClick()
-        compose.onNodeWithText(string(R.string.practice_list_delete)).performClick()
-        awaitText(string(R.string.practice_delete_dialog_confirm))
-        compose.onNodeWithText(string(R.string.practice_delete_dialog_confirm)).performClick()
+        // A new practice is followed by its page; deleting is at the end of its form.
+        awaitContentDescription(string(R.string.practice_edit))
+        compose.onNodeWithContentDescription(string(R.string.practice_edit)).performClick()
+        awaitText(string(R.string.practice_editor_title_edit))
+        compose.onNodeWithText(string(R.string.practice_list_delete)).performScrollTo().performClick()
+        val confirm = hasText(string(R.string.practice_delete_dialog_confirm)) and hasAnyAncestor(isDialog())
+        compose.waitUntil(UI_TIMEOUT_MS) { compose.onAllNodes(confirm).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(confirm).performClick()
         awaitTextGone(DELETED_PRACTICE)
 
         relaunchOnboardedApp()
@@ -228,7 +252,6 @@ class CoreFlowE2ETest {
         awaitTextGone(language.getString(R.string.practice_editor_save))
     }
 
-    /** Names the practice, adds a reminder time and saves. */
     /** The first screen offers the new practice; elsewhere the editor is already open. */
     private fun openEditorFromStart() {
         val start = compose.onAllNodesWithText(string(R.string.start_title))
@@ -236,6 +259,7 @@ class CoreFlowE2ETest {
         compose.onNodeWithText("+ ${string(R.string.practice_list_add_practice)}").performClick()
     }
 
+    /** Names the practice, adds a reminder time and saves. */
     private fun fillInTheEditor(name: String) {
         openEditorFromStart()
         awaitText(string(R.string.practice_editor_name_label))
@@ -333,6 +357,10 @@ class CoreFlowE2ETest {
         compose.waitUntil(UI_TIMEOUT_MS) {
             compose.onAllNodesWithText(label, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    private fun awaitExactText(label: String) {
+        compose.waitUntil(UI_TIMEOUT_MS) { compose.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun awaitTextGone(label: String) {

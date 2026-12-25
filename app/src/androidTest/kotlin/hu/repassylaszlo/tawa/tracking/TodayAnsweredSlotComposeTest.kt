@@ -105,8 +105,9 @@ class TodayAnsweredSlotComposeTest {
     }
 
     @Test
-    fun aPracticeWithNoReminderTimeReopensAndRecollapsesItsSingleNullSlot(): Unit = runBlocking {
-        fixture.practiceRepository.create(newPractice("Read"))
+    fun aPracticeWithOneReminderTimeReopensAndRecollapsesIt(): Unit = runBlocking {
+        val morning = ReminderSlot(id = 0, practiceId = 0, minuteOfDay = MORNING_MINUTE, enabled = true)
+        fixture.practiceRepository.create(newPractice("Read"), listOf(morning))
         viewModel.awaitOneRowWithSlots(1)
 
         composeTestRule.setContent { TodayRoute(viewModel = viewModel) }

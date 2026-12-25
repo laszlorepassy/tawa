@@ -83,7 +83,7 @@ class NotificationPosterInstrumentedTest {
 
         val posted = awaitPosted(HUNGARIAN_OCCURRENCE_ID).notification
         assertEquals("TAWA", posted.title())
-        assertEquals(listOf("Később", "Nem", "Igen"), posted.actions.map { it.title.toString() })
+        assertEquals(listOf("Később", "Nem", "Kezdem"), posted.actions.map { it.title.toString() })
     }
 
     @Test
