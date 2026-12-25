@@ -359,6 +359,7 @@
     <string name="mantras_undo">Visszavonás</string>
     <string name="mantras_empty">Még nincs mantra. A jobb felső három ponttal vehetsz fel egyet.</string>
     <string name="mantras_add_one">+1 málá</string>
+    <string name="mantras_counter">Mantra számláló</string>
     <string name="mantras_count_one">Egy mantra számlálása</string>
     <string name="mantras_days">Napi málák</string>
     <string name="mantras_settings">Mantra beállításai</string>
