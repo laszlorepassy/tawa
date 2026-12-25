@@ -11,7 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
-import hu.repassylaszlo.tawa.core.ui.component.SettingsHeader
+import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
 import org.junit.Assert.assertNotEquals
 import org.junit.Rule
 import org.junit.Test
@@ -28,7 +28,7 @@ class DataPortabilitySectionHeadingComposeTest {
     fun theSectionHeadingIsDisplayedAndDiffersFromTheExportActionsOwnNode() {
         composeTestRule.setContent {
             Column {
-                SettingsHeader(stringResource(R.string.portability_section_title))
+                SectionHeader(stringResource(R.string.portability_section_title))
                 TextButton(onClick = {}) { Text(stringResource(R.string.portability_export_action)) }
             }
         }

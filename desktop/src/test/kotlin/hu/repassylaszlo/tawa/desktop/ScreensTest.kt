@@ -97,6 +97,11 @@ class ScreensTest {
             }
             await(texts.get(Str.today_section_later))
             picture("reminders")
+            val previousDay = onNodeWithContentDescription(texts.get(Str.today_previous_day))
+            previousDay.performClick()
+            picture("reminders-past")
+            click(texts.get(Str.today_back_to_today))
+            onNodeWithText(texts.get(Str.today_back_to_today)).assertDoesNotExist()
             // This app has no relay, so nothing to sync with.
             for (screen in MainScreen.entries.drop(1) - MainScreen.SYNC) {
                 open(screen)

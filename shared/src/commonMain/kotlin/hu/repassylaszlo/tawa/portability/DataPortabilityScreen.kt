@@ -15,7 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import hu.repassylaszlo.tawa.core.ui.component.SettingsHeader
+import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.platform.PickedFile
@@ -97,7 +97,7 @@ fun DataPortabilitySectionContent(
     more: @Composable () -> Unit = {},
 ) {
     Column {
-        SettingsHeader(stringResource(Str.portability_section_title))
+        SectionHeader(stringResource(Str.portability_section_title))
         SettingsNavigationRow(title = stringResource(Str.export_title), onClick = onOpenExport)
         SettingsRowDivider()
         SettingsNavigationRow(title = stringResource(Str.portability_import_action), onClick = onImport)

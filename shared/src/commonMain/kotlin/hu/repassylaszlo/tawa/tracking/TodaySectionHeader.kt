@@ -13,6 +13,6 @@ private fun TodaySectionKind.titleRes(): Str = when (this) {
 
 @Composable
 fun TodaySectionHeader(kind: TodaySectionKind) {
-    SectionHeader(stringResource(kind.titleRes()), startInset = ROW_CONTENT_INSET)
+    SectionHeader(stringResource(kind.titleRes()))
 }
 

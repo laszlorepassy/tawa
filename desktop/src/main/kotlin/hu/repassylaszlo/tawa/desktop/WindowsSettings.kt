@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import hu.repassylaszlo.tawa.core.ui.component.SettingsHeader
+import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
@@ -73,7 +73,7 @@ private fun themeLabel(theme: ThemeChoice): String = when (theme) {
 @Composable
 private fun WindowsSection(autostart: Autostart) {
     val texts = ownTexts()
-    SettingsHeader(texts.windowsSection)
+    SectionHeader(texts.windowsSection)
     // The system's own settings can turn it off too, so it is read each time the screen opens.
     var starts by remember { mutableStateOf(autostart.isOn()) }
     SettingsSwitchRow(

@@ -12,7 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import hu.repassylaszlo.tawa.core.ui.component.SettingsHeader
+import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
@@ -39,14 +39,14 @@ fun SittingSettingsContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        SettingsHeader(stringResource(Str.sitting_settings_signal))
+        SectionHeader(stringResource(Str.sitting_settings_signal))
         signal()
-        SettingsHeader(stringResource(Str.sitting_settings_course))
+        SectionHeader(stringResource(Str.sitting_settings_course))
         SittingCourseRows(viewModel)
-        SettingsHeader(stringResource(Str.sitting_settings_texts))
+        SectionHeader(stringResource(Str.sitting_settings_texts))
         SittingTextRows(viewModel)
         if (phone != null) {
-            SettingsHeader(stringResource(Str.sitting_settings_phone))
+            SectionHeader(stringResource(Str.sitting_settings_phone))
             phone()
         }
     }
@@ -56,7 +56,7 @@ fun SittingSettingsContent(
 @Composable
 fun SittingSettingsRow(onOpen: () -> Unit) {
     Column {
-        SettingsHeader(stringResource(Str.settings_sitting_section_title))
+        SectionHeader(stringResource(Str.settings_sitting_section_title))
         SettingsNavigationRow(
             title = stringResource(Str.sitting_settings),
             subtitle = stringResource(Str.sitting_settings_supporting),
