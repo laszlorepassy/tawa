@@ -21,8 +21,8 @@
 
 ## Download
 
-- **Android** 12 or newer: [**tawa-2026-12-25.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-25.apk). Open it on the phone and allow the installation.
-- **Windows** 11: [**Tawa-setup-2026-12-25.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-25.exe). Run it; if Windows warns, choose *More info*, then *Run anyway*.
+- **Android** 12 or newer: [**tawa-2026-12-26.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-26.apk). Open it on the phone and allow the installation.
+- **Windows** 11: [**Tawa-setup-2026-12-26.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-26.exe). Run it; if Windows warns, choose *More info*, then *Run anyway*.
 - **Linux**, 64-bit Intel or AMD: [**Tawa-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). Allow it to run as a program, then double-click it.
 
 These links give the latest version. The date in the file name is the version; the Linux file always has the same name. The steps in detail are under [Install](#install).
@@ -80,7 +80,7 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 You need Android 12 or newer.
 
-1. On the phone, download [tawa-2026-12-25.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-25.apk).
+1. On the phone, download [tawa-2026-12-26.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-26.apk).
 2. Open the file and allow installation from this source when Android asks.
 3. Allow the notifications and the exact alarms, then add your first practice, or leave it for another time with *Later*.
 
@@ -88,7 +88,7 @@ A new version installs over the old one and keeps your data. The app does not up
 
 ### Windows
 
-Download [Tawa-setup-2026-12-25.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-25.exe) and run it. It installs the Windows 11 app for the current user, without administrator rights. As it is not signed, Windows may warn about it: *More info*, then *Run anyway*. A newer one installs over the old one and keeps your data, which is in `%LOCALAPPDATA%\Tawa`. Uninstalling, in the Windows settings, asks whether to delete that too.
+Download [Tawa-setup-2026-12-26.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-26.exe) and run it. It installs the Windows 11 app for the current user, without administrator rights. As it is not signed, Windows may warn about it: *More info*, then *Run anyway*. A newer one installs over the old one and keeps your data, which is in `%LOCALAPPDATA%\Tawa`. Uninstalling, in the Windows settings, asks whether to delete that too.
 
 ### Linux
 

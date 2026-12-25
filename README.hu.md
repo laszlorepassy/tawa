@@ -21,8 +21,8 @@
 
 ## Letöltés
 
-- **Android** 12 vagy újabb: [**tawa-2026-12-25.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-25.apk). Nyisd meg a telefonon, és engedélyezd a telepítést.
-- **Windows** 11: [**Tawa-setup-2026-12-25.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-25.exe). Futtasd; ha a Windows figyelmeztet, válaszd a *További információ*, majd a *Futtatás mindenképpen* lehetőséget.
+- **Android** 12 vagy újabb: [**tawa-2026-12-26.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-26.apk). Nyisd meg a telefonon, és engedélyezd a telepítést.
+- **Windows** 11: [**Tawa-setup-2026-12-26.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-26.exe). Futtasd; ha a Windows figyelmeztet, válaszd a *További információ*, majd a *Futtatás mindenképpen* lehetőséget.
 - **Linux**, 64 bites Intel vagy AMD: [**Tawa-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). Engedélyezd, hogy programként fusson, majd kattints rá duplán.
 
 Ezek a linkek a legújabb változatot adják. A fájlnévben lévő dátum a verzió; a linuxos fájl neve mindig ugyanaz. A részletes lépések a [Telepítés](#telepítés) részben vannak.
@@ -80,7 +80,7 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 Android 12 vagy újabb kell hozzá.
 
-1. Töltsd le a telefonra a [tawa-2026-12-25.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-25.apk) fájlt.
+1. Töltsd le a telefonra a [tawa-2026-12-26.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-26.apk) fájlt.
 2. Nyisd meg, és ha az Android kéri, engedélyezd a telepítést ebből a forrásból.
 3. Engedélyezd az értesítéseket és a pontos ébresztéseket, majd vedd fel az első gyakorlatodat, vagy a *Később* gombbal hagyd későbbre.
 
@@ -88,7 +88,7 @@ Az új változat a régire települ, az adataid megmaradnak. Az app nem frissít
 
 ### Windows
 
-Töltsd le és futtasd a [Tawa-setup-2026-12-25.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-25.exe) fájlt. A Windows 11-es appot az aktuális felhasználónak telepíti, rendszergazdai jog nem kell hozzá. Mivel nincs aláírva, a Windows figyelmeztethet: *További információ*, majd *Futtatás mindenképpen*. Az újabb a régire települ, és megmaradnak az adataid, amelyek a `%LOCALAPPDATA%\Tawa` mappában vannak. Eltávolításkor, a Windows beállításaiban, megkérdezi, hogy ezt is törölje-e.
+Töltsd le és futtasd a [Tawa-setup-2026-12-26.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-26.exe) fájlt. A Windows 11-es appot az aktuális felhasználónak telepíti, rendszergazdai jog nem kell hozzá. Mivel nincs aláírva, a Windows figyelmeztethet: *További információ*, majd *Futtatás mindenképpen*. Az újabb a régire települ, és megmaradnak az adataid, amelyek a `%LOCALAPPDATA%\Tawa` mappában vannak. Eltávolításkor, a Windows beállításaiban, megkérdezi, hogy ezt is törölje-e.
 
 ### Linux
 
