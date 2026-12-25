@@ -1,0 +1,18 @@
+@echo off
+rem Starts dev.sh in WSL, where Docker is. TAWA_WSL can name a distribution other than Debian.
+setlocal
+if not defined TAWA_WSL set "TAWA_WSL=Debian"
+if not defined TAWA_SIGNING set "TAWA_SIGNING=%USERPROFILE%\.tawa-signing"
+set "TAWA_GITCONFIG=%USERPROFILE%\.gitconfig"
+for /f "delims=" %%v in ('git config core.autocrlf 2^>nul') do set "TAWA_AUTOCRLF=%%v"
+set "WSLENV=%WSLENV%:TAWA_SIGNING/p:TAWA_GITCONFIG/p:TAWA_AUTOCRLF:TAWA_TOKEN_ON_STDIN"
+set "DEV=wsl -d %TAWA_WSL% -u root --cd "%~dp0." -e sh dev.sh"
+if /i "%~1"=="publish" goto publish
+%DEV% %*
+exit /b %errorlevel%
+
+:publish
+rem The sign-in of gh is on the Windows side. It goes through the pipe, so it is in no file or command line.
+set "TAWA_TOKEN_ON_STDIN=1"
+gh auth token | %DEV% %*
+exit /b %errorlevel%

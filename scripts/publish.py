@@ -1,8 +1,9 @@
 """Pushes the committed state, builds and tests it, then puts the signed release, the Windows installer and the Linux app
 on the "latest" release of the GitHub repository, and moves the tag of that release to the commit they were built from.
 
-python publish.py             the version is the date of today
-python publish.py 2026-12-25  the version is this date
+./dev.sh publish             the version is the date of today
+./dev.sh publish 2026-12-25  the version is this date
+./dev.sh publish --dry-run   only checks and shows what it would do: nothing is built, pushed or changed
 
 The version is in the title of the release and in the names of the files, but not in that of the Linux app: that file is
 the installed app itself, and a new one has to take the place of the old one for the launchers made for it to go on
@@ -10,7 +11,9 @@ working. So the links of the READMEs change with every release: they are rewritt
 notes of the release: by it the apps notice a newer build of the same version.
 
 The files of the earlier version are deleted from the release, and their download counts with them. So these are first
-written into download-counts.csv, which stays on this PC; without that nothing is published."""
+written into download-counts.csv, which stays on this PC; without that nothing is published.
+
+dev.sh gives the sign-in of the gh of the PC in GH_TOKEN, and Git asks gh for it."""
 import csv
 import json
 import re
@@ -58,7 +61,7 @@ def version_in(arguments):
     except ValueError:
         version = None
     if arguments != [version]:
-        sys.exit("Usage: python publish.py [YYYY-MM-DD]")
+        sys.exit("Usage: ./dev.sh publish [--dry-run] [YYYY-MM-DD]")
     return version
 
 
@@ -126,12 +129,37 @@ def date_readmes(version):
         subprocess.run(["git", "push", "origin", "HEAD"], cwd=ROOT, check=True)
 
 
+def dry_run(version):
+    """Asks Git and GitHub for all that can be asked without changing anything."""
+    for target in ("HEAD", f"+HEAD:refs/tags/{TAG}"):
+        if subprocess.run(["git", "push", "--dry-run", "origin", target], cwd=ROOT).returncode != 0:
+            sys.exit("The push would fail.")
+    if output("gh", "api", f"repos/{REPO}", "--jq", ".permissions.push") != "true":
+        sys.exit(f"This sign-in may not change {REPO}.")
+    released, earlier = published_files()
+    names = file_names(version)
+    print(f"\nWould push and publish {output('git', 'rev-parse', '--short', 'HEAD')} as {version}.")
+    print(f"Would build and test: {' '.join(TASKS)}, the Windows and the Linux app.")
+    print(f"On the release now: {released or 'nothing'}")
+    for name, count in earlier.items():
+        print(f"  {name}: {count} downloads, would be {'replaced' if name in names else 'deleted'}")
+    print(f"Would upload: {', '.join(names)}")
+    print("Nothing was built, pushed or changed.")
+
+
 def main(arguments):
-    version = version_in(arguments)
+    dry = "--dry-run" in arguments
+    version = version_in([argument for argument in arguments if argument != "--dry-run"])
     if not has_key():
-        sys.exit(f"No release key in {SIGNING}, nothing published. Run make_release_key.py first.")
+        sys.exit(f"No release key in {SIGNING}, nothing published. Run ./dev.sh key first.")
     if output("git", "status", "--porcelain"):
         sys.exit("There are uncommitted changes, nothing published. Commit them first.")
+    # The READMEs are committed at the very end.
+    if subprocess.run(["git", "var", "GIT_COMMITTER_IDENT"], cwd=ROOT, stdout=subprocess.DEVNULL).returncode != 0:
+        sys.exit("Git does not know who commits, nothing published. Set user.name and user.email.")
+    if dry:
+        dry_run(version)
+        return
     if subprocess.run(["git", "push", "origin", "HEAD"], cwd=ROOT).returncode != 0:
         sys.exit("Push failed, nothing published.")
     commit = output("git", "rev-parse", "HEAD")

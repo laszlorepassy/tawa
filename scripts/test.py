@@ -1,11 +1,11 @@
-"""Runs the instrumented tests on an Android 17 emulator in Docker (WSL Debian).
+"""Runs the instrumented tests on an Android 17 emulator in Docker.
 
-python test.py            everything: before publishing a change of the database, backup, reminders or timer
-python test.py --quick    the main path through the app, database, backup, reminders, timer and mantras
-python test.py --screens  no tests, only screenshots of the main screens into out/screens
+./dev.sh test            everything: before publishing a change of the database, backup, reminders or timer
+./dev.sh test --quick    the main path through the app, database, backup, reminders, timer and mantras
+./dev.sh test --screens  no tests, only screenshots of the main screens into out/screens
 
 The report is out/androidTest/report/index.html. Extra arguments go to Gradle, for example one class:
-python test.py -Pandroid.testInstrumentationRunnerArguments.class=hu.repassylaszlo.tawa.e2e.CoreFlowE2ETest"""
+./dev.sh test -Pandroid.testInstrumentationRunnerArguments.class=hu.repassylaszlo.tawa.e2e.CoreFlowE2ETest"""
 import base64
 import re
 import subprocess
@@ -58,9 +58,7 @@ if __name__ == "__main__":
         arguments = ["-Pscreens", class_argument(SCREENS)] + [a for a in arguments if a != "--screens"]
     elif "--quick" in arguments:
         arguments = [class_argument(QUICK)] + [a for a in arguments if a != "--quick"]
-    command = ["wsl", "-d", "Debian", "-u", "root", "--cd", str(ROOT), "--",
-               *source_env(), "sh", "docker/test.sh", *arguments]
-    code = subprocess.run(command).returncode
+    code = subprocess.run(["sh", "docker/test.sh", *arguments], cwd=ROOT, env=source_env()).returncode
     if screens:
         save_screens()
     sys.exit(code)

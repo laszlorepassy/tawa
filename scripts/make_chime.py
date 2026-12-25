@@ -5,7 +5,7 @@ import wave
 from pathlib import Path
 from typing import NamedTuple
 
-TARGET = Path(__file__).resolve().parent / "app/src/main/res/raw"
+TARGET = Path(__file__).resolve().parent.parent / "app/src/main/res/raw"
 RATE = 22050
 
 

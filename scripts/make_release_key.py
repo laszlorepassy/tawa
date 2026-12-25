@@ -1,4 +1,4 @@
-"""Makes the key that signs the app's releases. Run it once, in a terminal: python make_release_key.py
+"""Makes the key that signs the app's releases. Run it once, in a terminal: ./dev.sh key
 
 Android installs an update only if it is signed with the same key as the installed app, so the folder this
 makes has to be backed up. Nothing of it belongs in the repository."""
@@ -6,7 +6,7 @@ import getpass
 import subprocess
 import sys
 
-from build import KEY_STORE, PASSWORD, ROOT, SIGNING, wsl_path
+from build import KEY_STORE, PASSWORD, ROOT, SIGNING
 
 MIN_LENGTH = 10
 KEYTOOL = (
@@ -27,20 +27,21 @@ def ask_password():
             return password
 
 
-def in_wsl(*command):
-    return subprocess.run(["wsl", "-d", "Debian", "-u", "root", "--cd", str(ROOT), "--", *command]).returncode
+def run(*command):
+    return subprocess.run(command, cwd=ROOT).returncode
 
 
 def main():
     if KEY_STORE.exists() or PASSWORD.exists():
         sys.exit(f"There is a key in {SIGNING} already. It is not replaced: updates need the same key.")
-    if in_wsl("docker", "build", "-q", "-t", "tawa-build", "docker") != 0:
+    if run("docker", "build", "-q", "-t", "tawa-build", "docker") != 0:
         sys.exit("The Docker image could not be built, no key was made.")
     password = ask_password()
     SIGNING.mkdir(parents=True, exist_ok=True)
+    PASSWORD.touch(mode=0o600)
     PASSWORD.write_text(password, encoding="ascii")
-    mount = f"{wsl_path(SIGNING)}:/signing"
-    if in_wsl("docker", "run", "--rm", "-v", mount, "tawa-build", *KEYTOOL.split()) != 0 or not KEY_STORE.exists():
+    mount = f"{SIGNING}:/signing"
+    if run("docker", "run", "--rm", "-v", mount, "tawa-build", *KEYTOOL.split()) != 0 or not KEY_STORE.exists():
         KEY_STORE.unlink(missing_ok=True)
         PASSWORD.unlink()
         sys.exit("The key could not be made.")

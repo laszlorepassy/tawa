@@ -1,0 +1,86 @@
+#!/bin/sh
+# Builds, tests and publishes the app. Needs only Docker, and gh for publishing. On Windows dev.cmd starts it, in WSL.
+set -e
+cd "$(dirname "$0")"
+
+usage() {
+  cat <<'TEXT'
+Usage: ./dev.sh COMMAND [ARGUMENTS]     on Windows: .\dev COMMAND [ARGUMENTS]
+
+build                 all three apps, into the out folder
+build GRADLE-TASKS    these tasks, for example :desktop:test
+windows               the Windows app and its installer
+linux                 the Linux app
+test                  the tests on an Android emulator; --quick: the main ones, --screens: only screenshots
+publish [DATE]        pushes, builds and publishes everything; --dry-run: only checks and shows what it would do
+key                   makes the key that signs the releases
+chime                 calculates the sounds
+TEXT
+}
+
+case $1 in
+  build | windows | linux | test | publish | key | chime) ;;
+  "" | help | -h | --help) usage; exit ;;
+  *) usage >&2; exit 2 ;;
+esac
+
+TAWA_SIGNING=${TAWA_SIGNING:-$HOME/.tawa-signing}
+mode=:ro
+if [ "$1" = key ]; then
+  mkdir -p -m 700 "$TAWA_SIGNING"
+  mode=
+fi
+if [ -d "$TAWA_SIGNING" ]; then
+  TAWA_SIGNING=$(cd "$TAWA_SIGNING" && pwd)
+else
+  TAWA_SIGNING=
+fi
+export TAWA_SIGNING
+
+# The working copy has the line ends of the Git of the PC: with another setting every file would look changed.
+[ -n "$TAWA_AUTOCRLF" ] || TAWA_AUTOCRLF=$(git config core.autocrlf 2> /dev/null || echo false)
+
+socket=${DOCKER_HOST:-unix:///var/run/docker.sock}
+case $socket in
+  unix://*) socket=${socket#unix://} ;;
+  *) echo "Docker has to run on this PC, not at $socket." >&2; exit 1 ;;
+esac
+
+# In a rootless Docker the root of the container is the user already.
+TAWA_OWNER=
+if [ "$(id -u)" != 0 ] && ! docker info -f '{{.SecurityOptions}}' | grep -q rootless; then
+  TAWA_OWNER=$(id -u):$(id -g)
+fi
+export TAWA_OWNER
+
+docker build -q -t tawa-dev docker/dev > /dev/null
+
+# The folders have the same path inside: the containers that the scripts start get them from the Docker of the PC.
+container() {
+  terminal=
+  if [ -t 0 ] && [ -t 1 ]; then terminal=-t; fi
+  gitconfig=
+  if [ "$1" = publish ]; then gitconfig=${TAWA_GITCONFIG:-$HOME/.gitconfig}; fi
+  [ -f "$gitconfig" ] || gitconfig=
+  localtime=
+  if [ -f /etc/localtime ]; then localtime=/etc/localtime; fi
+  docker run --rm --init -i $terminal -e TINI_KILL_PROCESS_GROUP=1 \
+    -v "$socket":/var/run/docker.sock -v "$PWD":"$PWD" -w "$PWD" \
+    ${TAWA_SIGNING:+-v "$TAWA_SIGNING:$TAWA_SIGNING$mode" -e TAWA_SIGNING} \
+    ${gitconfig:+-v "$gitconfig":/root/.gitconfig:ro} \
+    ${localtime:+-v "$localtime":/etc/localtime:ro} \
+    -e TAWA_OWNER -e GIT_OPTIONAL_LOCKS=0 -e GIT_CONFIG_COUNT=6 \
+    -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0="$PWD" \
+    -e GIT_CONFIG_KEY_1=core.autocrlf -e GIT_CONFIG_VALUE_1="$TAWA_AUTOCRLF" \
+    -e GIT_CONFIG_KEY_2=core.checkStat -e GIT_CONFIG_VALUE_2=minimal \
+    -e GIT_CONFIG_KEY_3=core.trustctime -e GIT_CONFIG_VALUE_3=false \
+    -e GIT_CONFIG_KEY_4=credential.helper -e GIT_CONFIG_VALUE_4= \
+    -e GIT_CONFIG_KEY_5=credential.helper -e GIT_CONFIG_VALUE_5='!gh auth git-credential' \
+    tawa-dev sh docker/dev/inside.sh "$@"
+}
+
+if [ "$1" = publish ] && [ -z "$TAWA_TOKEN_ON_STDIN" ]; then
+  gh auth token | container "$@"
+else
+  container "$@"
+fi

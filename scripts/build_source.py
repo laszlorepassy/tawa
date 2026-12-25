@@ -1,8 +1,9 @@
 """Which source the apps are built from: About shows it beside the version."""
+import os
 import subprocess
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 
 
 def git(*arguments):
@@ -21,7 +22,5 @@ def built_from():
 
 
 def source_env():
-    """The start of a command for `wsl --`, which gives it to the scripts of the docker folder."""
-    # Quoted for the shell of WSL. A branch name cannot have a space, but it can have a quote or a dollar sign.
-    quoted = built_from().replace("'", "'\\''")
-    return ["env", f"TAWA_SOURCE='{quoted}'"]
+    """The environment for the scripts of the docker folder, which give TAWA_SOURCE to the build."""
+    return {**os.environ, "TAWA_SOURCE": built_from()}
