@@ -318,6 +318,7 @@
     <string name="timer_length">Az ülés hossza</string>
     <string name="timer_length_done">Kész</string>
     <string name="timer_length_field">Perc</string>
+    <string name="hours_value">%1$d óra</string>
     <string name="timer_practice">Gyakorlás</string>
     <string name="timer_practice_later">Majd a végén választok</string>
     <string name="today_start_a11y">Visszaszámlálás indítása: %1$s</string>

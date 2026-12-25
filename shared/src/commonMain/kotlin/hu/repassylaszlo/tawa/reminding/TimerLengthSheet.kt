@@ -61,9 +61,10 @@ const val TIMER_LENGTH_WHEEL_TEST_TAG = "timer_length_wheel"
 const val TIMER_LENGTH_FIELD_TEST_TAG = "timer_length_field"
 
 @Suppress("MagicNumber")
-private val QUICK_MINUTES = listOf(5, 10, 15, 20, 25, 30, 45, 60)
+private val QUICK_MINUTES = listOf(5, 10, 15, 20, 25, 30, 45, 60, 120, 180)
 private const val ROWS_BESIDE = 1
 private const val MAX_DIGITS = 3
+private const val MINUTES_IN_HOUR = 60
 private val ROW_HEIGHT = Dimens.MinTouchTarget
 private val WHEEL_WIDTH = 160.dp
 private val FIELD_WIDTH = 120.dp
@@ -106,7 +107,11 @@ internal fun TimerLengthPicker(initial: Int, onMinutes: (Int) -> Unit, onDone: (
                         choose(quick)
                         onDone()
                     },
-                    label = { Text(quick.toString()) },
+                    label = {
+                        val hours = quick / MINUTES_IN_HOUR
+                        val isHours = hours > 0 && quick % MINUTES_IN_HOUR == 0
+                        Text(if (isHours) stringResource(Str.hours_value, hours) else quick.toString())
+                    },
                 )
             }
         }

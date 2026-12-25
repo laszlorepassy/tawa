@@ -386,6 +386,7 @@
     <string name="timer_length">Length of the sitting</string>
     <string name="timer_length_done">Done</string>
     <string name="timer_length_field">Minutes</string>
+    <string name="hours_value">%1$d h</string>
     <string name="timer_practice">Practice</string>
     <string name="timer_practice_later">I\'ll choose at the end</string>
     <string name="today_start_a11y">Start the countdown for %1$s</string>
