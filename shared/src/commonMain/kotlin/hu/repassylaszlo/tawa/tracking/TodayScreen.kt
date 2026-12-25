@@ -81,9 +81,10 @@ private fun TodayTopBar(
     progress: TodayProgress,
     actions: TodayHeaderActions,
     reminders: ReminderControls?,
+    onAddReminder: () -> Unit,
 ) {
     Column {
-        TodayHeader(state.date, state.isPastDay, progress, actions, reminders)
+        TodayHeader(state.date, state.isPastDay, progress, actions, reminders, onAddReminder)
         LocalNotice.current()
     }
 }
@@ -138,7 +139,7 @@ fun TodayScreen(
     AmountDialogs(dialogs, onAnswer)
     NoteDialog(dialogs, state.date, onNote)
     Scaffold(
-        topBar = { TodayTopBar(state, progress, headerActions, reminders) },
+        topBar = { TodayTopBar(state, progress, headerActions, reminders, onAddReminder) },
     ) { padding ->
         Box(modifier = Modifier.padding(padding)) {
             TodayContent(state, actions, onAddReminder, onNotificationPermissionRequested)

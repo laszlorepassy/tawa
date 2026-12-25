@@ -49,7 +49,8 @@ private val MARK_SIZE = 72.dp
 
 /**
  * What is left on the screen of a sitting that has ended: that it is recorded, the [dedication] if any, and room
- * for a note about it. One that was stopped can still be counted, with [onCount]. The note is kept as it is typed, so no way of leaving the screen loses it.
+ * for a note about it. One that was stopped can still be counted, with [onCount]. The note is kept as it is typed, so
+ * no way of leaving the screen loses it.
  */
 @Suppress("LongParameterList")
 @Composable
@@ -95,8 +96,8 @@ fun SittingDone(
         if (outcome.interrupted && outcome.slotId < 0) StoppedCounts { onCount(outcome) }
         dedication?.let { SittingWordsText(it) }
         outcome.overtimeSince?.let { since -> key(since) { Overtime(since) { onAddOvertime(outcome, it) } } }
-        // Another sitting begins with its own note.
-        key(outcome.practiceId, outcome.date, outcome.slotId) {
+        // Another sitting begins with its own note; one that is counted in goes on with what is typed.
+        key(outcome.practiceId, outcome.date, outcome.countedFrom ?: outcome.slotId) {
             NoteField(outcome.note.orEmpty()) { onNote(outcome, it) }
         }
         PrimaryPillButton(stringResource(Str.timer_close), onClick = onClose)

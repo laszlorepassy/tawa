@@ -34,6 +34,50 @@ fun mantrasOfGoalText(mantras: Long, goal: Int): String {
     return stringResource(Str.mantras_of_goal, numbers.format(mantras), numbers.format(goal))
 }
 
+/** What there is of the malas of today against the [goal], in a sentence. */
+@Composable
+fun malasTodaySentence(malas: Int, goal: Int?): String = when {
+    goal == null && malas == 0 -> stringResource(Str.mantra_today_none)
+    goal == null -> stringResource(Str.mantra_today, malasText(malas))
+    malas == 0 -> stringResource(Str.mantra_today_none_of_goal, withArticle(goal))
+    malas < goal -> stringResource(Str.mantra_today_of_goal, malas, withArticle(goal))
+    malas == goal -> stringResource(Str.mantra_today_goal, withArticle(goal))
+    else -> stringResource(Str.mantra_today_over_goal, malasText(malas), goal)
+}
+
+/** What there is of all the mantras against the [goal], in a sentence. */
+@Composable
+fun mantrasTotalSentence(mantras: Long, goal: Int?): String {
+    val numbers = rememberNumberFormat()
+    val done = numbers.format(mantras)
+    return when {
+        goal == null && mantras == 0L -> stringResource(Str.mantra_total_none)
+        goal == null -> stringResource(Str.mantra_total, done)
+        mantras == 0L -> stringResource(Str.mantra_total_none_of_goal, numbers.format(goal))
+        mantras < goal -> stringResource(Str.mantra_total_of_goal, done, numbers.format(goal))
+        mantras == goal.toLong() -> stringResource(Str.mantra_total_goal, withArticle(goal))
+        else -> stringResource(Str.mantra_total_over_goal, done, numbers.format(goal))
+    }
+}
+
+private const val DIGITS_IN_GROUP = 3
+
+/**
+ * The number with the article its language puts before it. In Hungarian that depends on how the number is said: "az"
+ * before the ones that begin with "öt", "egy" or "ezer".
+ */
+@Composable
+private fun withArticle(number: Int): String {
+    val digits = number.toString()
+    val beginsWithVowel = when (digits.first()) {
+        '5' -> true
+        '1' -> digits.length % DIGITS_IN_GROUP == 1
+        else -> false
+    }
+    val text = rememberNumberFormat().format(number)
+    return stringResource(if (beginsWithVowel) Str.number_the_vowel else Str.number_the, text)
+}
+
 @Composable
 fun rememberNumberFormat(): NumberFormat {
     val locale = appLocale()

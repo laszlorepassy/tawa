@@ -117,7 +117,7 @@ class NotificationPoster @Inject constructor(
 
     /**
      * "Yes" opens its screen directly: Android 12+ forbids starting an Activity from a notification action's
-     * BroadcastReceiver, so [TimerActivity] and [MalaCountActivity] record the answer themselves.
+     * BroadcastReceiver, so [TimerActivity] and [MalaCountActivity] see to the answer themselves.
      * What is only done or not needs no screen.
      */
     private fun yesAction(ctx: Context, occurrenceId: Long, practiceType: PracticeType): NotificationCompat.Action {

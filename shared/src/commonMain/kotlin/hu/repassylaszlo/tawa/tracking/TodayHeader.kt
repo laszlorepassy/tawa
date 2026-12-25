@@ -71,6 +71,7 @@ fun TodayHeader(
     progress: TodayProgress,
     actions: TodayHeaderActions,
     reminders: ReminderControls? = null,
+    onAddReminder: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -91,7 +92,7 @@ fun TodayHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            if (reminders != null) TodayMoreButton(reminders)
+            if (reminders != null) TodayMoreButton(reminders, onAddReminder)
         }
         reminders?.let { PausedBar(it) }
         DayNavigation(date, isPastDay, actions)
@@ -109,12 +110,15 @@ fun TodayHeader(
     }
 }
 
-/** Opens the pause and the sound of the [reminders]. */
+/** A new reminder, and the pause and the sound of the [reminders]. */
 @Composable
-private fun TodayMoreButton(reminders: ReminderControls) {
+private fun TodayMoreButton(reminders: ReminderControls, onAddReminder: () -> Unit) {
     var isSheetOpen by rememberSaveable { mutableStateOf(false) }
     MoreButton(
-        listOf(MoreItem(stringResource(Str.today_more)) { isSheetOpen = true }),
+        listOf(
+            MoreItem(stringResource(Str.today_add_reminder), onClick = onAddReminder),
+            MoreItem(stringResource(Str.today_more)) { isSheetOpen = true },
+        ),
         modifier = Modifier.size(Dimens.CompactIconButton),
         iconSize = HEADER_ICON_SIZE,
     )

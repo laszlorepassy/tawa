@@ -53,6 +53,8 @@ data class SittingOutcome(
     val overtimeSince: Long? = null,
     /** That of the sitting; see [Sitting.setup]. */
     val setup: SittingSetup? = null,
+    /** The [slotId] it had as a stopped one, before it was counted in. */
+    val countedFrom: Long? = null,
 ) {
     fun isSameEntry(other: SittingOutcome): Boolean =
         practiceId == other.practiceId && date == other.date && slotId == other.slotId
@@ -63,6 +65,7 @@ data class SittingOutcome(
  * end; [settle] runs one at a time and takes the sitting away, so it is recorded once.
  */
 @Singleton
+@Suppress("TooManyFunctions")
 class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
     private val store: SittingStore,
     private val practiceRepository: PracticeRepository,
@@ -74,6 +77,9 @@ class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
 ) {
     private val mutex = Mutex()
     private val mutableOutcome = MutableStateFlow<SittingOutcome?>(null)
+
+    /** The sitting of [outcome], if it was stopped. */
+    private var stopped: Sitting? = null
 
     /** The last sitting that was recorded, until its screen is closed or the next one starts. */
     val outcome: StateFlow<SittingOutcome?> = mutableOutcome.asStateFlow()
@@ -92,10 +98,38 @@ class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
         val kept = note.trim().ifEmpty { null }
         CoroutineScope(Dispatchers.IO).launch {
             mutex.withLock {
-                entryDao.setNote(sitting.practiceId, sitting.date, sitting.slotId, kept)
+                // What was typed just before it was counted in arrives after that.
+                val counted = mutableOutcome.value
+                    ?.takeIf { it.countedFrom != null && it.copy(slotId = it.countedFrom).isSameEntry(sitting) }
+                val target = counted ?: sitting
+                entryDao.setNote(target.practiceId, target.date, target.slotId, kept)
                 mutableOutcome.update {
-                    if (it?.isSameEntry(sitting) == true) it.copy(note = kept) else it
+                    if (it?.isSameEntry(target) == true) it.copy(note = kept) else it
                 }
+            }
+        }
+    }
+
+    /**
+     * Makes the stopped [sitting] one that is done, with the minutes it had: it answers its time, or the nearest one,
+     * as if it had run out. Outlives the screen.
+     */
+    @Suppress("InjectDispatcher")
+    fun countIn(sitting: SittingOutcome) {
+        CoroutineScope(Dispatchers.IO).launch {
+            mutex.withLock {
+                val shown = mutableOutcome.value?.takeIf { it.isSameEntry(sitting) && it.interrupted }
+                    ?: return@withLock
+                val whole = stopped?.copy(interrupted = false) ?: return@withLock
+                val entry = entryDao.findByPracticeAndDate(shown.practiceId, shown.date)
+                    .find { it.slotId == shown.slotId } ?: return@withLock
+                val slotId = record(shown.practiceId, whole) ?: return@withLock
+                entry.note?.let { entryDao.setNote(shown.practiceId, shown.date, slotId, it) }
+                entryDao.deleteByPracticeDateSlot(shown.practiceId, shown.date, shown.slotId)
+                stopped = null
+                mutableOutcome.value = shown.copy(
+                    slotId = slotId, note = entry.note, interrupted = false, countedFrom = shown.slotId,
+                )
             }
         }
     }
@@ -147,20 +181,20 @@ class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
         val formerOpen = if (sitting.isOpen) openPractice.find()?.id else null
         val onlyPractice = timedPractices.first().singleOrNull()
         when {
-            // Its "Yes" was written at the start; how long it was is only known now.
+            // An earlier version wrote its "Yes" at the start; how long it was is only known now.
             slot != null && sitting.recorded -> {
                 val slotId = slot.slotId ?: NO_SLOT
                 entryDao.setMinutes(slot.practiceId, sitting.date, slotId, sitting.minutes)
                 show(slot.practiceId, sitting, slotId)
             }
 
-            slot != null -> record(slot.practiceId, sitting)
+            slot != null -> recordAndShow(slot.practiceId, sitting)
 
-            chosen != null -> record(chosen, sitting)
+            chosen != null -> recordAndShow(chosen, sitting)
 
-            formerOpen != null -> record(formerOpen, sitting)
+            formerOpen != null -> recordAndShow(formerOpen, sitting)
 
-            onlyPractice != null && sitting.name == null -> record(onlyPractice.id, sitting)
+            onlyPractice != null && sitting.name == null -> recordAndShow(onlyPractice.id, sitting)
 
             else -> store.setUnassigned(store.unassigned.value + sitting)
         }
@@ -169,43 +203,41 @@ class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
     /** The answer to "which practice was it?" about the first waiting one; `null` leaves it unrecorded. */
     suspend fun assign(practiceId: Long?) = mutex.withLock {
         val sitting = store.unassigned.value.firstOrNull() ?: return@withLock
-        if (practiceId != null) record(practiceId, sitting)
+        if (practiceId != null) recordAndShow(practiceId, sitting)
         store.setUnassigned(store.unassigned.value.drop(1))
+    }
+
+    private suspend fun recordAndShow(practiceId: Long, sitting: Sitting) {
+        record(practiceId, sitting)?.let { show(practiceId, sitting, it) }
     }
 
     /**
      * Answers the time the sitting belongs to, through the same path as a "Yes" on Today. With no such time
-     * left, the sitting is an extra one of that day. One stopped early answers nothing.
+     * left, the sitting is an extra one of that day. One stopped early answers nothing. Returns the `slotId` of its
+     * entry, `null` for a deleted practice.
      */
-    private suspend fun record(practiceId: Long, sitting: Sitting) {
-        val practice = practiceRepository.findById(practiceId) ?: return
+    private suspend fun record(practiceId: Long, sitting: Sitting): Long? {
+        val practice = practiceRepository.findById(practiceId) ?: return null
         val date = LocalDate.parse(sitting.date)
-        if (sitting.interrupted) {
-            show(practiceId, sitting, entryWriter.addInterrupted(practiceId, date, sitting.minutes))
-            return
-        }
+        if (sitting.interrupted) return entryWriter.addInterrupted(practiceId, date, sitting.minutes)
         val row = rowOf(practice, date)
         val target = when (val started = sitting.slot) {
             // An open one without reminder times is always an extra: two devices must not both answer the same day.
             null -> nearestPendingSlot(row, sitting.startMinute)?.takeUnless { sitting.isOpen && it.slotId == null }
             else -> row.slots.find { it.slotId == started.slotId }
-        }
-        val slotId = if (target == null) {
-            entryWriter.addExtra(practiceId, date, minutes = sitting.minutes)
-        } else {
-            entryWriter.answerInApp(
-                practiceId, date, target.slotId, InAppEntryStatus.COMPLETED, target.occurrenceId,
-                minutes = sitting.minutes,
-            )
-            target.slotId ?: NO_SLOT
-        }
-        show(practiceId, sitting, slotId)
+        } ?: return entryWriter.addExtra(practiceId, date, minutes = sitting.minutes)
+        entryWriter.answerInApp(
+            practiceId, date, target.slotId, InAppEntryStatus.COMPLETED, target.occurrenceId,
+            minutes = sitting.minutes,
+        )
+        return target.slotId ?: NO_SLOT
     }
 
     /** Nothing to say of a "Yes" that was taken back while the sitting ran. */
     private suspend fun show(practiceId: Long, sitting: Sitting, slotId: Long) {
         val practice = practiceRepository.findById(practiceId) ?: return
         val entry = entryDao.findByPracticeAndDate(practiceId, sitting.date).find { it.slotId == slotId } ?: return
+        stopped = sitting.takeIf { it.interrupted }
         mutableOutcome.value = SittingOutcome(
             practiceId, practice.name, sitting.date, slotId, sitting.minutes, sitting.interrupted, entry.note,
             overtimeSince = sitting.endAt.takeIf { !sitting.interrupted && sitting.boot == store.boot },

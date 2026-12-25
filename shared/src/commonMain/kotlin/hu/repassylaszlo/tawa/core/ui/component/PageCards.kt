@@ -48,10 +48,14 @@ fun PageCard(
     )
 }
 
-/** A quiet card of labels with their values, each on one line. */
+/** A quiet card of labels with their values, each on one line; without a label the value is a sentence. */
 @Composable
-fun FactsCard(facts: List<Pair<String, String>>) = PageCard(MaterialTheme.colorScheme.surfaceContainerLow) {
+fun FactsCard(facts: List<Pair<String?, String>>) = PageCard(MaterialTheme.colorScheme.surfaceContainerLow) {
     facts.forEach { (label, value) ->
+        if (label == null) {
+            Text(value, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodyLarge)
+            return@forEach
+        }
         Row(
             Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
             horizontalArrangement = Arrangement.spacedBy(Spacing.lg),

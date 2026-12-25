@@ -74,7 +74,7 @@ class PracticeEditorTimePickerComposeTest {
     private fun openEditor(practiceId: Long, onDone: () -> Unit = {}) {
         val viewModel = fixture.practiceEditorViewModel()
         composeTestRule.setContent {
-            PracticeEditorRoute(practiceId = practiceId, onDone = onDone, onBack = {}, viewModel = viewModel)
+            PracticeEditorRoute(practiceId = practiceId, onDone = { onDone() }, onBack = {}, viewModel = viewModel)
         }
         composeTestRule.waitUntil(WAIT_TIMEOUT_MS) {
             composeTestRule.onAllNodesWithText(storedTime).fetchSemanticsNodes().isNotEmpty()

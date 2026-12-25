@@ -5,9 +5,9 @@ import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.reminding.SittingRecorder
-import hu.repassylaszlo.tawa.reminding.SittingSlot
 import hu.repassylaszlo.tawa.reminding.SittingTimer
 import hu.repassylaszlo.tawa.reminding.SlotSittings
+import hu.repassylaszlo.tawa.reminding.sittingSlot
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.OccurrenceResolver
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
@@ -125,15 +125,14 @@ class ReminderAnswers(
     suspend fun complete(occurrenceId: Long) =
         entryWriter.answerOccurrence(occurrenceId, NotificationEntryStatus.COMPLETED)
 
-    /** Records the "Yes" and starts the sitting; its length is added to it at the end. */
+    /** Starts the sitting, which answers the reminder at its end. */
     suspend fun startSitting(occurrenceId: Long) {
         val occurrence = daos.reminderOccurrenceDao.findById(occurrenceId) ?: return
-        val plan = slotSittings.plan(SittingSlot(occurrence.practiceId, occurrence.slotId)) ?: return
-        entryWriter.answerOccurrence(occurrenceId, NotificationEntryStatus.COMPLETED)
+        val plan = slotSittings.plan(occurrence.sittingSlot()) ?: return
         // One that has just run out must not be lost to this one.
         recorder.settle()
         recorder.forgetOutcome()
-        timer.start(plan.copy(recorded = true, date = occurrence.scheduledDate))
+        timer.start(plan.copy(date = occurrence.scheduledDate))
     }
 
     suspend fun recordMalas(occurrenceId: Long, malas: Int) =

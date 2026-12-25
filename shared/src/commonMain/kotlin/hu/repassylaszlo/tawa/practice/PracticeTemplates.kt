@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import hu.repassylaszlo.tawa.core.ui.component.scrollbar
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.rememberTimeOfDayFormat
 import hu.repassylaszlo.tawa.core.ui.text.Str
@@ -32,6 +33,7 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Dimens
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.PracticeType
+import hu.repassylaszlo.tawa.tracking.rememberNumberFormat
 
 private val CHEVRON_SIZE = 20.dp
 
@@ -65,7 +67,8 @@ fun PracticeTemplatesDialog(onChoose: (PresetPractice, String) -> Unit, onDismis
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Str.presets_title)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            val scroll = rememberScrollState()
+            Column(Modifier.scrollbar(scroll).verticalScroll(scroll).padding(end = Spacing.lg)) {
                 PracticePreset.entries.forEach { TemplateRow(it.practice, onChoose) }
             }
         },
@@ -111,8 +114,12 @@ private fun templateDetail(practice: PresetPractice): String {
             timeFormat.format(practice.reminders.first()),
             timeFormat.format(practice.reminders.last()),
         )
+        practice.mantraGoal != null -> stringResource(
+            Str.presets_detail_ngondro,
+            rememberNumberFormat().format(practice.mantraGoal),
+            timeFormat.format(practice.reminders.first()),
+        )
         practice.type == PracticeType.UNTIMED -> stringResource(Str.presets_detail_untimed)
-        practice.reminders.isEmpty() -> stringResource(Str.presets_detail_ngondro)
         else -> stringResource(Str.presets_detail_count, timeFormat.format(practice.reminders.first()))
     }
 }

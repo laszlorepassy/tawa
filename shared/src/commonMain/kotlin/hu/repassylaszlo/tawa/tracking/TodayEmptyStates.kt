@@ -23,9 +23,10 @@ import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.practice.PracticeListViewModel
 
-/** The Reminders screen on a day without any: [text] says so, and [onAddReminder], where there is one, adds the first. */
+/** The Reminders screen on a day without any: [text] says so, and [onAddReminder], where there is one, adds one. */
 @Composable
 fun TodayEmptyState(text: String, modifier: Modifier = Modifier, onAddReminder: (() -> Unit)? = null) {
     Box(modifier.fillMaxWidth().padding(Spacing.lg), contentAlignment = Alignment.Center) {
@@ -53,13 +54,23 @@ fun ReminderPracticeDialog(
         LaunchedEffect(Unit) { onChoose(null) }
         return
     }
+    PracticeChoiceDialog(stringResource(Str.today_choose_practice), practices, onDismiss) { onChoose(it.id) }
+}
+
+@Composable
+internal fun PracticeChoiceDialog(
+    title: String,
+    practices: List<Practice>,
+    onDismiss: () -> Unit,
+    onChoose: (Practice) -> Unit,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(Str.today_choose_practice)) },
+        title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 practices.forEach { practice ->
-                    TextButton(onClick = { onChoose(practice.id) }) { Text(practice.name) }
+                    TextButton(onClick = { onChoose(practice) }) { Text(practice.name) }
                 }
             }
         },

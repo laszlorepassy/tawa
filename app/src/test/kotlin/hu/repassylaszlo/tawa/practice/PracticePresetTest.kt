@@ -11,24 +11,23 @@ private val CREATED_AT: Instant = Instant.parse("2026-09-01T08:00:00Z")
 
 /** What each template promises. Creating them is `PracticePresetInstrumentedTest`'s job. */
 class PracticePresetTest {
-    private fun PresetPractice.times(enabled: Boolean): List<String> =
-        toSlots().filter { it.enabled == enabled }.map { LocalTime.ofSecondOfDay(it.minuteOfDay * 60L).toString() }
+    private fun PresetPractice.times(): List<String> =
+        toSlots().filter { it.enabled }.map { LocalTime.ofSecondOfDay(it.minuteOfDay * 60L).toString() }
 
     @Test
-    fun `TAWA is eight sittings a day, of five minutes each`() {
+    fun `Gompa is eight sittings a day, of five minutes each`() {
         val preset = PracticePreset.TAWA.practice
-        val practice = preset.toPractice("TAWA", CREATED_AT)
+        val practice = preset.toPractice("Gompa", CREATED_AT)
 
         assertEquals(Str.preset_tawa, preset.nameRes)
-        assertEquals("TAWA", practice.name)
+        assertEquals("Gompa", practice.name)
         assertEquals(PracticeType.TIMED, practice.practiceType)
         assertEquals(5, practice.timerMinutes)
         assertEquals(8, practice.dailyGoal)
         assertEquals(
             listOf("06:00", "07:25", "09:45", "13:20", "16:00", "18:00", "20:00", "22:00"),
-            preset.times(enabled = true),
+            preset.times(),
         )
-        assertEquals(emptyList(), preset.times(enabled = false))
     }
 
     @Test
@@ -40,8 +39,7 @@ class PracticePresetTest {
         assertEquals(PracticeType.TIMED, practice.practiceType)
         assertEquals(25, practice.timerMinutes)
         assertEquals(2, practice.dailyGoal)
-        assertEquals(listOf("06:45", "20:00"), preset.times(enabled = true))
-        assertEquals(emptyList(), preset.times(enabled = false))
+        assertEquals(listOf("06:45", "20:00"), preset.times())
     }
 
     @Test
@@ -57,8 +55,7 @@ class PracticePresetTest {
                 assertEquals(name, only.nameRes)
                 assertEquals(PracticeType.COUNT, practice.practiceType)
                 assertEquals(1, practice.dailyGoal)
-                assertEquals(listOf("20:30"), only.times(enabled = true))
-                assertEquals(emptyList(), only.times(enabled = false))
+                assertEquals(listOf("20:30"), only.times())
             }
     }
 
@@ -73,7 +70,7 @@ class PracticePresetTest {
     }
 
     @Test
-    fun `ngondro is five counted practices whose evening time is switched off`() {
+    fun `ngondro is five counted practices to 111 111, each at eight in the evening`() {
         val practices = listOf(
             PracticePreset.REFUGE,
             PracticePreset.BODHICITTA,
@@ -94,8 +91,8 @@ class PracticePresetTest {
         )
         practices.forEach {
             assertEquals(PracticeType.COUNT, it.type)
-            assertEquals(emptyList(), it.times(enabled = true))
-            assertEquals(listOf("20:30"), it.times(enabled = false))
+            assertEquals(listOf("20:00"), it.times())
+            assertEquals(111_111, it.mantraGoal)
         }
     }
 

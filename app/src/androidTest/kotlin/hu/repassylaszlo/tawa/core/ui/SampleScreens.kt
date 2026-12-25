@@ -60,8 +60,8 @@ import hu.repassylaszlo.tawa.tracking.TodayScreen
 import hu.repassylaszlo.tawa.tracking.TodaySlot
 import hu.repassylaszlo.tawa.tracking.TodayUiState
 import hu.repassylaszlo.tawa.tracking.groupTodayRows
-import hu.repassylaszlo.tawa.tracking.malasOfGoalText
-import hu.repassylaszlo.tawa.tracking.mantrasOfGoalText
+import hu.repassylaszlo.tawa.tracking.malasTodaySentence
+import hu.repassylaszlo.tawa.tracking.mantrasTotalSentence
 import hu.repassylaszlo.tawa.tracking.minuteReached
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
 import java.time.Instant
@@ -150,7 +150,7 @@ internal object SampleScreens {
     fun Timer() = InNavigation(MainScreen.PRACTICES) {
         CardPage {
             TimerSetupCard(
-                practice = PracticePreset.TAWA.practice.toPractice("TAWA", Instant.EPOCH),
+                practice = PracticePreset.TAWA.practice.toPractice("Gompa", Instant.EPOCH),
                 minutes = 5,
                 signal = SignalSettings({ stringResource(R.string.settings_on) }, {}),
                 onMinutes = {},
@@ -169,7 +169,7 @@ internal object SampleScreens {
     @Composable
     fun RunningTimer() {
         val running = remember {
-            Sitting(elapsedMillis() + 60 * 60_000, boot = 0, minutes = 90, date = "$today", startMinute = 800, name = "TAWA")
+            Sitting(elapsedMillis() + 60 * 60_000, boot = 0, minutes = 90, date = "$today", startMinute = 800, name = "Gompa")
         }
         TimerScreen(running, null, TimerActions())
     }
@@ -227,8 +227,8 @@ internal object SampleScreens {
             MantraCounterCard(mantra) {}
             FactsCard(
                 listOf(
-                    stringResource(R.string.practice_facts_today) to malasOfGoalText(mantra.today, 3),
-                    stringResource(R.string.practice_total) to mantrasOfGoalText(mantra.mantras, 600_000),
+                    null to malasTodaySentence(mantra.today, 3),
+                    null to mantrasTotalSentence(mantra.mantras, 600_000),
                     stringResource(R.string.menu_reminders) to stringResource(R.string.practice_no_reminder),
                 ),
             )
@@ -310,7 +310,7 @@ internal object SampleScreens {
     fun Editor(untouchedNew: Boolean = false) = PracticeEditorScreen(
         state = PracticeEditorUiState(
             practiceId = if (untouchedNew) null else 1,
-            name = if (untouchedNew) "" else "TAWA",
+            name = if (untouchedNew) "" else "Gompa",
             colorArgb = PracticeColor.SAGE.argb,
             slots = listOf(
                 ReminderSlot(id = 1, practiceId = 1, minuteOfDay = 6 * 60, enabled = true),

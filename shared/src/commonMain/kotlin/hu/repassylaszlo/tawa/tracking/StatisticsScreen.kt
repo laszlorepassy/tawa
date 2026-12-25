@@ -77,6 +77,8 @@ fun StatisticsRoute(
                 onMalas = mantrasViewModel::setDay,
                 onTimes = viewModel::setTimes,
                 onNotes = viewModel::setNotes,
+                onDelete = viewModel::delete,
+                onAdd = viewModel::add,
             ),
             onOpenMalas = { openMantra = it },
         )
@@ -97,7 +99,7 @@ fun StatisticsScreen(
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            if (days.isEmpty()) {
+            if (days.isEmpty() && corrections.onAdd == null) {
                 StatisticsEmptyText(stringResource(Str.stats_empty))
             } else {
                 Statistics(days, today, corrections) { id -> { onOpenMalas(id) }.takeIf { id in corrections.mantras } }
@@ -120,6 +122,15 @@ private fun Statistics(
     changing?.let { (date, practice) ->
         DayCorrectionDialog(practice, date, corrections, onDismiss = { changing = null })
     }
+    var adding by remember { mutableStateOf<LocalDate?>(null) }
+    adding?.let { date ->
+        DayAdditionDialog(date, onDismiss = { adding = null }) { practice, amount, note ->
+            corrections.onAdd?.invoke(practice, date, amount, note)
+            // What was added is to be seen.
+            if (chosenIds.isNotEmpty()) chosenIds = (chosenIds + practice.id).distinct()
+            adding = null
+        }
+    }
     val practices = remember(days) { days.practices() }
     // One that was chosen may have been deleted since.
     val chosen = practices.filter { it.practiceId in chosenIds }
@@ -132,7 +143,7 @@ private fun Statistics(
     val changeOf = { date: LocalDate, practice: PracticeOfDay ->
         { changing = date to practice }.takeIf { corrections.canChange(practice) }
     }
-    StatisticsContent(view, shownDays, today, changeOf) { range ->
+    StatisticsContent(view, shownDays, today, changeOf, corrections.onAdd?.let { { date -> adding = date } }) { range ->
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             shown.forEach { PracticeChart(it, shownDays, range, malasOf(it.practiceId)) }
         }
@@ -145,9 +156,14 @@ private fun StatisticsContent(
     days: List<PracticeDay>,
     today: LocalDate,
     changeOf: ChangeOfDay,
+    onAdd: ((LocalDate) -> Unit)?,
     charts: @Composable (ChartRange) -> Unit,
 ) {
     val firstDay = WeekFields.of(appLocale()).firstDayOfWeek
+    if (days.isEmpty() && view != StatisticsView.CALENDAR) {
+        StatisticsEmptyText(stringResource(Str.stats_empty))
+        return
+    }
     when (view) {
         StatisticsView.DAYS -> PracticeDayList(days, changeOf) { charts(ChartRange(ChartStep.DAY, today, firstDay)) }
         StatisticsView.WEEKS -> {
@@ -164,7 +180,7 @@ private fun StatisticsContent(
                 dates(it.first)
             }
         }
-        StatisticsView.CALENDAR -> PracticeCalendar(days, today, firstDay, changeOf)
+        StatisticsView.CALENDAR -> PracticeCalendar(days, today, firstDay, changeOf, onAdd)
     }
 }
 

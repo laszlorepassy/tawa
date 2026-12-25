@@ -12,6 +12,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.core.app.NotificationManagerCompat
 import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import hu.repassylaszlo.tawa.core.data.Daos
@@ -21,15 +22,15 @@ import hu.repassylaszlo.tawa.core.ui.localized
 import hu.repassylaszlo.tawa.core.ui.platform.KeepScreenOn
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 private const val STATE_END = "timerEnd"
 
 /**
  * A plain countdown, opened by the reminder notification's "Yes" action, then what was recorded of the sitting. Its
- * length is that of the answered reminder time or its practice, read when the answer arrives. Only Stop ends the
+ * length is that of the practice, read when the action arrives; the time is answered at the end. Only Stop ends the
  * sitting: left with Back, it runs on and is on the Timer screen.
  */
 @AndroidEntryPoint
@@ -58,7 +59,7 @@ class TimerActivity : ComponentActivity() {
         if (savedInstanceState != null) {
             endAt = savedInstanceState.getLong(STATE_END)
         } else if (intent.isFromRecents()) {
-            // The answer of this intent is recorded, and its sitting was started: only what still runs is shown.
+            // The sitting of this intent was started: only what still runs is shown.
             val running = sittingStore.running.value
             if (running == null) {
                 startActivity(Intent(this, MainActivity::class.java))
@@ -67,21 +68,23 @@ class TimerActivity : ComponentActivity() {
             }
             endAt = running.endAt
         } else {
-            recordYes(intent)
+            takeReminderDown()
         }
         lifecycleScope.launch { sittingTimer.followToEnd() }
-        // Still 0 after a recreation means the length was not read yet: start again, without recording the answer a
-        // second time.
+        // Still 0 after a recreation means the length was not read yet: start again.
         if (endAt != 0L) showCountdown() else startSession()
     }
 
-    /** A second "Yes" while a countdown is showing records that slot and restarts the timer. */
+    /** A second "Begin" while a countdown is showing stops that sitting and starts its own. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        recordYes(intent)
+        takeReminderDown()
         startSession()
     }
+
+    /** An action does not do it itself. The reminder stays unanswered until the sitting ends. */
+    private fun takeReminderDown() = NotificationManagerCompat.from(this).cancel(intent.occurrenceId.toInt())
 
     private fun startSession() {
         starting?.cancel()
@@ -94,9 +97,9 @@ class TimerActivity : ComponentActivity() {
             // Either is null when it was deleted while the notification was showing.
             val occurrence = daos.reminderOccurrenceDao
                 .findById(intent.occurrenceId)
-            val slot = occurrence?.let { SittingSlot(it.practiceId, it.slotId) }
+            val slot = occurrence?.sittingSlot()
             val plan = slot?.let { slotSittings.plan(it) } ?: SittingPlan(DEFAULT_TIMER_MINUTES, slot = slot)
-            val sitting = sittingTimer.start(plan.copy(recorded = true, date = occurrence?.scheduledDate))
+            val sitting = sittingTimer.start(plan.copy(date = occurrence?.scheduledDate))
             endAt = sitting.endAt
             showCountdown()
         }
@@ -113,9 +116,13 @@ class TimerActivity : ComponentActivity() {
         super.finish()
     }
 
+    /** What was sat stays on the screen; under one minute there is nothing to show. */
     private fun stopAndLeave() {
         sittingTimer.stop(endAt)
-        finish()
+        lifecycleScope.launch {
+            sittingRecorder.settle()
+            if (sittingRecorder.outcome.value == null) finish()
+        }
     }
 
     private fun closeAndLeave() {
@@ -146,17 +153,11 @@ class TimerActivity : ComponentActivity() {
                     } else {
                         SittingDone(
                             ended, sittingRecorder::keepNote, ::closeAndLeave, Modifier.safeDrawingPadding(),
-                            sittingRecorder::addOvertime, words.dedication,
+                            sittingRecorder::addOvertime, words.dedication, sittingRecorder::countIn,
                         )
                     }
                 }
             }
         }
     }
-}
-
-private fun Context.recordYes(source: Intent) {
-    val answer = Intent(source)
-    answer.setClassName(packageName, ActionIntentContract.ACTION_RECEIVER_CLASS)
-    sendBroadcast(answer)
 }

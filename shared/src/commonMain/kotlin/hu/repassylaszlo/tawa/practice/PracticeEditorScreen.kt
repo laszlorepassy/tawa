@@ -43,14 +43,17 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
 /**
- * [removal] is below the form of a practice that exists already, and gets whether something in it is not saved.
+ * [removal] is below the form of a practice that exists already, and gets whether something in it is not saved. With
+ * [addsReminder] such a form opens at its reminders, asking for the time of a new one.
  */
+@Suppress("LongParameterList")
 @Composable
 fun PracticeEditorRoute(
     practiceId: Long?,
     onDone: (Long) -> Unit,
     onBack: () -> Unit,
     viewModel: PracticeEditorViewModel = tawaViewModel(),
+    addsReminder: Boolean = false,
     removal: @Composable (isDirty: Boolean) -> Unit = {},
 ) {
     var hasInitialized by rememberSaveable(practiceId) { mutableStateOf(false) }
@@ -87,6 +90,8 @@ fun PracticeEditorRoute(
         ),
         showDiscardDialog = showDiscardDialog,
         onSlotAction = viewModel::onSlotAction,
+        // Only once the form is filled: before that it is an empty one.
+        addsReminder = addsReminder && state.practiceId != null,
         footer = { if (practiceId != null) removal(state.isDirty) },
     )
 }
@@ -106,12 +111,14 @@ data class PracticeEditorActions(
     val onTemplate: (PresetPractice, String) -> Unit = { _, _ -> },
 )
 
+@Suppress("LongParameterList")
 @Composable
 fun PracticeEditorScreen(
     state: PracticeEditorUiState,
     actions: PracticeEditorActions,
     onSlotAction: (SlotAction) -> Unit,
     showDiscardDialog: Boolean = false,
+    addsReminder: Boolean = false,
     footer: @Composable () -> Unit = {},
 ) {
     val titleRes = if (state.practiceId == null) {
@@ -129,7 +136,7 @@ fun PracticeEditorScreen(
         PracticeEditorForm(
             state = state,
             actions = actions,
-            onSlotAction = onSlotAction,
+            reminders = { ReminderSlotsSection(state.slots, onSlotAction, addsReminder) },
             footer = footer,
             modifier = Modifier.padding(padding),
         )
@@ -141,7 +148,7 @@ fun PracticeEditorScreen(
 private fun PracticeEditorForm(
     state: PracticeEditorUiState,
     actions: PracticeEditorActions,
-    onSlotAction: (SlotAction) -> Unit,
+    reminders: @Composable () -> Unit,
     footer: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -174,7 +181,7 @@ private fun PracticeEditorForm(
         )
         PracticeSection(state = state, onPracticeChange = actions.onPracticeChange)
         PracticeColorPicker(selected = state.colorArgb, onColorChange = actions.onColorChange)
-        ReminderSlotsSection(slots = state.slots, onSlotAction = onSlotAction)
+        reminders()
         footer()
     }
 }

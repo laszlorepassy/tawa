@@ -15,7 +15,6 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
-import hu.repassylaszlo.tawa.core.ui.expectedTimeOnDevice
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -84,9 +83,6 @@ class PracticeEditorRotationComposeTest {
         composeTestRule.onNodeWithText(
             ApplicationProvider.getApplicationContext<Context>().getString(R.string.practice_editor_slot_add),
         ).performClick()
-        composeTestRule
-            .onNodeWithText(expectedTimeOnDevice(inTwentyFourHour = "08:00", inTwelveHour = "8:00 AM"))
-            .performClick()
         composeTestRule.onNodeWithTag(REMINDER_TIME_MODE_TOGGLE_TEST_TAG).performClick()
         // Material 3 shows the digits twice; only one of them takes input.
         composeTestRule.onNode(hasText(DEFAULT_HOUR) and hasSetTextAction())

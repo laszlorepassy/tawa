@@ -98,7 +98,7 @@ class SittingRecorderTest {
             entries(practiceId).map { Triple(it.slotId, it.status, it.minutes) },
         )
         assertNull(store.running.value)
-        assertEquals("TAWA", recorder.outcome.value?.name)
+        assertEquals("Gompa", recorder.outcome.value?.name)
     }
 
     @Test
@@ -234,7 +234,7 @@ class SittingRecorderTest {
         val timer = timer()
         val older = timer.start(SittingPlan(5))
         SystemClock.sleep(5)
-        val newer = timer.start(SittingPlan(1, name = "TAWA"))
+        val newer = timer.start(SittingPlan(1, name = "Gompa"))
 
         timer.stop(older.endAt)
         assertEquals(newer, store.running.value)

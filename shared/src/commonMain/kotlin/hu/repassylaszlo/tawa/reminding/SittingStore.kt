@@ -60,7 +60,7 @@ data class Sitting(
     /** Shown above the countdown; `null` for a freely started one. */
     val name: String? = null,
     val slot: SittingSlot? = null,
-    /** A reminder's "Yes" is recorded when it is given, so its countdown only adds its length to it. */
+    /** Earlier versions recorded a reminder's "Yes" when it was given, so its countdown only adds its length to it. */
     val recorded: Boolean = false,
     /** Stopped before its end; [minutes] is then what was sat. */
     val interrupted: Boolean = false,
@@ -75,11 +75,11 @@ data class Sitting(
 ) {
     val isOver: Boolean get() = endAt <= elapsedMillis()
 
-    /** This sitting as stopped now, with its whole minutes so far; under one minute it counts as one. */
-    fun interruptedNow(): Sitting {
+    /** This sitting as stopped now, with its whole minutes so far; `null` under one minute, which is not recorded. */
+    fun interruptedNow(): Sitting? {
         val left = endAt - elapsedMillis()
         val sat = ((minutes * MILLIS_PER_MINUTE - left) / MILLIS_PER_MINUTE).toInt()
-        return copy(minutes = sat.coerceAtLeast(1), interrupted = true)
+        return if (sat < 1) null else copy(minutes = sat, interrupted = true)
     }
 }
 

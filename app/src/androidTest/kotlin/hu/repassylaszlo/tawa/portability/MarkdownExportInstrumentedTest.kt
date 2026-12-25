@@ -71,7 +71,7 @@ class MarkdownExportInstrumentedTest {
         record(mantra, "2026-09-09", 50)
 
         val english = export()
-        assertTrue(english, "7 malas" in english && "1 sitting (25 min)" in english && "TAWA" in english)
+        assertTrue(english, "7 malas" in english && "1 sitting (25 min)" in english && "Gompa" in english)
         assertFalse("The day after the range must stay out", "50" in english)
 
         context.appLanguage = AppLanguage.HUNGARIAN

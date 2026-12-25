@@ -16,13 +16,15 @@ import androidx.compose.ui.Modifier
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.NumberStepper
 import java.time.LocalDate
 
-private const val MAX_TIMES = 99
+internal const val MAX_TIMES = 99
 
 /** What the pencil of a day can change, by the id of the practice. */
+@Suppress("LongParameterList")
 class DayCorrections(
     /** Those whose malas can be changed. */
     val mantras: Map<Long, MantraStats> = emptyMap(),
@@ -32,6 +34,10 @@ class DayCorrections(
     val onTimes: (Long, LocalDate, Int) -> Unit = { _, _, _ -> },
     /** The changed notes by the slot ids of the sittings, and what to do when they are written. */
     val onNotes: (Long, LocalDate, Map<Long, String>, () -> Unit) -> Unit = { _, _, _, next -> next() },
+    /** Deletes sittings by their slot ids. */
+    val onDelete: (Long, LocalDate, List<Long>) -> Unit = { _, _, _ -> },
+    /** Adds the minutes, malas or times of a practice to a day, with a note. `null` where nothing can be added. */
+    val onAdd: ((Practice, LocalDate, Int, String) -> Unit)? = null,
 ) {
     /** An archived mantra has no pencil. */
     fun canChange(practice: PracticeOfDay) = practice.type != PracticeType.COUNT || practice.practiceId in mantras
@@ -54,7 +60,10 @@ fun DayCorrectionDialog(
     }
     when (practice.type) {
         PracticeType.TIMED -> DayMinutesDialog(practice, notes, onDismiss) { minutes ->
-            save { corrections.onMinutes(id, date, minutes) }
+            save {
+                corrections.onMinutes(id, date, minutes)
+                if (notes.removed.isNotEmpty()) corrections.onDelete(id, date, notes.removed.toList())
+            }
         }
 
         PracticeType.COUNT -> corrections.mantras[id]?.let { mantra ->

@@ -116,7 +116,7 @@ class SittingTimer @Inject constructor(
     /** The phone is being turned off: keeps the sitting so far, to be recorded at the next app start. */
     fun keepForRestart() {
         val running = store.running.value ?: return
-        store.setInterrupted(if (running.isOver) running else running.interruptedNow())
+        (if (running.isOver) running else running.interruptedNow())?.let(store::setInterrupted)
         store.setRunning(null)
     }
 
@@ -138,7 +138,7 @@ class SittingTimer @Inject constructor(
     }
 
     private fun keepMinutes(running: Sitting) {
-        store.setInterrupted(running.interruptedNow())
+        store.setInterrupted(running.interruptedNow() ?: return)
         recorder.settleSoon()
     }
 }

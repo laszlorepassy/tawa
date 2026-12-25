@@ -247,13 +247,13 @@ class PracticeEditorViewModelTest {
     fun `a new practice's goal follows its reminder times up to six until it is set by hand`() = runTest {
         val viewModel = newViewModel()
 
-        repeat(3) { viewModel.onSlotAction(SlotAction.Add) }
+        repeat(3) { viewModel.onSlotAction(SlotAction.Add()) }
         assertEquals(3, viewModel.uiState.value.dailyGoal)
-        repeat(5) { viewModel.onSlotAction(SlotAction.Add) }
+        repeat(5) { viewModel.onSlotAction(SlotAction.Add()) }
         assertEquals(6, viewModel.uiState.value.dailyGoal)
 
         viewModel.onPracticeChange(PracticeAction.DailyGoal(4))
-        viewModel.onSlotAction(SlotAction.Add)
+        viewModel.onSlotAction(SlotAction.Add())
         assertEquals(4, viewModel.uiState.value.dailyGoal)
         viewModel.onPracticeChange(PracticeAction.DailyGoal(0))
         assertEquals(1, viewModel.uiState.value.dailyGoal)
@@ -269,7 +269,7 @@ class PracticeEditorViewModelTest {
 
         viewModel.onPracticeChange(PracticeAction.Type(PracticeType.UNTIMED))
         assertEquals(1, viewModel.uiState.value.dailyGoal)
-        repeat(2) { viewModel.onSlotAction(SlotAction.Add) }
+        repeat(2) { viewModel.onSlotAction(SlotAction.Add()) }
         assertEquals(2, viewModel.uiState.value.highestGoal)
         viewModel.save()
 
@@ -294,7 +294,7 @@ class PracticeEditorViewModelTest {
     fun `adding a reminder appends an enabled slot at the default time`() = runTest {
         val viewModel = newViewModel()
 
-        viewModel.onSlotAction(SlotAction.Add)
+        viewModel.onSlotAction(SlotAction.Add())
 
         val slot = viewModel.uiState.value.slots.single()
         assertTrue(slot.enabled)
@@ -304,8 +304,8 @@ class PracticeEditorViewModelTest {
     @Test
     fun `removing a slot by index drops only that slot`() = runTest {
         val viewModel = newViewModel()
-        viewModel.onSlotAction(SlotAction.Add)
-        viewModel.onSlotAction(SlotAction.Add)
+        viewModel.onSlotAction(SlotAction.Add())
+        viewModel.onSlotAction(SlotAction.Add())
 
         viewModel.onSlotAction(SlotAction.Remove(0))
 
@@ -313,20 +313,10 @@ class PracticeEditorViewModelTest {
     }
 
     @Test
-    fun `disabling a slot flips only its enabled flag`() = runTest {
-        val viewModel = newViewModel()
-        viewModel.onSlotAction(SlotAction.Add)
-
-        viewModel.onSlotAction(SlotAction.SetEnabled(0, false))
-
-        assertFalse(viewModel.uiState.value.slots.single().enabled)
-    }
-
-    @Test
     fun `changing a slot's time is bounded to a single day and reaches only the targeted slot`() = runTest {
         val viewModel = newViewModel()
-        viewModel.onSlotAction(SlotAction.Add)
-        viewModel.onSlotAction(SlotAction.Add)
+        viewModel.onSlotAction(SlotAction.Add())
+        viewModel.onSlotAction(SlotAction.Add())
 
         viewModel.onSlotAction(SlotAction.SetTime(1, MINUTES_PER_DAY_TEST + 30))
 
@@ -352,7 +342,7 @@ class PracticeEditorViewModelTest {
         coEvery { practiceRepository.create(any(), any()) } returns 1L
         val viewModel = newViewModel()
         viewModel.onNameChange("Meditate")
-        viewModel.onSlotAction(SlotAction.Add)
+        viewModel.onSlotAction(SlotAction.Add())
 
         viewModel.save()
 
@@ -409,7 +399,7 @@ class PracticeEditorViewModelTest {
     fun `adding a reminder time makes the form dirty and removing it again makes it clean`() = runTest {
         val viewModel = newViewModel()
 
-        viewModel.onSlotAction(SlotAction.Add)
+        viewModel.onSlotAction(SlotAction.Add())
         assertTrue(viewModel.uiState.value.isDirty)
 
         viewModel.onSlotAction(SlotAction.Remove(0))
@@ -439,26 +429,6 @@ class PracticeEditorViewModelTest {
             viewModel.onSlotAction(SlotAction.SetTime(0, MORNING_MINUTE_OF_DAY_TEST))
             assertFalse(viewModel.uiState.value.isDirty)
         }
-
-    @Test
-    fun `disabling a loaded practice's reminder slot makes the form dirty`() = runTest {
-        stubExistingPractice(
-            slots = listOf(
-                ReminderSlot(
-                    id = 3L,
-                    practiceId = EXISTING_PRACTICE_ID,
-                    minuteOfDay = MORNING_MINUTE_OF_DAY_TEST,
-                    enabled = true,
-                ),
-            ),
-        )
-        val viewModel = newViewModel()
-        viewModel.startEdit(EXISTING_PRACTICE_ID)
-
-        viewModel.onSlotAction(SlotAction.SetEnabled(0, false))
-
-        assertTrue(viewModel.uiState.value.isDirty)
-    }
 
     @Test
     fun `a blocked save leaves an untouched form clean — a validation error is not an edit`() = runTest {

@@ -140,6 +140,7 @@ fun DayMinutesDialog(
         sittings = practice.sittings.map { SittingLength(it.slotId, sittingName(it, times), it.minutes) },
         onSave = onSave,
         onDismiss = onDismiss,
+        removed = notes.removed,
         extra = { DayNoteFields(notes) },
     )
 }

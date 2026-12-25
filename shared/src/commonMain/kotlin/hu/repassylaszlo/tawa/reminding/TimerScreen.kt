@@ -29,6 +29,7 @@ fun TimerRoute(viewModel: SittingViewModel) {
         onNote = viewModel::keepNote,
         onAddOvertime = viewModel::addOvertime,
         onClose = viewModel::closeOutcome,
+        onCount = viewModel::countIn,
     )
     TimerScreen(running, outcome, actions, SittingReading(viewModel.words(), openText, viewModel::open))
 }
@@ -39,6 +40,7 @@ data class TimerActions(
     val onNote: (SittingOutcome, String) -> Unit = { _, _ -> },
     val onClose: () -> Unit = {},
     val onAddOvertime: (SittingOutcome, Int) -> Unit = { _, _ -> },
+    val onCount: (SittingOutcome) -> Unit = {},
 )
 
 @Composable
@@ -53,8 +55,10 @@ fun TimerScreen(
         KeepScreenOn()
         Countdown(running.endAt, running.minutes, actions.onStop, modifier, running.name, reading)
     } else if (outcome != null) {
-        val dedication = reading.words.dedication
-        SittingDone(outcome, actions.onNote, actions.onClose, modifier, actions.onAddOvertime, dedication)
+        SittingDone(
+            outcome, actions.onNote, actions.onClose, modifier, actions.onAddOvertime, reading.words.dedication,
+            actions.onCount,
+        )
     }
 }
 

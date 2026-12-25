@@ -1,7 +1,6 @@
 package hu.repassylaszlo.tawa.tracking
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
@@ -14,7 +13,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
@@ -29,7 +27,7 @@ fun PracticeNoteDialog(practiceName: String, initial: String?, onSave: (String) 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(practiceName) },
-        text = { PracticeNoteField(text, onText = { text = it }, onDone = { onSave(text) }) },
+        text = { PracticeNoteField(text, onText = { text = it }) },
         confirmButton = { TextButton(onClick = { onSave(text) }) { Text(stringResource(Str.mala_count_save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Str.practice_note_skip)) } },
     )
@@ -45,17 +43,13 @@ internal fun FinishedNoteDialog(viewModel: PracticesTodayViewModel) {
 }
 
 @Composable
-internal fun PracticeNoteField(text: String, onText: (String) -> Unit, onDone: () -> Unit) {
+internal fun PracticeNoteField(text: String, onText: (String) -> Unit) {
     OutlinedTextField(
         value = text,
         onValueChange = onText,
         label = { Text(stringResource(Str.practice_note_title)) },
         minLines = NOTE_MIN_LINES,
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Sentences,
-            imeAction = ImeAction.Done,
-        ),
-        keyboardActions = KeyboardActions(onDone = { onDone() }),
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         modifier = Modifier.fillMaxWidth(),
     )
 }

@@ -25,12 +25,12 @@ import org.junit.runner.RunWith
 
 private const val OCCURRENCE_ID = 9201L
 private const val POLL_INTERVAL_MS = 50L
-private const val POLLS_UNTIL_ANSWERED = 100
+private const val POLLS_UNTIL_STARTED = 100
 private const val POLLS_WITHOUT_ANSWER = 40
 
 /**
- * After Back, the recent apps start a reminder's screen anew with the "Yes" it was first opened by. That answer must
- * not be given again.
+ * After Back, the recent apps start a reminder's screen anew with the "Yes" it was first opened by. That must not
+ * be done again.
  */
 @RunWith(AndroidJUnit4::class)
 class ReturnFromRecentsTest {
@@ -79,12 +79,12 @@ class ReturnFromRecentsTest {
 
     /** The other tests here would prove nothing if this did not hold. */
     @Test
-    fun yesOnANotificationRecordsTheAnswerAndStartsASitting() {
+    fun yesOnANotificationStartsASittingAndAnswersNothingYet() {
         ActivityScenario.launch<TimerActivity>(yes(TimerActivity::class.java, fromRecents = false)).use {
-            assertTrue(isAnswered(POLLS_UNTIL_ANSWERED))
             var polls = 0
-            while (running == null && polls++ < POLLS_UNTIL_ANSWERED) Thread.sleep(POLL_INTERVAL_MS)
+            while (running == null && polls++ < POLLS_UNTIL_STARTED) Thread.sleep(POLL_INTERVAL_MS)
             assertEquals(DEFAULT_TIMER_MINUTES, running?.minutes)
+            assertTrue(!isAnswered(POLLS_WITHOUT_ANSWER))
             assertEquals(0, main.hits)
         }
     }

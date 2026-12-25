@@ -73,6 +73,6 @@ class StatisticsScreenTest {
 
         await("2 sittings · 10 min")
         composeTestRule.onNodeWithText("(10 min) · extra", substring = true).assertIsDisplayed()
-        composeTestRule.onAllNodesWithText("TAWA").assertCountEquals(1)
+        composeTestRule.onAllNodesWithText("Gompa").assertCountEquals(1)
     }
 }

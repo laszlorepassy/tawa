@@ -18,6 +18,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,19 +40,26 @@ import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
-import hu.repassylaszlo.tawa.core.ui.theme.Dimens
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.core.ui.theme.practiceColor
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
 
 private val DAY_CIRCLE = 40.dp
+private val DAY_CELL = 56.dp
 private val TODAY_RING = 1.dp
+private val DONE_DOT = 5.dp
+private const val MAX_DOTS = 3
+
+/** How far back a forgotten practice can be added. */
+private const val YEARS_BACK = 10L
 
 /**
- * A month at a time, with the days marked on which something was done. A tap on one shows it below. The other days
- * are plain: nothing is said of them.
+ * A month at a time, with the days marked on which something was done, and the colours of its practices under them. A
+ * tap on one shows it below. The other days are plain; with [onAdd] they can be chosen too, up to today, to add what
+ * was forgotten.
  */
 @Composable
 fun PracticeCalendar(
@@ -59,17 +67,19 @@ fun PracticeCalendar(
     today: LocalDate,
     firstDay: DayOfWeek,
     changeOf: ChangeOfDay,
+    onAdd: ((LocalDate) -> Unit)? = null,
 ) {
     var month by rememberSaveable { mutableStateOf(YearMonth.from(today)) }
     var chosen by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     val byDate = days.associateBy { it.date }
+    val earliest = listOfNotNull(days.lastOrNull()?.date, today, onAdd?.let { today.minusYears(YEARS_BACK) }).min()
     // A day may be ahead of today if the clock was set back.
-    val months = YearMonth.from(minOf(days.last().date, today))..YearMonth.from(maxOf(days.first().date, today))
+    val latest = listOfNotNull(days.firstOrNull()?.date, today).max()
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        MonthHeader(month, months) {
+        MonthHeader(month, YearMonth.from(earliest)..YearMonth.from(latest)) {
             month = it
             chosen = null
         }
@@ -77,22 +87,32 @@ fun PracticeCalendar(
         calendarWeeks(month, firstDay).forEach { week ->
             Row(Modifier.fillMaxWidth()) {
                 week.forEach { date ->
-                    Box(Modifier.weight(1f).height(Dimens.MinTouchTarget), contentAlignment = Alignment.Center) {
-                        when (date) {
-                            null -> Unit
-                            in byDate -> DoneDay(date, date == today, date == chosen) { chosen = date }
+                    Box(Modifier.weight(1f).height(DAY_CELL), contentAlignment = Alignment.TopCenter) {
+                        val practices = byDate[date]?.practices.orEmpty()
+                        when {
+                            date == null -> Unit
+                            practices.isNotEmpty() || (onAdd != null && date <= today) ->
+                                ChoosableDay(date, practices, date == today, date == chosen) { chosen = date }
                             else -> DayNumber(date, Modifier.todayRing(date == today))
                         }
                     }
                 }
             }
         }
-        val shown = chosen?.let(byDate::get)
-        if (shown == null) {
-            Detail(stringResource(Str.stats_calendar_hint))
-        } else {
-            DayCard(shown) { changeOf(shown.date, it) }
-        }
+        ChosenDay(chosen, byDate[chosen], changeOf, onAdd?.takeIf { chosen?.let { it <= today } == true })
+    }
+}
+
+/** What was done on the chosen day, and the button that adds to it. */
+@Composable
+private fun ChosenDay(date: LocalDate?, day: PracticeDay?, changeOf: ChangeOfDay, onAdd: ((LocalDate) -> Unit)?) {
+    when {
+        date == null -> Detail(stringResource(Str.stats_calendar_hint))
+        day != null -> DayCard(day) { changeOf(date, it) }
+        else -> StatisticsCard(rememberDateNames("yMMMMEEEEd")(date)) { Detail(stringResource(Str.stats_day_empty)) }
+    }
+    if (date != null && onAdd != null) {
+        OutlinedButton(onClick = { onAdd(date) }) { Text(stringResource(Str.stats_add_practice)) }
     }
 }
 
@@ -132,21 +152,42 @@ private fun WeekdayRow(firstDay: DayOfWeek) {
     }
 }
 
-/** A day with something done: a filled circle, darker while its card is shown. */
+/** One with something done is a filled circle with the dots of its [practices]; it is darker while it is shown. */
 @Composable
-private fun DoneDay(date: LocalDate, isToday: Boolean, isChosen: Boolean, onClick: () -> Unit) {
+private fun ChoosableDay(
+    date: LocalDate,
+    practices: List<PracticeOfDay>,
+    isToday: Boolean,
+    isChosen: Boolean,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     val name = rememberDateNames("yMMMMEEEEd")(date)
-    DayNumber(
-        date,
-        modifier = Modifier
-            .clip(CircleShape)
-            .background(if (isChosen) colors.primary else colors.primaryContainer)
-            .todayRing(isToday)
-            .selectable(selected = isChosen, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = name },
-        color = if (isChosen) colors.onPrimary else colors.onPrimaryContainer,
-    )
+    val (ground, ink) = when {
+        isChosen -> colors.primary to colors.onPrimary
+        practices.isNotEmpty() -> colors.primaryContainer to colors.onPrimaryContainer
+        else -> Color.Transparent to colors.onSurfaceVariant
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        DayNumber(
+            date,
+            modifier = Modifier
+                .clip(CircleShape)
+                .background(ground)
+                .todayRing(isToday)
+                .selectable(selected = isChosen, role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = name },
+            color = ink,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            practices.take(MAX_DOTS).forEach {
+                Box(Modifier.size(DONE_DOT).background(practiceColor(it.colorArgb), CircleShape))
+            }
+        }
+    }
 }
 
 @Composable

@@ -33,10 +33,12 @@ data class PresetPractice(
     val dailyGoal: Int = 1,
     /** Minutes since midnight. */
     val reminders: List<Int> = emptyList(),
-    /** Times the editor lists but that do not ring until they are switched on there. */
-    val disabledReminders: List<Int> = emptyList(),
+    /** As in [Practice]. */
+    val mantraGoal: Int? = null,
     /** How long a sitting is. */
     val timerMinutes: Int = DEFAULT_TIMER_MINUTES,
+    /** What an earlier version called it, in every language. */
+    val formerName: String? = null,
 ) {
     fun toPractice(name: String, createdAt: Instant): Practice = Practice(
         id = 0,
@@ -49,32 +51,19 @@ data class PresetPractice(
         timerMinutes = timerMinutes,
         practiceType = type,
         dailyGoal = dailyGoal,
+        mantraGoal = mantraGoal,
     )
 
-    fun toSlots(): List<ReminderSlot> =
-        (reminders.map { it to true } + disabledReminders.map { it to false })
-            .sortedBy { (minuteOfDay, _) -> minuteOfDay }
-            .map { (minuteOfDay, enabled) ->
-                ReminderSlot(id = 0, practiceId = 0, minuteOfDay = minuteOfDay, enabled = enabled)
-            }
+    fun toSlots(): List<ReminderSlot> = reminders.sorted().map {
+        ReminderSlot(id = 0, practiceId = 0, minuteOfDay = it, enabled = true)
+    }
 }
 
-/** The evening mantra time shared by every counted preset. */
+/** The evening time of the mantras that are not of the ngondro. */
 private val EVENING = times("20:30")
 
 /** The practice templates of a new practice: choosing one fills the editor's form, see [PracticeTemplates]. */
 enum class PracticePreset(val practice: PresetPractice) {
-    /** Eight sittings through the day. */
-    TAWA(
-        PresetPractice(
-            nameRes = Str.preset_tawa,
-            type = PracticeType.TIMED,
-            color = PracticeColor.BLUE,
-            dailyGoal = 8,
-            reminders = times("06:00", "07:25", "09:45", "13:20", "16:00", "18:00", "20:00", "22:00"),
-        ),
-    ),
-
     /** A sitting in the morning and one in the evening. */
     ZAZEN(
         PresetPractice(
@@ -100,6 +89,18 @@ enum class PracticePreset(val practice: PresetPractice) {
     VAJRASATTVA(ngondro(Str.preset_vajrasattva, PracticeColor.TEAL)),
     MANDALA(ngondro(Str.preset_mandala, PracticeColor.OLIVE)),
     GURU_YOGA(ngondro(Str.preset_guru_yoga, PracticeColor.LAVENDER)),
+
+    /** Eight sittings through the day. */
+    TAWA(
+        PresetPractice(
+            nameRes = Str.preset_tawa,
+            type = PracticeType.TIMED,
+            color = PracticeColor.BLUE,
+            dailyGoal = 8,
+            reminders = times("06:00", "07:25", "09:45", "13:20", "16:00", "18:00", "20:00", "22:00"),
+            formerName = "TAWA",
+        ),
+    ),
     ;
 
     companion object {
@@ -107,9 +108,17 @@ enum class PracticePreset(val practice: PresetPractice) {
     }
 }
 
-/** One of the five foundation practices. Its evening time is switched off, or all five would ring at once. */
-private fun ngondro(nameRes: Str, color: PracticeColor) =
-    PresetPractice(nameRes, PracticeType.COUNT, color, disabledReminders = EVENING)
+/** How many are said, or done, of each of the five foundation practices. */
+internal const val NGONDRO_MANTRAS = 111_111
+
+/** One of the five foundation practices. */
+private fun ngondro(nameRes: Str, color: PracticeColor) = PresetPractice(
+    nameRes,
+    PracticeType.COUNT,
+    color,
+    reminders = times("20:00"),
+    mantraGoal = NGONDRO_MANTRAS,
+)
 
 /** The names of the presets' practices, which become the user's own text once the practice is created. */
 class PresetNames @Inject constructor(private val texts: TextSource) {
@@ -130,7 +139,7 @@ class PresetNames @Inject constructor(private val texts: TextSource) {
         PracticePreset.entries.map { it.practice }.find { it.type.name == type && name in everyName(it) }
 
     private fun everyName(practice: PresetPractice): List<String> =
-        texts.everyLanguage().map { it.get(practice.nameRes) }
+        texts.everyLanguage().map { it.get(practice.nameRes) } + listOfNotNull(practice.formerName)
 }
 
 /** Creates practices from [PracticePreset]s, with their reminders planned as if they had been added in the editor. */

@@ -49,9 +49,9 @@ class PracticePresetInstrumentedTest {
         composeTestRule.setContent { PracticeTemplates(onChoose = { practice, name -> chosen += practice to name }) }
 
         composeTestRule.onNodeWithText(context.getString(R.string.presets_title)).performClick()
-        composeTestRule.onNodeWithText("TAWA").performScrollTo().performClick()
+        composeTestRule.onNodeWithText("Gompa").performScrollTo().performClick()
 
-        assertEquals(listOf(PracticePreset.TAWA.practice to "TAWA"), chosen)
+        assertEquals(listOf(PracticePreset.TAWA.practice to "Gompa"), chosen)
         composeTestRule.onNodeWithText(context.getString(R.string.action_cancel)).assertDoesNotExist()
     }
 
@@ -61,7 +61,7 @@ class PracticePresetInstrumentedTest {
 
         assertEquals(8, fixture.practiceRepository.findSlotsFor(id).count { it.enabled })
         assertEquals(5, fixture.practiceRepository.findById(id)?.timerMinutes)
-        assertTrue("TAWA must be armed", fixture.armedOccurrenceDates(id).isNotEmpty())
+        assertTrue("Gompa must be armed", fixture.armedOccurrenceDates(id).isNotEmpty())
     }
 
     @Test
@@ -77,11 +77,11 @@ class PracticePresetInstrumentedTest {
     }
 
     @Test
-    fun ngondroArmsNoReminder() = runBlocking {
+    fun ngondroArmsItsEveningReminder() = runBlocking {
         val id = fixture.presetCreator.create(PracticePreset.GURU_YOGA)
 
         assertEquals(listOf(id), practices().map { it.id })
-        practices().forEach { assertEquals(emptyList<String>(), fixture.armedOccurrenceDates(it.id)) }
+        assertTrue("The ngondro must be armed", fixture.armedOccurrenceDates(id).isNotEmpty())
     }
 
     @Test

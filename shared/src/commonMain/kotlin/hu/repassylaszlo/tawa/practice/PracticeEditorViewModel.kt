@@ -85,6 +85,8 @@ class PracticeEditorViewModel @Inject constructor(
             timerMinutes = template.timerMinutes,
             // As in an untouched form, the goal follows the reminder times, unless the template has one of its own.
             chosenGoal = template.dailyGoal.takeIf { goal -> goal != suggestedDailyGoal(template.reminders.size) },
+            // The preset goal of another template goes with it, one set by hand stays.
+            mantraGoal = template.mantraGoal ?: it.mantraGoal.takeUnless { goal -> goal == NGONDRO_MANTRAS },
             slots = template.toSlots(),
         )
     }
@@ -111,13 +113,8 @@ class PracticeEditorViewModel @Inject constructor(
     fun onSlotAction(action: SlotAction) {
         updateState { state ->
             when (action) {
-                SlotAction.Add -> addSlot(state)
+                is SlotAction.Add -> addSlot(state, action.minuteOfDay)
                 is SlotAction.Remove -> state.copy(slots = state.slots.filterIndexed { i, _ -> i != action.index })
-                is SlotAction.SetEnabled -> {
-                    val slots = withSlot(state.slots, action.index) { it.copy(enabled = action.enabled) }
-                    state.copy(slots = slots)
-                }
-
                 is SlotAction.SetTime -> {
                     val bounded = action.minuteOfDay.coerceIn(0, MINUTES_PER_DAY - 1)
                     state.copy(slots = withSlot(state.slots, action.index) { it.copy(minuteOfDay = bounded) })
@@ -152,26 +149,46 @@ class PracticeEditorViewModel @Inject constructor(
             )
             val earlierMalas = state.earlierMalas
                 .takeIf { state.practiceType == PracticeType.COUNT && it != pristineForm.earlierMalas }
-            val id = state.practiceId?.also { practiceRepository.update(practice, state.slots, earlierMalas) }
-                ?: practiceRepository.create(practice, state.slots, earlierMalas)
+            val slots = slotsToSave(state.slots)
+            val id = state.practiceId?.also { practiceRepository.update(practice, slots, earlierMalas) }
+                ?: practiceRepository.create(practice, slots, earlierMalas)
             updateState { it.copy(isSaving = false) }
             _events.send(PracticeEditorEvent.Saved(id))
         }
     }
 }
 
-/** A new, unsaved slot (`id = 0`, as with [Practice.id]) at the first whole hour from 8:00 that is free. */
-private fun addSlot(state: PracticeEditorUiState): PracticeEditorUiState {
+/** A new, unsaved slot (`id = 0`, as with [Practice.id]), without a time at the first whole hour that is free. */
+private fun addSlot(state: PracticeEditorUiState, minuteOfDay: Int?): PracticeEditorUiState {
     val newSlot = ReminderSlot(
         id = 0L,
         practiceId = state.practiceId ?: 0L,
-        minuteOfDay = firstFreeTime(state.slots.map { it.minuteOfDay }.toSet()),
+        minuteOfDay = minuteOfDay ?: firstFreeTime(state.slots.enabledTimes()),
         enabled = true,
     )
     return state.copy(slots = state.slots + newSlot)
 }
 
-private fun firstFreeTime(taken: Set<Int>): Int {
+/**
+ * An earlier version, or one on another device, could switch a reminder off. Such a one is not in the form, but it is
+ * not lost: it stays stored as it is, and silent. As a practice has only one reminder at a time of day, a new one at
+ * the time of a silent one takes its place, with its past answers; before a changed one the silent one moves away.
+ */
+private fun slotsToSave(slots: List<ReminderSlot>): List<ReminderSlot> {
+    val (shown, silent) = slots.partition { it.enabled }
+    val silentIds = silent.associate { it.minuteOfDay to it.id }
+    val saved = shown.map { if (it.id == 0L) it.copy(id = silentIds[it.minuteOfDay] ?: 0L) else it }
+    val savedIds = saved.map { it.id }.toSet()
+    val shownTimes = shown.enabledTimes()
+    val taken = slots.map { it.minuteOfDay }.toMutableSet()
+    val kept = silent.filter { it.id !in savedIds }.map {
+        if (it.minuteOfDay in shownTimes) it.copy(minuteOfDay = firstFreeTime(taken).also(taken::add)) else it
+    }
+    return saved + kept
+}
+
+/** The first whole hour from 8:00 that is free. */
+internal fun firstFreeTime(taken: Set<Int>): Int {
     val hours = (0 until MINUTES_PER_DAY step MINUTES_PER_HOUR).map { (DEFAULT_MINUTE_OF_DAY + it) % MINUTES_PER_DAY }
     return (hours + (0 until MINUTES_PER_DAY)).firstOrNull { it !in taken } ?: DEFAULT_MINUTE_OF_DAY
 }
@@ -181,9 +198,9 @@ private fun withSlot(slots: List<ReminderSlot>, index: Int, transform: (Reminder
 
 /** One change of a reminder time, given by its place in [PracticeEditorUiState.slots]. */
 sealed interface SlotAction {
-    data object Add : SlotAction
+    /** At the first free hour without a [minuteOfDay]. */
+    data class Add(val minuteOfDay: Int? = null) : SlotAction
     data class Remove(val index: Int) : SlotAction
-    data class SetEnabled(val index: Int, val enabled: Boolean) : SlotAction
     data class SetTime(val index: Int, val minuteOfDay: Int) : SlotAction
 }
 

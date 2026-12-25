@@ -61,8 +61,12 @@ private sealed interface TawaRoute : java.io.Serializable {
 
     data class Practice(val practiceId: Long) : TawaRoute
 
-    /** A new practice without an id. It returns to [from]. */
-    data class PracticeEditor(val practiceId: Long?, val from: TawaRoute = HOME) : TawaRoute
+    /** A new practice without an id. It returns to [from]. With [addsReminder] it opens at a new reminder time. */
+    data class PracticeEditor(
+        val practiceId: Long?,
+        val from: TawaRoute = HOME,
+        val addsReminder: Boolean = false,
+    ) : TawaRoute
 }
 
 /**
@@ -159,6 +163,7 @@ private fun EditorPage(route: TawaRoute.PracticeEditor, onRoute: (TawaRoute) -> 
     val leave = { onRoute(route.from) }
     PracticeEditorRoute(
         practiceId = route.practiceId,
+        addsReminder = route.addsReminder,
         onDone = { id -> if (route.practiceId == null) onRoute(TawaRoute.Practice(id)) else leave() },
         onBack = leave,
         removal = { isDirty ->
@@ -232,7 +237,7 @@ private fun MainRoute(
             reminders = settings.reminders,
             onStartSitting = { row, slot -> sittings.startSlot(row.practiceId, slot.slotId) },
             onOpenPractice = { onRoute(TawaRoute.Practice(it)) },
-            onAddReminder = { onRoute(TawaRoute.PracticeEditor(it, from = TODAY)) },
+            onAddReminder = { onRoute(TawaRoute.PracticeEditor(it, from = TODAY, addsReminder = true)) },
         )
 
         MainScreen.STATISTICS -> StatisticsRoute()

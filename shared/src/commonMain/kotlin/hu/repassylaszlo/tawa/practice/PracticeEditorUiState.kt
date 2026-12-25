@@ -21,6 +21,7 @@ data class PracticeEditorUiState(
     val earlierMalas: Int = 0,
     /** As in [hu.repassylaszlo.tawa.domain.model.Practice]; kept, but not shown, while it is not a mantra practice. */
     val mantraGoal: Int? = null,
+    /** Includes the ones an earlier version switched off, which are neither shown nor ring. */
     val slots: List<ReminderSlot> = emptyList(),
     val nameError: Boolean = false,
     val isSaving: Boolean = false,
@@ -48,6 +49,9 @@ fun PracticeEditorUiState.formSignature(): PracticeEditorUiState = copy(
 /** A practice needs a name, and one of only spaces is none. */
 fun nameMissing(state: PracticeEditorUiState): Boolean = state.name.isBlank()
 
-/** One practice cannot have two reminders at the same time. */
+/** One practice cannot have two reminders at the same time. The ones that are not shown move out of the way. */
 fun hasRepeatedTime(slots: List<ReminderSlot>): Boolean =
-    slots.distinctBy { it.minuteOfDay }.size < slots.size
+    slots.enabledTimes().size < slots.count { it.enabled }
+
+/** The times that ring, in minutes since midnight. */
+internal fun List<ReminderSlot>.enabledTimes(): Set<Int> = filter { it.enabled }.map { it.minuteOfDay }.toSet()

@@ -5,13 +5,14 @@ import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.StatisticsDao
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
-import java.time.LocalDate
-import javax.inject.Inject
+import hu.repassylaszlo.tawa.domain.model.Practice
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
+import javax.inject.Inject
 
 private const val STOP_TIMEOUT_MILLIS = 5000L
 
@@ -48,5 +49,15 @@ class StatisticsViewModel @Inject constructor(
     /** How many times a practice that is not timed was done on a day. */
     fun setTimes(practiceId: Long, date: LocalDate, times: Int) {
         viewModelScope.launch { dayTimes.set(practiceId, date, times) }
+    }
+
+    /** What was forgotten: the minutes, malas or times of [practice] on [date]. */
+    fun add(practice: Practice, date: LocalDate, amount: Int, note: String) {
+        viewModelScope.launch { dayTimes.add(practice, date, amount, note) }
+    }
+
+    /** The sittings of one practice on one day, by their slot ids. */
+    fun delete(practiceId: Long, date: LocalDate, slotIds: List<Long>) {
+        viewModelScope.launch { dayTimes.delete(practiceId, date, slotIds) }
     }
 }

@@ -42,6 +42,24 @@
     <string name="practice_week">Last 7 days</string>
     <string name="practice_no_reminder">none</string>
     <string name="mantras_malas_of_goal">%1$d / %2$d malas</string>
+    <!-- The number of a goal inside a sentence, with the article the language puts before it, if any: one for the
+         numbers said with a vowel first. -->
+    <string name="number_the">%1$s</string>
+    <string name="number_the_vowel">%1$s</string>
+    <string name="mantra_today_none">No malas done today yet.</string>
+    <!-- %1$s "3 malas" -->
+    <string name="mantra_today">%1$s done today.</string>
+    <string name="mantra_today_none_of_goal">No malas done today yet, the goal is %1$s.</string>
+    <string name="mantra_today_of_goal">%1$d of %2$s malas done today.</string>
+    <string name="mantra_today_goal">All %1$s malas done today.</string>
+    <!-- %1$s "3 malas" -->
+    <string name="mantra_today_over_goal">%1$s done today, the goal is %2$d.</string>
+    <string name="mantra_total_none">No mantras done yet.</string>
+    <string name="mantra_total">Mantras done: %1$s.</string>
+    <string name="mantra_total_none_of_goal">None of the %1$s mantras done yet.</string>
+    <string name="mantra_total_of_goal">%1$s of %2$s mantras done.</string>
+    <string name="mantra_total_goal">All %1$s mantras done.</string>
+    <string name="mantra_total_over_goal">%1$s mantras done, the goal is %2$s.</string>
     <string name="mantras_type_a11y">Type the malas: %1$s</string>
     <string name="mantras_add_one_a11y">+1 mala: %1$s</string>
     <string name="mantras_counter_info">A tap for each mantra · %1$d / %2$d</string>
@@ -94,7 +112,6 @@
     <string name="practice_editor_slot_add">Add time</string>
     <string name="practice_editor_slot_remove">Remove</string>
     <string name="practice_editor_slot_repeated">Two reminders have the same time. Change one of them to save.</string>
-    <string name="practice_editor_slot_enabled_label">Enabled</string>
 
     <!-- Shown while a practice has no reminder time. -->
     <string name="practice_editor_reminder_time_none">No reminder. The practice is on its own page under My practices.</string>
@@ -112,9 +129,9 @@
     <string name="start_join_supporting">Would you like to use Tawa on more than one device? You can connect them, and your data stays in sync while the app is running on both.</string>
     <!-- The templates in the editor of a new practice. -->
     <string name="presets_title">Practice templates</string>
-    <!-- The templates' names: TAWA and Zazen are names in every language. A practice made from a template keeps the
+    <!-- The templates' names: Gompa and Zazen are names in every language. A practice made from a template keeps the
          name it was made with. -->
-    <string name="preset_tawa" translatable="false">TAWA</string>
+    <string name="preset_tawa" translatable="false">Gompa</string>
     <string name="preset_zazen" translatable="false">Zazen</string>
     <string name="preset_movement">Qigong or Tai Chi or Yoga</string>
     <string name="preset_avalokiteshvara">Avalokiteshvara mantra</string>
@@ -131,7 +148,8 @@
     <!-- %1$s time -->
     <string name="presets_detail_count">Counted in malas, reminder at %1$s</string>
     <string name="presets_detail_untimed">Done or not, without a timer or reminders</string>
-    <string name="presets_detail_ngondro">Ngöndro, counted in malas, no reminder</string>
+    <!-- %1$s number of mantras, %2$s time -->
+    <string name="presets_detail_ngondro">Ngöndro, counted in malas, %1$s mantras, reminder at %2$s</string>
     <string name="today_previous_day">Previous day</string>
     <string name="today_next_day">Next day</string>
     <string name="today_back_to_today">Today</string>
@@ -425,7 +443,12 @@
     <string name="stats_chart_empty">Nothing recorded in this period.</string>
     <string name="stats_previous_month">Previous month</string>
     <string name="stats_next_month">Next month</string>
-    <string name="stats_calendar_hint">Choose a marked day to see what you did.</string>
+    <string name="stats_calendar_hint">Choose a day to see what was done on it, or to add what you forgot to record.</string>
+    <string name="stats_day_empty">Nothing is recorded on this day.</string>
+    <string name="stats_add_practice">Add a practice</string>
+    <string name="stats_choose_practice">What did you practise?</string>
+    <string name="stats_no_practice">Add a practice of your own first.</string>
+    <string name="stats_deleted_on_save">What you deleted goes when you save.</string>
     <string name="stats_change_minutes">Change minutes</string>
     <string name="stats_change_times">Change number of times</string>
     <string name="stats_times_done">Times done</string>

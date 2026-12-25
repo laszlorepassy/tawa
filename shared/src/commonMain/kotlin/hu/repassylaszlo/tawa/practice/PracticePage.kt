@@ -48,9 +48,8 @@ import hu.repassylaszlo.tawa.tracking.MantrasViewModel
 import hu.repassylaszlo.tawa.tracking.PracticesTodayViewModel
 import hu.repassylaszlo.tawa.tracking.StatisticsViewModel
 import hu.repassylaszlo.tawa.tracking.malaGoal
-import hu.repassylaszlo.tawa.tracking.malasOfGoalText
-import hu.repassylaszlo.tawa.tracking.malasText
-import hu.repassylaszlo.tawa.tracking.mantrasOfGoalText
+import hu.repassylaszlo.tawa.tracking.malasTodaySentence
+import hu.repassylaszlo.tawa.tracking.mantrasTotalSentence
 
 private const val DAYS_OF_WEEK = 7L
 
@@ -162,23 +161,25 @@ private fun UntimedCard(practiceId: Long, viewModel: PracticesTodayViewModel = t
     FinishedNoteDialog(viewModel)
 }
 
-/** Today, the total of a mantra or the last week of the others, and the reminder times, each with its label. */
+/** Today, the total of a mantra or the last week of the others, and the reminder times. A sentence has no label. */
 @Composable
-private fun practiceFacts(practice: Practice, mantra: MantraStats?, slots: List<ReminderSlot>) = buildList {
-    if (mantra == null) {
-        if (practice.practiceType == PracticeType.TIMED) {
-            add(stringResource(Str.practice_facts_today) to sittingsTodayText(practice))
+private fun practiceFacts(practice: Practice, mantra: MantraStats?, slots: List<ReminderSlot>) =
+    buildList<Pair<String?, String>> {
+        if (mantra == null) {
+            if (practice.practiceType == PracticeType.TIMED) {
+                add(stringResource(Str.practice_facts_today) to sittingsTodayText(practice))
+            }
+            if (practice.practiceType != PracticeType.COUNT) {
+                add(stringResource(Str.practice_week) to weekText(practice.id))
+            }
+        } else {
+            add(null to malasTodaySentence(mantra.today, practice.malaGoal))
+            add(null to mantrasTotalSentence(mantra.mantras, mantra.mantraGoal))
         }
-        if (practice.practiceType != PracticeType.COUNT) add(stringResource(Str.practice_week) to weekText(practice.id))
-    } else {
-        val total = mantra.mantraGoal?.let { mantrasOfGoalText(mantra.mantras, it) } ?: malasText(mantra.total)
-        add(stringResource(Str.practice_facts_today) to malasOfGoalText(mantra.today, practice.malaGoal))
-        add(stringResource(Str.practice_total) to total)
+        val timeFormat = rememberTimeOfDayFormat()
+        val times = slots.enabledTimes().sorted().joinToString(transform = timeFormat::format)
+        add(stringResource(Str.menu_reminders) to times.ifEmpty { stringResource(Str.practice_no_reminder) })
     }
-    val timeFormat = rememberTimeOfDayFormat()
-    val times = slots.filter { it.enabled }.map { it.minuteOfDay }.sorted().joinToString(transform = timeFormat::format)
-    add(stringResource(Str.menu_reminders) to times.ifEmpty { stringResource(Str.practice_no_reminder) })
-}
 
 /** "1 / 2 sittings", against the daily goal. */
 @Composable

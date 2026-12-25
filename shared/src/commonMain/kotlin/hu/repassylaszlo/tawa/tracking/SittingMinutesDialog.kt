@@ -2,6 +2,7 @@ package hu.repassylaszlo.tawa.tracking
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -13,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.toMutableStateList
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -37,26 +39,43 @@ internal fun changedMinutes(sittings: List<SittingLength>, typed: List<String>):
         .takeIf { it.size == changed.size }
 }
 
-/** How long the sittings of one practice on one day were, to be entered or corrected afterwards; [extra] is below. */
+/**
+ * How long the sittings of one practice on one day were, to be entered or corrected afterwards; [extra] is below. With
+ * [removed] each can be deleted: its slot id is put there, for [onSave] to see to.
+ */
 @Composable
 fun SittingMinutesDialog(
     practiceName: String,
     sittings: List<SittingLength>,
     onSave: (Map<Long, Int>) -> Unit,
     onDismiss: () -> Unit,
+    removed: MutableList<Long>? = null,
     extra: @Composable () -> Unit = {},
 ) {
     val typed = remember { sittings.map { it.minutes?.toString().orEmpty() }.toMutableStateList() }
-    val changed = changedMinutes(sittings, typed)
+    val kept = sittings.indices.filter { removed == null || sittings[it].slotId !in removed }
+    val changed = changedMinutes(kept.map { sittings[it] }, kept.map { typed[it] })
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(practiceName) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Spacing.md)) {
-                Text(stringResource(Str.stats_minutes_question))
-                sittings.forEachIndexed { index, sitting ->
-                    MinutesField(sitting.name, typed[index]) { typed[index] = it }
+                if (kept.isNotEmpty()) Text(stringResource(Str.stats_minutes_question))
+                kept.forEach { index ->
+                    val sitting = sittings[index]
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        MinutesField(sitting.name, typed[index], Modifier.weight(1f)) { typed[index] = it }
+                        removed?.let {
+                            TextButton(onClick = { it += sitting.slotId }) {
+                                Text(stringResource(Str.practice_delete_dialog_confirm))
+                            }
+                        }
+                    }
                 }
+                if (kept.size < sittings.size) Text(stringResource(Str.stats_deleted_on_save))
                 extra()
             }
         },
@@ -70,13 +89,18 @@ fun SittingMinutesDialog(
 }
 
 @Composable
-private fun MinutesField(name: String?, text: String, onChange: (String) -> Unit) {
+internal fun MinutesField(
+    name: String?,
+    text: String,
+    modifier: Modifier = Modifier,
+    onChange: (String) -> Unit,
+) {
     OutlinedTextField(
         value = text,
         onValueChange = { typed -> onChange(typed.filter(Char::isDigit).take(MAX_SITTING_MINUTES.toString().length)) },
         label = { Text(name ?: stringResource(Str.stats_minutes)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     )
 }

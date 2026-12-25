@@ -42,8 +42,8 @@ fun MalaAndNoteDialog(
     onDismiss: () -> Unit,
 ) {
     var note by rememberSaveable { mutableStateOf(initialNote.orEmpty()) }
-    MalaDialog(practiceName, initial, onConfirm = { onConfirm(it, note) }, onDismiss) { onDone ->
-        PracticeNoteField(note, onText = { note = it }, onDone)
+    MalaDialog(practiceName, initial, onConfirm = { onConfirm(it, note) }, onDismiss) {
+        PracticeNoteField(note, onText = { note = it })
     }
 }
 
@@ -53,7 +53,7 @@ private fun MalaDialog(
     initial: Int?,
     onConfirm: (Int) -> Unit,
     onDismiss: () -> Unit,
-    below: @Composable (onDone: () -> Unit) -> Unit = {},
+    below: @Composable () -> Unit = {},
 ) {
     var text by rememberSaveable { mutableStateOf(initial?.toString().orEmpty()) }
     val malas = parseMalaCount(text)
@@ -64,7 +64,7 @@ private fun MalaDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
                 MalaCountField(text, onText = { text = it }, onDone = confirm)
-                below(confirm)
+                below()
             }
         },
         confirmButton = {

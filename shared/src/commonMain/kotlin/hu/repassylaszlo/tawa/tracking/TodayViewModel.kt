@@ -8,6 +8,7 @@ import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
+import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
@@ -151,13 +152,16 @@ class TodayViewModel @Inject constructor(
         val date = uiState.value.date
         viewModelScope.launch {
             val done = slot.takeIf { status == InAppEntryStatus.COMPLETED }
-            entryWriter.answerInApp(
-                practiceId, date, slot.slotId, status, slot.occurrenceId, done?.value, done?.minutes,
-            )
+            val minutes = done?.let { it.minutes ?: lengthOf(practiceId) }
+            entryWriter.answerInApp(practiceId, date, slot.slotId, status, slot.occurrenceId, done?.value, minutes)
             // The malas and the words about them are given together.
             if (done?.value != null) keepNote(PracticeNote(practiceId, date, slot.slotId, slot.note.orEmpty()))
         }
     }
+
+    /** A sitting that is only ticked was as long as the practice is. */
+    private suspend fun lengthOf(practiceId: Long): Int? =
+        practiceRepository.findById(practiceId)?.takeIf { it.practiceType == PracticeType.TIMED }?.timerMinutes
 
     /** Takes an answer back, on the day that is shown. */
     fun clearAnswer(practiceId: Long, slot: TodaySlot) {

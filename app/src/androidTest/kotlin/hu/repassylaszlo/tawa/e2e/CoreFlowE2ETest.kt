@@ -241,6 +241,7 @@ class CoreFlowE2ETest {
         awaitText(string(R.string.practice_editor_name_label))
         compose.onNodeWithText(string(R.string.practice_editor_name_label)).performTextInput(name)
         compose.onNodeWithText(string(R.string.practice_editor_slot_add)).performScrollTo().performClick()
+        compose.onNodeWithText(string(R.string.action_ok)).performClick()
         compose.onNodeWithText(string(R.string.practice_editor_save)).performClick()
 
         // The editor closes once the practice is stored; its name field also has the name.

@@ -75,6 +75,8 @@ class SittingViewModel @Inject constructor(
 
     fun addOvertime(sitting: SittingOutcome, minutes: Int) = recorder.addOvertime(sitting, minutes)
 
+    fun countIn(sitting: SittingOutcome) = recorder.countIn(sitting)
+
     fun closeOutcome() = recorder.forgetOutcome()
 
     /** `null` for "don't record". */
