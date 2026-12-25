@@ -28,12 +28,12 @@ class DataPortabilitySectionHeadingComposeTest {
     fun theSectionHeadingIsDisplayedAndDiffersFromTheExportActionsOwnNode() {
         composeTestRule.setContent {
             Column {
-                SectionHeader(stringResource(R.string.portability_section_title))
+                SectionHeader(stringResource(R.string.export_title))
                 TextButton(onClick = {}) { Text(stringResource(R.string.portability_export_action)) }
             }
         }
 
-        val headingText = context.getString(R.string.portability_section_title)
+        val headingText = context.getString(R.string.export_title)
         val exportActionText = context.getString(R.string.portability_export_action)
 
         composeTestRule.onNodeWithText(headingText).assertIsDisplayed()

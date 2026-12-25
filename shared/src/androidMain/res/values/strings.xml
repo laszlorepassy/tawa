@@ -221,7 +221,6 @@
     <string name="sync_disconnect">Disconnect this device</string>
     <string name="sync_disconnect_title">Disconnect this device?</string>
     <string name="sync_disconnect_body">It keeps everything it has now, but no longer syncs. The other devices stay connected to each other.</string>
-    <string name="portability_section_title">Restoring and weekly backup</string>
     <string name="export_title">Backup and restore</string>
     <string name="portability_export_action">Export data</string>
     <string name="portability_export_supporting">All practices, entries and settings in one file, which can be imported again.</string>

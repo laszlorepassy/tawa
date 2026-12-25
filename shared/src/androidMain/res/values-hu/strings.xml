@@ -175,7 +175,6 @@
     <string name="sync_disconnect">Az eszköz leválasztása</string>
     <string name="sync_disconnect_title">Leválasztod ezt az eszközt?</string>
     <string name="sync_disconnect_body">Megmarad rajta minden, ami most rajta van, de többé nem szinkronizál. A többi eszköz összekapcsolva marad egymással.</string>
-    <string name="portability_section_title">Visszatöltés és heti mentés</string>
     <string name="export_title">Mentés és visszatöltés</string>
     <string name="portability_export_action">Adatok exportálása</string>
     <string name="portability_export_supporting">Minden gyakorlat, bejegyzés és beállítás egy fájlban, amely újra importálható.</string>
