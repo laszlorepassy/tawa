@@ -47,6 +47,7 @@ import hu.repassylaszlo.tawa.tracking.MantraTodayCard
 import hu.repassylaszlo.tawa.tracking.MantrasViewModel
 import hu.repassylaszlo.tawa.tracking.PracticesTodayViewModel
 import hu.repassylaszlo.tawa.tracking.StatisticsViewModel
+import hu.repassylaszlo.tawa.tracking.countTotalSentence
 import hu.repassylaszlo.tawa.tracking.malaGoal
 import hu.repassylaszlo.tawa.tracking.malasTodaySentence
 import hu.repassylaszlo.tawa.tracking.mantrasTotalSentence
@@ -174,7 +175,12 @@ private fun practiceFacts(practice: Practice, mantra: MantraStats?, slots: List<
             }
         } else {
             add(null to malasTodaySentence(mantra.today, practice.malaGoal))
-            add(null to mantrasTotalSentence(mantra.mantras, mantra.mantraGoal))
+            val total = if (isOfMantras(practice.name)) {
+                mantrasTotalSentence(mantra.mantras, mantra.mantraGoal)
+            } else {
+                countTotalSentence(mantra.mantras, mantra.mantraGoal)
+            }
+            add(null to total)
         }
         val timeFormat = rememberTimeOfDayFormat()
         val times = slots.enabledTimes().sorted().joinToString(transform = timeFormat::format)

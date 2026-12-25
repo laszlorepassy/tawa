@@ -57,7 +57,8 @@ class PracticeEditorViewModel @Inject constructor(
     fun startEdit(practiceId: Long) {
         viewModelScope.launch {
             val practice = practiceRepository.findById(practiceId) ?: return@launch
-            val slots = practiceRepository.findSlotsFor(practiceId)
+            // One that an earlier version switched off is not in the form, so the next save removes it.
+            val slots = practiceRepository.findSlotsFor(practiceId).filter { it.enabled }
             val loaded = PracticeEditorUiState(
                 practiceId = practice.id,
                 name = practice.name,
@@ -149,9 +150,8 @@ class PracticeEditorViewModel @Inject constructor(
             )
             val earlierMalas = state.earlierMalas
                 .takeIf { state.practiceType == PracticeType.COUNT && it != pristineForm.earlierMalas }
-            val slots = slotsToSave(state.slots)
-            val id = state.practiceId?.also { practiceRepository.update(practice, slots, earlierMalas) }
-                ?: practiceRepository.create(practice, slots, earlierMalas)
+            val id = state.practiceId?.also { practiceRepository.update(practice, state.slots, earlierMalas) }
+                ?: practiceRepository.create(practice, state.slots, earlierMalas)
             updateState { it.copy(isSaving = false) }
             _events.send(PracticeEditorEvent.Saved(id))
         }
@@ -167,24 +167,6 @@ private fun addSlot(state: PracticeEditorUiState, minuteOfDay: Int?): PracticeEd
         enabled = true,
     )
     return state.copy(slots = state.slots + newSlot)
-}
-
-/**
- * An earlier version, or one on another device, could switch a reminder off. Such a one is not in the form, but it is
- * not lost: it stays stored as it is, and silent. As a practice has only one reminder at a time of day, a new one at
- * the time of a silent one takes its place, with its past answers; before a changed one the silent one moves away.
- */
-private fun slotsToSave(slots: List<ReminderSlot>): List<ReminderSlot> {
-    val (shown, silent) = slots.partition { it.enabled }
-    val silentIds = silent.associate { it.minuteOfDay to it.id }
-    val saved = shown.map { if (it.id == 0L) it.copy(id = silentIds[it.minuteOfDay] ?: 0L) else it }
-    val savedIds = saved.map { it.id }.toSet()
-    val shownTimes = shown.enabledTimes()
-    val taken = slots.map { it.minuteOfDay }.toMutableSet()
-    val kept = silent.filter { it.id !in savedIds }.map {
-        if (it.minuteOfDay in shownTimes) it.copy(minuteOfDay = firstFreeTime(taken).also(taken::add)) else it
-    }
-    return saved + kept
 }
 
 /** The first whole hour from 8:00 that is free. */

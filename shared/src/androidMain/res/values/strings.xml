@@ -60,6 +60,16 @@
     <string name="mantra_total_of_goal">%1$s of %2$s mantras done.</string>
     <string name="mantra_total_goal">All %1$s mantras done.</string>
     <string name="mantra_total_over_goal">%1$s mantras done, the goal is %2$s.</string>
+    <!-- The number a part is taken out of, with the ending the language puts after it, if any: one after a front
+         vowel, one after a back vowel. -->
+    <string name="number_out_of">%1$s</string>
+    <string name="number_out_of_back">%1$s</string>
+    <string name="count_total_none">None done yet.</string>
+    <string name="count_total">%1$s done in all.</string>
+    <string name="count_total_none_of_goal">None of %1$s done yet.</string>
+    <string name="count_total_of_goal">%1$s of %2$s done.</string>
+    <string name="count_total_goal">All %1$s done.</string>
+    <string name="count_total_over_goal">%1$s done, the goal is %2$s.</string>
     <string name="mantras_type_a11y">Type the malas: %1$s</string>
     <string name="mantras_add_one_a11y">+1 mala: %1$s</string>
     <string name="mantras_counter_info">A tap for each mantra · %1$d / %2$d</string>
@@ -148,8 +158,8 @@
     <!-- %1$s time -->
     <string name="presets_detail_count">Counted in malas, reminder at %1$s</string>
     <string name="presets_detail_untimed">Done or not, without a timer or reminders</string>
-    <!-- %1$s number of mantras, %2$s time -->
-    <string name="presets_detail_ngondro">Ngöndro, counted in malas, %1$s mantras, reminder at %2$s</string>
+    <!-- %1$s goal of all, %2$s time -->
+    <string name="presets_detail_ngondro">Ngöndro, counted in malas, goal: %1$s, reminder: %2$s</string>
     <string name="today_previous_day">Previous day</string>
     <string name="today_next_day">Next day</string>
     <string name="today_back_to_today">Today</string>
@@ -345,6 +355,8 @@
     <string name="practice_editor_earlier_malas">Earlier malas</string>
     <string name="practice_editor_earlier_malas_hint">Counted before you used Tawa. They are in the total, but not in the days.</string>
     <string name="practice_editor_mantra_goal">Mantras in all</string>
+    <!-- The same for what is not a mantra, such as prostrations -->
+    <string name="practice_editor_total_goal">Total goal</string>
     <string name="practice_editor_mantra_goal_hint">If you have set yourself a number, such as 100,000 or 111,111. The page of the practice then shows how many of them there are.</string>
     <string name="sitting_settings_common">The same for every practice.</string>
     <string name="sitting_settings_common_wording">The wording is the same for every practice.</string>

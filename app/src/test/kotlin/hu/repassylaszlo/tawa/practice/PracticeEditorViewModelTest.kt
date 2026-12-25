@@ -156,7 +156,7 @@ class PracticeEditorViewModelTest {
 
     @Test
     fun `starting an edit loads the existing practice and its reminders`() = runTest {
-        val slots = listOf(ReminderSlot(3L, EXISTING_PRACTICE_ID, MORNING_MINUTE_OF_DAY_TEST, enabled = false))
+        val slots = listOf(ReminderSlot(3L, EXISTING_PRACTICE_ID, MORNING_MINUTE_OF_DAY_TEST, enabled = true))
         val existing = Practice(
             id = EXISTING_PRACTICE_ID,
             name = "Read",

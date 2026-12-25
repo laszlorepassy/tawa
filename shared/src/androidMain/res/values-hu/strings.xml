@@ -50,6 +50,14 @@
     <string name="mantra_total_of_goal">%2$s mantrából %1$s van kész.</string>
     <string name="mantra_total_goal">Mind %1$s mantra megvan.</string>
     <string name="mantra_total_over_goal">%1$s mantra van kész, a cél %2$s.</string>
+    <string name="number_out_of">%1$s-ből</string>
+    <string name="number_out_of_back">%1$s-ból</string>
+    <string name="count_total_none">Még egy sincs kész.</string>
+    <string name="count_total">Összesen %1$s van kész.</string>
+    <string name="count_total_none_of_goal">%1$s még egy sincs kész.</string>
+    <string name="count_total_of_goal">%2$s %1$s van kész.</string>
+    <string name="count_total_goal">Mind %1$s megvan.</string>
+    <string name="count_total_over_goal">%1$s van kész, a cél %2$s.</string>
     <string name="mantras_type_a11y">Málák beírása: %1$s</string>
     <string name="mantras_add_one_a11y">+1 málá: %1$s</string>
     <string name="mantras_counter_info">Minden mantra egy koppintás · %1$d / %2$d</string>
@@ -116,7 +124,7 @@
     <string name="presets_detail_timed_twice">%1$d perces ülések, emlékeztetők: %2$s és %3$s</string>
     <string name="presets_detail_count">Málában számolva, emlékeztető: %1$s</string>
     <string name="presets_detail_untimed">Megvolt vagy nem, időmérés és emlékeztető nélkül</string>
-    <string name="presets_detail_ngondro">Ngöndro, málában számolva, %1$s mantra, emlékeztető: %2$s</string>
+    <string name="presets_detail_ngondro">Ngöndro, málában számolva, cél: %1$s, emlékeztető: %2$s</string>
     <string name="today_previous_day">Előző nap</string>
     <string name="today_next_day">Következő nap</string>
     <string name="today_back_to_today">Ma</string>
@@ -278,6 +286,7 @@
     <string name="practice_editor_earlier_malas">Korábbi málák</string>
     <string name="practice_editor_earlier_malas_hint">Amit a Tawa használata előtt mondtál el. Az összegbe beleszámít, a napokba nem.</string>
     <string name="practice_editor_mantra_goal">Összes mantra</string>
+    <string name="practice_editor_total_goal">Teljes cél</string>
     <string name="practice_editor_mantra_goal_hint">Ha vállaltál egy számot, például 100 000-et vagy 111 111-et. A gyakorlat oldala ekkor mutatja, ennyiből mennyi van meg.</string>
     <string name="sitting_settings_common">Minden gyakorlatnál ugyanaz.</string>
     <string name="sitting_settings_common_wording">A szövegük minden gyakorlatnál ugyanaz.</string>

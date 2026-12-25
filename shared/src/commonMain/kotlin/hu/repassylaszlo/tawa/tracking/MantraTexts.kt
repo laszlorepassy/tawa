@@ -60,6 +60,42 @@ fun mantrasTotalSentence(mantras: Long, goal: Int?): String {
     }
 }
 
+/** As [mantrasTotalSentence], of what is not a mantra, such as prostrations. */
+@Composable
+fun countTotalSentence(count: Long, goal: Int?): String {
+    val numbers = rememberNumberFormat()
+    val done = numbers.format(count)
+    return when {
+        goal == null && count == 0L -> stringResource(Str.count_total_none)
+        goal == null -> stringResource(Str.count_total, done)
+        count == 0L -> stringResource(Str.count_total_none_of_goal, outOf(goal))
+        count < goal -> stringResource(Str.count_total_of_goal, done, outOf(goal))
+        count == goal.toLong() -> stringResource(Str.count_total_goal, withArticle(goal))
+        else -> stringResource(Str.count_total_over_goal, done, numbers.format(goal))
+    }
+}
+
+/** The number with the ending its language puts after it for "out of", which in Hungarian follows its last vowel. */
+@Composable
+private fun outOf(number: Int): String {
+    val text = rememberNumberFormat().format(number)
+    return stringResource(if (endsWithBackVowel(number)) Str.number_out_of_back else Str.number_out_of, text)
+}
+
+/** Whether the Hungarian name of a [number] above zero ends like "három", "húsz", "száz" or "millió", not like "öt". */
+internal fun endsWithBackVowel(number: Int): Boolean {
+    val digits = number.toString()
+    val zeros = digits.takeLastWhile { it == '0' }.length
+    val last = digits[digits.length - 1 - zeros]
+    return when (zeros) {
+        0 -> last in "368"
+        1 -> last in "2368"
+        2 -> true
+        // "ezer", then "millió" and "milliárd".
+        else -> zeros >= DIGITS_IN_GROUP * 2
+    }
+}
+
 private const val DIGITS_IN_GROUP = 3
 
 /**

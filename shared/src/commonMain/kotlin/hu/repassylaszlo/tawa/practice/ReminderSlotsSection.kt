@@ -44,8 +44,8 @@ private const val NEW_SLOT = -1
 
 /**
  * The practice's daily reminder times: any number of them, or none at all, in which case the practice is still
- * among the practices but nothing rings. One that an earlier version switched off is not shown. With [addsAtOnce] the
- * time of a new one is asked right away, once.
+ * among the practices but nothing rings. With [addsAtOnce] the time of a new one is asked right
+ * away, once.
  */
 @Composable
 fun ReminderSlotsSection(slots: List<ReminderSlot>, onSlotAction: (SlotAction) -> Unit, addsAtOnce: Boolean = false) {
@@ -63,7 +63,7 @@ fun ReminderSlotsSection(slots: List<ReminderSlot>, onSlotAction: (SlotAction) -
     }
     Column(modifier = Modifier.padding(top = Spacing.xl).bringIntoViewRequester(place)) {
         FieldLabel(stringResource(Str.practice_editor_slots_label))
-        if (slots.none { it.enabled }) {
+        if (slots.isEmpty()) {
             Text(
                 stringResource(Str.practice_editor_reminder_time_none),
                 modifier = Modifier.padding(bottom = Spacing.sm),
@@ -102,7 +102,7 @@ private fun SlotChips(slots: List<ReminderSlot>, onChange: (Int) -> Unit, onRemo
     verticalArrangement = Arrangement.spacedBy(Spacing.sm),
 ) {
     val timeFormat = rememberTimeOfDayFormat()
-    slots.withIndex().filter { it.value.enabled }.sortedBy { it.value.minuteOfDay }.forEach { (index, slot) ->
+    slots.withIndex().sortedBy { it.value.minuteOfDay }.forEach { (index, slot) ->
         val time = timeFormat.format(slot.minuteOfDay)
         SlotChip(time, onClick = { onChange(index) }) {
             Box(

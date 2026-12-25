@@ -120,6 +120,14 @@ private fun ngondro(nameRes: Str, color: PracticeColor) = PresetPractice(
     mantraGoal = NGONDRO_MANTRAS,
 )
 
+/** Stems of the names of what is counted in malas without being a mantra, in both languages. */
+private val OTHER_THAN_MANTRAS =
+    listOf("leborul", "menedék", "mandala", "bódhicsitta", "prostration", "refuge", "bodhicitta")
+
+/** Whether a counted practice of this [name] is of mantras; nothing but the name tells. */
+fun isOfMantras(name: String): Boolean =
+    name.contains("mantra", ignoreCase = true) || OTHER_THAN_MANTRAS.none { name.contains(it, ignoreCase = true) }
+
 /** The names of the presets' practices, which become the user's own text once the practice is created. */
 class PresetNames @Inject constructor(private val texts: TextSource) {
     /** In the language the app is shown in. */
