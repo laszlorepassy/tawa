@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
@@ -32,7 +33,7 @@ private val BAR_MAX_HEIGHT = 120.dp
 private val BAR_MIN_HEIGHT = 2.dp
 private val BAR_MAX_WIDTH = 36.dp
 private val BAR_SHAPE = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
-private const val MIN_BARS = 5
+private const val MIN_BARS = 3
 private const val DAYS_IN_WEEK = 7
 
 /** What one bar stands for. [place] is the room a bar needs with its label, and [most] is how many are of use. */
@@ -83,7 +84,7 @@ fun PracticeChart(days: List<PracticeDay>, step: ChartStep, today: LocalDate, fi
     val title = stringResource(if (isMalas) Str.stats_chart_malas else Str.stats_chart_minutes)
     StatisticsCard(title) {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val count = (maxWidth / step.place).toInt().coerceIn(MIN_BARS, step.most)
+            val count = (maxWidth / (step.place * LocalDensity.current.fontScale)).toInt().coerceIn(MIN_BARS, step.most)
             val bars = chartBars(days, step, today, firstDay, count)
             val amounts = bars.map { if (isMalas) it.malas else it.minutes }
             if (amounts.all { it == 0 }) {
