@@ -27,13 +27,6 @@ val Practice.malaGoal: Int? get() = dailyGoal.takeIf { it > MIN_DAILY_GOAL }
 fun malasOfGoalText(malas: Int, goal: Int?): String =
     if (goal == null) malasText(malas) else stringResource(Str.mantras_malas_of_goal, malas, goal)
 
-/** How many there are of the mantras to be said, only as two numbers: neither what is left nor by when. */
-@Composable
-fun mantrasOfGoalText(mantras: Long, goal: Int): String {
-    val numbers = rememberNumberFormat()
-    return stringResource(Str.mantras_of_goal, numbers.format(mantras), numbers.format(goal))
-}
-
 /** What there is of the malas of today against the [goal], in a sentence. */
 @Composable
 fun malasTodaySentence(malas: Int, goal: Int?): String = when {
@@ -45,22 +38,7 @@ fun malasTodaySentence(malas: Int, goal: Int?): String = when {
     else -> stringResource(Str.mantra_today_over_goal, malasText(malas), goal)
 }
 
-/** What there is of all the mantras against the [goal], in a sentence. */
-@Composable
-fun mantrasTotalSentence(mantras: Long, goal: Int?): String {
-    val numbers = rememberNumberFormat()
-    val done = numbers.format(mantras)
-    return when {
-        goal == null && mantras == 0L -> stringResource(Str.mantra_total_none)
-        goal == null -> stringResource(Str.mantra_total, done)
-        mantras == 0L -> stringResource(Str.mantra_total_none_of_goal, numbers.format(goal))
-        mantras < goal -> stringResource(Str.mantra_total_of_goal, done, numbers.format(goal))
-        mantras == goal.toLong() -> stringResource(Str.mantra_total_goal, withArticle(goal))
-        else -> stringResource(Str.mantra_total_over_goal, done, numbers.format(goal))
-    }
-}
-
-/** As [mantrasTotalSentence], of what is not a mantra, such as prostrations. */
+/** What there is of all that is counted, one by one, against the [goal], in a sentence. */
 @Composable
 fun countTotalSentence(count: Long, goal: Int?): String {
     val numbers = rememberNumberFormat()
@@ -74,6 +52,10 @@ fun countTotalSentence(count: Long, goal: Int?): String {
         else -> stringResource(Str.count_total_over_goal, done, numbers.format(goal))
     }
 }
+
+/** What there is of the mala being counted, in a sentence. */
+@Composable
+fun looseSentence(mantra: MantraStats): String = countTotalSentence(mantra.looseMantras.toLong(), MANTRAS_PER_MALA)
 
 /** The number with the ending its language puts after it for "out of", which in Hungarian follows its last vowel. */
 @Composable

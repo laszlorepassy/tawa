@@ -57,7 +57,7 @@ fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAct
         }
         if (state.practiceType == PracticeType.COUNT) {
             EarlierMalasField(state.earlierMalas) { onPracticeChange(PracticeAction.EarlierMalas(it)) }
-            MantraGoalField(state.mantraGoal, isOfMantras(state.name)) { onPracticeChange(PracticeAction.MantraGoal(it)) }
+            MantraGoalField(state.mantraGoal) { onPracticeChange(PracticeAction.MantraGoal(it)) }
         }
     }
 }
@@ -78,8 +78,8 @@ private fun EarlierMalasField(malas: Int, onChange: (Int) -> Unit) = AmountField
 )
 
 @Composable
-private fun MantraGoalField(mantras: Int?, isOfMantras: Boolean, onChange: (Int) -> Unit) = AmountField(
-    label = stringResource(if (isOfMantras) Str.practice_editor_mantra_goal else Str.practice_editor_total_goal),
+private fun MantraGoalField(mantras: Int?, onChange: (Int) -> Unit) = AmountField(
+    label = stringResource(Str.practice_editor_total_goal),
     hint = stringResource(Str.practice_editor_mantra_goal_hint),
     amount = mantras ?: 0,
     highest = MAX_MANTRA_GOAL,

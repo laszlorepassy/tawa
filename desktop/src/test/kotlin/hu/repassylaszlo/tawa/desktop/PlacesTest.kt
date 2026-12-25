@@ -79,7 +79,7 @@ class PlacesTest {
 
     private fun cardsInOrder(width: Int) = inWindow(width) {
         openPractice(MANTRA)
-        await("0 málá")
+        await(texts.get(Str.mantra_today_none))
         picture("page-mantra-$width")
         val add = bounds(texts.get(Str.mantras_add_one))
         val type = onNodeWithContentDescription(texts.get(Str.mantras_type_a11y, MANTRA)).fetchSemanticsNode()
@@ -87,9 +87,9 @@ class PlacesTest {
         val counter = bounds(texts.get(Str.mantras_counter))
         assertTrue(type.left > add.right && type.right <= width)
         assertEquals(add.center.y, type.center.y)
-        assertTrue(counter.top > add.bottom && bounds(texts.get(Str.practice_total)).top > counter.bottom)
+        assertTrue(counter.top > add.bottom && bounds(texts.get(Str.count_total_none)).top > counter.bottom)
         click(texts.get(Str.mantras_counter))
-        waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.practice_total)) }
+        waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.mantras_counter)) }
         picture("counter-$width")
     }
 

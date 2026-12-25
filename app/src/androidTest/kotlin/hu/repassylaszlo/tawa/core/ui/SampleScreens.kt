@@ -59,9 +59,9 @@ import hu.repassylaszlo.tawa.tracking.TodayPracticeRow
 import hu.repassylaszlo.tawa.tracking.TodayScreen
 import hu.repassylaszlo.tawa.tracking.TodaySlot
 import hu.repassylaszlo.tawa.tracking.TodayUiState
+import hu.repassylaszlo.tawa.tracking.countTotalSentence
 import hu.repassylaszlo.tawa.tracking.groupTodayRows
 import hu.repassylaszlo.tawa.tracking.malasTodaySentence
-import hu.repassylaszlo.tawa.tracking.mantrasTotalSentence
 import hu.repassylaszlo.tawa.tracking.minuteReached
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
 import java.time.Instant
@@ -228,7 +228,7 @@ internal object SampleScreens {
             FactsCard(
                 listOf(
                     null to malasTodaySentence(mantra.today, 3),
-                    null to mantrasTotalSentence(mantra.mantras, 600_000),
+                    null to countTotalSentence(mantra.mantras, 600_000),
                     stringResource(R.string.menu_reminders) to stringResource(R.string.practice_no_reminder),
                 ),
             )

@@ -486,14 +486,14 @@ class ScreensTest {
                 openPractice(texts.get(Str.preset_avalokiteshvara))
                 chooseMore(Str.practice_edit)
                 await(texts.get(Str.practice_editor_mantra_goal_hint))
-                val goal = onNode(hasSetTextAction() and hasText(texts.get(Str.practice_editor_mantra_goal)))
+                val goal = onNode(hasSetTextAction() and hasText(texts.get(Str.practice_editor_total_goal)))
                 goal.performScrollTo().performTextInput("111111")
                 picture("mantra-goal")
                 click(texts.get(Str.practice_editor_save))
                 waitUntil(timeoutMillis = SCREEN_WAIT) {
                     runBlocking { app.graph.database.practiceDao().findById(id)?.mantraGoal } == 111_111
                 }
-                val progress = hasText("/ 111", substring = true)
+                val progress = hasText("-ből", substring = true)
                 waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(progress).fetchSemanticsNodes().isNotEmpty() }
                 picture("mantra-of-goal")
             }

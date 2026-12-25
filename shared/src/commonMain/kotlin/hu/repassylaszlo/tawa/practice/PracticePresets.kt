@@ -37,8 +37,8 @@ data class PresetPractice(
     val mantraGoal: Int? = null,
     /** How long a sitting is. */
     val timerMinutes: Int = DEFAULT_TIMER_MINUTES,
-    /** What an earlier version called it, in every language. */
-    val formerName: String? = null,
+    /** What earlier versions called it, in every language. */
+    val formerNames: List<String> = emptyList(),
 ) {
     fun toPractice(name: String, createdAt: Instant): Practice = Practice(
         id = 0,
@@ -59,7 +59,7 @@ data class PresetPractice(
     }
 }
 
-/** The evening time of the mantras that are not of the ngondro. */
+/** The evening time of the counted ones that are not of the ngondro. */
 private val EVENING = times("20:30")
 
 /** The practice templates of a new practice: choosing one fills the editor's form, see [PracticeTemplates]. */
@@ -79,10 +79,22 @@ enum class PracticePreset(val practice: PresetPractice) {
     /** Only done or not done, whenever it suits. */
     MOVEMENT(PresetPractice(Str.preset_movement, PracticeType.UNTIMED, PracticeColor.LIME)),
     AVALOKITESHVARA(
-        PresetPractice(Str.preset_avalokiteshvara, PracticeType.COUNT, PracticeColor.SAND, reminders = EVENING),
+        PresetPractice(
+            nameRes = Str.preset_avalokiteshvara,
+            type = PracticeType.COUNT,
+            color = PracticeColor.SAND,
+            reminders = EVENING,
+            formerNames = listOf("Avalokiteshvara mantra", "Avalokitésvara mantra", "Avalokitésvara-mantra"),
+        ),
     ),
     OTHER_MANTRA(
-        PresetPractice(Str.preset_other_mantra, PracticeType.COUNT, PracticeColor.SAGE, reminders = EVENING),
+        PresetPractice(
+            nameRes = Str.preset_other_mantra,
+            type = PracticeType.COUNT,
+            color = PracticeColor.SAGE,
+            reminders = EVENING,
+            formerNames = listOf("Your mantra", "A mantra, amit gyakorolsz"),
+        ),
     ),
     REFUGE(ngondro(Str.preset_refuge, PracticeColor.CLAY)),
     BODHICITTA(ngondro(Str.preset_bodhicitta, PracticeColor.ROSE)),
@@ -98,7 +110,7 @@ enum class PracticePreset(val practice: PresetPractice) {
             color = PracticeColor.BLUE,
             dailyGoal = 8,
             reminders = times("06:00", "07:25", "09:45", "13:20", "16:00", "18:00", "20:00", "22:00"),
-            formerName = "TAWA",
+            formerNames = listOf("TAWA"),
         ),
     ),
     ;
@@ -120,14 +132,6 @@ private fun ngondro(nameRes: Str, color: PracticeColor) = PresetPractice(
     mantraGoal = NGONDRO_MANTRAS,
 )
 
-/** Stems of the names of what is counted in malas without being a mantra, in both languages. */
-private val OTHER_THAN_MANTRAS =
-    listOf("leborul", "menedék", "mandala", "bódhicsitta", "prostration", "refuge", "bodhicitta")
-
-/** Whether a counted practice of this [name] is of mantras; nothing but the name tells. */
-fun isOfMantras(name: String): Boolean =
-    name.contains("mantra", ignoreCase = true) || OTHER_THAN_MANTRAS.none { name.contains(it, ignoreCase = true) }
-
 /** The names of the presets' practices, which become the user's own text once the practice is created. */
 class PresetNames @Inject constructor(private val texts: TextSource) {
     /** In the language the app is shown in. */
@@ -147,7 +151,7 @@ class PresetNames @Inject constructor(private val texts: TextSource) {
         PracticePreset.entries.map { it.practice }.find { it.type.name == type && name in everyName(it) }
 
     private fun everyName(practice: PresetPractice): List<String> =
-        texts.everyLanguage().map { it.get(practice.nameRes) } + listOfNotNull(practice.formerName)
+        texts.everyLanguage().map { it.get(practice.nameRes) } + practice.formerNames
 }
 
 /** Creates practices from [PracticePreset]s, with their reminders planned as if they had been added in the editor. */

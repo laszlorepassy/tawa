@@ -60,7 +60,7 @@ fun MantraCounterCard(mantra: MantraStats, onOpen: () -> Unit) = Surface(
         Column(Modifier.weight(1f)) {
             Text(stringResource(Str.mantras_counter), style = MaterialTheme.typography.titleMedium)
             Text(
-                stringResource(Str.mantras_counter_info, mantra.looseMantras, MANTRAS_PER_MALA),
+                stringResource(Str.mantras_counter_info, looseSentence(mantra)),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }

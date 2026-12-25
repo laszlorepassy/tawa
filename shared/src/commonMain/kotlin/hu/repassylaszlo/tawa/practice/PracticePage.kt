@@ -50,7 +50,6 @@ import hu.repassylaszlo.tawa.tracking.StatisticsViewModel
 import hu.repassylaszlo.tawa.tracking.countTotalSentence
 import hu.repassylaszlo.tawa.tracking.malaGoal
 import hu.repassylaszlo.tawa.tracking.malasTodaySentence
-import hu.repassylaszlo.tawa.tracking.mantrasTotalSentence
 
 private const val DAYS_OF_WEEK = 7L
 
@@ -85,7 +84,7 @@ fun PracticePageRoute(
     val close = { layer = null }
     BackHandler(onBack = exits.onBack)
     if (layer == PageLayer.COUNTER && mantra != null) {
-        CounterLayer(mantra, onCount = { mantrasViewModel.count(practiceId) }, onBack = close)
+        CounterLayer(mantra, practice.malaGoal, onCount = { mantrasViewModel.count(practiceId) }, onBack = close)
         return
     }
     if (layer == PageLayer.CHANGE_MALAS && mantra != null) {
@@ -119,12 +118,14 @@ fun PracticePageRoute(
 @Composable
 private fun CounterLayer(
     mantra: MantraStats,
+    dailyGoal: Int?,
     onCount: () -> Unit,
     onBack: () -> Unit,
     gate: FirstRunGateViewModel = tawaViewModel(),
 ) {
     val hintSeen by gate.counterHintSeen.collectAsState()
-    MantraCounterScreen(mantra, onCount, onBack, gate::hideCounterHint.takeIf { hasVolumeButtons && !hintSeen })
+    val onDismissHint = gate::hideCounterHint.takeIf { hasVolumeButtons && !hintSeen }
+    MantraCounterScreen(mantra, onCount, onBack, onDismissHint, dailyGoal)
 }
 
 @Composable
@@ -175,12 +176,7 @@ private fun practiceFacts(practice: Practice, mantra: MantraStats?, slots: List<
             }
         } else {
             add(null to malasTodaySentence(mantra.today, practice.malaGoal))
-            val total = if (isOfMantras(practice.name)) {
-                mantrasTotalSentence(mantra.mantras, mantra.mantraGoal)
-            } else {
-                countTotalSentence(mantra.mantras, mantra.mantraGoal)
-            }
-            add(null to total)
+            add(null to countTotalSentence(mantra.mantras, mantra.mantraGoal))
         }
         val timeFormat = rememberTimeOfDayFormat()
         val times = slots.enabledTimes().sorted().joinToString(transform = timeFormat::format)

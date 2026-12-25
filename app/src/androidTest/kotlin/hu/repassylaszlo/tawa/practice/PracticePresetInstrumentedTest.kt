@@ -90,7 +90,7 @@ class PracticePresetInstrumentedTest {
         fixture.presetCreator.create(PracticePreset.AVALOKITESHVARA)
         fixture.presetCreator.createDefault()
         val names = practices().map { it.name }
-        assertTrue(names.toString(), "Avalokitésvara mantra" in names)
+        assertTrue(names.toString(), "Avalokitésvara" in names)
 
         context.appLanguage = AppLanguage.ENGLISH
         fixture.presetCreator.createDefault()

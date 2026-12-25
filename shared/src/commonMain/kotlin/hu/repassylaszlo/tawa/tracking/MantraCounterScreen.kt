@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.ui.component.ScreenTopBar
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
@@ -54,7 +55,7 @@ private const val TRACK_ALPHA = 0.18f
 /**
  * One mantra on the whole screen: a tap anywhere counts one, and the ring fills with the mala. The volume buttons of a
  * phone count too, without looking at it; for that the screen stays on. [onDismissHint] puts away the line about them;
- * without it the line is not shown.
+ * without it the line is not shown. [dailyGoal] is in malas, as [malaGoal].
  */
 @Composable
 fun MantraCounterScreen(
@@ -62,12 +63,13 @@ fun MantraCounterScreen(
     onCount: () -> Unit,
     onBack: () -> Unit,
     onDismissHint: (() -> Unit)? = null,
+    dailyGoal: Int? = null,
 ) {
     BackHandler(onBack = onBack)
     KeepScreenOn()
     VolumeButtons(onPress = onCount)
     FullMalaVibration(mantra.total)
-    val progress = "${mantra.looseMantras} / $MANTRAS_PER_MALA"
+    val progress = looseSentence(mantra)
     // The mantra's own colour, as on the way here: nothing else has it as a background, and here a tap counts.
     val fill = practiceFill(mantra.colorArgb)
     Scaffold(
@@ -101,7 +103,7 @@ fun MantraCounterScreen(
             verticalArrangement = Arrangement.Center,
         ) {
             onDismissHint?.let { VolumeButtonsHint(it) }
-            RingAndTotals(mantra)
+            RingAndTotals(mantra, dailyGoal)
         }
     }
 }
@@ -118,17 +120,21 @@ private fun VolumeButtonsHint(onDismiss: () -> Unit) = Row(
 }
 
 @Composable
-private fun RingAndTotals(mantra: MantraStats) = Column(
+private fun RingAndTotals(mantra: MantraStats, dailyGoal: Int?) = Column(
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(Spacing.sm),
 ) {
     MalaRing(mantra)
     Text(
-        stringResource(Str.practice_today, malasText(mantra.today)),
+        malasTodaySentence(mantra.today, dailyGoal),
         style = MaterialTheme.typography.headlineSmall,
+        textAlign = TextAlign.Center,
     )
-    val total = mantra.mantraGoal?.let { mantrasOfGoalText(mantra.mantras, it) } ?: malasText(mantra.total)
-    Text("${stringResource(Str.practice_total)}: $total", style = MaterialTheme.typography.bodyMedium)
+    Text(
+        countTotalSentence(mantra.mantras, mantra.mantraGoal),
+        style = MaterialTheme.typography.bodyMedium,
+        textAlign = TextAlign.Center,
+    )
 }
 
 @Composable
