@@ -12,18 +12,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /**
- * Whether notifications were ever asked for (see [NotificationPermission]), whether onboarding is finished and the
- * presets were skipped there, whether the default practice was offered, and the main screen the app was left on.
+ * Whether notifications were ever asked for (see [NotificationPermission]), whether onboarding is finished, whether
+ * the default practice was offered, and the main screen the app was left on.
  */
 class ReminderSettingsStore @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) {
     val onboardingDone: Flow<Boolean> = dataStore.data.map { it[ONBOARDING_DONE_KEY] ?: false }
 
-    /** Skipped on the first page, so Today does not offer them again. */
-    val presetsSkipped: Flow<Boolean> = dataStore.data.map { it[PRESETS_SKIPPED_KEY] ?: false }
-
-    /** On the first page, or by adding it, see `DefaultPractice`. */
+    /** A new user finds it among the templates; others were given it once, see `DefaultPractice`. */
     val defaultPracticeOffered: Flow<Boolean> = dataStore.data.map { it[DEFAULT_PRACTICE_OFFERED_KEY] ?: false }
 
     val lastScreen: Flow<MainScreen> = dataStore.data.map { settings ->
@@ -41,10 +38,9 @@ class ReminderSettingsStore @Inject constructor(
     }
 
     @Suppress("RedundantSuspendModifier")
-    suspend fun setOnboardingDone(presetsSkipped: Boolean) {
+    suspend fun setOnboardingDone() {
         dataStore.edit {
             it[ONBOARDING_DONE_KEY] = true
-            it[PRESETS_SKIPPED_KEY] = presetsSkipped
             it[DEFAULT_PRACTICE_OFFERED_KEY] = true
         }
     }
@@ -62,7 +58,6 @@ class ReminderSettingsStore @Inject constructor(
     companion object {
         val REQUESTED_NOTIFICATION_PERMISSION_KEY = booleanPreferencesKey("requested_notification_permission")
         val ONBOARDING_DONE_KEY = booleanPreferencesKey("onboarding_done")
-        val PRESETS_SKIPPED_KEY = booleanPreferencesKey("presets_skipped")
         val DEFAULT_PRACTICE_OFFERED_KEY = booleanPreferencesKey("default_practice_offered")
         val LAST_SCREEN_KEY = stringPreferencesKey("last_screen")
     }

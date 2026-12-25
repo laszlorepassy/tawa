@@ -121,10 +121,7 @@ class NarrowScreenLayoutTest {
     fun practices() = onEveryPhone({ SampleScreens.Practices() })
 
     @Test
-    fun presets() = onEveryPhone({ SampleScreens.Presets() })
-
-    @Test
-    fun onboardingPresets() = onEveryPhone({ SampleScreens.OnboardingPresets() })
+    fun templates() = onEveryPhone({ SampleScreens.Templates() })
 
     @Test
     fun onboardingPermissions() = onEveryPhone({ SampleScreens.OnboardingPermissions() })
@@ -135,7 +132,7 @@ class NarrowScreenLayoutTest {
         val fixture = PracticeRepositoryTestFixture(ApplicationProvider.getApplicationContext())
         val viewModel = fixture.todayViewModel()
         runBlocking {
-            fixture.presetCreator.create(setOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA))
+            listOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA).forEach { fixture.presetCreator.create(it) }
             viewModel.toggleExpanded(viewModel.awaitRows(2).rows.first().practiceId)
         }
         try {

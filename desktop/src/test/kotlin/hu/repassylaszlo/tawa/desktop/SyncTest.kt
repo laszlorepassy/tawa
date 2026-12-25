@@ -198,9 +198,9 @@ class SyncTest : SyncDevices() {
 
     @Test
     fun `the same ready-made practice on both becomes one`() = pair { phone, pc ->
-        phone.graph.presetCreator.create(setOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA))
+        listOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA).forEach { phone.graph.presetCreator.create(it) }
         pc.pass()
-        pc.graph.presetCreator.create(setOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA))
+        listOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA).forEach { pc.graph.presetCreator.create(it) }
         val number = phone.practices().size
         phone.malas(1)
         phone.mantras(10)
@@ -365,7 +365,7 @@ class SyncTest : SyncDevices() {
     fun `the same ready-made practice on four devices becomes one`() = group(4) { devices ->
         for (device in devices) {
             device.pass()
-            device.graph.presetCreator.create(setOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA))
+            listOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA).forEach { device.graph.presetCreator.create(it) }
             device.malas(1)
             device.mantras(30)
         }
@@ -559,7 +559,7 @@ class SyncTest : SyncDevices() {
     fun `merging does not depend on the side`() = pair { phone, pc ->
         for (app in listOf(phone, pc)) {
             app.pass()
-            app.graph.presetCreator.create(PracticePreset.entries.toSet())
+            PracticePreset.entries.forEach { app.graph.presetCreator.create(it) }
             app.malas(2)
             app.mantras(3)
         }

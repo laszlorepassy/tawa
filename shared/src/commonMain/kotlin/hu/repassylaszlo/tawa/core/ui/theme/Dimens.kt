@@ -21,8 +21,6 @@ object Dimens {
     val ColorDotTouchTarget = 44.dp
     val SettingsRow = 56.dp
     val Stepper = 40.dp
-    val PagerSegmentWidth = 24.dp
-    val PagerSegmentHeight = 4.dp
     val PrimaryButtonHeight = 52.dp
     val PickerTrack = 12.dp
     val PickerPreview = 56.dp

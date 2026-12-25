@@ -38,7 +38,6 @@ import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.reminding.SittingPreferences
 import hu.repassylaszlo.tawa.reminding.SittingStore
 import hu.repassylaszlo.tawa.reminding.reminderTapIntent
-import hu.repassylaszlo.tawa.scheduling.insertPractice
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
@@ -89,27 +88,20 @@ class CoreFlowE2ETest {
         fixture.close()
     }
 
-    /** Ticking presets leads to Today, filled with exactly those: the default one can be unticked. */
+    /** The first start leads to an empty Today, and a template to a practice on it. */
     @Test
-    fun tickingPresetsInOnboardingOpensTodayWithExactlyThosePractices() {
+    fun aTemplateFillsTheFirstPractice() {
         launchFirstRunApp()
-        compose.onNodeWithText(string(PracticePreset.DEFAULT.titleRes.id)).performClick()
-        val ticked = listOf(PracticePreset.TAWA, PracticePreset.AVALOKITESHVARA)
-        ticked.forEach { compose.onNodeWithText(string(it.titleRes.id)).performClick() }
         finishOnboarding()
 
-        awaitText(string(R.string.today_title))
-        ticked.forEach { awaitText(string(it.titleRes.id)) }
-        runBlocking {
-            ticked.map { fixture.requirePracticeNamed(string(it.titleRes.id)) }.forEach {
-                assertTrue(fixture.occurrencesFor(it.id).isNotEmpty())
-            }
-        }
-        (PracticePreset.entries - ticked.toSet()).flatMap { it.practices }.forEach {
-            compose.onNodeWithText(string(it.nameRes.id)).assertDoesNotExist()
-        }
+        awaitText(string(R.string.today_empty_add))
+        compose.onNodeWithText(string(R.string.today_empty_add)).performClick()
+        val mantra = string(PracticePreset.AVALOKITESHVARA.titleRes.id)
+        saveTemplate(context, mantra)
+        awaitText(mantra)
+        assertTrue(runBlocking { fixture.occurrencesFor(fixture.requirePracticeNamed(mantra).id) }.isNotEmpty())
 
-        // Nothing is recorded yet, the ticked mantra alone can be counted, and the timer has nothing running.
+        // Nothing is recorded yet, the added mantra alone can be counted, and the timer has nothing running.
         openFromMenu(R.string.menu_statistics)
         awaitText(string(R.string.stats_empty))
         openFromMenu(R.string.menu_mantras)
@@ -235,7 +227,7 @@ class CoreFlowE2ETest {
 
         relaunchOnboardedApp()
         compose.onNodeWithText(DELETED_PRACTICE).assertDoesNotExist()
-        awaitText(string(PracticePreset.TAWA.titleRes.id))
+        awaitText(string(R.string.today_empty_add))
 
         assertNull(
             "deleting a practice must remove its row, unlike archiving",
@@ -254,13 +246,11 @@ class CoreFlowE2ETest {
         fixture.assertNoNotificationPosted(occurrence.id.toInt())
     }
 
-    /** The language changes in place on the Settings screen, and the presets can be opened again from the reminders. */
+    /** The language changes in place on the Settings screen, and the templates are named in it. */
     @Test
-    fun settingsSwitchTheAppToHungarianAndOfferThePresetsAgain() {
+    fun settingsSwitchTheAppToHungarianAndTheTemplatesWithIt() {
         val hungarian = context.localized(AppLanguage.HUNGARIAN)
         val mantra = hungarian.getString(PracticePreset.AVALOKITESHVARA.titleRes.id)
-        // Without a practice the reminders are the presets themselves.
-        runBlocking { fixture.database.insertPractice() }
         launchOnboardedApp()
 
         openFromMenu(R.string.menu_settings)
@@ -271,10 +261,8 @@ class CoreFlowE2ETest {
         awaitText(hungarian.getString(R.string.settings_language))
         compose.onNodeWithContentDescription(hungarian.getString(R.string.menu_open)).performClick()
         compose.onNode(hasText(hungarian.getString(R.string.menu_reminders)) and hasClickAction()).performClick()
-        openFromTheThreeDots(hungarian, R.string.presets_title)
-        awaitText(mantra)
-        compose.onNodeWithText(mantra).performClick()
-        compose.onNodeWithText(hungarian.getString(R.string.presets_add)).performScrollTo().performClick()
+        openFromTheThreeDots(hungarian, R.string.today_add_practice)
+        saveTemplate(hungarian, mantra)
 
         awaitText(hungarian.getString(R.string.menu_reminders))
         awaitText(mantra)
@@ -286,12 +274,20 @@ class CoreFlowE2ETest {
      * the new practice visible.
      */
     private fun addPracticeThroughTheUi(name: String) {
-        awaitContentDescription(string(R.string.today_manage_practices))
-        compose.onNodeWithContentDescription(string(R.string.today_manage_practices)).performClick()
+        openFromTheThreeDots(context, R.string.today_manage_practices)
 
         awaitContentDescription(string(R.string.practice_list_add_practice))
         compose.onNodeWithContentDescription(string(R.string.practice_list_add_practice)).performClick()
         fillInTheEditor(name)
+    }
+
+    /** Fills the form of a new practice from a template and saves it. [language]: a context in the app's language. */
+    private fun saveTemplate(language: Context, name: String) {
+        awaitText(language.getString(R.string.presets_title))
+        compose.onNodeWithText(language.getString(R.string.presets_title)).performClick()
+        compose.onNodeWithText(name).performScrollTo().performClick()
+        compose.onNodeWithText(language.getString(R.string.practice_editor_save)).performClick()
+        awaitTextGone(language.getString(R.string.practice_editor_save))
     }
 
     /** Names the practice, adds a reminder time and saves. */
@@ -308,16 +304,18 @@ class CoreFlowE2ETest {
 
     private fun launchFirstRunApp() {
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        awaitText(string(R.string.onboarding_screen1_title))
     }
 
-    /** From the presets page through the permissions page. */
+    /** Through the permissions page, where the system has any to ask for. */
     private fun finishOnboarding() {
-        val first = listOf(R.string.onboarding_action_continue, R.string.onboarding_action_skip).map(::string)
-            .first { compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText(first).performClick()
-        if (compose.onAllNodesWithText(string(R.string.onboarding_action_finish)).fetchSemanticsNodes().isNotEmpty()) {
-            compose.onNodeWithText(string(R.string.onboarding_action_finish)).performClick()
+        val finish = string(R.string.onboarding_action_finish)
+        compose.waitUntil(UI_TIMEOUT_MS) {
+            listOf(finish, string(R.string.today_empty)).any {
+                compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        if (compose.onAllNodesWithText(finish).fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithText(finish).performClick()
         }
         closeTheMenu()
     }

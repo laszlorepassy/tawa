@@ -64,7 +64,7 @@ class MarkdownExportInstrumentedTest {
 
     @Test
     fun theChosenDaysAreExportedInTheAppsLanguage() = runBlocking {
-        fixture.presetCreator.create(setOf(PracticePreset.TAWA, PracticePreset.OTHER_MANTRA))
+        listOf(PracticePreset.TAWA, PracticePreset.OTHER_MANTRA).forEach { fixture.presetCreator.create(it) }
         val (sitting, mantra) = fixture.practiceRepository.observeAll().first().sortedBy { it.id }.map { it.id }
         record(sitting, "2026-09-07", null, minutes = 25)
         record(mantra, "2026-09-08", 7)

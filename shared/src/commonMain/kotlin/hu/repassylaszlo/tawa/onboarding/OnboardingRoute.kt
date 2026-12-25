@@ -14,6 +14,8 @@ import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 fun OnboardingRoute(
     viewModel: OnboardingViewModel = tawaViewModel(),
 ) {
+    // Nothing to draw: it is done by itself in a moment.
+    if (!viewModel.hasPermissionToAsk) return
     val state by viewModel.uiState.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
@@ -23,26 +25,11 @@ fun OnboardingRoute(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    OnboardingScaffold(
-        state = state,
-        onPrimaryAction = {
-            if (state.isLastPage) {
-                viewModel.finish()
-            } else {
-                viewModel.next()
-            }
-        },
-    ) {
-        when (state.page) {
-            OnboardingPage.Intro -> OnboardingIntroPage(
-                presets = state.presets,
-                onTogglePreset = viewModel::togglePreset,
-            )
-            OnboardingPage.Permissions -> OnboardingPermissionsPage(
-                permission = state.permission,
-                canScheduleExactAlarms = state.canScheduleExactAlarms,
-                onPermissionRequested = viewModel::recordRequestedNotificationPermission,
-            )
-        }
+    OnboardingScaffold(onFinish = viewModel::finish) {
+        OnboardingPermissionsPage(
+            permission = state.permission,
+            canScheduleExactAlarms = state.canScheduleExactAlarms,
+            onPermissionRequested = viewModel::recordRequestedNotificationPermission,
+        )
     }
 }

@@ -59,14 +59,13 @@ data class TodayHeaderActions(
     val onNextDay: () -> Unit,
     val onToday: () -> Unit,
     val onAddPractice: () -> Unit,
-    val onOpenPresets: () -> Unit,
     /** `null` where the reminders have no settings of their own. */
     val onOpenSettings: (() -> Unit)? = null,
 )
 
 /**
- * Today's header: the title between the icons of the menu, the practice list and the three dots, then the date, the
- * count of settled practices and its bar.
+ * Today's header: the title between the menu's icon and the three dots, then the date, the count of settled practices
+ * and its bar.
  */
 @Composable
 fun TodayHeader(date: LocalDate, isPastDay: Boolean, progress: TodayProgress, actions: TodayHeaderActions) {
@@ -91,7 +90,6 @@ fun TodayHeader(date: LocalDate, isPastDay: Boolean, progress: TodayProgress, ac
             if (isPastDay) {
                 TextButton(onClick = actions.onToday) { Text(stringResource(Str.today_back_to_today)) }
             }
-            HeaderIconButton(TawaIcons.List, stringResource(Str.today_manage_practices), actions.onManagePractices)
             TodayMoreButton(isPastDay, actions)
         }
         DateLine(date, isPastDay, actions)
@@ -109,17 +107,16 @@ fun TodayHeader(date: LocalDate, isPastDay: Boolean, progress: TodayProgress, ac
     }
 }
 
-/** A new practice starts today, so a past day only has the settings here. */
+/** A new practice starts today, so a past day has none here. */
 @Composable
 private fun TodayMoreButton(isPastDay: Boolean, actions: TodayHeaderActions) {
     val items = buildList {
+        add(MoreItem(stringResource(Str.today_manage_practices), onClick = actions.onManagePractices))
         if (!isPastDay) {
             add(MoreItem(stringResource(Str.today_add_practice), onClick = actions.onAddPractice))
-            add(MoreItem(stringResource(Str.presets_title), onClick = actions.onOpenPresets))
         }
         actions.onOpenSettings?.let { add(MoreItem(stringResource(Str.today_reminder_settings), onClick = it)) }
     }
-    if (items.isEmpty()) return
     MoreButton(items, modifier = Modifier.size(Dimens.CompactIconButton), iconSize = HEADER_ICON_SIZE)
 }
 

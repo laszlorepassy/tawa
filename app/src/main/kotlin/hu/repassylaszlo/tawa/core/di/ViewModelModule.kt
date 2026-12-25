@@ -14,7 +14,6 @@ import hu.repassylaszlo.tawa.portability.DataPortabilityViewModel
 import hu.repassylaszlo.tawa.portability.MarkdownExportViewModel
 import hu.repassylaszlo.tawa.practice.PracticeEditorViewModel
 import hu.repassylaszlo.tawa.practice.PracticeListViewModel
-import hu.repassylaszlo.tawa.practice.PresetsViewModel
 import hu.repassylaszlo.tawa.reminding.SittingSettingsViewModel
 import hu.repassylaszlo.tawa.reminding.SittingViewModel
 import hu.repassylaszlo.tawa.sync.SyncViewModel
@@ -67,11 +66,6 @@ interface ViewModelModule {
     @IntoMap
     @ClassKey(PracticeListViewModel::class)
     fun bindPracticeListViewModel(impl: PracticeListViewModel): ViewModel
-
-    @Binds
-    @IntoMap
-    @ClassKey(PresetsViewModel::class)
-    fun bindPresetsViewModel(impl: PresetsViewModel): ViewModel
 
     @Binds
     @IntoMap

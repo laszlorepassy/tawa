@@ -73,7 +73,7 @@ internal class Device(val app: TestApp, private val name: String, private val cl
     suspend fun addDefault() {
         pass()
         if (!graph.reminderSettings.onboardingDone.first()) {
-            graph.reminderSettings.setOnboardingDone(presetsSkipped = true)
+            graph.reminderSettings.setOnboardingDone()
             graph.presetCreator.createDefault()
         }
         DefaultPractice(graph.reminderSettings, graph.presetCreator).addOnce()

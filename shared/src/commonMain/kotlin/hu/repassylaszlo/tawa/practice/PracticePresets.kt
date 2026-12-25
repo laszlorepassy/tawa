@@ -18,8 +18,6 @@ import java.time.Instant
 import java.time.LocalTime
 import java.time.temporal.ChronoField
 import javax.inject.Inject
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 private const val LONGER_SITTING_MINUTES = 10
@@ -28,7 +26,7 @@ private const val ZAZEN_MINUTES = 25
 /** Minutes since midnight for each `HH:mm`. */
 private fun times(vararg times: String): List<Int> = times.map { LocalTime.parse(it).get(ChronoField.MINUTE_OF_DAY) }
 
-/** One practice of a [PracticePreset], before it has an id. */
+/** The practice of a [PracticePreset], before it has an id. */
 data class PresetPractice(
     val nameRes: Str,
     val type: PracticeType,
@@ -73,8 +71,8 @@ data class PresetPractice(
 /** The evening mantra time shared by every counted preset. */
 private val EVENING = times("20:30")
 
-/** The ready-made setups offered as ticks. */
-enum class PracticePreset(val titleRes: Str, val practices: List<PresetPractice>) {
+/** The practice templates of a new practice: choosing one fills the editor's form, see [PracticeTemplates]. */
+enum class PracticePreset(val practice: PresetPractice) {
     /** Eight sittings through the day, the first and the last of them longer. */
     TAWA(
         PresetPractice(
@@ -99,7 +97,7 @@ enum class PracticePreset(val titleRes: Str, val practices: List<PresetPractice>
         ),
     ),
 
-    /** Only done or not done, whenever it suits. Everybody gets it once, see [DefaultPractice]. */
+    /** Only done or not done, whenever it suits. See [DefaultPractice]. */
     MOVEMENT(PresetPractice(Str.preset_movement, PracticeType.UNTIMED, PracticeColor.LIME)),
     AVALOKITESHVARA(
         PresetPractice(Str.preset_avalokiteshvara, PracticeType.COUNT, PracticeColor.SAND, reminders = EVENING),
@@ -107,26 +105,21 @@ enum class PracticePreset(val titleRes: Str, val practices: List<PresetPractice>
     OTHER_MANTRA(
         PresetPractice(Str.preset_other_mantra, PracticeType.COUNT, PracticeColor.SAGE, reminders = EVENING),
     ),
-
-    /** The five foundation practices. Their evening time is switched off, or all five would ring at once. */
-    NGONDRO(
-        Str.preset_ngondro,
-        listOf(
-            Str.preset_refuge to PracticeColor.CLAY,
-            Str.preset_bodhicitta to PracticeColor.ROSE,
-            Str.preset_vajrasattva to PracticeColor.TEAL,
-            Str.preset_mandala to PracticeColor.OLIVE,
-            Str.preset_guru_yoga to PracticeColor.LAVENDER,
-        ).map { (nameRes, color) -> PresetPractice(nameRes, PracticeType.COUNT, color, disabledReminders = EVENING) },
-    ),
+    REFUGE(ngondro(Str.preset_refuge, PracticeColor.CLAY)),
+    BODHICITTA(ngondro(Str.preset_bodhicitta, PracticeColor.ROSE)),
+    VAJRASATTVA(ngondro(Str.preset_vajrasattva, PracticeColor.TEAL)),
+    MANDALA(ngondro(Str.preset_mandala, PracticeColor.OLIVE)),
+    GURU_YOGA(ngondro(Str.preset_guru_yoga, PracticeColor.LAVENDER)),
     ;
-
-    constructor(practice: PresetPractice) : this(practice.nameRes, listOf(practice))
 
     companion object {
         val DEFAULT = MOVEMENT
     }
 }
+
+/** One of the five foundation practices. Its evening time is switched off, or all five would ring at once. */
+private fun ngondro(nameRes: Str, color: PracticeColor) =
+    PresetPractice(nameRes, PracticeType.COUNT, color, disabledReminders = EVENING)
 
 /** The names of the presets' practices, which become the user's own text once the practice is created. */
 class PresetNames @Inject constructor(private val texts: TextSource) {
@@ -135,7 +128,7 @@ class PresetNames @Inject constructor(private val texts: TextSource) {
 
     /**
      * A practice still under its preset name and type; a renamed one is the user's own by then. It counts in
-     * any language, or switching the language would offer every preset a second time.
+     * any language, as the language may have been switched since.
      */
     fun isIn(active: List<PracticeEntity>, practice: PresetPractice): Boolean {
         val names = everyName(practice)
@@ -144,16 +137,13 @@ class PresetNames @Inject constructor(private val texts: TextSource) {
 
     /** The preset practice that has this name, in any language, and this type. */
     fun find(name: String, type: String): PresetPractice? =
-        PracticePreset.entries.flatMap { it.practices }.find { it.type.name == type && name in everyName(it) }
+        PracticePreset.entries.map { it.practice }.find { it.type.name == type && name in everyName(it) }
 
     private fun everyName(practice: PresetPractice): List<String> =
         texts.everyLanguage().map { it.get(practice.nameRes) }
 }
 
-/**
- * Creates the ticked [PracticePreset]s through [PracticeRepository.create], so their reminders are planned
- * exactly as if they had been added in the editor.
- */
+/** Creates practices from [PracticePreset]s, with their reminders planned as if they had been added in the editor. */
 class PresetCreator @Inject constructor(
     private val practiceRepository: PracticeRepository,
     private val practiceDao: PracticeDao,
@@ -161,41 +151,22 @@ class PresetCreator @Inject constructor(
     private val timeProvider: TimeProvider,
     private val names: PresetNames,
 ) {
-    /** The presets whose every practice is already active, so there is nothing left to add. */
-    val present: Flow<Set<PracticePreset>> = practiceDao.observeAll()
-        .map { practices ->
-            val active = practices.filterNot { it.archived }
-            PracticePreset.entries.filter { preset -> preset.practices.all { names.isIn(active, it) } }.toSet()
-        }
-        .distinctUntilChanged()
-
-    /**
-     * Adds what is missing of [presets]. The check and the writes share one transaction, so a double tap
-     * cannot create a practice twice, nor a failure half of a preset.
-     */
-    suspend fun create(presets: Set<PracticePreset>) = database.inTransaction {
-        val active = practiceDao.findAllSnapshot().filterNot { it.archived }
-        PracticePreset.entries.filter { it in presets }
-            .flatMap { it.practices }
-            .filterNot { names.isIn(active, it) }
-            .forEach { create(it) }
-    }
-
     /**
      * Adds the practice of [PracticePreset.DEFAULT], unless there is one, even an archived one, or it came from
      * another device before, even if it has been deleted since.
      */
     suspend fun createDefault() = database.inTransaction {
-        val practice = PracticePreset.DEFAULT.practices.single()
         val syncDao = database.syncDao()
-        if (!syncDao.knowsDefaultPractice() && !names.isIn(practiceDao.findAllSnapshot(), practice)) {
-            val id = create(practice)
+        val isThere = names.isIn(practiceDao.findAllSnapshot(), PracticePreset.DEFAULT.practice)
+        if (!syncDao.knowsDefaultPractice() && !isThere) {
+            val id = create(PracticePreset.DEFAULT)
             practiceDao.findById(id)?.let { syncDao.nameDefaultPractice(it) }
         }
     }
 
-    private suspend fun create(practice: PresetPractice): Long = practiceRepository.create(
-        practice.toPractice(names.current(practice), timeProvider.now()),
-        practice.toSlots(),
+    /** The id of the new practice. */
+    suspend fun create(preset: PracticePreset): Long = practiceRepository.create(
+        preset.practice.toPractice(names.current(preset.practice), timeProvider.now()),
+        preset.practice.toSlots(),
     )
 }

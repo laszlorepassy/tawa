@@ -31,7 +31,6 @@ import hu.repassylaszlo.tawa.practice.PracticeListViewModel
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import hu.repassylaszlo.tawa.practice.PresetCreator
 import hu.repassylaszlo.tawa.practice.PresetNames
-import hu.repassylaszlo.tawa.practice.PresetsViewModel
 import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
@@ -164,12 +163,11 @@ class AppGraph(
         FirstRunGateViewModel::class.java to {
             FirstRunGateViewModel(reminderSettings, dates, DefaultPractice(reminderSettings, presetCreator))
         },
-        OnboardingViewModel::class.java to { OnboardingViewModel(access, reminderSettings, alarms, presetCreator) },
-        PresetsViewModel::class.java to { PresetsViewModel(presetCreator) },
+        OnboardingViewModel::class.java to { OnboardingViewModel(access, reminderSettings, alarms) },
         TodayViewModel::class.java to {
             TodayViewModel(
                 repository, database.entryDao(), database.reminderOccurrenceDao(), entryWriter, alarms, access,
-                reminderSettings, dates, presetCreator,
+                reminderSettings, dates,
             )
         },
         PracticeListViewModel::class.java to {

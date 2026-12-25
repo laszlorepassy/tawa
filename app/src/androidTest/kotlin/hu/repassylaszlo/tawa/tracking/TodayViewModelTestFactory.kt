@@ -19,7 +19,7 @@ fun PracticeRepositoryTestFixture.todayViewModel(
     TodayViewModel(
         practiceRepository, database.entryDao(), database.reminderOccurrenceDao(),
         entryWriter, alarmScheduler, notificationPermission, reminderSettingsStore,
-        SelfReschedulingCurrentDateSource(timeProvider), presetCreator,
+        SelfReschedulingCurrentDateSource(timeProvider),
     ),
 )
 

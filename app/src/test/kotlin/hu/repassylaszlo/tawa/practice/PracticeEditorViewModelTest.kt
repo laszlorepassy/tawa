@@ -64,6 +64,30 @@ class PracticeEditorViewModelTest {
     }
 
     @Test
+    fun `a template fills the form, which is then the user's to change, and nothing is saved by it`() = runTest {
+        PracticePreset.entries.forEach { preset ->
+            val template = preset.practice
+            val viewModel = newViewModel()
+            viewModel.onNotesChange("mine")
+            viewModel.useTemplate(template, "Template")
+
+            val state = viewModel.uiState.value
+            assertEquals("Template", state.name)
+            assertEquals(template.color.argb, state.colorArgb)
+            assertEquals(template.type, state.practiceType)
+            assertEquals(template.timerMinutes, state.timerMinutes)
+            assertEquals(template.dailyGoal, state.dailyGoal, preset.name)
+            assertEquals(template.toSlots(), state.slots)
+            assertEquals("mine", state.notes)
+            assertTrue(state.isDirty)
+
+            viewModel.onNameChange("My own")
+            assertEquals("My own", viewModel.uiState.value.name)
+        }
+        coVerify(exactly = 0) { practiceRepository.create(any(), any()) }
+    }
+
+    @Test
     fun `save is blocked while the name is whitespace-only`() = runTest {
         val viewModel = newViewModel()
         viewModel.onNameChange("   ")

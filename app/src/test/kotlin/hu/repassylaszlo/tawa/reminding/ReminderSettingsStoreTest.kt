@@ -25,10 +25,10 @@ class ReminderSettingsStoreTest {
         assertFalse(store.onboardingDone.first())
         assertFalse(store.defaultPracticeOffered.first())
 
-        store.setOnboardingDone(presetsSkipped = false)
+        store.setOnboardingDone()
 
         assertTrue(store.onboardingDone.first())
-        // It was among the ticks of the first page.
+        // It is among the templates.
         assertTrue(store.defaultPracticeOffered.first())
     }
 

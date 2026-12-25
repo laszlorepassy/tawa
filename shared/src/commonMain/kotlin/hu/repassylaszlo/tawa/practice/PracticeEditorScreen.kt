@@ -28,7 +28,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -49,7 +48,6 @@ fun PracticeEditorRoute(
     practiceId: Long?,
     onDone: () -> Unit,
     onBack: () -> Unit,
-    onOpenPresets: () -> Unit = {},
     viewModel: PracticeEditorViewModel = tawaViewModel(),
 ) {
     var hasInitialized by rememberSaveable(practiceId) { mutableStateOf(false) }
@@ -82,7 +80,7 @@ fun PracticeEditorRoute(
                 onBack()
             },
             onDiscardDismiss = { showDiscardDialog = false },
-            onOpenPresets = onOpenPresets.takeIf { state.practiceId == null && !state.isDirty },
+            onTemplate = viewModel::useTemplate,
         ),
         showDiscardDialog = showDiscardDialog,
         onSlotAction = viewModel::onSlotAction,
@@ -100,8 +98,8 @@ data class PracticeEditorActions(
     val onDiscardConfirm: () -> Unit = {},
     val onDiscardDismiss: () -> Unit = {},
     val onPracticeChange: (PracticeAction) -> Unit = {},
-    /** Offered only while a new practice is still untouched, so leaving for the presets loses nothing. */
-    val onOpenPresets: (() -> Unit)? = null,
+    /** A template was chosen for a new practice, with its name. */
+    val onTemplate: (PresetPractice, String) -> Unit = { _, _ -> },
 )
 
 @Composable
@@ -146,11 +144,7 @@ private fun PracticeEditorForm(
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
     ) {
         if (state.practiceId == null) {
-            TextButton(
-                onClick = { actions.onOpenPresets?.invoke() },
-                enabled = actions.onOpenPresets != null,
-                modifier = Modifier.align(Alignment.End),
-            ) { Text(stringResource(Str.presets_title)) }
+            PracticeTemplates(onChoose = actions.onTemplate, modifier = Modifier.padding(bottom = Spacing.md))
         }
         // First, as it decides what the rest is about.
         PracticeSection(state = state, onPracticeChange = actions.onPracticeChange)

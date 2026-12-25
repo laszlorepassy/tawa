@@ -6,12 +6,9 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
-import hu.repassylaszlo.tawa.core.ui.text.id
-import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -49,39 +46,37 @@ class TodayAddPracticeComposeTest {
     }
 
     @Test
-    fun anEmptyTodayOffersThePresetsAndSaysWhereToAddAnother() {
-        runBlocking { viewModel.awaitState("offering the presets") { it.offersPresets } }
+    fun anEmptyTodayHasAButtonForANewPractice() {
+        runBlocking { viewModel.awaitState("knowing that there is no practice") { it.hasNoPractice } }
         var addPracticeTaps = 0
         composeTestRule.setContent {
             TodayRoute(onManagePractices = {}, onAddPractice = { addPracticeTaps++ }, viewModel = viewModel)
         }
 
-        composeTestRule.onNodeWithText(text(PracticePreset.TAWA.titleRes.id)).assertIsDisplayed()
-        composeTestRule.onNodeWithText(text(R.string.today_empty)).assertDoesNotExist()
-        composeTestRule.onNodeWithText(text(R.string.today_add_hint)).performScrollTo().assertIsDisplayed()
-
-        open(R.string.today_add_practice)
+        composeTestRule.onNodeWithText(text(R.string.today_empty)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(text(R.string.today_empty_add)).performClick()
         assertEquals(1, addPracticeTaps)
     }
 
     @Test
-    fun theThreeDotsLeadToANewPracticeAndToThePresets() = runBlocking {
+    fun theThreeDotsLeadToThePracticesToANewOneAndToTheSettings() = runBlocking {
         fixture.seedPracticeWithEnabledSlot(name = PRACTICE_NAME, minuteOfDay = MORNING_MINUTE)
         viewModel.awaitRows(1)
         val opened = mutableListOf<String>()
         composeTestRule.setContent {
             TodayRoute(
-                onManagePractices = {},
+                onManagePractices = { opened += "manage" },
                 onAddPractice = { opened += "new" },
-                onOpenPresets = { opened += "presets" },
+                onOpenSettings = { opened += "settings" },
                 viewModel = viewModel,
             )
         }
 
+        open(R.string.today_manage_practices)
         open(R.string.today_add_practice)
-        open(R.string.presets_title)
-        assertEquals(listOf("new", "presets"), opened)
+        open(R.string.today_reminder_settings)
+        assertEquals(listOf("manage", "new", "settings"), opened)
         // It is only for an empty list.
-        composeTestRule.onNodeWithText(text(R.string.today_add_hint)).assertDoesNotExist()
+        composeTestRule.onNodeWithText(text(R.string.today_empty_add)).assertDoesNotExist()
     }
 }

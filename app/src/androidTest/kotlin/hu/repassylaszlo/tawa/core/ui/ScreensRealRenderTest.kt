@@ -39,7 +39,7 @@ class ScreensRealRenderTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun renderPresets() = render("ScreenPresets") { SampleScreens.OnboardingPresets() }
+    fun renderTemplates() = render("ScreenTemplates") { SampleScreens.Templates() }
 
     @Test
     fun renderReminders() = render("ScreenReminders") { SampleScreens.Reminders() }
@@ -144,7 +144,7 @@ class ScreensRealRenderTest {
     }
 
     @Test
-    fun renderHungarianPresets() = render("ScreenHungarianPresets") { InHungarian { SampleScreens.Presets() } }
+    fun renderHungarianTemplates() = render("ScreenHungarianTemplates") { InHungarian { SampleScreens.Templates() } }
 
     @Test
     fun renderEditor() = render("ScreenEditor") { SampleScreens.Editor() }

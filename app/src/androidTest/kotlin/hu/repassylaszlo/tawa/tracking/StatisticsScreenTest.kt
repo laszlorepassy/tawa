@@ -57,7 +57,7 @@ class StatisticsScreenTest {
 
     @Test
     fun theDaysShowWhatWasDoneWithTheMinutesThatAreKnown(): Unit = runBlocking {
-        fixture.presetCreator.create(setOf(PracticePreset.TAWA))
+        fixture.presetCreator.create(PracticePreset.TAWA)
         val tawa = fixture.practiceRepository.observeAll().first().single().id
         val slot = fixture.practiceRepository.findSlotsFor(tawa).first()
         val today = fixture.timeProvider.today()

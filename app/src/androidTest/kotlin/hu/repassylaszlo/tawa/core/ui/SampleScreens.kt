@@ -21,11 +21,8 @@ import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
-import hu.repassylaszlo.tawa.onboarding.OnboardingIntroPage
-import hu.repassylaszlo.tawa.onboarding.OnboardingPage
 import hu.repassylaszlo.tawa.onboarding.OnboardingPermissionsPage
 import hu.repassylaszlo.tawa.onboarding.OnboardingScaffold
-import hu.repassylaszlo.tawa.onboarding.OnboardingUiState
 import hu.repassylaszlo.tawa.portability.DataPortabilitySectionContent
 import hu.repassylaszlo.tawa.portability.ExportRange
 import hu.repassylaszlo.tawa.portability.MarkdownExportActions
@@ -39,7 +36,7 @@ import hu.repassylaszlo.tawa.practice.PracticeListItem
 import hu.repassylaszlo.tawa.practice.PracticeListScreen
 import hu.repassylaszlo.tawa.practice.PracticeListUiState
 import hu.repassylaszlo.tawa.practice.PracticePreset
-import hu.repassylaszlo.tawa.practice.PresetsScreen
+import hu.repassylaszlo.tawa.practice.PracticeTemplatesDialog
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.SettingsLinks
@@ -137,7 +134,7 @@ internal object SampleScreens {
         practiceId = id,
         practiceName = stringResource(preset.titleRes.id),
         dayStatus = dayStatus,
-        colorArgb = preset.practices.first().color.argb,
+        colorArgb = preset.practice.color.argb,
         slots = slots,
         goal = goal,
         done = done,
@@ -225,8 +222,8 @@ internal object SampleScreens {
         PracticeOfDay(
             practiceId = id,
             name = stringResource(preset.titleRes.id),
-            colorArgb = preset.practices.first().color.argb,
-            type = preset.practices.first().type,
+            colorArgb = preset.practice.color.argb,
+            type = preset.practice.type,
             sittings = sittings,
             malas = malas,
         )
@@ -235,7 +232,7 @@ internal object SampleScreens {
     private fun stats(id: Long, preset: PracticePreset, total: Int, vararg malas: Int) = MantraStats(
         practiceId = id,
         name = stringResource(preset.titleRes.id),
-        colorArgb = preset.practices.first().color.argb,
+        colorArgb = preset.practice.color.argb,
         total = total,
         days = malas.mapIndexed { index, count -> MantraDay(today.minusDays(malas.size - 1L - index), count) },
     )
@@ -278,7 +275,7 @@ internal object SampleScreens {
         actions = MarkdownExportActions(onSave = {}, onShare = {}, onDismiss = {}),
     )
 
-    /** [untouchedNew]: a new practice, which still offers the presets. */
+    /** [untouchedNew]: a new practice, with the button of the templates. */
     @Composable
     fun Editor(untouchedNew: Boolean = false) = PracticeEditorScreen(
         state = PracticeEditorUiState(
@@ -295,7 +292,6 @@ internal object SampleScreens {
             onColorChange = {},
             onNotesChange = {},
             onSave = {},
-            onOpenPresets = if (untouchedNew) ({}) else null,
         ),
         onSlotAction = {},
     )
@@ -332,34 +328,18 @@ internal object SampleScreens {
     }
 
     @Composable
-    fun Presets() = PresetsScreen(present = setOf(PracticePreset.TAWA), onAdd = {}, onBack = {})
-
-    @Composable
-    fun OnboardingPresets() {
-        val state = onboarding(index = 0)
-        OnboardingScaffold(state = state, onPrimaryAction = {}) {
-            OnboardingIntroPage(presets = state.presets, onTogglePreset = {})
-        }
-    }
+    fun Templates() = PracticeTemplatesDialog(onChoose = { _, _ -> }, onDismiss = {})
 
     @Composable
     fun OnboardingPermissions() {
-        val state = onboarding(index = 1)
-        OnboardingScaffold(state = state, onPrimaryAction = {}) {
+        OnboardingScaffold(onFinish = {}) {
             OnboardingPermissionsPage(
-                permission = state.permission,
-                canScheduleExactAlarms = state.canScheduleExactAlarms,
+                permission = NotificationPermissionDecision.SHOULD_REQUEST,
+                canScheduleExactAlarms = false,
                 onPermissionRequested = {},
             )
         }
     }
-
-    private fun onboarding(index: Int) = OnboardingUiState(
-        pages = listOf(OnboardingPage.Intro, OnboardingPage.Permissions),
-        index = index,
-        permission = NotificationPermissionDecision.SHOULD_REQUEST,
-        canScheduleExactAlarms = false,
-    )
 }
 
 /** What `attachBaseContext` does for a real Activity. The wrapper keeps the Activity findable. */

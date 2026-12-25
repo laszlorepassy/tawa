@@ -27,15 +27,13 @@ class OnboardingComposeTest {
 
     private fun twoRowState(permission: NotificationPermissionDecision, canScheduleExactAlarms: Boolean) =
         OnboardingUiState(
-            pages = listOf(OnboardingPage.Intro, OnboardingPage.Permissions),
-            index = 1,
             permission = permission,
             canScheduleExactAlarms = canScheduleExactAlarms,
         )
 
     private fun setPermissionsPage(state: OnboardingUiState) {
         composeTestRule.setContent {
-            OnboardingScaffold(state = state, onPrimaryAction = {}) {
+            OnboardingScaffold(onFinish = {}) {
                 OnboardingPermissionsPage(
                     permission = state.permission,
                     canScheduleExactAlarms = state.canScheduleExactAlarms,
@@ -76,8 +74,6 @@ class OnboardingComposeTest {
     fun aNotApplicableNotificationStateRendersNoNotificationContentLeavingOnlyTheExactAlarmRow() {
         setPermissionsPage(
             OnboardingUiState(
-                pages = listOf(OnboardingPage.Intro, OnboardingPage.Permissions),
-                index = 1,
                 permission = NotificationPermissionDecision.NOT_APPLICABLE,
                 canScheduleExactAlarms = false,
             ),

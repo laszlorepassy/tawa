@@ -27,7 +27,6 @@ import hu.repassylaszlo.tawa.core.ui.rememberTimeOfDayFormat
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import hu.repassylaszlo.tawa.practice.PracticePreset
 import java.time.LocalDate
 
 @Composable
@@ -35,7 +34,6 @@ import java.time.LocalDate
 fun TodayRoute(
     onManagePractices: () -> Unit,
     onAddPractice: () -> Unit = {},
-    onOpenPresets: () -> Unit = {},
     onOpenSettings: (() -> Unit)? = null,
     onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
     viewModel: TodayViewModel = tawaViewModel(),
@@ -66,10 +64,8 @@ fun TodayRoute(
         onPreviousDay = viewModel::showPreviousDay,
         onNextDay = viewModel::showNextDay,
         onToday = { viewModel.showToday() },
-        onAddPresets = viewModel.addPresets,
         onStartSitting = onStartSitting,
         onNote = viewModel.keepNote,
-        onOpenPresets = onOpenPresets,
         onOpenSettings = onOpenSettings,
     )
 }
@@ -95,10 +91,8 @@ fun TodayScreen(
     onPreviousDay: () -> Unit = {},
     onNextDay: () -> Unit = {},
     onToday: () -> Unit = {},
-    onAddPresets: (Set<PracticePreset>) -> Unit = {},
     onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
     onNote: (PracticeNote) -> Unit = {},
-    onOpenPresets: () -> Unit = {},
     onOpenSettings: (() -> Unit)? = null,
 ) {
     val dialogs = remember { TodayDialogState() }
@@ -126,7 +120,6 @@ fun TodayScreen(
         onNextDay = onNextDay,
         onToday = onToday,
         onAddPractice = onAddPractice,
-        onOpenPresets = onOpenPresets,
         onOpenSettings = onOpenSettings,
     )
     val progress = remember(state.rows) { todayProgress(state.rows) }
@@ -137,7 +130,7 @@ fun TodayScreen(
         topBar = { TodayTopBar(state, progress, headerActions) },
     ) { padding ->
         Box(modifier = Modifier.padding(padding)) {
-            TodayContent(state, actions, onNotificationPermissionRequested, onAddPresets)
+            TodayContent(state, actions, onNotificationPermissionRequested, onAddPractice)
         }
     }
 }
@@ -262,7 +255,7 @@ private fun TodayContent(
     state: TodayUiState,
     actions: SlotActions,
     onNotificationPermissionRequested: () -> Unit,
-    onAddPresets: (Set<PracticePreset>) -> Unit,
+    onAddPractice: () -> Unit,
 ) {
     // Not one `LazyColumn`: `fillParentMaxSize` ignores the banners above, so the text would not be centred in what is
     // left.
@@ -271,8 +264,7 @@ private fun TodayContent(
             TodayPermissionBanners(state, onNotificationPermissionRequested)
             when {
                 state.isPastDay -> TodayPastDayEmptyState(modifier = Modifier.weight(1f))
-                state.offersPresets -> TodayPresetOffer(onAddPresets, Modifier.weight(1f))
-                else -> TodayEmptyState(modifier = Modifier.weight(1f))
+                state.hasNoPractice -> TodayEmptyState(onAddPractice, Modifier.weight(1f))
             }
         }
         return

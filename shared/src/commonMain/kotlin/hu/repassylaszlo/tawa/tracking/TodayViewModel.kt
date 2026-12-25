@@ -8,9 +8,7 @@ import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
-import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepository
-import hu.repassylaszlo.tawa.practice.PresetCreator
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
@@ -49,7 +47,6 @@ class TodayViewModel @Inject constructor(
     private val notificationAccess: NotificationAccess,
     private val reminderSettingsStore: ReminderSettingsStore,
     private val currentDateSource: CurrentDateSource,
-    private val presetCreator: PresetCreator,
 ) : ViewModel() {
     private data class TodayDate(val clock: LocalDate, val navigated: LocalDate? = null) {
         val viewed: LocalDate get() = navigated ?: clock
@@ -106,27 +103,20 @@ class TodayViewModel @Inject constructor(
                 date = view.date,
                 isPastDay = view.isPastDay,
                 minuteNow = minuteReached(view.date, banners.now, currentDateSource.zone()),
-                offersPresets = active.isEmpty() && !view.isPastDay,
+                hasNoPractice = active.isEmpty(),
                 canScheduleExactAlarms = banners.canScheduleExactAlarms,
                 notificationPermission = banners.notificationPermission,
             )
         }
     }
 
-    val uiState: StateFlow<TodayUiState> = combine(dayState, reminderSettingsStore.presetsSkipped) { state, skipped ->
-        state.copy(offersPresets = state.offersPresets && !skipped)
-    }.stateIn(
+    val uiState: StateFlow<TodayUiState> = dayState.stateIn(
         viewModelScope,
         SharingStarted.Eagerly,
         TodayUiState(date = dateState.value.viewed),
     )
 
-    /** Creates the ticked presets. A property, because of detekt's `TooManyFunctions`. */
-    val addPresets: (Set<PracticePreset>) -> Unit = { presets ->
-        viewModelScope.launch { presetCreator.create(presets) }
-    }
-
-    /** Writes what the owner says of an answered time. A property for the same reason. */
+    /** Writes what the owner says of an answered time. A property, because of detekt's `TooManyFunctions`. */
     val keepNote: (PracticeNote) -> Unit = { note ->
         viewModelScope.launch {
             entryDao.setNote(note.practiceId, note.date.toString(), note.slotId ?: NO_SLOT, noteOrNull(note.text))
@@ -240,11 +230,10 @@ data class TodayUiState(
     /** See [minuteReached]. */
     val minuteNow: Int = 0,
     /**
-     * There is no active practice at all and the presets were not skipped, so an empty Today
-     * offers them. `false` until the first
-     * emission has said so, or the offer would flash on every start.
+     * There is no active practice at all, so an empty Today offers to add one. `false` until the first emission has
+     * said so, or the offer would flash on every start.
      */
-    val offersPresets: Boolean = false,
+    val hasNoPractice: Boolean = false,
     val canScheduleExactAlarms: Boolean = true,
     /** The default shows no notice. */
     val notificationPermission: NotificationPermissionDecision = NotificationPermissionDecision.GRANTED,

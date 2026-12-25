@@ -1,14 +1,11 @@
 package hu.repassylaszlo.tawa.onboarding
 
-import hu.repassylaszlo.tawa.practice.PracticePreset
-import hu.repassylaszlo.tawa.practice.PresetCreator
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
 import io.mockk.coEvery
 import io.mockk.coVerify
-import io.mockk.coVerifyOrder
 import io.mockk.every
 import io.mockk.mockk
 import kotlin.test.Test
@@ -38,25 +35,27 @@ class OnboardingViewModelTest {
     }
 
     @Test
-    fun `the page list includes the notifications page when the permission is applicable`() = runTest {
-        val viewModel = buildViewModel(
-            notificationPermission = mockk {
-                every { decide(any()) } returns NotificationPermissionDecision.SHOULD_REQUEST
-            },
-        )
+    fun `where the system has nothing to ask for, onboarding is done by itself`() = runTest {
+        val settingsStore = settingsStore()
+        val viewModel = buildViewModel(notificationPermission = notApplicable(), settingsStore = settingsStore)
 
-        assertEquals(listOf(OnboardingPage.Intro, OnboardingPage.Permissions), viewModel.uiState.first().pages)
+        assertFalse(viewModel.hasPermissionToAsk)
+        coVerify(exactly = 1) { settingsStore.setOnboardingDone() }
     }
 
     @Test
-    fun `the page list is intro-only when the permission is not applicable, API 31-32`() = runTest {
-        val viewModel = buildViewModel(
-            notificationPermission = mockk {
-                every { decide(any()) } returns NotificationPermissionDecision.NOT_APPLICABLE
-            },
+    fun `a permission to ask for waits for the user, whether it is the notifications or the exact alarms`() = runTest {
+        val settingsStore = settingsStore()
+        val notifications = buildViewModel(settingsStore = settingsStore)
+        val exactAlarms = buildViewModel(
+            notificationPermission = notApplicable(),
+            settingsStore = settingsStore,
+            alarmScheduler = mockk { every { canScheduleExactAlarms() } returns false },
         )
 
-        assertEquals(listOf(OnboardingPage.Intro), viewModel.uiState.first().pages)
+        assertTrue(notifications.hasPermissionToAsk)
+        assertTrue(exactAlarms.hasPermissionToAsk)
+        coVerify(exactly = 0) { settingsStore.setOnboardingDone() }
     }
 
     @Test
@@ -103,31 +102,7 @@ class OnboardingViewModelTest {
 
         viewModel.finish()
 
-        coVerify(exactly = 1) { settingsStore.setOnboardingDone(any()) }
-    }
-
-    @Test
-    fun `the page list is intro-only on API 31 fresh install, where nothing applies`() = runTest {
-        val viewModel = buildViewModel(
-            notificationPermission = mockk {
-                every { decide(any()) } returns NotificationPermissionDecision.NOT_APPLICABLE
-            },
-            alarmScheduler = mockk { every { canScheduleExactAlarms() } returns true },
-        )
-
-        assertEquals(listOf(OnboardingPage.Intro), viewModel.uiState.first().pages)
-    }
-
-    @Test
-    fun `the page list includes the permissions page on API 31 with exact alarms revoked`() = runTest {
-        val viewModel = buildViewModel(
-            notificationPermission = mockk {
-                every { decide(any()) } returns NotificationPermissionDecision.NOT_APPLICABLE
-            },
-            alarmScheduler = mockk { every { canScheduleExactAlarms() } returns false },
-        )
-
-        assertEquals(listOf(OnboardingPage.Intro, OnboardingPage.Permissions), viewModel.uiState.first().pages)
+        coVerify(exactly = 1) { settingsStore.setOnboardingDone() }
     }
 
     @Test
@@ -158,69 +133,21 @@ class OnboardingViewModelTest {
         assertTrue(viewModel.uiState.first().canScheduleExactAlarms)
     }
 
-    @Test
-    fun `next advances the index by one`() = runTest {
-        val viewModel = buildViewModel(
-            notificationPermission = mockk {
-                every { decide(any()) } returns NotificationPermissionDecision.SHOULD_REQUEST
-            },
-        )
-        assertEquals(0, viewModel.uiState.first().index)
-
-        viewModel.next()
-
-        assertEquals(1, viewModel.uiState.first().index)
+    private fun notApplicable() = mockk<NotificationAccess> {
+        every { decide(any()) } returns NotificationPermissionDecision.NOT_APPLICABLE
     }
 
-    @Test
-    fun `ticked presets are created before onboarding is marked done`() = runTest {
-        val settingsStore = mockk<ReminderSettingsStore>(relaxUnitFun = true) {
-            coEvery { hasRequestedNotificationPermission() } returns false
-        }
-        val presetCreator = mockk<PresetCreator>(relaxUnitFun = true)
-        val viewModel = buildViewModel(settingsStore = settingsStore, presetCreator = presetCreator)
-
-        viewModel.togglePreset(PracticePreset.TAWA)
-        viewModel.togglePreset(PracticePreset.NGONDRO)
-        val ticked = setOf(PracticePreset.TAWA, PracticePreset.NGONDRO)
-        assertEquals(ticked + PracticePreset.DEFAULT, viewModel.uiState.first().presets)
-        coVerify(exactly = 0) { presetCreator.create(any()) }
-        viewModel.finish()
-
-        coVerifyOrder {
-            presetCreator.create(ticked)
-            presetCreator.createDefault()
-            settingsStore.setOnboardingDone(presetsSkipped = false)
-        }
-    }
-
-    @Test
-    fun `only the default practice starts ticked, and finishing without a tick creates nothing`() = runTest {
-        val presetCreator = mockk<PresetCreator>(relaxUnitFun = true)
-        val viewModel = buildViewModel(presetCreator = presetCreator)
-        assertEquals(setOf(PracticePreset.DEFAULT), viewModel.uiState.first().presets)
-
-        viewModel.togglePreset(PracticePreset.DEFAULT)
-        assertEquals(emptySet(), viewModel.uiState.first().presets)
-
-        viewModel.togglePreset(PracticePreset.TAWA)
-        viewModel.togglePreset(PracticePreset.TAWA)
-        viewModel.finish()
-
-        coVerify(exactly = 0) { presetCreator.create(match { it.isNotEmpty() }) }
-        coVerify(exactly = 0) { presetCreator.createDefault() }
+    private fun settingsStore() = mockk<ReminderSettingsStore>(relaxUnitFun = true) {
+        coEvery { hasRequestedNotificationPermission() } returns false
     }
 
     private fun buildViewModel(
         notificationPermission: NotificationAccess = mockk {
             every { decide(any()) } returns NotificationPermissionDecision.GRANTED
         },
-        settingsStore: ReminderSettingsStore = mockk(relaxUnitFun = true) {
-            coEvery { hasRequestedNotificationPermission() } returns false
-        },
+        settingsStore: ReminderSettingsStore = settingsStore(),
         alarmScheduler: AlarmScheduler = mockk {
             every { canScheduleExactAlarms() } returns true
         },
-        presetCreator: PresetCreator = mockk(relaxUnitFun = true),
-    ) = OnboardingViewModel(notificationPermission, settingsStore, alarmScheduler, presetCreator)
+    ) = OnboardingViewModel(notificationPermission, settingsStore, alarmScheduler)
 }

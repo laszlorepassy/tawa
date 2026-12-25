@@ -72,7 +72,7 @@ class SittingRecorderTest {
         fixture.database.entryDao().findByPracticeAndDate(practiceId, fixture.timeProvider.today().toString())
 
     private suspend fun tawa(): Long {
-        fixture.presetCreator.create(setOf(PracticePreset.TAWA))
+        fixture.presetCreator.create(PracticePreset.TAWA)
         return fixture.practiceRepository.observeAll().first().single().id
     }
 

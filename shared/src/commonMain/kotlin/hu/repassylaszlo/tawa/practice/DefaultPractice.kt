@@ -5,8 +5,8 @@ import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 
 /**
- * Gives [PracticePreset.DEFAULT] once to whoever had the app before there was one. A new user finds it ticked on the
- * first page instead. Either way it is the user's own from then on: once deleted it does not come back.
+ * Gives [PracticePreset.DEFAULT] once to whoever had the app before there was one. A new user starts with an empty
+ * list, and finds it among the templates. Once added it is the user's own: when deleted it does not come back.
  */
 class DefaultPractice @Inject constructor(
     private val settingsStore: ReminderSettingsStore,

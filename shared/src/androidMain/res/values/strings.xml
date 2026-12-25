@@ -87,23 +87,19 @@
     <string name="practice_editor_reminder_time_none">No reminder set. The practice is still on the Reminders screen every day.</string>
 
     <string name="today_title">Today</string>
-    <string name="today_manage_practices">Practices</string>
+    <string name="today_manage_practices">Manage practices</string>
     <string name="today_reminder_settings">Reminder settings</string>
     <string name="today_empty">No practices for today.</string>
-    <!-- Under today_empty, and under the presets offered while there is no practice. -->
-    <string name="today_add_hint">Add a new practice from the three dots at the top right.</string>
-    <!-- The presets: on the first onboarding page, on Today while there is no practice, and from the editor. -->
-    <string name="presets_title">Presets</string>
-    <string name="presets_add">Add selected</string>
-    <string name="presets_added">Already added</string>
-    <!-- The presets' names: TAWA and Zazen are names in every language. A practice created from a preset keeps the
-         name it was created with. -->
+    <string name="today_empty_add">Add a new practice</string>
+    <!-- The templates in the editor of a new practice. -->
+    <string name="presets_title">Practice templates</string>
+    <!-- The templates' names: TAWA and Zazen are names in every language. A practice made from a template keeps the
+         name it was made with. -->
     <string name="preset_tawa" translatable="false">TAWA</string>
     <string name="preset_zazen" translatable="false">Zazen</string>
     <string name="preset_movement">Qigong or Tai Chi or Yoga</string>
     <string name="preset_avalokiteshvara">Avalokiteshvara mantra</string>
     <string name="preset_other_mantra">Your mantra</string>
-    <string name="preset_ngondro">Ngöndro</string>
     <string name="preset_refuge">Refuge and prostrations</string>
     <string name="preset_bodhicitta">Bodhicitta</string>
     <string name="preset_vajrasattva">Vajrasattva</string>
@@ -116,9 +112,8 @@
     <!-- %1$s time -->
     <string name="presets_detail_count">Counted in malas, reminder at %1$s</string>
     <string name="presets_detail_untimed">Done or not, without a timer or reminders</string>
-    <!-- %1$s practice names -->
-    <string name="presets_detail_group">Counted in malas, reminders off: %1$s</string>
-    <string name="today_add_practice">Add practice</string>
+    <string name="presets_detail_ngondro">Ngöndro, counted in malas, its reminder is off</string>
+    <string name="today_add_practice">New practice</string>
     <string name="today_previous_day">Previous day</string>
     <string name="today_next_day">Next day</string>
     <string name="today_back_to_today">Today</string>
@@ -274,16 +269,13 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_dismiss">Dismiss</string>
 
-    <string name="onboarding_screen1_title">Choose your practices</string>
     <string name="onboarding_screen2_title">Stay on track with reminders</string>
     <string name="onboarding_permission_should_request_body">Allow notifications so Tawa can remind you when it is time to practise.</string>
     <string name="onboarding_permission_should_request_action">Allow</string>
     <string name="onboarding_permission_granted_body">Notifications are on. Reminders will reach you when it is time to practise.</string>
     <string name="onboarding_permission_blocked_body">Notifications are off. Open settings to turn them back on so reminders can reach you.</string>
     <string name="onboarding_permission_blocked_action">Open settings</string>
-    <string name="onboarding_action_continue">Continue</string>
     <string name="onboarding_action_finish">Finish</string>
-    <string name="onboarding_action_skip">Skip</string>
     <string name="onboarding_exact_alarm_granted_body">Exact alarms are on. Every reminder and closing chime will sound right on time.</string>
     <string name="onboarding_exact_alarm_denied_body">Reminders and the closing chime of a sitting may be a few minutes late on this device unless you turn on exact alarms.</string>
     <string name="onboarding_exact_alarm_denied_action">Open settings</string>

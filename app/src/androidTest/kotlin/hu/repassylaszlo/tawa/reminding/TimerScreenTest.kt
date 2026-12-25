@@ -80,7 +80,7 @@ class TimerScreenTest {
     @Test
     fun theQuestionOffersThePracticesAndNotRecording() {
         val answers = mutableListOf<Long?>()
-        val practice: Practice = PracticePreset.TAWA.practices.single().toPractice("TAWA", Instant.EPOCH).copy(id = 7)
+        val practice: Practice = PracticePreset.TAWA.practice.toPractice("TAWA", Instant.EPOCH).copy(id = 7)
         composeTestRule.setContent { SittingQuestionDialog(5, listOf(practice)) { answers += it } }
 
         composeTestRule.onNodeWithText("TAWA").performClick()

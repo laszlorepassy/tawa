@@ -5,11 +5,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
@@ -35,7 +30,6 @@ class OpeningTest {
                 runBlocking { app.addPractice("Mani", LocalTime.of(20, 10), type = "COUNT") }
                 var state by mutableStateOf(DesktopState(app.graph, app.scope, inTray = false))
                 setContent { key(state) { Themed { WindowContent(app.graph, state, BackHandlers()) } } }
-                click(texts.get(Str.onboarding_action_finish))
                 awaitMenu()
                 picture("menu-at-start")
                 chooseFromMenu(MainScreen.TIMER)
@@ -88,17 +82,9 @@ class OpeningTest {
             var state by mutableStateOf(DesktopState(app.graph, app.scope, inTray = false))
             setContent { key(state) { Themed { WindowContent(app.graph, state, BackHandlers()) } } }
             finishOnboarding()
-            runBlocking { app.graph.database.practiceDao().deleteAll() }
-            // The presets are offered while there is no practice.
-            await(texts.get(Str.presets_add))
-            onNodeWithText(texts.get(Str.today_add_hint)).performScrollTo().assertIsDisplayed()
-            picture("reminders-presets")
-            runBlocking { app.graph.reminderSettings.setOnboardingDone(presetsSkipped = true) }
             await(texts.get(Str.today_empty))
-            onNodeWithText(texts.get(Str.today_add_hint)).assertIsDisplayed()
             picture("reminders-empty")
-            onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
-            click(texts.get(Str.today_add_practice))
+            click(texts.get(Str.today_empty_add))
             await(texts.get(Str.practice_editor_name_label))
         }
     }

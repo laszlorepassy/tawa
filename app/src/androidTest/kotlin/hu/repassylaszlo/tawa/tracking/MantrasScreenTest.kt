@@ -95,7 +95,7 @@ class MantrasScreenTest {
 
     @Test
     fun theMalasOfADayAreChangedAndTheRestOfTheTotalStays(): Unit = runBlocking {
-        fixture.presetCreator.create(setOf(PracticePreset.OTHER_MANTRA))
+        fixture.presetCreator.create(PracticePreset.OTHER_MANTRA)
         // Set in a former version, which kept it apart from the days.
         val practices = fixture.database.practiceDao()
         practices.update(practices.findAllSnapshot().single().copy(malaOffset = 194, looseMantras = 5))
@@ -168,7 +168,7 @@ class MantrasScreenTest {
 
     @Test
     fun theHundredAndEighthTapIsAMalaOfTodayAndCanBeTakenBack(): Unit = runBlocking {
-        fixture.presetCreator.create(setOf(PracticePreset.OTHER_MANTRA))
+        fixture.presetCreator.create(PracticePreset.OTHER_MANTRA)
         val id = dao.observePractices().first().single().id
         dao.setLoose(id, MANTRAS_PER_MALA - 1)
         show()
@@ -195,7 +195,7 @@ class MantrasScreenTest {
 
     @Test
     fun theChosenOrderStaysAndANewMantraComesLast(): Unit = runBlocking {
-        fixture.presetCreator.create(setOf(PracticePreset.AVALOKITESHVARA, PracticePreset.OTHER_MANTRA))
+        listOf(PracticePreset.AVALOKITESHVARA, PracticePreset.OTHER_MANTRA).forEach { fixture.presetCreator.create(it) }
         val (first, second) = names()
         show()
         click(R.string.mantras_order)

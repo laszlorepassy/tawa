@@ -10,6 +10,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
@@ -48,6 +49,7 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.CustomColorDialog
 import hu.repassylaszlo.tawa.practice.PRACTICE_COLOR_HUE_SLIDER_TEST_TAG
+import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.IntervalGong
 import hu.repassylaszlo.tawa.reminding.SittingMoment
@@ -56,6 +58,10 @@ import hu.repassylaszlo.tawa.reminding.SittingTextChoice
 import hu.repassylaszlo.tawa.reminding.TIMER_LENGTH_FIELD_TEST_TAG
 import hu.repassylaszlo.tawa.reminding.TIMER_LENGTH_WHEEL_TEST_TAG
 import hu.repassylaszlo.tawa.update.Release
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 import java.awt.image.BufferedImage
 import java.time.Duration
 import java.time.LocalDate
@@ -63,10 +69,6 @@ import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import org.junit.Rule
-import org.junit.rules.TemporaryFolder
 
 /** A colour of the earlier picker, which had more sliders. */
 private const val BROWN = 0xFF8A6A4F.toInt()
@@ -88,9 +90,11 @@ class ScreensTest {
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
 
-            click(texts.get(Str.preset_tawa))
-            click(texts.get(Str.preset_avalokiteshvara))
             finishOnboarding()
+            runBlocking {
+                app.graph.presetCreator.create(PracticePreset.TAWA)
+                app.graph.presetCreator.create(PracticePreset.AVALOKITESHVARA)
+            }
             await(texts.get(Str.today_section_later))
             picture("reminders")
             for (screen in MainScreen.entries.drop(1)) {
@@ -139,7 +143,6 @@ class ScreensTest {
             }
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
-            click(texts.get(Str.onboarding_action_finish))
             awaitMenu()
             runBlocking { SittingText.entries.forEach { app.graph.sittingSettings.setTextShown(it, true) } }
             state.actions.onYes(app.graph.notices.shown.value.single())
@@ -221,7 +224,10 @@ class ScreensTest {
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
                 val evening = LocalTime.of(20, 10)
-                val id = runBlocking { app.addPractice("Taichi", evening, type = "UNTIMED") }
+                val id = runBlocking {
+                    app.graph.presetCreator.createDefault()
+                    app.addPractice("Taichi", evening, type = "UNTIMED")
+                }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
@@ -270,8 +276,8 @@ class ScreensTest {
         show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
-            click(texts.get(Str.preset_avalokiteshvara))
             finishOnboarding()
+            runBlocking { app.graph.presetCreator.create(PracticePreset.AVALOKITESHVARA) }
             await(texts.get(Str.today_section_later))
             val practices = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }
             val id = practices.single { it.practiceType == "COUNT" }.id
@@ -337,8 +343,8 @@ class ScreensTest {
             show(TestApp(folder.root, now = LocalTime.of(20, 0), release = { release })) { app ->
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
-                click(texts.get(Str.preset_tawa))
                 finishOnboarding()
+                runBlocking { app.graph.presetCreator.create(PracticePreset.TAWA) }
                 await(texts.get(Str.update_banner_same_version, TODAY.toString()))
             }
         } finally {
@@ -354,8 +360,8 @@ class ScreensTest {
             show(TestApp(folder.root, now = LocalTime.of(20, 0), release = { Release("Tawa $TODAY") })) { app ->
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
-                click(texts.get(Str.preset_tawa))
                 finishOnboarding()
+                runBlocking { app.graph.presetCreator.create(PracticePreset.TAWA) }
                 val notice = texts.get(Str.update_banner, TODAY.toString())
                 await(notice)
                 picture("update-notice")
@@ -386,8 +392,8 @@ class ScreensTest {
             show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
-                click(texts.get(Str.preset_avalokiteshvara))
                 finishOnboarding()
+                runBlocking { app.graph.presetCreator.create(PracticePreset.AVALOKITESHVARA) }
                 await(texts.get(Str.today_section_later))
                 val practices = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }
                 val id = practices.single { it.practiceType == "COUNT" }.id
@@ -513,7 +519,7 @@ class ScreensTest {
         }
 
     @Test
-    fun `the presets are on the reminders, and malas can have a note`() =
+    fun `a template fills the form of a new practice, and malas can have a note`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
                 val id = runBlocking { app.addPractice("Mani", type = "COUNT") }
@@ -533,15 +539,23 @@ class ScreensTest {
 
                 waitForIdle()
                 onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
-                click(texts.get(Str.presets_title))
-                await(texts.get(Str.preset_tawa))
-                picture("presets")
-                onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
-                await("Mani")
-                onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
                 click(texts.get(Str.today_add_practice))
                 await(texts.get(Str.practice_editor_name_label))
                 assertTrue(!isMenuOpen())
+                click(texts.get(Str.presets_title))
+                await(texts.get(Str.preset_guru_yoga))
+                picture("templates")
+                click(texts.get(Str.preset_zazen))
+                val name = onNode(hasSetTextAction() and hasText(texts.get(Str.practice_editor_name_label)))
+                name.assertTextContains(texts.get(Str.preset_zazen))
+                picture("template-chosen")
+                suspend fun practices() = app.graph.database.practiceDao().findAllSnapshot()
+                assertEquals(listOf("Mani"), runBlocking { practices() }.map { it.name })
+                name.performTextReplacement("Reggeli ülés")
+                click(texts.get(Str.practice_editor_save))
+                waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { practices() }.size == 2 }
+                val sitting = runBlocking { practices() }.single { it.id != id }
+                assertEquals("Reggeli ülés" to 25, sitting.name to sitting.timerMinutes)
             }
         }
 
@@ -568,8 +582,8 @@ class ScreensTest {
         show(TestApp(folder.root, now = LocalTime.of(20, 0), relay = "ws://localhost:1")) { app ->
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed(dark = true) { WindowContent(app.graph, state, BackHandlers()) } }
-            click(texts.get(Str.preset_tawa))
             finishOnboarding()
+            runBlocking { app.graph.presetCreator.create(PracticePreset.TAWA) }
             val menu = hasContentDescription(texts.get(Str.menu_open))
             waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(menu).fetchSemanticsNodes().isNotEmpty() }
             onNode(menu).performClick()

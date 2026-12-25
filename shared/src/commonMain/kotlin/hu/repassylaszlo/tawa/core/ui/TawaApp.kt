@@ -25,7 +25,6 @@ import hu.repassylaszlo.tawa.portability.ExportRoute
 import hu.repassylaszlo.tawa.practice.DefaultPractice
 import hu.repassylaszlo.tawa.practice.PracticeEditorRoute
 import hu.repassylaszlo.tawa.practice.PracticeListRoute
-import hu.repassylaszlo.tawa.practice.PresetsRoute
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.reminding.SettingsLinks
 import hu.repassylaszlo.tawa.reminding.SittingQuestion
@@ -53,13 +52,7 @@ private sealed interface TawaRoute : java.io.Serializable {
 
     data object PracticeList : TawaRoute
 
-    /**
-     * The preset picker after the first start; [origin] is Reminders, or that of the add-practice editor it was
-     * opened from.
-     */
-    data class Presets(val origin: EditorOrigin) : TawaRoute
-
-    enum class EditorOrigin { PracticeList, Today, Mantras, Reminders }
+    enum class EditorOrigin { PracticeList, Today, Mantras }
 
     data class PracticeEditor(val practiceId: Long?, val origin: EditorOrigin = EditorOrigin.PracticeList) : TawaRoute
 
@@ -135,11 +128,6 @@ private fun TawaNavigation(
             }
         }
 
-        is TawaRoute.Presets -> PresetsRoute(
-            onDone = { route = leaveEditorTo(current.origin) },
-            onBack = { route = leavePresetsTo(current.origin) },
-        )
-
         is TawaRoute.SittingSettings ->
             SittingSettingsRoute(settings, onBack = { route = TawaRoute.Main(current.from) })
 
@@ -159,7 +147,6 @@ private fun TawaNavigation(
                 practiceId = current.practiceId,
                 onDone = { route = leaveTo },
                 onBack = { route = leaveTo },
-                onOpenPresets = { route = TawaRoute.Presets(current.origin) },
             )
         }
     }
@@ -244,7 +231,6 @@ private fun MainRoute(
             onAddPractice = {
                 onNavigate(TawaRoute.PracticeEditor(practiceId = null, origin = TawaRoute.EditorOrigin.Today))
             },
-            onOpenPresets = { onNavigate(TawaRoute.Presets(TawaRoute.EditorOrigin.Reminders)) },
             onOpenSettings = { onNavigate(TawaRoute.ReminderSettings) }.takeIf { settings.reminders != null },
             onStartSitting = { row, slot ->
                 sittingViewModel.startSlot(row.practiceId, slot.slotId)
@@ -254,15 +240,10 @@ private fun MainRoute(
     }
 }
 
-private fun leavePresetsTo(origin: TawaRoute.EditorOrigin): TawaRoute =
-    if (origin == TawaRoute.EditorOrigin.Reminders) TODAY else TawaRoute.PracticeEditor(practiceId = null, origin)
-
 private fun leaveEditorTo(origin: TawaRoute.EditorOrigin): TawaRoute = when (origin) {
     TawaRoute.EditorOrigin.PracticeList -> TawaRoute.PracticeList
     TawaRoute.EditorOrigin.Mantras -> TawaRoute.Main(MainScreen.MANTRAS)
-    TawaRoute.EditorOrigin.Today,
-    TawaRoute.EditorOrigin.Reminders,
-    -> TODAY
+    TawaRoute.EditorOrigin.Today -> TODAY
 }
 
 /**

@@ -67,9 +67,8 @@ internal fun DesktopComposeUiTest.picture(name: String) {
     ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", file)
 }
 
-/** The first pages end on the menu, which is open over the reminders. */
+/** The first start asks nothing on a computer: the menu is open over the reminders. */
 internal fun DesktopComposeUiTest.finishOnboarding() {
-    click(texts.get(Str.onboarding_action_finish))
     awaitMenu()
     chooseFromMenu(MainScreen.REMINDERS)
 }

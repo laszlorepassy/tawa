@@ -10,9 +10,7 @@ import hu.repassylaszlo.tawa.domain.model.DayStatus
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
-import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepository
-import hu.repassylaszlo.tawa.practice.PresetCreator
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
@@ -34,7 +32,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -363,7 +360,6 @@ class TodayViewModelTest {
         val reminderSettingsStore = mockk<ReminderSettingsStore> {
             coEvery { hasRequestedNotificationPermission() } answers { alreadyAsked }
             coEvery { recordRequestedNotificationPermission() } answers { alreadyAsked = true }
-            every { presetsSkipped } returns flowOf(false)
         }
         val notificationPermission = mockk<NotificationAccess> {
             every { decide(any()) } answers {
@@ -617,37 +613,10 @@ class TodayViewModelTest {
     private fun twoSlots() = listOf(slot(MORNING_SLOT_ID, MORNING_MINUTE), slot(EVENING_SLOT_ID, EVENING_MINUTE))
 
     @Test
-    fun `the presets are offered only today and only while no practice is active`() = runTest {
-        assertTrue(buildViewModel(practices = emptyList()).uiState.value.offersPresets)
-        assertTrue(buildViewModel(practices = listOf(practice().copy(archived = true))).uiState.value.offersPresets)
-        assertEquals(false, buildViewModel().uiState.value.offersPresets)
-
-        val onAPastDay = buildViewModel(
-            practices = emptyList(),
-            entriesByDate = mapOf(TODAY to emptyList(), YESTERDAY to emptyList()),
-        )
-        onAPastDay.showPreviousDay()
-        assertEquals(false, onAPastDay.uiState.value.offersPresets)
-    }
-
-    @Test
-    fun `the presets skipped on the first page are not offered again`() = runTest {
-        val skipped = mockk<ReminderSettingsStore> {
-            coEvery { hasRequestedNotificationPermission() } returns false
-            every { presetsSkipped } returns flowOf(true)
-        }
-        val viewModel = buildViewModel(practices = emptyList(), reminderSettingsStore = skipped)
-        assertEquals(false, viewModel.uiState.value.offersPresets)
-    }
-
-    @Test
-    fun `the presets confirmed on an empty Today are created`() = runTest {
-        val presetCreator = mockk<PresetCreator>(relaxUnitFun = true)
-        val ticked = setOf(PracticePreset.TAWA, PracticePreset.OTHER_MANTRA)
-
-        buildViewModel(practices = emptyList(), presetCreator = presetCreator).addPresets(ticked)
-
-        coVerify(exactly = 1) { presetCreator.create(ticked) }
+    fun `a new practice is offered only while no practice is active`() = runTest {
+        assertTrue(buildViewModel(practices = emptyList()).uiState.value.hasNoPractice)
+        assertTrue(buildViewModel(practices = listOf(practice().copy(archived = true))).uiState.value.hasNoPractice)
+        assertEquals(false, buildViewModel().uiState.value.hasNoPractice)
     }
 
     @Suppress("LongParameterList")
@@ -661,7 +630,6 @@ class TodayViewModelTest {
         },
         reminderSettingsStore: ReminderSettingsStore = mockk(relaxUnitFun = true) {
             coEvery { hasRequestedNotificationPermission() } returns false
-            every { presetsSkipped } returns flowOf(false)
         },
         currentDateSource: FakeCurrentDateSource = FakeCurrentDateSource(TODAY),
         entriesByDate: Map<LocalDate, List<EntryEntity>> = mapOf(TODAY to emptyList()),
@@ -669,7 +637,6 @@ class TodayViewModelTest {
             listOf(occurrence(OCCURRENCE_ID, MORNING_SLOT_ID, STATE_ARMED)),
         entryDao: EntryDao = entryDaoStub(entriesByDate),
         practices: List<Practice> = listOf(practice()),
-        presetCreator: PresetCreator = mockk(relaxUnitFun = true),
     ): TodayViewModel {
         val practiceRepository = mockk<PracticeRepository> {
             every { observeAll() } returns MutableStateFlow(practices)
@@ -681,7 +648,6 @@ class TodayViewModelTest {
         return TodayViewModel(
             practiceRepository, entryDao, occurrenceDao, entryWriter, alarmScheduler,
             notificationPermission, reminderSettingsStore, currentDateSource,
-            presetCreator,
         )
     }
 }

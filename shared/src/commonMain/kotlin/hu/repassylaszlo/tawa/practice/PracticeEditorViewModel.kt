@@ -11,7 +11,7 @@ import hu.repassylaszlo.tawa.domain.model.MIN_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
-import javax.inject.Inject
+import hu.repassylaszlo.tawa.domain.model.suggestedDailyGoal
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 private const val DEFAULT_MINUTE_OF_DAY = 480
 internal const val MAX_EARLIER_MALAS = 999_999
@@ -74,6 +75,20 @@ class PracticeEditorViewModel @Inject constructor(
             pristineForm = loaded.formSignature()
             _uiState.value = loaded
         }
+    }
+
+    /** Fills the form, under the [name] the template has in the language of the app. What it does not say stays. */
+    fun useTemplate(template: PresetPractice, name: String) = updateState {
+        it.copy(
+            name = name,
+            nameError = false,
+            colorArgb = template.color.argb,
+            practiceType = template.type,
+            timerMinutes = template.timerMinutes,
+            // As in an untouched form, the goal follows the reminder times, unless the template has one of its own.
+            chosenGoal = template.dailyGoal.takeIf { goal -> goal != suggestedDailyGoal(template.reminders.size) },
+            slots = template.toSlots(),
+        )
     }
 
     fun onNameChange(value: String) = updateState { it.copy(name = value, nameError = false) }
