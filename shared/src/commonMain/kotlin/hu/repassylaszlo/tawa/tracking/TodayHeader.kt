@@ -2,16 +2,17 @@ package hu.repassylaszlo.tawa.tracking
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -113,36 +115,56 @@ private fun TodayMoreButton(isPastDay: Boolean, actions: TodayHeaderActions) {
     MoreButton(items, modifier = Modifier.size(Dimens.CompactIconButton), iconSize = HEADER_ICON_SIZE)
 }
 
-/** The day between its arrows, and the way back to today: one block, in the middle. */
+/** The day in the middle, between its arrows, which stay at the two edges whatever is between them. */
 @Composable
 private fun DayNavigation(date: LocalDate, isPastDay: Boolean, actions: TodayHeaderActions) {
     val locale = appLocale()
     val formatter = remember(locale) {
         localizedDateFormat("EEEEdMMMM", locale)
     }
-    FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xs),
-        horizontalArrangement = Arrangement.Center,
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            DayChevron(TawaIcons.ChevronStart, stringResource(Str.today_previous_day), actions.onPreviousDay)
+    Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.xs)) {
+        DayChevron(TawaIcons.ChevronStart, stringResource(Str.today_previous_day), actions.onPreviousDay)
+        CentredWithAside(
+            modifier = Modifier.weight(1f),
+            aside = {
+                if (isPastDay) {
+                    TextButton(onClick = actions.onToday) {
+                        Text(stringResource(Str.today_back_to_today), fontSize = DATE_FONT_SIZE)
+                    }
+                }
+            },
+        ) {
             Text(
                 formatter.format(date).replaceFirstChar { it.titlecase(locale) },
-                modifier = Modifier.weight(1f, fill = false),
+                modifier = Modifier.heightIn(min = Dimens.CompactIconButton).wrapContentHeight(),
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = DATE_FONT_SIZE),
                 textAlign = TextAlign.Center,
             )
-            // Today has none after it; its place is kept, so that the date stays in the middle.
-            DayChevron(TawaIcons.ChevronEnd, stringResource(Str.today_next_day), actions.onNextDay, isPastDay)
         }
-        if (isPastDay) {
-            TextButton(onClick = actions.onToday) {
-                Text(stringResource(Str.today_back_to_today), fontSize = DATE_FONT_SIZE)
+        // Today has none after it, but the place of its arrow is kept.
+        DayChevron(TawaIcons.ChevronEnd, stringResource(Str.today_next_day), actions.onNextDay, isPastDay)
+    }
+}
+
+/** [content] stays in the middle; [aside] is to the right of it, or below it where there is no room for that. */
+@Composable
+private fun CentredWithAside(modifier: Modifier, aside: @Composable () -> Unit, content: @Composable () -> Unit) =
+    Layout(listOf(content, aside), modifier) { (contents, asides), constraints ->
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val main = contents.single().measure(loose)
+        val extra = asides.singleOrNull()?.measure(loose)
+        val width = constraints.maxWidth
+        val left = (width - main.width) / 2
+        val fits = extra == null || extra.width <= left
+        layout(width, main.height + if (fits) 0 else checkNotNull(extra).height) {
+            main.placeRelative(left, 0)
+            if (fits) {
+                extra?.placeRelative(left + main.width, (main.height - extra.height) / 2)
+            } else {
+                extra?.placeRelative((width - extra.width) / 2, main.height)
             }
         }
     }
-}
 
 @Composable
 private fun DayChevron(icon: ImageVector, description: String, onClick: () -> Unit, isEnabled: Boolean = true) {
