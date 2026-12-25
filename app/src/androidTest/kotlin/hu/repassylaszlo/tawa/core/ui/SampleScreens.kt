@@ -3,8 +3,6 @@ package hu.repassylaszlo.tawa.core.ui
 import android.content.ContextWrapper
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
@@ -98,7 +96,7 @@ internal object SampleScreens {
             ),
         )
         val now = today.atTime(16, 5).atZone(zone).toInstant()
-        MainMenu(MainScreen.REMINDERS, onSelect = {}) {
+        InNavigation(MainScreen.REMINDERS) {
             TodayScreen(
                 state = TodayUiState(
                     rows = rows,
@@ -148,7 +146,7 @@ internal object SampleScreens {
     )
 
     @Composable
-    fun Timer() = MainMenu(MainScreen.TIMER, onSelect = {}) { TimerScreen(null, null, TimerActions()) }
+    fun Timer() = InNavigation(MainScreen.TIMER) { TimerScreen(null, null, TimerActions()) }
 
     /** Two thirds of a long sitting are left. */
     @Composable
@@ -156,11 +154,11 @@ internal object SampleScreens {
         val running = remember {
             Sitting(elapsedMillis() + 60 * 60_000, boot = 0, minutes = 90, date = "$today", startMinute = 800, name = "TAWA")
         }
-        MainMenu(MainScreen.TIMER, onSelect = {}) { TimerScreen(running, null, TimerActions()) }
+        InNavigation(MainScreen.TIMER, isHidden = true) { TimerScreen(running, null, TimerActions()) }
     }
 
     @Composable
-    fun Statistics() = MainMenu(MainScreen.STATISTICS, onSelect = {}) {
+    fun Statistics() = InNavigation(MainScreen.STATISTICS) {
         StatisticsScreen(
             today = today,
             days = listOf(
@@ -201,15 +199,15 @@ internal object SampleScreens {
         )
 
     @Composable
-    fun Mantras() = MainMenu(MainScreen.MANTRAS, onSelect = {}) { MantrasScreen(mantras, MantraActions()) }
+    fun Mantras() = InNavigation(MainScreen.MANTRAS) { MantrasScreen(mantras, MantraActions()) }
 
     @Composable
-    fun MantraCounter() = MainMenu(MainScreen.MANTRAS, onSelect = {}) {
+    fun MantraCounter() = InNavigation(MainScreen.MANTRAS) {
         MantraCounterScreen(mantras.last(), onCount = {}, onStepBack = {}, onOpenDays = {}, onBack = {})
     }
 
     @Composable
-    fun MantraOrder() = MainMenu(MainScreen.MANTRAS, onSelect = {}) { MantraOrderList(mantras, onReorder = {}) }
+    fun MantraOrder() = InNavigation(MainScreen.MANTRAS) { MantraOrderList(mantras, onReorder = {}) }
 
     @Composable
     fun ChangeMalas() = ChangeMalasDialog(mantras.first(), onConfirm = { _, _ -> }, onDismiss = {})
@@ -238,7 +236,7 @@ internal object SampleScreens {
     )
 
     @Composable
-    fun Settings(language: AppLanguage) = MainMenu(MainScreen.SETTINGS, onSelect = {}) {
+    fun Settings(language: AppLanguage) = InNavigation(MainScreen.SETTINGS) {
         SettingsScreen(
             links = SettingsLinks(onOpenSittings = {}, onOpenExport = {}),
             general = {
@@ -260,12 +258,17 @@ internal object SampleScreens {
     }
 
     @Composable
-    fun About() = MainMenu(MainScreen.ABOUT, onSelect = {}) { AboutScreen(version = "$today", builtFrom = "main@8c88871") }
+    fun About() = InNavigation(MainScreen.ABOUT) { AboutScreen(version = "$today", builtFrom = "main@8c88871") }
 
     @Composable
-    fun OpenMenu() = MainMenu(MainScreen.MANTRAS, onSelect = {}, rememberDrawerState(DrawerValue.Open)) {
-        MantrasScreen(mantras, MantraActions())
-    }
+    fun More() = InNavigation(null) { MoreScreen(onSelect = {}) }
+
+    @Composable
+    private fun InNavigation(screen: MainScreen?, isHidden: Boolean = false, content: @Composable () -> Unit) =
+        MainNavigation(screen, onSelect = {}, onMore = {}, isHidden) {
+            val back = {}.takeIf { screen?.isUnderMore == true }
+            CompositionLocalProvider(LocalBackToMore provides back, content = content)
+        }
 
     @Composable
     fun Export() = MarkdownExportDialog(

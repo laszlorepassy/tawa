@@ -86,7 +86,6 @@
     <!-- Shown while a practice has no reminder time. -->
     <string name="practice_editor_reminder_time_none">No reminder set. The practice is still on the Reminders screen every day.</string>
 
-    <string name="today_title">Today</string>
     <string name="today_manage_practices">Manage practices</string>
     <string name="today_reminder_settings">Reminder settings</string>
     <string name="today_empty">No practices for today.</string>
@@ -354,10 +353,10 @@
     <string name="settings_off">Off</string>
     <string name="settings_sitting_dnd_toggle">Do Not Disturb while sitting</string>
     <string name="settings_sitting_dnd_toggle_supporting">Only alarms get through, the end signal among them. Needs Do Not Disturb access.</string>
-    <string name="menu_open">Open menu</string>
     <string name="menu_reminders">Reminders</string>
     <string name="menu_timer">Timer</string>
     <string name="menu_mantras">Mantras</string>
+    <string name="menu_more">More</string>
     <string name="menu_statistics">Statistics</string>
     <string name="menu_settings">Settings</string>
     <string name="menu_about">About</string>

@@ -98,7 +98,7 @@ class ScreensTest {
             await(texts.get(Str.today_section_later))
             picture("reminders")
             for (screen in MainScreen.entries.drop(1)) {
-                open(screen, pictureOfMenu = screen == MainScreen.TIMER)
+                open(screen)
                 picture(screen.name.lowercase())
             }
             onNodeWithText(texts.get(Str.about_author_name)).assertExists()
@@ -143,12 +143,12 @@ class ScreensTest {
             }
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
-            awaitMenu()
+            finishOnboarding()
             runBlocking { SittingText.entries.forEach { app.graph.sittingSettings.setTextShown(it, true) } }
             state.actions.onYes(app.graph.notices.shown.value.single())
             // The text can be read for as long as it takes: the time has not started.
             await(texts.get(Str.sitting_opening_default))
-            waitUntil(timeoutMillis = SCREEN_WAIT) { !isMenuOpen() }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { !hasNavigation() }
             onNodeWithText(texts.get(Str.sitting_text_source)).assertExists()
             onNodeWithText(texts.get(Str.timer_stop)).assertDoesNotExist()
             assertEquals(null, app.graph.sittingStore.running.value)
@@ -541,7 +541,7 @@ class ScreensTest {
                 onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
                 click(texts.get(Str.today_add_practice))
                 await(texts.get(Str.practice_editor_name_label))
-                assertTrue(!isMenuOpen())
+                assertTrue(!hasNavigation())
                 click(texts.get(Str.presets_title))
                 await(texts.get(Str.preset_guru_yoga))
                 picture("templates")
@@ -568,15 +568,6 @@ class ScreensTest {
                 .any { Regex("""\b${date.dayOfMonth}\b""").containsMatchIn(it.text) && "${date.year}" in it.text }
     }
 
-    private fun DesktopComposeUiTest.open(screen: MainScreen, pictureOfMenu: Boolean = false) {
-        onNodeWithContentDescription(texts.get(Str.menu_open)).performClick()
-        waitForIdle()
-        if (pictureOfMenu) picture("menu")
-        // The title of a screen can be the same text.
-        onAllNodes(hasText(texts.get(screen.label))).onLast().performClick()
-        waitForIdle()
-    }
-
     @Test
     fun `the code to connect a device can be scanned`() = runDesktopComposeUiTest(width = 460, height = 780) {
         show(TestApp(folder.root, now = LocalTime.of(20, 0), relay = "ws://localhost:1")) { app ->
@@ -584,12 +575,7 @@ class ScreensTest {
             setContent { Themed(dark = true) { WindowContent(app.graph, state, BackHandlers()) } }
             finishOnboarding()
             runBlocking { app.graph.presetCreator.create(PracticePreset.TAWA) }
-            val menu = hasContentDescription(texts.get(Str.menu_open))
-            waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(menu).fetchSemanticsNodes().isNotEmpty() }
-            onNode(menu).performClick()
-            waitForIdle()
-            onAllNodes(hasText(texts.get(MainScreen.SETTINGS.label))).onLast().performClick()
-            waitForIdle()
+            open(MainScreen.SETTINGS)
             onNode(hasScrollToNodeAction()).performScrollToNode(hasText(texts.get(Str.sync_show_code)))
             onNodeWithText(texts.get(Str.sync_show_code)).performScrollTo().performClick()
             val image = hasContentDescription(texts.get(Str.sync_code_image))

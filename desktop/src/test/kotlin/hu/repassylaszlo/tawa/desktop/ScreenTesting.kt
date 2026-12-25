@@ -10,7 +10,6 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onLast
@@ -67,27 +66,31 @@ internal fun DesktopComposeUiTest.picture(name: String) {
     ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", file)
 }
 
-/** The first start asks nothing on a computer: the menu is open over the reminders. */
-internal fun DesktopComposeUiTest.finishOnboarding() {
-    awaitMenu()
-    chooseFromMenu(MainScreen.REMINDERS)
+/** The first start asks nothing on a computer. */
+internal fun DesktopComposeUiTest.finishOnboarding() = awaitScreen(MainScreen.REMINDERS)
+
+/** An entry of the navigation; the title of a screen can be the same text. */
+private fun entry(label: Str) = hasText(texts.get(label)) and isSelectable()
+
+internal fun DesktopComposeUiTest.hasNavigation() = onAllNodes(entry(Str.menu_more)).fetchSemanticsNodes().isNotEmpty()
+
+/** Until [screen] is the one that the navigation shows. */
+internal fun DesktopComposeUiTest.awaitScreen(screen: MainScreen) {
+    waitUntil(timeoutMillis = SCREEN_WAIT) { hasNavigation() }
+    onNode(entry(if (screen.isUnderMore) Str.menu_more else screen.label)).assertIsSelected()
 }
 
-private fun menuItem(screen: MainScreen) = hasText(texts.get(screen.label)) and isSelectable()
-
-/** The items are there while the menu is closed too, off the window; the first pages have no menu at all. */
-internal fun DesktopComposeUiTest.isMenuOpen(): Boolean {
-    val item = menuItem(MainScreen.ABOUT)
-    return onAllNodes(item).fetchSemanticsNodes().isNotEmpty() && onNode(item).isDisplayed()
+internal fun DesktopComposeUiTest.openMore() {
+    onNode(entry(Str.menu_more)).performClick()
+    waitForIdle()
 }
 
-/** Until the menu is open, over [screen]. */
-internal fun DesktopComposeUiTest.awaitMenu(screen: MainScreen = MainScreen.REMINDERS) {
-    waitUntil(timeoutMillis = SCREEN_WAIT) { isMenuOpen() }
-    onNode(menuItem(screen)).assertIsSelected()
-}
-
-internal fun DesktopComposeUiTest.chooseFromMenu(screen: MainScreen) {
-    onNode(menuItem(screen)).performClick()
+internal fun DesktopComposeUiTest.open(screen: MainScreen) {
+    if (screen.isUnderMore) {
+        openMore()
+        onNodeWithText(texts.get(screen.label)).performClick()
+    } else {
+        onNode(entry(screen.label)).performClick()
+    }
     waitForIdle()
 }

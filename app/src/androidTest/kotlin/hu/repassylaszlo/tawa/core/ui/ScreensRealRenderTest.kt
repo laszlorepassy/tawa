@@ -104,11 +104,11 @@ class ScreensRealRenderTest {
     }
 
     @Test
-    fun renderHungarianMenu() = render("ScreenHungarianMenu") { InHungarian { SampleScreens.OpenMenu() } }
+    fun renderHungarianMore() = render("ScreenHungarianMore") { InHungarian { SampleScreens.More() } }
 
     @Test
-    fun renderDarkHungarianMenu() = render("ScreenDarkHungarianMenu", dark = true) {
-        InHungarian { SampleScreens.OpenMenu() }
+    fun renderDarkHungarianMore() = render("ScreenDarkHungarianMore", dark = true) {
+        InHungarian { SampleScreens.More() }
     }
 
     @Test

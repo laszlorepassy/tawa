@@ -1,8 +1,5 @@
 package hu.repassylaszlo.tawa.core.ui
 
-import androidx.compose.material3.DrawerState
-import androidx.compose.material3.DrawerValue
-import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -17,6 +14,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.core.ui.component.SettingsPage
+import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
@@ -37,18 +35,20 @@ import hu.repassylaszlo.tawa.tracking.TodayViewModel
 import hu.repassylaszlo.tawa.update.LookForUpdates
 import hu.repassylaszlo.tawa.update.UpdateNotice
 import hu.repassylaszlo.tawa.update.UpdateViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 private val TODAY = TawaRoute.Main(MainScreen.REMINDERS)
 
 private sealed interface TawaRoute : java.io.Serializable {
-    /** One of the screens in the menu. */
     data class Main(val screen: MainScreen) : TawaRoute
+
+    /** The page that leads to the main screens under it. */
+    data object More : TawaRoute
 
     data object PracticeList : TawaRoute
 
@@ -75,27 +75,18 @@ class AppSettings(
     val reminders: (@Composable () -> Unit)? = null,
 )
 
-/**
- * One opening of the app; each is a new object. [showsMenu]: the user opened it to look around, so the menu is open
- * over the screen, to show where to go from there. Not when the app was opened for one thing, such as a reminder.
- */
-class AppOpening(val showsMenu: Boolean)
-
 /** [TawaRoute.PracticeList] is opened from Today and returns to it. [onScreen] gets each main screen shown. */
 @Composable
-@Suppress("LongParameterList")
 private fun TawaNavigation(
     startRoute: TawaRoute,
     settings: AppSettings,
-    opening: AppOpening,
     onScreen: (MainScreen) -> Unit,
     resetToTodaySignal: Int = 0,
     openTimerSignal: Int = 0,
 ) {
     var route by rememberSaveable { mutableStateOf(startRoute) }
     val sittingViewModel: SittingViewModel = tawaViewModel()
-    val menu = rememberMenuState(opening, sittingViewModel, isOnMainScreen = { route is TawaRoute.Main })
-    if (resetToTodaySignal > 0) OpenTodayEffect(resetToTodaySignal, menu) { route = TODAY }
+    if (resetToTodaySignal > 0) OpenTodayEffect(resetToTodaySignal) { route = TODAY }
     // The timer shown for a reminder's sitting is not the screen to open the app on next time.
     var onReminderSitting by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(openTimerSignal) {
@@ -107,16 +98,16 @@ private fun TawaNavigation(
     SittingQuestion(sittingViewModel)
     val updateViewModel: UpdateViewModel = tawaViewModel()
     LookForUpdates(updateViewModel)
+    val select: (MainScreen) -> Unit = {
+        onReminderSitting = false
+        route = TawaRoute.Main(it)
+    }
     when (val current = route) {
         is TawaRoute.Main -> {
             LaunchedEffect(current.screen) {
                 if (!(onReminderSitting && current.screen == MainScreen.TIMER)) onScreen(current.screen)
             }
-            val select: (MainScreen) -> Unit = {
-                onReminderSitting = false
-                route = TawaRoute.Main(it)
-            }
-            MenuAndNotice(current.screen, menu, updateViewModel, select) {
+            NavigationAndNotice(current.screen, sittingViewModel, updateViewModel, select, { route = TawaRoute.More }) {
                 MainRoute(
                     current.screen, sittingViewModel, settings,
                     onNavigate = { route = it },
@@ -127,6 +118,9 @@ private fun TawaNavigation(
                 )
             }
         }
+
+        is TawaRoute.More ->
+            NavigationAndNotice(null, sittingViewModel, updateViewModel, select, onMore = {}) { MoreScreen(select) }
 
         is TawaRoute.SittingSettings ->
             SittingSettingsRoute(settings, onBack = { route = TawaRoute.Main(current.from) })
@@ -152,27 +146,6 @@ private fun TawaNavigation(
     }
 }
 
-/**
- * The menu, open at each [opening] that shows it. Not during a sitting, whose timer is what the app is opened for, and
- * not over a page that has no menu: what was being edited waits there.
- */
-@Composable
-private fun rememberMenuState(
-    opening: AppOpening,
-    sittings: SittingViewModel,
-    isOnMainScreen: () -> Boolean,
-): DrawerState {
-    fun atOpening(): DrawerValue {
-        val isSitting = sittings.running.value != null || sittings.opening.value != null
-        return if (opening.showsMenu && !isSitting && isOnMainScreen()) DrawerValue.Open else DrawerValue.Closed
-    }
-    // It is kept when Android makes the screen anew, as after a rotation: that is not another opening.
-    val menu = rememberDrawerState(atOpening())
-    val first = remember { opening }
-    LaunchedEffect(opening) { if (opening !== first) menu.snapTo(atOpening()) }
-    return menu
-}
-
 @Composable
 private fun SittingSettingsRoute(settings: AppSettings, onBack: () -> Unit) =
     SettingsPage(stringResource(Str.sitting_settings), onBack, content = settings.sittings)
@@ -181,17 +154,39 @@ private fun SittingSettingsRoute(settings: AppSettings, onBack: () -> Unit) =
 private fun ReminderSettingsRoute(settings: AppSettings, onBack: () -> Unit) =
     SettingsPage(stringResource(Str.today_reminder_settings), onBack, content = settings.reminders ?: {})
 
+/** [screen]: `null` on the page "More". */
 @Composable
-private fun MenuAndNotice(
-    screen: MainScreen,
-    menu: DrawerState,
+@Suppress("LongParameterList")
+private fun NavigationAndNotice(
+    screen: MainScreen?,
+    sittings: SittingViewModel,
     updates: UpdateViewModel,
     onSelect: (MainScreen) -> Unit,
+    onMore: () -> Unit,
     content: @Composable () -> Unit,
-) = MainMenu(screen, onSelect = onSelect, state = menu) {
-    // The timer stays quiet: someone may be sitting in front of it.
-    val notice: @Composable () -> Unit = { if (screen != MainScreen.TIMER) UpdateNotice(updates) }
-    CompositionLocalProvider(LocalNotice provides notice, content = content)
+) {
+    val isTimer = screen == MainScreen.TIMER
+    val isUnderMore = screen?.isUnderMore == true
+    // Before the content, whose own handlers come first.
+    BackHandler(enabled = isUnderMore, onBack = onMore)
+    MainNavigation(screen, onSelect, onMore, isHidden = isTimer && isInSitting(sittings)) {
+        // The timer stays quiet: someone may be sitting in front of it.
+        val notice: @Composable () -> Unit = { if (!isTimer) UpdateNotice(updates) }
+        CompositionLocalProvider(
+            LocalNotice provides notice,
+            LocalBackToMore provides onMore.takeIf { isUnderMore },
+            content = content,
+        )
+    }
+}
+
+/** From the opening prayer to the dedication. */
+@Composable
+private fun isInSitting(sittings: SittingViewModel): Boolean {
+    val opening by sittings.opening.collectAsState()
+    val running by sittings.running.collectAsState()
+    val outcome by sittings.outcome.collectAsState()
+    return opening != null || running != null || outcome != null
 }
 
 @Composable
@@ -247,15 +242,14 @@ private fun leaveEditorTo(origin: TawaRoute.EditorOrigin): TawaRoute = when (ori
 }
 
 /**
- * Goes to Today, on the present day and with the [menu] closed, at each new [signal]. Its own composable, so that
- * [TodayViewModel] is only created once a tap has happened.
+ * Goes to Today, on the present day, at each new [signal]. Its own composable, so that [TodayViewModel] is only created
+ * once a tap has happened.
  */
 @Composable
-private fun OpenTodayEffect(signal: Int, menu: DrawerState, onLandOnToday: () -> Unit) {
+private fun OpenTodayEffect(signal: Int, onLandOnToday: () -> Unit) {
     val todayViewModel: TodayViewModel = tawaViewModel()
     LaunchedEffect(signal) {
         onLandOnToday()
-        menu.snapTo(DrawerValue.Closed)
         todayViewModel.showToday()
     }
 }
@@ -289,14 +283,12 @@ data class StartupState(val onboardingDone: Boolean, val lastScreen: MainScreen)
 /**
  * The whole app but its theme: the first pages, then the screens. [openToday]: the app was started from a
  * notification, so it does not open on the last screen; it goes to Today at each new [resetToTodaySignal] too, and to
- * the timer at each new [openTimerSignal]. A new [opening] is for a window that was away while the app ran.
+ * the timer at each new [openTimerSignal].
  */
 @Composable
-@Suppress("LongParameterList")
 fun TawaApp(
     settings: AppSettings,
     openToday: Boolean = false,
-    opening: AppOpening = remember { AppOpening(showsMenu = !openToday) },
     resetToTodaySignal: Int = 0,
     openTimerSignal: Int = 0,
     viewModel: FirstRunGateViewModel = tawaViewModel(),
@@ -313,7 +305,6 @@ fun TawaApp(
         else -> if (state.onboardingDone) {
             TawaNavigation(
                 settings = settings,
-                opening = opening,
                 startRoute = firstRoute ?: TawaRoute.Main(state.lastScreen),
                 onScreen = viewModel::remember,
                 resetToTodaySignal = resetToTodaySignal,

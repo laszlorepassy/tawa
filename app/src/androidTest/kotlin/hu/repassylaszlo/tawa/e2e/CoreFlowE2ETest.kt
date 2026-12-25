@@ -6,22 +6,17 @@ import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioManager
 import android.view.KeyEvent
-import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isDisplayed
-import androidx.compose.ui.test.isNotDisplayed
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipeRight
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -38,8 +33,6 @@ import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.reminding.SittingPreferences
 import hu.repassylaszlo.tawa.reminding.SittingStore
 import hu.repassylaszlo.tawa.reminding.reminderTapIntent
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -50,6 +43,8 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 private const val UI_TIMEOUT_MS = 15_000L
 private const val GRANT_TIMEOUT_MS = 10_000L
@@ -57,7 +52,6 @@ private const val GRANT_POLL_INTERVAL_MS = 50L
 private const val SEND_TIMEOUT_SECONDS = 10L
 
 /** Away from the edge, where a swipe is the system's Back. */
-private const val SWIPE_START = 0.3f
 private const val REMINDED_PRACTICE = "Meditate"
 private const val SLOT_MINUTES = 12
 private const val DELETED_PRACTICE = "Journal"
@@ -115,11 +109,9 @@ class CoreFlowE2ETest {
         scenario?.close()
         scenario = ActivityScenario.launch(MainActivity::class.java)
         awaitText(string(R.string.timer_start))
-        closeTheMenu()
         scenario?.close()
         scenario = ActivityScenario.launch(reminderTapIntent(context))
-        awaitText(string(R.string.today_title))
-        compose.onNode(hasText(string(R.string.menu_statistics)) and hasClickAction()).assertIsNotDisplayed()
+        awaitReminders()
         compose.onNodeWithText(string(R.string.timer_start)).assertDoesNotExist()
     }
 
@@ -146,29 +138,15 @@ class CoreFlowE2ETest {
         val name = string(PracticePreset.DEFAULT.titleRes.id)
         runBlocking { fixture.seedOnboardingDone(defaultPracticeOffered = false) }
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        closeTheMenu()
         awaitText(name)
         assertEquals("UNTIMED", runBlocking { fixture.requirePracticeNamed(name) }.practiceType)
 
         scenario?.close()
         runBlocking { fixture.database.practiceDao().deleteAll() }
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        awaitText(string(R.string.today_title))
+        awaitReminders()
         compose.waitForIdle()
         assertNull(runBlocking { fixture.practiceNamed(name) })
-    }
-
-    @Test
-    fun theMenuOpensWithASwipeAndClosesWithBack() {
-        launchOnboardedApp()
-        val statistics = hasText(string(R.string.menu_statistics)) and hasClickAction()
-        compose.onNode(statistics).assertIsNotDisplayed()
-
-        compose.onRoot().performTouchInput { swipeRight(startX = width * SWIPE_START) }
-        compose.waitUntil(UI_TIMEOUT_MS) { compose.onNode(statistics).isDisplayed() }
-        UiDevice.getInstance(instrumentation).pressBack()
-        compose.waitUntil(UI_TIMEOUT_MS) { compose.onNode(statistics).isNotDisplayed() }
-        awaitText(string(R.string.today_title))
     }
 
     @Test
@@ -176,7 +154,7 @@ class CoreFlowE2ETest {
         grantNotificationPermission()
         launchFirstRunApp()
         finishOnboarding()
-        awaitText(string(R.string.today_title))
+        awaitReminders()
         compose.onNodeWithText(string(R.string.today_notification_permission_banner)).assertDoesNotExist()
 
         openFromTheThreeDots(context, R.string.today_add_practice)
@@ -259,7 +237,6 @@ class CoreFlowE2ETest {
         compose.onNodeWithText(string(R.string.settings_language_hungarian)).performClick()
 
         awaitText(hungarian.getString(R.string.settings_language))
-        compose.onNodeWithContentDescription(hungarian.getString(R.string.menu_open)).performClick()
         compose.onNode(hasText(hungarian.getString(R.string.menu_reminders)) and hasClickAction()).performClick()
         openFromTheThreeDots(hungarian, R.string.today_add_practice)
         saveTemplate(hungarian, mantra)
@@ -317,25 +294,13 @@ class CoreFlowE2ETest {
         if (compose.onAllNodesWithText(finish).fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithText(finish).performClick()
         }
-        closeTheMenu()
     }
 
     /** Starts the app past the onboarding. */
     private fun launchOnboardedApp() {
         runBlocking { fixture.seedOnboardingDone() }
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        awaitText(string(R.string.today_title))
-        closeTheMenu()
-    }
-
-    /** The menu is open when the app opens, over its screen. */
-    private fun closeTheMenu() {
-        val statistics = hasText(string(R.string.menu_statistics)) and hasClickAction()
-        compose.waitUntil(UI_TIMEOUT_MS) {
-            compose.onAllNodes(statistics).fetchSemanticsNodes().isNotEmpty() && compose.onNode(statistics).isDisplayed()
-        }
-        UiDevice.getInstance(instrumentation).pressBack()
-        compose.waitUntil(UI_TIMEOUT_MS) { compose.onNode(statistics).isNotDisplayed() }
+        awaitReminders()
     }
 
     /** [language]: a context in the language of the app. */
@@ -379,10 +344,23 @@ class CoreFlowE2ETest {
         )
     }
 
+    /** From the navigation, or from its page "More". */
     private fun openFromMenu(label: Int) {
-        awaitContentDescription(string(R.string.menu_open))
-        compose.onNodeWithContentDescription(string(R.string.menu_open)).performClick()
-        compose.onNode(hasText(string(label)) and hasClickAction()).performClick()
+        if (label in listOf(R.string.menu_statistics, R.string.menu_settings, R.string.menu_about)) {
+            clickInNavigation(R.string.menu_more)
+        }
+        clickInNavigation(label)
+    }
+
+    private fun clickInNavigation(label: Int) {
+        val entry = hasText(string(label)) and hasClickAction()
+        compose.waitUntil(UI_TIMEOUT_MS) { compose.onAllNodes(entry).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNode(entry).performClick()
+    }
+
+    private fun awaitReminders() {
+        val entry = hasText(string(R.string.menu_reminders)) and isSelected()
+        compose.waitUntil(UI_TIMEOUT_MS) { compose.onAllNodes(entry).fetchSemanticsNodes().isNotEmpty() }
     }
 
     private fun string(resId: Int) = context.getString(resId)

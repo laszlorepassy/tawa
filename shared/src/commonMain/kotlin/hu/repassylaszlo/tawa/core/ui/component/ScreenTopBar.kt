@@ -10,21 +10,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 
 /**
- * The top bar of every secondary screen: a glyph that goes back or closes, and the title. [navigationLabel] is the
- * glyph's content description.
+ * The top bar of a screen: a glyph that goes back or closes, and the title. [navigationLabel] is the glyph's content
+ * description. There is no glyph where [onNavigate] is `null`.
  */
 @Composable
 fun ScreenTopBar(
     title: @Composable () -> Unit,
     navigationIcon: ImageVector,
     navigationLabel: String,
-    onNavigate: () -> Unit,
+    onNavigate: (() -> Unit)?,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     TopAppBar(
         title = title,
         navigationIcon = {
-            IconButton(onClick = onNavigate) { Icon(navigationIcon, contentDescription = navigationLabel) }
+            if (onNavigate != null) {
+                IconButton(onClick = onNavigate) { Icon(navigationIcon, contentDescription = navigationLabel) }
+            }
         },
         actions = actions,
     )

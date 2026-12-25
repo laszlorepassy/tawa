@@ -1,0 +1,126 @@
+package hu.repassylaszlo.tawa.core.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailDefaults
+import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
+import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
+import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
+import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
+import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+
+/** From this width on the navigation is at the side of the window, not under it. */
+private val RAIL_MIN_WIDTH = 600.dp
+
+/** Goes back to the page "More" from a screen that was opened there; `null` on the screens of the bar. */
+val LocalBackToMore = staticCompositionLocalOf<(() -> Unit)?> { null }
+
+/** A notice for the user, under the top bar of the main screens. */
+val LocalNotice = staticCompositionLocalOf<@Composable () -> Unit> { {} }
+
+private class NavigationEntry(val label: Str, val icon: ImageVector, val isSelected: Boolean, val onClick: () -> Unit)
+
+/**
+ * The navigation, always in sight: a bar under [content], or a rail beside it in a wide window. [selected] is `null` on
+ * the page "More". [isHidden]: someone is sitting in front of the screen.
+ */
+@Composable
+fun MainNavigation(
+    selected: MainScreen?,
+    onSelect: (MainScreen) -> Unit,
+    onMore: () -> Unit,
+    isHidden: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val entries = MainScreen.entries.filterNot { it.isUnderMore }.map { screen ->
+        NavigationEntry(screen.label, screen.icon, screen == selected) { onSelect(screen) }
+    } + NavigationEntry(Str.menu_more, TawaIcons.More, selected == null || selected.isUnderMore, onMore)
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val isWide = maxWidth >= RAIL_MIN_WIDTH
+        val besideRail = if (isWide && !isHidden) {
+            NavigationRailDefaults.windowInsets.only(WindowInsetsSides.Start)
+        } else {
+            WindowInsets(0)
+        }
+        // The content keeps its place, and so its state, when the bar goes away or the window becomes wide.
+        Row {
+            if (isWide && !isHidden) SideRail(entries)
+            Scaffold(
+                modifier = Modifier.weight(1f).consumeWindowInsets(besideRail),
+                bottomBar = { if (!isWide && !isHidden) BottomBar(entries) },
+                contentWindowInsets = WindowInsets(0),
+            ) { padding ->
+                Box(Modifier.padding(padding).consumeWindowInsets(padding)) { content() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BottomBar(entries: List<NavigationEntry>) = NavigationBar {
+    entries.forEach { entry ->
+        NavigationBarItem(
+            selected = entry.isSelected,
+            onClick = entry.onClick,
+            icon = { Icon(entry.icon, contentDescription = null) },
+            label = { EntryLabel(entry) },
+        )
+    }
+}
+
+@Composable
+private fun SideRail(entries: List<NavigationEntry>) = NavigationRail(Modifier.padding(horizontal = Spacing.xs)) {
+    Spacer(Modifier.height(Spacing.md))
+    entries.forEach { entry ->
+        NavigationRailItem(
+            selected = entry.isSelected,
+            onClick = entry.onClick,
+            icon = { Icon(entry.icon, contentDescription = null) },
+            label = { EntryLabel(entry) },
+        )
+    }
+}
+
+@Composable
+private fun EntryLabel(entry: NavigationEntry) =
+    Text(stringResource(entry.label), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+
+/** The page "More": the way to the screens that are not in the bar. */
+@Composable
+fun MoreScreen(onSelect: (MainScreen) -> Unit) = Scaffold(
+    topBar = { MenuTopBar(stringResource(Str.menu_more)) },
+) { padding ->
+    Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
+        MainScreen.entries.filter { it.isUnderMore }.forEachIndexed { index, screen ->
+            if (index > 0) SettingsRowDivider()
+            SettingsNavigationRow(stringResource(screen.label), onClick = { onSelect(screen) }, icon = screen.icon)
+        }
+    }
+}

@@ -4,7 +4,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Str
 
-/** The app's main screens, in the order of the menu. The names are stored: see `ReminderSettingsStore.lastScreen`. */
+/** The app's main screens, in the order of the navigation. The names are stored: see `ReminderSettingsStore.lastScreen`. */
 enum class MainScreen(val label: Str, val icon: ImageVector) {
     REMINDERS(Str.menu_reminders, TawaIcons.List),
     TIMER(Str.menu_timer, TawaIcons.Clock),
@@ -12,4 +12,8 @@ enum class MainScreen(val label: Str, val icon: ImageVector) {
     STATISTICS(Str.menu_statistics, TawaIcons.Bars),
     SETTINGS(Str.menu_settings, TawaIcons.Gear),
     ABOUT(Str.menu_about, TawaIcons.Info),
+    ;
+
+    /** Opened from the page "More", and not from the navigation bar itself. */
+    val isUnderMore: Boolean get() = this == STATISTICS || this == SETTINGS || this == ABOUT
 }

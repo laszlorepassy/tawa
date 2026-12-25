@@ -27,7 +27,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import hu.repassylaszlo.tawa.core.ui.LocalOpenMenu
 import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.MoreButton
 import hu.repassylaszlo.tawa.core.ui.component.MoreItem
@@ -42,7 +41,7 @@ import hu.repassylaszlo.tawa.core.ui.theme.Dimens
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import java.time.LocalDate
 
-/** The header's icons, inside their 44dp buttons. */
+/** The three dots, inside their 44dp button. */
 private val HEADER_ICON_SIZE = 22.dp
 
 private val CHEVRON_ICON_SIZE = 20.dp
@@ -64,7 +63,7 @@ data class TodayHeaderActions(
 )
 
 /**
- * Today's header: the title between the menu's icon and the three dots, then the date, the count of settled practices
+ * Today's header: the title and the three dots, then the date, the count of settled practices
  * and its bar.
  */
 @Composable
@@ -76,16 +75,17 @@ fun TodayHeader(date: LocalDate, isPastDay: Boolean, progress: TodayProgress, ac
             .padding(top = Spacing.lg, bottom = Spacing.sm),
     ) {
         Row(
-            // The icons line up with the margin, not their touch targets.
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xs),
+            // The icon lines up with the margin, not its touch target.
+            modifier = Modifier.fillMaxWidth().padding(start = Spacing.lg, end = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
-            HeaderIconButton(TawaIcons.Menu, stringResource(Str.menu_open), LocalOpenMenu.current)
             Text(
-                stringResource(Str.today_title),
+                stringResource(Str.menu_reminders),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.headlineMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             if (isPastDay) {
                 TextButton(onClick = actions.onToday) { Text(stringResource(Str.today_back_to_today)) }
@@ -118,13 +118,6 @@ private fun TodayMoreButton(isPastDay: Boolean, actions: TodayHeaderActions) {
         actions.onOpenSettings?.let { add(MoreItem(stringResource(Str.today_reminder_settings), onClick = it)) }
     }
     MoreButton(items, modifier = Modifier.size(Dimens.CompactIconButton), iconSize = HEADER_ICON_SIZE)
-}
-
-@Composable
-private fun HeaderIconButton(icon: ImageVector, description: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(Dimens.CompactIconButton)) {
-        Icon(icon, contentDescription = description, modifier = Modifier.size(HEADER_ICON_SIZE))
-    }
 }
 
 @Composable

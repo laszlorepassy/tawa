@@ -69,7 +69,6 @@
     <string name="practice_editor_slot_repeated">Két emlékeztetőnek ugyanaz az időpontja. A mentéshez módosítsd az egyiket.</string>
     <string name="practice_editor_slot_enabled_label">Bekapcsolva</string>
     <string name="practice_editor_reminder_time_none">Nincs emlékeztető. A gyakorlás így is ott lesz minden nap az Emlékeztetők között.</string>
-    <string name="today_title">Ma</string>
     <string name="today_manage_practices">Gyakorlások kezelése</string>
     <string name="today_reminder_settings">Az emlékeztetők beállításai</string>
     <string name="today_empty">Mára nincs gyakorlás.</string>
@@ -289,10 +288,10 @@
     <string name="settings_off">Ki</string>
     <string name="settings_sitting_dnd_toggle">Ne zavarjanak mód ülés közben</string>
     <string name="settings_sitting_dnd_toggle_supporting">Csak az ébresztések szólnak, köztük a záró jelzés. A „Ne zavarjanak” hozzáférés szükséges hozzá.</string>
-    <string name="menu_open">Menü megnyitása</string>
     <string name="menu_reminders">Emlékeztetők</string>
     <string name="menu_timer">Időmérő</string>
     <string name="menu_mantras">Mantrák</string>
+    <string name="menu_more">Több</string>
     <string name="menu_statistics">Statisztika</string>
     <string name="menu_settings">Beállítások</string>
     <string name="menu_about">Névjegy</string>

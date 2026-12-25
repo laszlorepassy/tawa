@@ -18,8 +18,8 @@ object TawaIcons {
         strokeIcon("List", STROKE_REGULAR, "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01")
     }
 
-    /** Opens the menu. */
-    val Menu: ImageVector by lazy { strokeIcon("Menu", STROKE_REGULAR, "M4 7h16M4 12h16M4 17h16") }
+    /** The page of the screens that have no place in the navigation bar. */
+    val More: ImageVector by lazy { strokeIcon("More", STROKE_BEAD, "M5 12h.01M12 12h.01M19 12h.01") }
 
     /** The Settings screen: a cogwheel with eight teeth. */
     val Gear: ImageVector by lazy {

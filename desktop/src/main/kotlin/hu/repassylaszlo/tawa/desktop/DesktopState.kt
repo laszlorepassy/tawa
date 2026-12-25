@@ -4,7 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import hu.repassylaszlo.tawa.core.ui.AppOpening
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -22,10 +21,6 @@ class DesktopState(private val graph: AppGraph, private val scope: CoroutineScop
     var frontSignal by mutableIntStateOf(0)
         private set
 
-    /** The last time the window was opened, by the user or for the answer to a reminder. */
-    var opening by mutableStateOf(AppOpening(showsMenu = true))
-        private set
-
     /** Counts the sittings started from a pop-up. */
     var timerSignal by mutableIntStateOf(0)
         private set
@@ -39,18 +34,8 @@ class DesktopState(private val graph: AppGraph, private val scope: CoroutineScop
 
     val actions = ReminderActions(onYes = ::accept, onNo = ::decline, onLater = ::postpone)
 
-    /** From the tray, or by starting the app again. A window that is open already only comes to the front. */
+    /** From the tray, by starting the app again, or for the answer to a reminder. */
     fun openWindow() {
-        if (!isWindowOpen) opening = AppOpening(showsMenu = true)
-        showWindow()
-    }
-
-    private fun openForReminder() {
-        opening = AppOpening(showsMenu = false)
-        showWindow()
-    }
-
-    private fun showWindow() {
         hasWindow = true
         isWindowOpen = true
         frontSignal++
@@ -74,7 +59,7 @@ class DesktopState(private val graph: AppGraph, private val scope: CoroutineScop
     private fun accept(notice: Notice) {
         if (notice.practiceType == PracticeType.COUNT) {
             asking = notice
-            openForReminder()
+            openWindow()
             return
         }
         // At once, so that a second click cannot start it again.
@@ -86,7 +71,7 @@ class DesktopState(private val graph: AppGraph, private val scope: CoroutineScop
             }
             graph.answers.startSitting(notice.occurrenceId)
             timerSignal++
-            openForReminder()
+            openWindow()
         }
     }
 
