@@ -16,11 +16,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -113,8 +110,7 @@ fun PracticeListScreen(state: PracticeListUiState, actions: PracticeListActions)
         )
     }
     Scaffold(
-        topBar = { PracticeListTopBar(actions.onBack) },
-        floatingActionButton = { PracticeListFab(actions.onCreatePractice) },
+        topBar = { PracticeListTopBar(actions.onBack, actions.onCreatePractice) },
     ) { padding ->
         Box(modifier = Modifier.padding(padding)) {
             PracticeListContent(state, actions, onRequestDelete = { pendingDeleteId = it })
@@ -123,7 +119,7 @@ fun PracticeListScreen(state: PracticeListUiState, actions: PracticeListActions)
 }
 
 @Composable
-private fun PracticeListTopBar(onBack: () -> Unit) {
+private fun PracticeListTopBar(onBack: () -> Unit, onCreatePractice: () -> Unit) {
     TopAppBar(
         title = { Text(stringResource(Str.practice_list_title)) },
         navigationIcon = {
@@ -131,20 +127,14 @@ private fun PracticeListTopBar(onBack: () -> Unit) {
                 Icon(TawaIcons.ChevronStart, contentDescription = stringResource(Str.action_back))
             }
         },
+        actions = {
+            MoreButton(listOf(MoreItem(stringResource(Str.practice_list_add_practice), onClick = onCreatePractice)))
+        },
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = MaterialTheme.colorScheme.background,
             scrolledContainerColor = MaterialTheme.colorScheme.background,
         ),
     )
-}
-
-@Composable
-private fun PracticeListFab(onCreatePractice: () -> Unit) {
-    FloatingActionButton(
-        onClick = onCreatePractice,
-    ) {
-        Icon(Icons.Filled.Add, contentDescription = stringResource(Str.practice_list_add_practice))
-    }
 }
 
 @Composable

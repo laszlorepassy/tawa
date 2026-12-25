@@ -247,7 +247,7 @@ class CoreFlowE2ETest {
     }
 
     /**
-     * Today -> Manage practices -> "+" -> name -> "Add" a reminder time -> Save, ending on the practice list with
+     * Today -> Manage practices -> three dots -> name -> "Add" a reminder time -> Save, ending on the practice list with
      * the new practice visible.
      */
     private fun addPracticeThroughTheUi(name: String) {
