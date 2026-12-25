@@ -9,8 +9,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import hu.repassylaszlo.tawa.core.ui.component.MenuPage
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
-import hu.repassylaszlo.tawa.core.ui.component.SettingsPage
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.platform.rememberSavePicker
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
@@ -18,9 +18,9 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
-/** Every kind of export in one place, opened from Settings and from Statistics. */
+/** Every kind of export in one place. */
 @Composable
-fun ExportRoute(onBack: () -> Unit, viewModel: DataPortabilityViewModel = tawaViewModel()) {
+fun ExportRoute(viewModel: DataPortabilityViewModel = tawaViewModel()) {
     val result by viewModel.result.collectAsState()
     var exportsMarkdown by rememberSaveable { mutableStateOf(false) }
     val pickBackup = rememberSavePicker(BACKUP_JSON_MIME_TYPE, viewModel::export)
@@ -29,7 +29,6 @@ fun ExportRoute(onBack: () -> Unit, viewModel: DataPortabilityViewModel = tawaVi
         onExportMarkdown = { exportsMarkdown = true },
         onExportBackup = { pickBackup(viewModel.suggestedFileName()) },
         onDismissResult = viewModel::dismissResult,
-        onBack = onBack,
     )
     MarkdownExport(open = exportsMarkdown, onClose = { exportsMarkdown = false })
 }
@@ -41,8 +40,7 @@ fun ExportScreen(
     onExportMarkdown: () -> Unit,
     onExportBackup: () -> Unit,
     onDismissResult: () -> Unit,
-    onBack: () -> Unit,
-) = SettingsPage(stringResource(Str.export_title), onBack) {
+) = MenuPage(stringResource(Str.export_title)) {
     SettingsNavigationRow(
         title = stringResource(Str.markdown_export_title),
         subtitle = stringResource(Str.markdown_export_supporting),

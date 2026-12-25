@@ -18,7 +18,6 @@ import hu.repassylaszlo.tawa.reminding.SettingsLinks
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.reminding.SittingSettingsContent
 import hu.repassylaszlo.tawa.reminding.SittingSoundRows
-import hu.repassylaszlo.tawa.sync.SyncSection
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
 
 /** The Settings screen with the sections of the PC. */
@@ -41,7 +40,6 @@ fun WindowsSettingsScreen(
                 if (onQuit != null) QuitRow(onQuit)
             }
         },
-        sync = { SyncSection() },
     )
 }
 

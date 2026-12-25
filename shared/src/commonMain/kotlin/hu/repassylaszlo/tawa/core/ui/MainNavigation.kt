@@ -2,7 +2,6 @@ package hu.repassylaszlo.tawa.core.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -12,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -26,9 +23,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
+import hu.repassylaszlo.tawa.core.ui.component.MenuPage
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
@@ -112,15 +110,21 @@ private fun SideRail(entries: List<NavigationEntry>) = NavigationRail(Modifier.p
 private fun EntryLabel(entry: NavigationEntry) =
     Text(stringResource(entry.label), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
 
-/** The page "More": the way to the screens that are not in the bar. */
+/** The page "More": the way to the screens that are not in the bar, and to where the app can be thanked for. */
 @Composable
-fun MoreScreen(onSelect: (MainScreen) -> Unit) = Scaffold(
-    topBar = { MenuTopBar(stringResource(Str.menu_more)) },
-) { padding ->
-    Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
-        MainScreen.entries.filter { it.isUnderMore }.forEachIndexed { index, screen ->
-            if (index > 0) SettingsRowDivider()
-            SettingsNavigationRow(stringResource(screen.label), onClick = { onSelect(screen) }, icon = screen.icon)
+fun MoreScreen(hasSync: Boolean, onSelect: (MainScreen) -> Unit) = MenuPage(stringResource(Str.menu_more)) {
+    val links = LocalUriHandler.current
+    val screens = MainScreen.entries.filter { it.isUnderMore && (hasSync || it != MainScreen.SYNC) }
+    screens.forEach { screen ->
+        if (screen == MainScreen.ABOUT) {
+            SettingsNavigationRow(
+                stringResource(Str.about_cookie),
+                onClick = { links.openUri(COOKIE_URL) },
+                icon = TawaIcons.Cookie,
+            )
+            SettingsRowDivider()
         }
+        SettingsNavigationRow(stringResource(screen.label), onClick = { onSelect(screen) }, icon = screen.icon)
+        if (screen != screens.last()) SettingsRowDivider()
     }
 }

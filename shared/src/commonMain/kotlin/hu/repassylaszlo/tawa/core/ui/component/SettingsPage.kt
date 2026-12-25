@@ -15,7 +15,7 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
-/** A page of settings or of exports, opened with the three dots of a screen or from Settings. */
+/** A page of settings, opened with the three dots of a screen or from Settings. */
 @Composable
 fun SettingsPage(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
     BackHandler(onBack = onBack)

@@ -52,6 +52,29 @@ object TawaIcons {
         strokeIcon("Bars", STROKE_REGULAR, "M4 20h16M7 16.5v-5M12 16.5v-11M17 16.5v-8")
     }
 
+    /** The Export screen: an arrow out of a tray. */
+    val Export: ImageVector by lazy {
+        strokeIcon("Export", STROKE_REGULAR, "M12 15V4M8 8l4-4 4 4M5 14v5.5h14V14")
+    }
+
+    /** The Sync screen: two arrows after each other in a circle. */
+    val Sync: ImageVector by lazy {
+        strokeIcon(
+            "Sync",
+            STROKE_REGULAR,
+            "M4.5 11a7.7 7.7 0 0 1 14-3.5M19 3.5v4.5h-4.5M19.5 13a7.7 7.7 0 0 1-14 3.5M5 20.5V16h4.5",
+        )
+    }
+
+    /** Thanks for the app: a bitten cookie. */
+    val Cookie: ImageVector by lazy {
+        strokeIcon(
+            "Cookie",
+            STROKE_REGULAR,
+            "M12 3a9 9 0 1 0 9 9a3.5 3.5 0 0 1-4.5-4.5a3.5 3.5 0 0 1-4.5-4.5zM8.5 10.5h.01M9 15.5h.01M14 16h.01M13 11.5h.01",
+        )
+    }
+
     /** The About screen. */
     val Info: ImageVector by lazy {
         strokeIcon("Info", STROKE_REGULAR, "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v5.5M12 7.5h.01")

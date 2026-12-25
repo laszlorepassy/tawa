@@ -26,7 +26,6 @@ import hu.repassylaszlo.tawa.reminding.SittingNotifications
 import hu.repassylaszlo.tawa.scheduling.ReplanOnResumeObserver
 import hu.repassylaszlo.tawa.sync.ScanRow
 import hu.repassylaszlo.tawa.sync.Sync
-import hu.repassylaszlo.tawa.sync.SyncSection
 import hu.repassylaszlo.tawa.sync.SyncWorker
 import javax.inject.Inject
 import kotlinx.coroutines.launch
@@ -64,10 +63,10 @@ class MainActivity : ComponentActivity(), VolumeKeysOwner {
                                 SettingsScreen(
                                     links = links,
                                     general = { GeneralSection() },
-                                    sync = { SyncSection { onCode -> ScanRow(onCode) } },
                                 )
                             },
                             sittings = { PhoneSittingSettings() },
+                            scanSyncCode = { onCode -> ScanRow(onCode) },
                         ),
                         openToday = openToday,
                         resetToTodaySignal = resetToTodaySignal,

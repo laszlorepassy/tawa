@@ -1,6 +1,5 @@
 package hu.repassylaszlo.tawa.sync
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -11,7 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import hu.repassylaszlo.tawa.core.ui.component.SettingsHeader
+import hu.repassylaszlo.tawa.core.ui.component.MenuPage
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.platform.rememberMessageBar
@@ -23,16 +22,9 @@ import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
 private enum class SyncDialog { CODE, ENTER, DISCONNECT }
 
-/**
- * The Sync section of Settings; there is none in a build without a relay. [scan] is a row that reads the code of
- * another device with the camera, where there is one.
- */
+/** [scan] is a row that reads the code of another device with the camera, where there is one. */
 @Composable
-fun SyncSection(
-    viewModel: SyncViewModel = tawaViewModel(),
-    scan: @Composable (onCode: (String) -> Unit) -> Unit = {},
-) {
-    if (!viewModel.isAvailable) return
+fun SyncScreen(scan: @Composable (onCode: (String) -> Unit) -> Unit, viewModel: SyncViewModel = tawaViewModel()) {
     val pairing by viewModel.pairing.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
     val showMessage = rememberMessageBar()
@@ -48,8 +40,7 @@ fun SyncSection(
             }
         }
     }
-    Column {
-        SettingsHeader(stringResource(Str.sync_section_title))
+    MenuPage(stringResource(Str.sync_title)) {
         if (isPaired) StatusText(status)
         SettingsNavigationRow(
             title = stringResource(Str.sync_show_code),

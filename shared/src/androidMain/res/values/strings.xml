@@ -179,7 +179,7 @@
     <string name="update_banner_same_version">There is a corrected build of Tawa %1$s.</string>
     <string name="update_banner_action">Download</string>
 
-    <string name="sync_section_title">Sync</string>
+    <string name="sync_title">Sync</string>
     <string name="sync_show_code">Connect another device</string>
     <string name="sync_show_code_supporting">Shows a code for it. What the devices have is put together; nothing is lost.</string>
     <string name="sync_code_body">In Tawa on the other device open Settings. On a phone tap Scan a code; on a PC choose Enter a code, and paste the text below the picture. Give it to nobody else: whoever has it can read your records.</string>
@@ -370,7 +370,7 @@
     <string name="about_prayer_supporting">From Lama Lena Teachings; the translation is Tawa\'s own</string>
     <string name="about_author">Author</string>
     <string name="about_author_name">László Répássy</string>
-    <string name="about_cookie">🍪 Buy me a cookie</string>
+    <string name="about_cookie">Buy me a cookie</string>
     <string name="timer_begin">Begin</string>
     <string name="sitting_opening">Opening prayer</string>
     <string name="sitting_dedication">Dedication of merit</string>

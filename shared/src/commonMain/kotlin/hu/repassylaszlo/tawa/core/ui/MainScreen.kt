@@ -10,10 +10,12 @@ enum class MainScreen(val label: Str, val icon: ImageVector) {
     TIMER(Str.menu_timer, TawaIcons.Clock),
     MANTRAS(Str.menu_mantras, TawaIcons.Beads),
     STATISTICS(Str.menu_statistics, TawaIcons.Bars),
+    EXPORT(Str.export_title, TawaIcons.Export),
+    SYNC(Str.sync_title, TawaIcons.Sync),
     SETTINGS(Str.menu_settings, TawaIcons.Gear),
     ABOUT(Str.menu_about, TawaIcons.Info),
     ;
 
     /** Opened from the page "More", and not from the navigation bar itself. */
-    val isUnderMore: Boolean get() = this == STATISTICS || this == SETTINGS || this == ABOUT
+    val isUnderMore: Boolean get() = this >= STATISTICS
 }

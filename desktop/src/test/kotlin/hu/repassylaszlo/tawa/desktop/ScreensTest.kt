@@ -97,13 +97,12 @@ class ScreensTest {
             }
             await(texts.get(Str.today_section_later))
             picture("reminders")
-            for (screen in MainScreen.entries.drop(1)) {
+            // This app has no relay, so nothing to sync with.
+            for (screen in MainScreen.entries.drop(1) - MainScreen.SYNC) {
                 open(screen)
                 picture(screen.name.lowercase())
             }
             onNodeWithText(texts.get(Str.about_author_name)).assertExists()
-            val feedback = onNodeWithText(texts.get(Str.about_feedback)).getBoundsInRoot()
-            assertTrue(feedback.bottom <= onNodeWithText(texts.get(Str.about_cookie)).getBoundsInRoot().top)
             click(texts.get(Str.about_licences))
             onNodeWithText("Copyright (C) 2026 Laszlo Repassy", substring = true).assertExists()
             picture("licences")
@@ -200,12 +199,11 @@ class ScreensTest {
             open(MainScreen.STATISTICS)
             await("Nyugodt, tiszta ülés. Este.")
             picture("statistics-note")
-            // With one thing behind the three dots, it opens at once.
-            onNodeWithContentDescription(texts.get(Str.export_title)).performClick()
+            open(MainScreen.EXPORT)
             await(texts.get(Str.markdown_export_title))
             await(texts.get(Str.portability_export_action))
-            picture("export")
             onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
+            click(texts.get(Str.menu_statistics))
             await("Nyugodt, tiszta ülés. Este.")
             onNodeWithContentDescription(texts.get(Str.stats_change_minutes)).performClick()
             onNode(hasSetTextAction()).performTextReplacement("25")
@@ -457,8 +455,6 @@ class ScreensTest {
                 picture("settings-data")
                 click(texts.get(Str.export_title))
                 await(texts.get(Str.portability_export_action))
-                onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
-                await(texts.get(Str.menu_settings))
 
                 open(MainScreen.MANTRAS)
                 onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
@@ -610,8 +606,14 @@ class ScreensTest {
             setContent { Themed(dark = true) { WindowContent(app.graph, state, BackHandlers()) } }
             finishOnboarding()
             runBlocking { app.graph.presetCreator.create(PracticePreset.TAWA) }
-            open(MainScreen.SETTINGS)
-            onNode(hasScrollToNodeAction()).performScrollToNode(hasText(texts.get(Str.sync_show_code)))
+            openMore()
+            picture("more-dark")
+            val rows = listOf(
+                Str.menu_statistics, Str.export_title, Str.sync_title, Str.menu_settings, Str.about_cookie, Str.menu_about,
+            ).map { onNodeWithText(texts.get(it)).getBoundsInRoot().top }
+            assertEquals(rows.sorted(), rows)
+            open(MainScreen.SYNC)
+            picture("sync")
             onNodeWithText(texts.get(Str.sync_show_code)).performScrollTo().performClick()
             val image = hasContentDescription(texts.get(Str.sync_code_image))
             waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(image).fetchSemanticsNodes().isNotEmpty() }

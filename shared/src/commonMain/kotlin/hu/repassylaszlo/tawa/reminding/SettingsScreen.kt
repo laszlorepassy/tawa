@@ -11,12 +11,11 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.portability.DataPortabilitySection
 
-/** The Settings screen. The sections are slots, because the first two are not the same on Windows. */
+/** The Settings screen. The sections are slots, because they are not all the same on Windows. */
 @Composable
 fun SettingsScreen(
     links: SettingsLinks,
     general: @Composable () -> Unit,
-    sync: @Composable () -> Unit = {},
     data: @Composable () -> Unit = { DataPortabilitySection(links.onOpenExport) },
 ) {
     Scaffold(
@@ -25,7 +24,6 @@ fun SettingsScreen(
         },
     ) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
-            item { sync() }
             item { general() }
             item { SittingSettingsRow(links.onOpenSittings) }
             item { data() }

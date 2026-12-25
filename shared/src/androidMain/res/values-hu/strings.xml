@@ -136,7 +136,7 @@
     <string name="update_banner">Megjelent a Tawa új változata: %1$s.</string>
     <string name="update_banner_same_version">Megjelent a Tawa javított kiadása: %1$s.</string>
     <string name="update_banner_action">Letöltés</string>
-    <string name="sync_section_title">Szinkronizálás</string>
+    <string name="sync_title">Szinkronizálás</string>
     <string name="sync_show_code">Másik eszköz csatlakoztatása</string>
     <string name="sync_show_code_supporting">Kódot mutat hozzá. Az eszközök adatai összeadódnak, semmi sem vész el.</string>
     <string name="sync_code_body">A másik eszközön nyisd meg a Tawa beállításait. Telefonon koppints a Kód beolvasása sorra, számítógépen válaszd a Kód beírása sort, és illeszd be a kép alatti szöveget. Másnak ne add oda: akinél megvan, elolvashatja a bejegyzéseidet.</string>
@@ -321,7 +321,7 @@
     <string name="sitting_set_delete">Összeállítás törlése</string>
     <string name="today_start_a11y">Visszaszámlálás indítása: %1$s</string>
     <string name="timer_recorded_for">Rögzítve: %1$s</string>
-    <string name="about_cookie">🍪 Hívj meg egy sütire!</string>
+    <string name="about_cookie">Hívj meg egy sütire!</string>
     <string name="sitting_done">Megvolt az ülés</string>
     <string name="sitting_stopped">Korábban leállítva</string>
     <string name="sitting_note">Megjegyzés</string>

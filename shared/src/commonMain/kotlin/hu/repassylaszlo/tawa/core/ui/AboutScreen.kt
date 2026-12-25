@@ -23,7 +23,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
 import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
-import hu.repassylaszlo.tawa.core.ui.component.PrimaryPillButton
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.platform.appVersion
@@ -40,7 +39,7 @@ const val OPENING_PRAYER_URL = "https://lamalenateachings.com/drukpa-kargyu-line
 const val DEDICATION_PRAYER_URL = "https://lamalenateachings.com/sharing-merit/"
 const val COOKIE_URL = "https://paypal.me/repassyl"
 
-/** The version, where the source is, where to write about the app, the licences, who made it, and how to thank him. */
+/** The version, where the source is, where to write about the app, the licences and who made it. */
 @Composable
 fun AboutScreen(version: String = appVersion(), builtFrom: String = BUILT_FROM) {
     var showsLicences by rememberSaveable { mutableStateOf(false) }
@@ -74,11 +73,6 @@ fun AboutScreen(version: String = appVersion(), builtFrom: String = BUILT_FROM) 
             PrayerSource(stringResource(Str.about_opening_prayer), OPENING_PRAYER_URL)
             PrayerSource(stringResource(Str.about_dedication_prayer), DEDICATION_PRAYER_URL)
             Fact(stringResource(Str.about_author), stringResource(Str.about_author_name))
-            PrimaryPillButton(
-                stringResource(Str.about_cookie),
-                onClick = { links.openUri(COOKIE_URL) },
-                modifier = Modifier.padding(Spacing.lg),
-            )
         }
     }
 }

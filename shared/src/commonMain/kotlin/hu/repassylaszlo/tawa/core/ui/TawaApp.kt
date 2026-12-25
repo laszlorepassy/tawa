@@ -28,6 +28,8 @@ import hu.repassylaszlo.tawa.reminding.SettingsLinks
 import hu.repassylaszlo.tawa.reminding.SittingQuestion
 import hu.repassylaszlo.tawa.reminding.SittingViewModel
 import hu.repassylaszlo.tawa.reminding.TimerRoute
+import hu.repassylaszlo.tawa.sync.SyncScreen
+import hu.repassylaszlo.tawa.sync.SyncViewModel
 import hu.repassylaszlo.tawa.tracking.MantrasRoute
 import hu.repassylaszlo.tawa.tracking.StatisticsRoute
 import hu.repassylaszlo.tawa.tracking.TodayRoute
@@ -60,19 +62,17 @@ private sealed interface TawaRoute : java.io.Serializable {
     data class SittingSettings(val from: MainScreen) : TawaRoute
 
     data object ReminderSettings : TawaRoute
-
-    /** Opened from Statistics or from Settings, and returns there. */
-    data class Export(val from: MainScreen) : TawaRoute
 }
 
 /**
  * The settings, which each system has its own of: the Settings [screen], those of the [sittings], and those of the
- * [reminders], `null` where there are none.
+ * [reminders], `null` where there are none; and the row that scans the code of another device, where there is a camera.
  */
 class AppSettings(
     val screen: @Composable (SettingsLinks) -> Unit,
     val sittings: @Composable () -> Unit,
     val reminders: (@Composable () -> Unit)? = null,
+    val scanSyncCode: @Composable (onCode: (String) -> Unit) -> Unit = {},
 )
 
 /** [TawaRoute.PracticeList] is opened from Today and returns to it. [onScreen] gets each main screen shown. */
@@ -120,14 +120,14 @@ private fun TawaNavigation(
         }
 
         is TawaRoute.More ->
-            NavigationAndNotice(null, sittingViewModel, updateViewModel, select, onMore = {}) { MoreScreen(select) }
+            NavigationAndNotice(null, sittingViewModel, updateViewModel, select, onMore = {}) {
+                MoreScreen(hasSync = tawaViewModel<SyncViewModel>().isAvailable, onSelect = select)
+            }
 
         is TawaRoute.SittingSettings ->
             SittingSettingsRoute(settings, onBack = { route = TawaRoute.Main(current.from) })
 
         is TawaRoute.ReminderSettings -> ReminderSettingsRoute(settings, onBack = { route = TODAY })
-
-        is TawaRoute.Export -> ExportRoute(onBack = { route = TawaRoute.Main(current.from) })
 
         is TawaRoute.PracticeList -> PracticeListRoute(
             onBack = { route = TODAY },
@@ -208,12 +208,16 @@ private fun MainRoute(
             onEdit = { onNavigate(TawaRoute.PracticeEditor(it, TawaRoute.EditorOrigin.Mantras)) },
         )
 
-        MainScreen.STATISTICS -> StatisticsRoute(onOpenExport = { onNavigate(TawaRoute.Export(from = screen)) })
+        MainScreen.STATISTICS -> StatisticsRoute()
+
+        MainScreen.EXPORT -> ExportRoute()
+
+        MainScreen.SYNC -> SyncScreen(settings.scanSyncCode)
 
         MainScreen.SETTINGS -> settings.screen(
             SettingsLinks(
                 onOpenSittings = { onNavigate(TawaRoute.SittingSettings(from = screen)) },
-                onOpenExport = { onNavigate(TawaRoute.Export(from = screen)) },
+                onOpenExport = { onNavigate(TawaRoute.Main(MainScreen.EXPORT)) },
             ),
         )
 
