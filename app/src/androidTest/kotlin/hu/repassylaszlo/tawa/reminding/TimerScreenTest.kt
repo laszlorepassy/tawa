@@ -38,7 +38,7 @@ class TimerScreenTest {
         composeTestRule.setContent { TimerScreen(null, null, TimerActions(onStart = { starts++ })) }
 
         composeTestRule.onNodeWithText("5:00").assertIsDisplayed()
-        composeTestRule.onNodeWithText(text(R.string.timer_start)).performClick()
+        composeTestRule.onNodeWithText(text(R.string.timer_begin)).performClick()
 
         assertEquals(1, starts)
     }
@@ -73,7 +73,7 @@ class TimerScreenTest {
         composeTestRule.onNode(hasSetTextAction()).performTextInput("Calm")
         composeTestRule.onNodeWithText(text(R.string.timer_close)).performClick()
 
-        composeTestRule.onNodeWithText(text(R.string.timer_start)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(text(R.string.timer_begin)).assertIsDisplayed()
         assertEquals("Calm", notes.last())
     }
 

@@ -9,8 +9,10 @@ import kotlinx.coroutines.flow.Flow
 
 /** The texts a sitting can begin and end with, each with the traditional one, in the language of the app. */
 enum class SittingText(val default: Str) {
-    /** Read on a page of its own before the sitting. */
+    /** Open as the sitting begins, while its time runs. */
     OPENING(Str.sitting_opening_default),
+
+    /** To be opened in the last minute, and on the screen of the ended sitting. */
     DEDICATION(Str.sitting_dedication_default),
 }
 

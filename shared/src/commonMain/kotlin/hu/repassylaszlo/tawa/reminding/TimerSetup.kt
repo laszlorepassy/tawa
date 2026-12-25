@@ -40,7 +40,7 @@ data class TimerChoice(
     val practices: List<Practice> = emptyList(),
 )
 
-/** The Timer screen before a sitting: the practice, the length in the ring, and Start. [notices] come above them. */
+/** The Timer screen before a sitting: the practice, the length in the ring, and the button that begins it. [notices] come above them. */
 @Composable
 internal fun TimerSetup(
     choice: TimerChoice,
@@ -62,7 +62,7 @@ internal fun TimerSetup(
             Modifier.sizeIn(maxWidth = RING_SIZE).aspectRatio(1f),
             onChoose = { choosingLength = true },
         )
-        PrimaryPillButton(stringResource(Str.timer_start), onClick = actions.onStart)
+        PrimaryPillButton(stringResource(Str.timer_begin), onClick = actions.onStart)
     }
     if (choosingLength) {
         TimerLengthSheet(choice.minutes, actions.onMinutes, onClose = { choosingLength = false })

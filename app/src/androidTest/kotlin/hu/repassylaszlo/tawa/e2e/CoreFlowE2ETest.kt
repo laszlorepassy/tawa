@@ -103,16 +103,16 @@ class CoreFlowE2ETest {
         compose.onNodeWithText(string(PracticePreset.OTHER_MANTRA.titleRes.id)).assertDoesNotExist()
         theVolumeButtonsCountOnTheCountingScreen()
         openFromMenu(R.string.menu_timer)
-        awaitText(string(R.string.timer_start))
+        awaitText(string(R.string.timer_begin))
 
         // The next start opens where the app was left; a tap on a notification opens Today.
         scenario?.close()
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        awaitText(string(R.string.timer_start))
+        awaitText(string(R.string.timer_begin))
         scenario?.close()
         scenario = ActivityScenario.launch(reminderTapIntent(context))
         awaitReminders()
-        compose.onNodeWithText(string(R.string.timer_start)).assertDoesNotExist()
+        compose.onNodeWithText(string(R.string.timer_begin)).assertDoesNotExist()
     }
 
     /** On the way there and back: the volume stays as it was. */

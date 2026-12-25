@@ -29,8 +29,7 @@ private const val STATE_END = "timerEnd"
 
 /**
  * A plain countdown, opened by the reminder notification's "Yes" action, then what was recorded of the sitting. Its
- * length is that of the answered reminder time, read when the answer arrives. An opening text comes first, and the time
- * starts when that was read. Only Stop ends the sitting: left with Back, it runs on and is on the Timer screen.
+ * length is that of the answered reminder time, read when the answer arrives. Only Stop ends the sitting: left with Back, it runs on and is on the Timer screen.
  */
 @AndroidEntryPoint
 @Suppress("TooManyFunctions")
@@ -58,24 +57,19 @@ class TimerActivity : ComponentActivity() {
         } else if (intent.isFromRecents()) {
             // The answer of this intent is recorded, and its sitting was started: only what still runs is shown.
             val running = sittingStore.running.value
-            if (running == null && sittingStore.opening.value == null) {
+            if (running == null) {
                 startActivity(Intent(this, MainActivity::class.java))
                 finish()
                 return
             }
-            endAt = running?.endAt ?: 0L
+            endAt = running.endAt
         } else {
             recordYes(intent)
         }
         lifecycleScope.launch { sittingTimer.followToEnd() }
-        val isWaiting = sittingStore.opening.value != null && (savedInstanceState != null || intent.isFromRecents())
-        when {
-            endAt != 0L -> showCountdown()
-            isWaiting -> showOpening()
-            // Still 0 after a recreation means the length was not read yet: start again, without recording the
-            // answer a second time.
-            else -> startSession()
-        }
+        // Still 0 after a recreation means the length was not read yet: start again, without recording the answer a
+        // second time.
+        if (endAt != 0L) showCountdown() else startSession()
     }
 
     /** A second "Yes" while a countdown is showing records that slot and restarts the timer. */
@@ -100,7 +94,7 @@ class TimerActivity : ComponentActivity() {
             val practice = occurrence?.let { daos.practiceDao.findById(it.practiceId) }
             val minutes = occurrence
                 ?.let { daos.reminderSlotDao.findSittingMinutes(it.practiceId, it.slotId) }
-            val sitting = sittingTimer.open(
+            val sitting = sittingTimer.start(
                 SittingPlan(
                     minutes = minutes ?: DEFAULT_TIMER_MINUTES,
                     name = practice?.name,
@@ -109,37 +103,9 @@ class TimerActivity : ComponentActivity() {
                     date = occurrence?.scheduledDate,
                 ),
             )
-            if (sitting == null) showOpening() else showCountdown(sitting)
+            endAt = sitting.endAt
+            showCountdown()
         }
-    }
-
-    private fun showCountdown(started: Sitting) {
-        endAt = started.endAt
-        showCountdown()
-    }
-
-    /** Left with Back, the text waits on the Timer screen. */
-    private fun showOpening() {
-        val name = sittingStore.opening.value?.name
-        setContent {
-            TawaTheme {
-                Surface(Modifier.fillMaxSize()) {
-                    SittingOpening(
-                        sittingSettings.texts.words().opening, ::beginSitting, ::cancelOpening,
-                        Modifier.safeDrawingPadding(), name,
-                    )
-                }
-            }
-        }
-    }
-
-    private fun beginSitting() {
-        lifecycleScope.launch { sittingTimer.begin()?.let(::showCountdown) }
-    }
-
-    private fun cancelOpening() {
-        sittingStore.setOpening(null)
-        finish()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -178,8 +144,10 @@ class TimerActivity : ComponentActivity() {
                     if (ended == null) {
                         // Left open after the end, the screen goes off as any other.
                         if (running != null) KeepScreenOn()
+                        val openText by sittingStore.openText.collectAsState()
                         Countdown(
                             target, minutes, ::stopAndLeave, Modifier.safeDrawingPadding(),
+                            reading = SittingReading(words, openText, sittingStore::setOpenText),
                         )
                     } else {
                         SittingDone(

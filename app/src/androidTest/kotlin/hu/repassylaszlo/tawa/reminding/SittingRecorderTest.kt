@@ -233,6 +233,7 @@ class SittingRecorderTest {
             coEvery { currentDoNotDisturb() } returns false
             coEvery { currentCue(any()) } returns SittingCue(SittingSignal.CHIME)
             every { intervalGong } returns flowOf(IntervalGong.OFF)
+            every { texts } returns flowOf(emptyMap())
         }
         return SittingTimer(AndroidSittingSignals(context, fixture.timeProvider), store, settings, fixture.timeProvider, recorder)
     }

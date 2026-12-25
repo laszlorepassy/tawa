@@ -146,22 +146,35 @@ class ScreensTest {
             finishOnboarding()
             runBlocking { SittingText.entries.forEach { app.graph.sittingSettings.setTextShown(it, true) } }
             state.actions.onYes(app.graph.notices.shown.value.single())
-            // The text can be read for as long as it takes: the time has not started.
-            await(texts.get(Str.sitting_opening_default))
-            waitUntil(timeoutMillis = SCREEN_WAIT) { !hasNavigation() }
-            onNodeWithText(texts.get(Str.timer_stop)).assertDoesNotExist()
-            assertEquals(null, app.graph.sittingStore.running.value)
-            picture("sitting-opening")
-            click(texts.get(Str.timer_begin))
+            // The time runs from the first moment, with the text open.
+            val prayer = texts.get(Str.sitting_opening_default)
+            await(prayer)
             await(texts.get(Str.timer_stop))
-            onNodeWithText(texts.get(Str.sitting_opening_default)).assertDoesNotExist()
+            waitUntil(timeoutMillis = SCREEN_WAIT) { !hasNavigation() }
+            val store = app.graph.sittingStore
+            assertEquals(5, store.running.value?.minutes)
+            picture("sitting-opening")
+            click(texts.get(Str.sitting_opening))
+            waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(prayer) }
             picture("sitting")
+            click(texts.get(Str.sitting_opening))
+            await(prayer)
             assertEquals("COMPLETED", runBlocking { app.entries(id) }.single().status)
             assertEquals(emptyList(), app.shown)
 
-            // Its time is up.
-            val store = app.graph.sittingStore
+            // In the last minute the dedication can be opened, in the place of the prayer.
+            val dedication = texts.get(Str.sitting_dedication)
+            onNodeWithText(dedication).assertDoesNotExist()
             val running = checkNotNull(store.running.value)
+            store.setRunning(running.copy(endAt = running.endAt - Duration.ofSeconds(4 * 60 + 5).toMillis()))
+            await(dedication)
+            onNodeWithText(texts.get(Str.sitting_dedication_default)).assertDoesNotExist()
+            click(dedication)
+            await(texts.get(Str.sitting_dedication_default))
+            onNodeWithText(prayer).assertDoesNotExist()
+            picture("sitting-dedication")
+
+            // Its time is up.
             store.setRunning(running.copy(endAt = running.endAt - Duration.ofMinutes(6).toMillis()))
             waitUntil(timeoutMillis = SCREEN_WAIT) {
                 onAllNodes(hasContentDescription(texts.get(Str.sitting_done))).fetchSemanticsNodes().isNotEmpty()
@@ -180,7 +193,7 @@ class ScreensTest {
             click(texts.get(Str.timer_close))
             // Back on the reminders, where it was started from.
             await(texts.get(Str.menu_reminders))
-            onNodeWithText(texts.get(Str.timer_start)).assertDoesNotExist()
+            onNodeWithText(texts.get(Str.timer_begin)).assertDoesNotExist()
             waitUntil(timeoutMillis = SCREEN_WAIT) {
                 runBlocking { app.entries(id) }.single().note == "Nyugodt, tiszta ülés. Este."
             }
@@ -478,7 +491,7 @@ class ScreensTest {
                 onNodeWithContentDescription(texts.get(Str.sitting_settings)).performClick()
                 await(texts.get(Str.sitting_settings_applies))
                 onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
-                await(texts.get(Str.timer_start))
+                await(texts.get(Str.timer_begin))
 
                 click(texts.get(Str.timer_practice))
                 picture("timer-practice")
@@ -500,7 +513,7 @@ class ScreensTest {
                 waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.timer_length)) }
                 picture("timer-chosen")
 
-                click(texts.get(Str.timer_start))
+                click(texts.get(Str.timer_begin))
                 await(texts.get(Str.timer_stop))
                 val store = app.graph.sittingStore
                 val running = checkNotNull(store.running.value)

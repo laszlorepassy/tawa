@@ -18,21 +18,20 @@ import androidx.compose.ui.text.style.TextAlign
 import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
 import hu.repassylaszlo.tawa.core.ui.component.MoreButton
 import hu.repassylaszlo.tawa.core.ui.component.MoreItem
-import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.KeepScreenOn
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.tracking.ExactAlarmNotice
 
-/** The Timer screen: the running sitting, the one that has just ended, or the length and Start of a free one. */
+/** The Timer screen: the running sitting, the one that has just ended, or the length and the beginning of a free one. */
 @Composable
 fun TimerRoute(
     viewModel: SittingViewModel,
     onLeaveReminderSitting: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
 ) {
-    val opening by viewModel.opening.collectAsState()
+    val openText by viewModel.openText.collectAsState()
     val running by viewModel.running.collectAsState()
     val outcome by viewModel.outcome.collectAsState()
     val unassigned by viewModel.unassigned.collectAsState()
@@ -43,12 +42,6 @@ fun TimerRoute(
         onStart = viewModel::startFree,
         onMinutes = viewModel::choose,
         onPractice = viewModel::choosePractice,
-        onBegin = viewModel::begin,
-        onCancel = {
-            val leaves = opening?.slot != null
-            viewModel.cancelOpening()
-            if (leaves) onLeaveReminderSitting()
-        },
         onStop = {
             // Under a minute nothing is recorded, so there is no ended screen to close.
             val leaves = running?.let { it.slot != null && it.interruptedNow() == null } == true
@@ -65,7 +58,8 @@ fun TimerRoute(
         onOpenSettings = onOpenSettings,
     )
     val choice = TimerChoice(minutes, practiceId, practices.orEmpty())
-    TimerScreen(running, outcome, actions, choice, viewModel.texts.words(), opening) {
+    val reading = SittingReading(viewModel.texts.words(), openText, viewModel::open)
+    TimerScreen(running, outcome, actions, choice, reading) {
         ExactAlarmNotice()
         if (practices?.isEmpty() == true) {
             unassigned.firstOrNull()?.let { WaitingSitting(it.minutes, onDrop = { viewModel.assign(null) }) }
@@ -87,15 +81,11 @@ fun WaitingSitting(minutes: Int, onDrop: () -> Unit) {
     }
 }
 
-/**
- * [TimerScreen]'s callbacks. [onBegin] and [onCancel] leave the opening text, [onClose] the ended sitting.
- */
+/** [TimerScreen]'s callbacks. [onClose] leaves the ended sitting. */
 data class TimerActions(
     val onStart: () -> Unit = {},
     val onMinutes: (Int) -> Unit = {},
     val onPractice: (Long?) -> Unit = {},
-    val onBegin: () -> Unit = {},
-    val onCancel: () -> Unit = {},
     val onStop: () -> Unit = {},
     val onNote: (SittingOutcome, String) -> Unit = { _, _ -> },
     val onClose: () -> Unit = {},
@@ -103,7 +93,7 @@ data class TimerActions(
     val onOpenSettings: () -> Unit = {},
 )
 
-/** [opening] is the sitting that waits for its opening text to be read. [notices] come above the next sitting. */
+/** [notices] come above the next sitting. */
 @Suppress("LongParameterList")
 @Composable
 fun TimerScreen(
@@ -111,11 +101,10 @@ fun TimerScreen(
     outcome: SittingOutcome?,
     actions: TimerActions,
     choice: TimerChoice = TimerChoice(),
-    words: SittingWords = SittingWords(),
-    opening: SittingPlan? = null,
+    reading: SittingReading = SittingReading(),
     notices: @Composable () -> Unit = {},
 ) {
-    val isIdle = opening == null && running == null && outcome == null
+    val isIdle = running == null && outcome == null
     Scaffold(
         topBar = {
             MenuTopBar(stringResource(Str.menu_timer)) {
@@ -127,14 +116,11 @@ fun TimerScreen(
         },
     ) { padding ->
         val modifier = Modifier.padding(padding)
-        if (opening != null) {
-            BackHandler(onBack = actions.onCancel)
-            SittingOpening(words.opening, actions.onBegin, actions.onCancel, modifier, opening.name)
-        } else if (running != null) {
+        if (running != null) {
             KeepScreenOn()
-            Countdown(running.endAt, running.minutes, actions.onStop, modifier, running.name)
+            Countdown(running.endAt, running.minutes, actions.onStop, modifier, running.name, reading)
         } else if (outcome != null) {
-            SittingDone(outcome, actions.onNote, actions.onClose, modifier, actions.onAddOvertime, words.dedication)
+            SittingDone(outcome, actions.onNote, actions.onClose, modifier, actions.onAddOvertime, reading.words.dedication)
         } else {
             TimerSetup(choice, actions, modifier, notices)
         }

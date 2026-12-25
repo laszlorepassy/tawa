@@ -46,7 +46,7 @@ class OpeningTest {
                 // The next start.
                 state = DesktopState(app.graph, app.scope, inTray = false)
                 awaitScreen(MainScreen.TIMER)
-                click(texts.get(Str.timer_start))
+                click(texts.get(Str.timer_begin))
                 await(texts.get(Str.timer_stop))
                 assertTrue(!hasNavigation())
                 click(texts.get(Str.timer_stop))

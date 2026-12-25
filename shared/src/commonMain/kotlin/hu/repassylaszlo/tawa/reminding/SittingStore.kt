@@ -99,13 +99,13 @@ class SittingStore @Inject constructor(private val disk: SittingDisk) {
 
     private val mutableRunning = MutableStateFlow(read(KEY_RUNNING, ONE)?.takeIf { it.boot == boot })
     private val mutableUnassigned = MutableStateFlow(read(KEY_UNASSIGNED, WAITING).orEmpty())
-    private val mutableOpening = MutableStateFlow<SittingPlan?>(null)
+    private val mutableOpenText = MutableStateFlow<SittingText?>(null)
     private val mutableInterrupted = MutableStateFlow(read(KEY_INTERRUPTED, ONE))
 
     val running: StateFlow<Sitting?> = mutableRunning.asStateFlow()
 
-    /** The sitting whose opening text is being read; it begins only when its reader says so. Not kept on the disk. */
-    val opening: StateFlow<SittingPlan?> = mutableOpening.asStateFlow()
+    /** The text of the running sitting that is open; one at a time. Not kept on the disk. */
+    val openText: StateFlow<SittingText?> = mutableOpenText.asStateFlow()
 
     /** Oldest first. */
     val unassigned: StateFlow<List<Sitting>> = mutableUnassigned.asStateFlow()
@@ -123,12 +123,10 @@ class SittingStore @Inject constructor(private val disk: SittingDisk) {
         }
         write(KEY_RUNNING, ONE, sitting)
         mutableRunning.value = sitting
-        // After it, so that no screen sees neither of them.
-        if (sitting != null) setOpening(null)
     }
 
-    fun setOpening(plan: SittingPlan?) {
-        mutableOpening.value = plan
+    fun setOpenText(text: SittingText?) {
+        mutableOpenText.value = text
     }
 
     fun setUnassigned(sittings: List<Sitting>) {

@@ -40,6 +40,6 @@ class SittingViewModelTest {
 
         SittingViewModel(store, timer, recorder, practices, mockk(relaxed = true)).startSlot(practiceId = 1, slotId = 7)
 
-        coVerify { timer.open(SittingPlan(10, "Meditate", SittingSlot(1, 7))) }
+        coVerify { timer.start(SittingPlan(10, "Meditate", SittingSlot(1, 7))) }
     }
 }

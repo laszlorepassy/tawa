@@ -31,7 +31,9 @@ import hu.repassylaszlo.tawa.core.ui.theme.DarkColors
 import hu.repassylaszlo.tawa.core.ui.theme.LightColors
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.reminding.Countdown
-import hu.repassylaszlo.tawa.reminding.SittingOpening
+import hu.repassylaszlo.tawa.reminding.SittingReading
+import hu.repassylaszlo.tawa.reminding.SittingText
+import hu.repassylaszlo.tawa.reminding.SittingWords
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
@@ -106,25 +108,38 @@ class CountdownTest {
         }
 
     @Test
-    fun `however long the opening text, the button that starts the time is in sight`() {
+    fun `however long the open text, the time and the button that stops it are in sight`() {
         for ((width, height, fontScale) in listOf(Triple(460, 780, 1f), Triple(280, 440, 2f), Triple(640, 260, 1f))) {
             runDesktopComposeUiTest(width, height) {
                 val text = texts.get(Str.sitting_opening_default)
-                var begun = 0
+                val words = SittingWords(text, texts.get(Str.sitting_dedication_default))
+                var stops = 0
                 setContent {
                     Shown(dark = false, fontScale) {
-                        SittingOpening(text, onBegin = { begun++ }, onCancel = {}, name = NAME)
+                        val reading = SittingReading(words, SittingText.OPENING)
+                        Countdown(elapsedMillis() + 30_000, 5, { stops++ }, name = NAME, reading = reading)
                     }
                 }
                 picture("opening-$width")
+                assertInside(width, height, time = "0:")
                 onNodeWithText(text).performScrollTo().assertIsDisplayed()
-                val begin = onNodeWithText(texts.get(Str.timer_begin))
-                val bounds = begin.getBoundsInRoot()
-                assertTrue(bounds.bottom - bounds.top >= 16.dp && bounds.bottom <= height.dp, "$bounds")
-                begin.performClick()
-                assertEquals(1, begun)
+                val stop = onNodeWithText(texts.get(Str.timer_stop))
+                val bounds = stop.getBoundsInRoot()
+                assertTrue(bounds.bottom - bounds.top >= 16.dp, "$bounds")
+                stop.performClick()
+                assertEquals(1, stops)
             }
         }
+    }
+
+    @Test
+    fun `the dedication can be opened in the last minute of a longer sitting`() {
+        fun at(left: Long, minutes: Int) =
+            SittingReading(SittingWords("Om", "For all")).textsAt(left, minutes).map { it.first }
+        assertEquals(listOf(SittingText.OPENING), at(MINUTE + 1, minutes = 5))
+        assertEquals(listOf(SittingText.OPENING, SittingText.DEDICATION), at(MINUTE, minutes = 5))
+        assertEquals(listOf(SittingText.OPENING), at(MINUTE / 2, minutes = 1))
+        assertEquals(emptyList(), SittingReading().textsAt(MINUTE, minutes = 5))
     }
 
     /** Within the line of the ring, which is 176 dp wide on this screen. */
@@ -139,8 +154,8 @@ class CountdownTest {
             TawaTheme(dark) { Surface(Modifier.fillMaxSize(), content = content) }
         }
 
-    private fun DesktopComposeUiTest.assertInside(width: Int, height: Int) {
-        for (text in listOf(NAME, ":", texts.get(Str.timer_stop))) {
+    private fun DesktopComposeUiTest.assertInside(width: Int, height: Int, time: String = ":") {
+        for (text in listOf(NAME, time, texts.get(Str.timer_stop))) {
             val bounds = onNode(hasText(text, substring = true)).getBoundsInRoot()
             assertTrue(bounds.left >= 0.dp && bounds.top >= 0.dp, "$text: $bounds")
             assertTrue(bounds.right <= width.dp && bounds.bottom <= height.dp, "$text: $bounds")

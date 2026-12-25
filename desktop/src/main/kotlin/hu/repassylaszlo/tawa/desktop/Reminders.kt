@@ -125,7 +125,7 @@ class ReminderAnswers(
     suspend fun complete(occurrenceId: Long) =
         entryWriter.answerOccurrence(occurrenceId, NotificationEntryStatus.COMPLETED)
 
-    /** Records the "Yes" and starts the sitting or opens its text; its length is added to it at the end. */
+    /** Records the "Yes" and starts the sitting; its length is added to it at the end. */
     suspend fun startSitting(occurrenceId: Long) {
         val occurrence = daos.reminderOccurrenceDao.findById(occurrenceId) ?: return
         val practice = daos.practiceDao.findById(occurrence.practiceId) ?: return
@@ -133,7 +133,7 @@ class ReminderAnswers(
         // One that has just run out must not be lost to this one.
         recorder.settle()
         recorder.forgetOutcome()
-        timer.open(
+        timer.start(
             SittingPlan(
                 minutes = daos.reminderSlotDao.findSittingMinutes(occurrence.practiceId, occurrence.slotId)
                     ?: DEFAULT_TIMER_MINUTES,

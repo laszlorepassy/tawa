@@ -273,11 +273,11 @@
     <string name="settings_sitting_interval_halfway">Félidőben</string>
     <string name="settings_sitting_interval_every">%1$d percenként</string>
     <string name="settings_opening">Menedék és szándék az ülés elején</string>
-    <string name="settings_opening_supporting">Külön oldalon az ülés előtt; az idő csak a „Kezdem” gombbal indul.</string>
+    <string name="settings_opening_supporting">Az ülés kezdetén jelenik meg, miközben már megy az idő. Becsukható és újra kinyitható.</string>
     <string name="settings_opening_text">A menedék és szándék szövege</string>
     <string name="sitting_opening_default">Csöku Kuntu Zangpo gongpa ji\nDordzse Szempa, Garab Dordzse dang\nSiri Szinghi bardu sinlap te\nDe dang ma ong tata tü szum csi\nDzogcsen dzsüpe láma la szolva deb\nUrgyen Pema Dzsungne la szolva deb\n\nDordzse Csang csen, Tilo, Náro dang\nMarpa, Mila, Gampo, Tacapa\nNapupa dang Palden Drukpa szok\nKargyü láma nam la szolva deb\n\nPal Kuntu Zang dang jerme pa\nGön Garab Dordzse zse trakpa\nDzse te dang nyiszu mepa ji\nPal láma nam csi tenter csong\n\nKuntuzangpo, a dharmakája felébredett tudatából\nDordzse Szempán és Garab Dordzsén át\negészen Sri Szinháig áradt az áldás.\nA múlt, a jövő és a jelen, a három idő\ndzogcsen vonalának lámáihoz fohászkodom.\nAz urgyeni Pema Dzsungnéhez fohászkodom.\n\nNagy Dordzse Csang, Tilopa és Náropa,\nMarpa, Milarepa, Gampopa és Phagmodrupa,\nNaphupa, a dicső drukpák és a többiek:\na kagyü vonal lámáihoz fohászkodom.\n\n(Itt azokhoz a vonalakhoz fohászkodhatsz, amelyekhez személyesen kötődsz.)\n\nNégy sor Garab Dordzséhoz\nZigar Khenpo Chuchong verse\n\nA dicső Kuntuzangpótól elválaszthatatlan\noltalmazó, akit Garab Dordzse néven ismernek:\nti dicső lámák, akik nem vagytok mások, mint ő,\nóvjatok bennünket mindenkor!</string>
     <string name="settings_dedication">Az érdemek felajánlása az ülés végén</string>
-    <string name="settings_dedication_supporting">Rövid szöveg a véget ért ülés képernyőjén.</string>
+    <string name="settings_dedication_supporting">Az utolsó percben kinyitható, a véget ért ülés képernyőjén pedig magától megjelenik.</string>
     <string name="settings_dedication_text">A felajánlás szövege</string>
     <string name="sitting_dedication_default">Géva di ji\nnyur du da\ncsejcse szala\ngö par sog\n\nEz érdem által mielőbb\nérjem el a megvilágosodást,\nés vezessek el minden lényt\nugyanebbe az állapotba.</string>
     <string name="settings_text_restore">Eredeti szöveg</string>
@@ -305,8 +305,9 @@
     <string name="about_prayer_supporting">Lama Lena Teachings; a fordítás a Tawáé</string>
     <string name="about_author">Szerző</string>
     <string name="about_author_name">Répássy László</string>
-    <string name="timer_start">Indítás</string>
     <string name="timer_begin">Kezdem</string>
+    <string name="sitting_opening">Kezdőima</string>
+    <string name="sitting_dedication">Érdemfelajánlás</string>
     <string name="timer_length">Az ülés hossza</string>
     <string name="timer_length_done">Kész</string>
     <string name="timer_length_field">Perc</string>

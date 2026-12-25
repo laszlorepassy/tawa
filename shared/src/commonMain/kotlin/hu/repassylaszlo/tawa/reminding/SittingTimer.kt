@@ -10,8 +10,6 @@ import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 private const val MAX_WAIT_MILLIS = 1000L
 
@@ -34,19 +32,7 @@ class SittingTimer @Inject constructor(
     /** The gong before the end that was given last. */
     private val marked = AtomicLong(-1L)
 
-    private val beginning = Mutex()
-
-    /** Starts [plan] at once or, with an opening text, has that shown first; see [begin]. */
-    suspend fun open(plan: SittingPlan): Sitting? {
-        if (settings.texts.first()[SittingText.OPENING]?.isShown != true) return start(plan)
-        store.setOpening(plan)
-        return null
-    }
-
-    /** The opening text was read: starts the sitting that waited for it, once. */
-    suspend fun begin(): Sitting? = beginning.withLock { store.opening.value?.let { start(it) } }
-
-    /** Replaces whatever is running, as if that had been stopped. */
+    /** Replaces whatever is running, as if that had been stopped. An opening text is open from the first moment. */
     suspend fun start(plan: SittingPlan): Sitting {
         val doNotDisturb = settings.currentDoNotDisturb()
         val interval = settings.intervalGong.first()
@@ -65,6 +51,7 @@ class SittingTimer @Inject constructor(
             practiceId = plan.practiceId,
         )
         store.running.value?.let(::keepMinutes)
+        store.setOpenText(SittingText.OPENING.takeIf { settings.texts.first()[it]?.isShown == true })
         store.setRunning(sitting)
         signals.scheduleEnd(sitting.endAt, plan.name)
         signals.scheduleMark(sitting.marks.firstOrNull())

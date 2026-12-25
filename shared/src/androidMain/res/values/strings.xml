@@ -335,12 +335,12 @@
     <!-- 5 or more minutes. -->
     <string name="settings_sitting_interval_every">Every %1$d minutes</string>
     <string name="settings_opening">Refuge and intention at the start</string>
-    <string name="settings_opening_supporting">On a page of its own before the sitting. The time starts only when you press Begin.</string>
+    <string name="settings_opening_supporting">Shown as the sitting begins, while its time runs. It can be closed and opened again.</string>
     <string name="settings_opening_text">Text of the refuge and intention</string>
     <!-- The traditional verse of refuge and bodhicitta. -->
     <string name="sitting_opening_default">Chuku kundu zong bo gompa yi\nDorje Sempa Garab Dorje dang\nShere Singhi bardu shinlap de\nDe dang mab zong tata tu sum chi\nDzogchen ju pe lama la solwa deb\nUrgen pemma juney la solwa deb\n\nDorje Chang che Tilo, Naro, dang\nMarpa, Mila, Gompo ta tsa pa\nNa pupa dang palden drukpa sok\nKargyu lama nam la solwa deb.\n\n(here, you can pray to the lineages that you have a personal connection to)\n\nFour Words\nby Zigar Khenpo Chuchong of Garab Dorje\n\nPal con du zong dang yer me pa\nGon Garab Dorje zhin tragpa\nJi te dang nyi su me pa yi\nPa lama nom che tenter chong.\n\nFrom the awakened mind of Kuntuzangpo, the dharmakaya,\nthrough Dorje Sempa and Garab Dorje,\nthe blessing has flowed down to Shri Singha.\nOf the past, the future and the present, all three times:\nto the lamas of the Dzogchen lineage I pray.\nTo Pema Jungne of Orgyen I pray.\n\nGreat Dorje Chang, Tilopa and Naropa,\nMarpa, Milarepa, Gampopa and Phagmo Drupa,\nNaphupa, the glorious Drukpas and all the others:\nto the lamas of the Kargyu lineage I pray.\n\n(Here you can pray to the lineages you have a personal connection to.)\n\nFour Lines to Garab Dorje\nby Zigar Khenpo Chuchong\n\nInseparable from glorious Kuntuzangpo\nis the protector renowned as Garab Dorje.\nGlorious lamas, not two with that lord,\nwatch over us always!</string>
     <string name="settings_dedication">Dedication of merit at the end</string>
-    <string name="settings_dedication_supporting">A short text on the screen of the ended sitting.</string>
+    <string name="settings_dedication_supporting">Can be opened in the last minute, and is on the screen of the ended sitting.</string>
     <string name="settings_dedication_text">Text of the dedication</string>
     <string name="sitting_dedication_default">Geywa dee yee\nNur du da\nCheyche sala\nGo par shog\n\nThrough this merit, may I swiftly attain enlightenment,\nand establish all beings in that very same state.</string>
     <string name="settings_text_restore">Original text</string>
@@ -371,8 +371,9 @@
     <string name="about_author">Author</string>
     <string name="about_author_name">László Répássy</string>
     <string name="about_cookie">🍪 Buy me a cookie</string>
-    <string name="timer_start">Start</string>
     <string name="timer_begin">Begin</string>
+    <string name="sitting_opening">Opening prayer</string>
+    <string name="sitting_dedication">Dedication of merit</string>
     <string name="timer_length">Length of the sitting</string>
     <string name="timer_length_done">Done</string>
     <string name="timer_length_field">Minutes</string>

@@ -32,8 +32,8 @@ class SittingViewModel @Inject constructor(
     val outcome: StateFlow<SittingOutcome?> = recorder.outcome
     val texts: Flow<Map<SittingText, SittingTextChoice>> = settings.texts
 
-    /** The sitting whose opening text is on the screen. */
-    val opening: StateFlow<SittingPlan?> = store.opening
+    /** The text of the running sitting that is open. */
+    val openText: StateFlow<SittingText?> = store.openText
 
     private val mutableMinutes = MutableStateFlow(store.lastMinutes ?: DEFAULT_TIMER_MINUTES)
     private val mutablePracticeId = MutableStateFlow<Long?>(null)
@@ -57,14 +57,14 @@ class SittingViewModel @Inject constructor(
     fun startSlot(practiceId: Long, slotId: Long?) = start {
         practiceRepository.findById(practiceId)?.let { practice ->
             val minutes = practiceRepository.findSittingMinutes(practiceId, slotId) ?: practice.timerMinutes
-            timer.open(SittingPlan(minutes, practice.name, SittingSlot(practiceId, slotId)))
+            timer.start(SittingPlan(minutes, practice.name, SittingSlot(practiceId, slotId)))
         }
     }
 
     /** With the length and the practice chosen on the Timer screen. */
     fun startFree() = start {
         val practice = practiceId.value?.let { practiceRepository.findById(it) }?.takeIf { !it.archived }
-        timer.open(SittingPlan(minutes.value, practice?.name, practiceId = practice?.id))
+        timer.start(SittingPlan(minutes.value, practice?.name, practiceId = practice?.id))
     }
 
     fun choose(minutes: Int) {
@@ -75,13 +75,8 @@ class SittingViewModel @Inject constructor(
         mutablePracticeId.value = practiceId
     }
 
-    /** The opening text was read. */
-    fun begin() {
-        viewModelScope.launch { timer.begin() }
-    }
-
-    /** Leaves the opening text without a sitting; a reminder's "Yes" stays. */
-    fun cancelOpening() = store.setOpening(null)
+    /** `null` closes the open text. */
+    fun open(text: SittingText?) = store.setOpenText(text)
 
     fun stop() {
         running.value?.let { timer.stop(it.endAt) }

@@ -180,13 +180,12 @@ private fun NavigationAndNotice(
     }
 }
 
-/** From the opening prayer to the dedication. */
+/** Until the ended one is closed. */
 @Composable
 private fun isInSitting(sittings: SittingViewModel): Boolean {
-    val opening by sittings.opening.collectAsState()
     val running by sittings.running.collectAsState()
     val outcome by sittings.outcome.collectAsState()
-    return opening != null || running != null || outcome != null
+    return running != null || outcome != null
 }
 
 @Composable
