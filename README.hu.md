@@ -45,10 +45,10 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 - **Minden kéznél van.** Az *Emlékeztetők*, az *Időmérő*, a *Mantrák* és a *Több* mindig látszik: a képernyő alján, széles ablakban a bal oldalon. A *Több* alatt van a statisztika, az exportálás, a szinkronizálás, a beállítások és a többi.
 - **Helyben megválaszolható emlékeztetők.** Egy gyakorlásnak naponta több időpontja is lehet. Az értesítésen az *Igen* elindítja a visszaszámlálást, megkérdezi a málák számát, vagy egyszerűen feljegyzi, hogy megvolt; a *Nem* elengedi azt az időpontot, a *Később* pedig eltünteti az értesítést, és nyitva hagyja az időpontot.
-- **Időmérő az ülésekhez.** 1 és 180 perc között állítható, alapból 5 perc; a hátralévő időt egy lassan fogyó gyűrű mutatja. Minden gyakorlásnak megvan a maga hossza, és bármelyik emlékeztetőjénél ettől eltérőt is megadhatsz. Ülést bármikor indíthatsz az *Időmérő* képernyőn is: a számra koppintva állíthatod be a hosszát, fölötte pedig, ha szeretnéd, kiválaszthatod a gyakorlást. A hossz, a gyakorlás, a hangok és a szövegek együtt, egy névvel el is menthetők (a gyűrű fölötti lemez ikon), és egy koppintással újra beállíthatók. A végén a képernyő megmutatja, mi lett rögzítve, és megjegyzést is írhatsz hozzá.
-- **Hangtál** nyitja és zárja az ülést. Telefonon rezgés is lehet helyette, vagy a kettő együtt (az *Időmérő* három pontja, *Kezdő és záró jelzés*). A kezdő és a záró hang külön választható, ötféle van: kis és nagy hangtál, gong, kolostori harang és tingsa; az ülés közbeni gong a kezdő hangot követi.
-- **Gong ülés közben.** Választható, alapból ki van kapcsolva (az *Időmérő* három pontja). Félidőben vagy 5–60 percenként szólhat, zárolt telefonon is.
-- **Kezdőima és érdemfelajánlás.** Mindkettő választható, alapból ki van kapcsolva (az *Időmérő* három pontja). A kezdőima a *Kezdem* gombbal együtt megjelenik, és az idő már közben telik; végig nyitva maradhat, vagy becsukhatod, és újra kinyithatod. Az utolsó percben ugyanígy nyitható ki az érdemfelajánlás, és a véget ért ülés képernyőjén is ott van. Mindkettő egy hagyományos imával indul, amelyet a saját szövegedre cserélhetsz; a forrásuk a *Névjegy* oldalán található.
+- **Időmérő az ülésekhez.** 1 és 180 perc között állítható, alapból 5 perc; a hátralévő időt egy lassan fogyó gyűrű mutatja. Minden gyakorlásnak megvan a maga hossza, és bármelyik emlékeztetőjénél ettől eltérőt is megadhatsz. Ülést bármikor indíthatsz az *Időmérő* képernyőn is: a számra koppintva állíthatod be a hosszát, fölötte pedig kiválaszthatod a gyakorlást, vagy maradhat a *Szabad gyakorlás*. Minden gyakorlás megjegyzi, milyen hosszt, hangokat és imákat állítottál be hozzá itt legutóbb, a *Szabad gyakorlás* is. A végén a képernyő megmutatja, mi lett rögzítve, és megjegyzést is írhatsz hozzá.
+- **Hangtál** nyitja és zárja az ülést. Telefonon rezgés is lehet helyette, vagy a kettő együtt; a gyűrű alatti csengővel állítható be a kiválasztott gyakorláshoz. A kezdő és a záró hang külön választható, ötféle van: kis és nagy hangtál, gong, kolostori harang és tingsa; az ülés közbeni gong a kezdő hangot követi.
+- **Gong ülés közben.** Választható, alapból ki van kapcsolva (szintén a csengő alatt). Félidőben vagy 5–60 percenként szólhat, zárolt telefonon is.
+- **Kezdőima és érdemfelajánlás.** Mindkettő választható, alapból ki van kapcsolva (a gyűrű alatti könyv ikon). A kezdőima a *Kezdem* gombbal együtt megjelenik, és az idő már közben telik; végig nyitva maradhat, vagy becsukhatod, és újra kinyithatod. Az utolsó percben ugyanígy nyitható ki az érdemfelajánlás, és a véget ért ülés képernyőjén is ott van. Mindkettő egy hagyományos imával indul, amelyet a saját szövegedre cserélhetsz; a forrásuk a *Névjegy* oldalán található.
 - **Néhány szó arról, mit csináltál.** Egy gyakorlás kipipálása után leírhatod, mi volt az; vagy kihagyhatod. Az értesítés *Igen* gombja nem kérdez rá.
 - **Ülés közben nem szól emlékeztető.** Megvárja az ülés végét, és ha az ülés megválaszolta, elmarad.
 - **Ne zavarjanak mód ülés közben.** Telefonon; választható, alapból ki van kapcsolva. Az ébresztések ilyenkor is megszólalnak, köztük a záró jelzés.
@@ -57,14 +57,14 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 ### Mantrák
 
-- **Minden gyűjtés külön színes kártyán**, az összeggel (1 málá = 108 mantra), a mai nappal és az utolsó 7 nappal. Egy koppintás egy málát ad hozzá; a kártya menüjében a *Málák módosítása* a mai vagy egy korábbi nap számát javítja.
-- **A számláló képernyő** egyesével számolja a mantrákat, bárhová koppintasz; telefonon a hangerőgombokkal is, oda sem kell nézned. A *Napi málák* sorolja fel a napokat, és mindegyik javítható.
+- **Minden gyűjtés külön színes kártyán**, az összeggel (1 málá = 108 mantra), a mai nappal és az utolsó 7 nappal. A *+1 málá* egyet ad hozzá; a kártya menüjében a *Málák módosítása* a mai vagy egy korábbi nap számát javítja.
+- **A számláló képernyő** (a kártyán a *Mantra számláló*) egyesével számolja a mantrákat, bárhová koppintasz; telefonon a hangerőgombokkal is, oda sem kell nézned. A *Napi málák* sorolja fel a napokat, és mindegyik javítható.
 - **Saját mantrák**, színnel és tetszés szerinti sorrendben (a *Mantrák* három pontja), emlékeztetővel vagy anélkül. A máshol elkezdett számolást is folytathatod: írd be a *Korábbi málák* mezőbe a *Mantra beállításai* között.
 - **Összesített cél,** ha vállaltál egy számot, például 100 000-et vagy 111 111-et egy ngöndróhoz: írd be ugyanitt az *Összes mantra* mezőbe. A kártya ekkor azt is mutatja, ennyiből mennyi van meg; határidő és figyelmeztetés nincs.
 
 ### A bejegyzéseid
 
-- **Napi áttekintés.** Minden napnál látszik, melyik gyakorlást végezted, mikor, hány percig vagy hány málát, vagy csak azt, hogy megvolt, és a megjegyzéseid is. Az ülés perceit utólag is beírhatod vagy javíthatod, a ceruzával. Ugyanez hetente és havonta összesítve is megnézhető, és naptár mutatja, mely napokon gyakoroltál.
+- **Napi áttekintés.** Az elején oszlopgrafikon mutatja az utóbbi napok, hetek vagy hónapok perceit. Minden napnál látszik, melyik gyakorlást végezted, mikor, hány percig vagy hány málát, vagy csak azt, hogy megvolt, és a megjegyzéseid is. Az ülés perceit utólag is beírhatod vagy javíthatod, a ceruzával. Ugyanez hetente és havonta összesítve is megnézhető, és naptár mutatja, mely napokon gyakoroltál.
 - **Exportálás Markdownba.** Tetszőleges időszak táblázatokban, fájlba mentve vagy egy másik appnak átadva (*Több*, *Exportálás*).
 - **Biztonsági mentés és visszaállítás.** Mindent fájlba menthetsz, és onnan vissza is töltheted. Importálás előtt a Tawa magától elmenti a mostani adatokat, így azok később is visszahozhatók.
 - **Heti automatikus mentés** egy választott mappába, az utolsó öt megtartásával. Alapból ki van kapcsolva (*Beállítások*). Számítógépen akkor készül, amikor az app fut.
@@ -103,7 +103,7 @@ Töltsd le a [Tawa-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releas
 A számítógépes app képernyői ugyanazok. Saját bejegyzései vannak, és ezeket szinkronizálni tudja más eszközökkel. Enélkül az *Adatok exportálása* (*Több*, *Exportálás*) és az *Adatok importálása* (*Beállítások*) visz át mindent egy fájlban, bármelyik irányba.
 
 - Az óra melletti ikonként várakozik, az ablak bezárása után is. Az ikonra kattintva megnyílik; az ikon menüjéből szüneteltetheted az emlékeztetőket, vagy kiléphetsz. Emlékeztető csak akkor jön, ha az app fut, ezért a *Beállítások* képernyőn megadható, hogy a Windowszal, Linuxon pedig bejelentkezéskor induljon.
-- Az emlékeztető a jobb alsó sarokban ugrik fel, hanggal és *Igen*, *Nem* és *Később* gombbal. A *Később* nyitva hagyja az *Emlékeztetők* képernyőn. Az ottani három pont mögött kikapcsolhatod a hangot, vagy szüneteltetheted az emlékeztetőket.
+- Az emlékeztető a jobb alsó sarokban ugrik fel, hanggal és *Igen*, *Nem* és *Később* gombbal. A *Később* nyitva hagyja az *Emlékeztetők* képernyőn. Az ottani három pont mögött kikapcsolhatod a hangot, vagy szüneteltetheted az emlékeztetőket; szünet alatt a képernyő tetején egy sávra kattintva folytathatod őket.
 - Amíg valami teljes képernyőn látszik, például kivetítve, semmi nem ugrik fel és nem szólal meg. Az ekkor vagy a gép alvása közben elmaradt emlékeztetők közül csak a legutóbbi jön meg.
 - Rezgés és Ne zavarjanak mód nincs. Ha kilépsz az appból, az ülés véget ér; az ablak bezárása nem számít.
 
@@ -167,7 +167,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 ## Jó tudni
 
 - A kezdő, a közbeni és a záró jelzés a telefon ébresztési hangerejét és rezgését követi, nem az értesítések beállításait.
-- Az *Időmérő* képernyőn indított ülés a legközelebbi nyitott emlékeztető-időponthoz kerül, vagy külön ülésként lesz rögzítve. Ha több időméréses gyakorlásod van, előtte kiválaszthatod az egyiket; különben az app utána megkérdezi, melyik volt.
+- Az *Időmérő* képernyőn indított ülés a legközelebbi nyitott emlékeztető-időponthoz kerül, vagy külön ülésként lesz rögzítve. Ez a gyűrű fölött kiválasztott gyakorlásra vonatkozik. A *Szabad gyakorlás* ülései egy ilyen nevű gyakorláshoz kerülnek, amelyet az app az első után vesz fel; ugyanúgy átnevezhető vagy archiválható, mint a többi. Az emlékeztetők között csak akkor jelenik meg, ha időpontot adsz neki.
 - A korábban leállított ülésből az egész percek megmaradnak a bejegyzésben, de a célba nem számít bele. Ha az értesítésen már *Igen* volt a válasz, az az időpont kész marad.
 - Az időmérő nélkül adott *Igen* hossza nem ismert, ezért annál nem látszanak percek, amíg be nem írod őket.
 - Az a mentés, amelyben időmérés nélküli gyakorlás van, csak 2026-12-25-i vagy újabb Tawában állítható vissza; a régebbi elutasítja a fájlt, és semmit sem változtat.
