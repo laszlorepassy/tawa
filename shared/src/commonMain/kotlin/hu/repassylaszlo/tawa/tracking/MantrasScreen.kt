@@ -5,10 +5,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -26,6 +22,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
+import hu.repassylaszlo.tawa.core.ui.component.MoreButton
+import hu.repassylaszlo.tawa.core.ui.component.MoreItem
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Plural
@@ -121,17 +119,12 @@ private fun MantraListScreen(
     Scaffold(
         topBar = {
             MenuTopBar(stringResource(Str.menu_mantras)) {
-                if (ordering || mantras.size > 1) {
-                    TextButton(onClick = { ordering = !ordering }) {
-                        Text(stringResource(if (ordering) Str.mantras_order_done else Str.mantras_order))
-                    }
-                }
-            }
-        },
-        floatingActionButton = {
-            if (!ordering) {
-                FloatingActionButton(onClick = { question = MantraQuestion.New }) {
-                    Icon(Icons.Filled.Add, contentDescription = stringResource(Str.mantras_new))
+                if (ordering) {
+                    TextButton(onClick = { ordering = false }) { Text(stringResource(Str.mantras_order_done)) }
+                } else {
+                    val new = MoreItem(stringResource(Str.mantras_new)) { question = MantraQuestion.New }
+                    val order = MoreItem(stringResource(Str.mantras_order)) { ordering = true }
+                    MoreButton(listOfNotNull(new, order.takeIf { mantras.size > 1 }))
                 }
             }
         },

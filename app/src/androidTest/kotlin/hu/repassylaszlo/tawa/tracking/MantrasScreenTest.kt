@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -198,6 +199,9 @@ class MantrasScreenTest {
         listOf(PracticePreset.AVALOKITESHVARA, PracticePreset.OTHER_MANTRA).forEach { fixture.presetCreator.create(it) }
         val (first, second) = names()
         show()
+        // The first three dots are those of the screen, the others are the mantras'.
+        composeTestRule.onAllNodesWithContentDescription(context.getString(R.string.practice_list_more_options))[0]
+            .performClick()
         click(R.string.mantras_order)
         composeTestRule.onNodeWithContentDescription(context.getString(R.string.mantras_move_up, first))
             .assertIsNotEnabled()

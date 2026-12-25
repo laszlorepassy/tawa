@@ -56,9 +56,6 @@ private const val CARD_TINT = 0.18f
 /** Above this the name of a mantra does not share its line with the buttons. */
 private const val LARGE_FONT_SCALE = 1.3f
 
-/** Leaves the last card's buttons clear of the add button. */
-private val FAB_ROOM = 88.dp
-
 private val ADD_ONE_SIZE = 56.dp
 
 @Composable
@@ -72,7 +69,7 @@ fun MantraList(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = state,
-        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, bottom = FAB_ROOM),
+        contentPadding = PaddingValues(start = Spacing.lg, end = Spacing.lg, bottom = Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         items(mantras, key = { it.practiceId }) { mantra ->
