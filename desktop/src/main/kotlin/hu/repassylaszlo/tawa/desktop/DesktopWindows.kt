@@ -228,6 +228,7 @@ fun WindowContent(graph: AppGraph, state: DesktopState, handlers: BackHandlers) 
                         sittings = { WindowsSittingSettings(graph.settings) },
                         reminders = { ReminderSettings(graph.settings) },
                     ),
+                    opening = state.opening,
                     openTimerSignal = state.timerSignal,
                 )
                 SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))

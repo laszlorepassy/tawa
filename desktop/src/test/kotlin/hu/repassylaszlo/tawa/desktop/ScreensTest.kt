@@ -1,7 +1,5 @@
 package hu.repassylaszlo.tawa.desktop
 
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
@@ -46,9 +44,7 @@ import hu.repassylaszlo.tawa.core.ui.AppLanguage
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
-import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.Str
-import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.CustomColorDialog
 import hu.repassylaszlo.tawa.practice.PRACTICE_COLOR_HUE_SLIDER_TEST_TAG
@@ -61,11 +57,9 @@ import hu.repassylaszlo.tawa.reminding.TIMER_LENGTH_FIELD_TEST_TAG
 import hu.repassylaszlo.tawa.reminding.TIMER_LENGTH_WHEEL_TEST_TAG
 import hu.repassylaszlo.tawa.update.Release
 import java.awt.image.BufferedImage
-import java.io.File
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
-import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -73,12 +67,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
-
-private const val WAIT_MILLIS = 10_000L
-
-/** How often, and for how long each time, a test lets the app finish at its end. */
-private const val SETTLING_ROUNDS = 10
-private const val SETTLING_MILLIS = 30L
 
 /** A colour of the earlier picker, which had more sliders. */
 private const val BROWN = 0xFF8A6A4F.toInt()
@@ -93,8 +81,6 @@ class ScreensTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private val texts = WindowsTexts.HUNGARIAN
-
     @Test
     fun `from the first start to an answered reminder`() = runDesktopComposeUiTest(width = 460, height = 780) {
         show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
@@ -104,7 +90,7 @@ class ScreensTest {
 
             click(texts.get(Str.preset_tawa))
             click(texts.get(Str.preset_avalokiteshvara))
-            click(texts.get(Str.onboarding_action_finish))
+            finishOnboarding()
             await(texts.get(Str.today_section_later))
             picture("reminders")
             for (screen in MainScreen.entries.drop(1)) {
@@ -120,10 +106,11 @@ class ScreensTest {
             onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
             open(MainScreen.REMINDERS)
             onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
+            picture("reminders-more")
             click(texts.get(Str.today_reminder_settings))
             picture("reminder-settings")
             click(texts.own.pause)
-            waitUntil(timeoutMillis = WAIT_MILLIS) { app.graph.settings.choices.value.paused }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { app.graph.settings.choices.value.paused }
 
             runBlocking {
                 app.tick()
@@ -134,7 +121,7 @@ class ScreensTest {
             onNode(hasSetTextAction()).performTextInput("3")
             picture("mala-question")
             click(texts.get(Str.mala_count_save))
-            waitUntil(timeoutMillis = WAIT_MILLIS) { app.shown.isEmpty() }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { app.shown.isEmpty() }
             val practices = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }
             val mantra = practices.single { it.practiceType == "COUNT" }
             assertEquals(3, runBlocking { app.entries(mantra.id) }.single().value)
@@ -153,10 +140,12 @@ class ScreensTest {
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
             click(texts.get(Str.onboarding_action_finish))
+            awaitMenu()
             runBlocking { SittingText.entries.forEach { app.graph.sittingSettings.setTextShown(it, true) } }
             state.actions.onYes(app.graph.notices.shown.value.single())
             // The text can be read for as long as it takes: the time has not started.
             await(texts.get(Str.sitting_opening_default))
+            waitUntil(timeoutMillis = SCREEN_WAIT) { !isMenuOpen() }
             onNodeWithText(texts.get(Str.sitting_text_source)).assertExists()
             onNodeWithText(texts.get(Str.timer_stop)).assertDoesNotExist()
             assertEquals(null, app.graph.sittingStore.running.value)
@@ -172,25 +161,25 @@ class ScreensTest {
             val store = app.graph.sittingStore
             val running = checkNotNull(store.running.value)
             store.setRunning(running.copy(endAt = running.endAt - Duration.ofMinutes(6).toMillis()))
-            waitUntil(timeoutMillis = WAIT_MILLIS) {
+            waitUntil(timeoutMillis = SCREEN_WAIT) {
                 onAllNodes(hasContentDescription(texts.get(Str.sitting_done))).fetchSemanticsNodes().isNotEmpty()
             }
             onNodeWithText(texts.get(Str.sitting_dedication_default)).assertExists()
             onNode(hasSetTextAction()).performTextInput("Nyugodt, tiszta ülés.")
-            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.single().note != null }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(id) }.single().note != null }
             picture("sitting-done")
             // The time sat after the end can be added.
             val addOvertime = texts.get(Str.sitting_add_overtime, 1)
             await(addOvertime)
             val sat = checkNotNull(runBlocking { app.entries(id) }.single().minutes)
             click(addOvertime)
-            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.single().minutes == sat + 1 }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(id) }.single().minutes == sat + 1 }
             onNode(hasSetTextAction()).performTextInput(" Este.")
             click(texts.get(Str.timer_close))
             // Back on the reminders, where it was started from.
             await(texts.get(Str.menu_reminders))
             onNodeWithText(texts.get(Str.timer_start)).assertDoesNotExist()
-            waitUntil(timeoutMillis = WAIT_MILLIS) {
+            waitUntil(timeoutMillis = SCREEN_WAIT) {
                 runBlocking { app.entries(id) }.single().note == "Nyugodt, tiszta ülés. Este."
             }
             open(MainScreen.STATISTICS)
@@ -207,7 +196,7 @@ class ScreensTest {
             onNode(hasSetTextAction()).performTextReplacement("25")
             picture("sitting-minutes")
             click(texts.get(Str.mala_count_save))
-            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.single().minutes == 25 }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(id) }.single().minutes == 25 }
             click(texts.get(Str.stats_view_weeks))
             await("2026. dec. 21. – 2026. dec. 27.")
             onNodeWithText("Nyugodt, tiszta ülés. Este.").assertDoesNotExist()
@@ -223,7 +212,7 @@ class ScreensTest {
             onNodeWithContentDescription(texts.get(Str.stats_change_minutes)).performClick()
             onNode(hasSetTextAction()).performTextReplacement("30")
             click(texts.get(Str.mala_count_save))
-            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.single().minutes == 30 }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(id) }.single().minutes == 30 }
         }
     }
 
@@ -235,29 +224,29 @@ class ScreensTest {
                 val id = runBlocking { app.addPractice("Taichi", evening, type = "UNTIMED") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
-                click(texts.get(Str.onboarding_action_finish))
+                finishOnboarding()
                 await("Taichi")
                 val movement = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single { it.id != id }
                 val yes = hasContentDescription(texts.get(Str.today_answer_yes_a11y, movement.name))
-                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(yes).fetchSemanticsNodes().isNotEmpty() }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(yes).fetchSemanticsNodes().isNotEmpty() }
                 assertEquals("UNTIMED", movement.practiceType)
                 picture("untimed")
                 onNode(yes).performClick()
                 await(texts.get(Str.practice_note_title))
                 // It is recorded already, whatever becomes of the question.
-                waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(movement.id) }.isNotEmpty() }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(movement.id) }.isNotEmpty() }
                 onNode(hasSetTextAction()).performTextInput("Napüdvözlet")
                 picture("untimed-note")
                 click(texts.get(Str.mala_count_save))
-                waitUntil(timeoutMillis = WAIT_MILLIS) {
+                waitUntil(timeoutMillis = SCREEN_WAIT) {
                     runBlocking { app.entries(movement.id) }.single().note == "Napüdvözlet"
                 }
-                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(yes).fetchSemanticsNodes().isEmpty() }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(yes).fetchSemanticsNodes().isEmpty() }
                 assertEquals(null, runBlocking { app.entries(movement.id) }.single().minutes)
                 picture("untimed-done")
                 click(movement.name)
                 click(texts.get(Str.today_answer_not_answered))
-                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(yes).fetchSemanticsNodes().isNotEmpty() }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(yes).fetchSemanticsNodes().isNotEmpty() }
                 assertTrue(runBlocking { app.entries(movement.id) }.none { it.status == "COMPLETED" })
 
                 runBlocking {
@@ -265,7 +254,7 @@ class ScreensTest {
                     app.tick(evening)
                 }
                 state.actions.onYes(app.graph.notices.shown.value.single())
-                waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.isNotEmpty() }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(id) }.isNotEmpty() }
                 val entry = runBlocking { app.entries(id) }.single()
                 assertEquals("COMPLETED" to null, entry.status to entry.minutes)
                 assertEquals(emptyList(), app.shown)
@@ -282,7 +271,7 @@ class ScreensTest {
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
             click(texts.get(Str.preset_avalokiteshvara))
-            click(texts.get(Str.onboarding_action_finish))
+            finishOnboarding()
             await(texts.get(Str.today_section_later))
             val practices = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }
             val id = practices.single { it.practiceType == "COUNT" }.id
@@ -305,7 +294,7 @@ class ScreensTest {
             click(texts.get(Str.practice_editor_increment))
             picture("malas-of-an-earlier-day")
             click(texts.get(Str.mala_count_save))
-            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { malas() } == mapOf(yesterday.toString() to 4) }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { malas() } == mapOf(yesterday.toString() to 4) }
 
             onNodeWithText("4 málá").performClick()
             picture("mantra-counter")
@@ -315,7 +304,7 @@ class ScreensTest {
             onNode(hasText("4 málá", substring = true)).performClick()
             onNode(hasSetTextAction()).performTextReplacement("2")
             click(texts.get(Str.mala_count_save))
-            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { malas() } == mapOf(yesterday.toString() to 2) }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { malas() } == mapOf(yesterday.toString() to 2) }
             await("2 málá")
 
             // The malas from before the app are in the total, but on no day.
@@ -332,7 +321,7 @@ class ScreensTest {
             earlier.performScrollTo().performTextInput("50000")
             picture("earlier-malas")
             click(texts.get(Str.practice_editor_save))
-            waitUntil(timeoutMillis = WAIT_MILLIS) {
+            waitUntil(timeoutMillis = SCREEN_WAIT) {
                 runBlocking { app.graph.database.practiceDao().findById(id)?.malaOffset } == 50_000
             }
             assertEquals(mapOf(yesterday.toString() to 2), runBlocking { malas() })
@@ -349,7 +338,7 @@ class ScreensTest {
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 click(texts.get(Str.preset_tawa))
-                click(texts.get(Str.onboarding_action_finish))
+                finishOnboarding()
                 await(texts.get(Str.update_banner_same_version, TODAY.toString()))
             }
         } finally {
@@ -366,7 +355,7 @@ class ScreensTest {
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 click(texts.get(Str.preset_tawa))
-                click(texts.get(Str.onboarding_action_finish))
+                finishOnboarding()
                 val notice = texts.get(Str.update_banner, TODAY.toString())
                 await(notice)
                 picture("update-notice")
@@ -377,11 +366,11 @@ class ScreensTest {
                 picture("update-notice-settings")
                 val switch = onNodeWithText(texts.get(Str.settings_update_check))
                 switch.performScrollTo().performClick()
-                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(notice)).fetchSemanticsNodes().isEmpty() }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(hasText(notice)).fetchSemanticsNodes().isEmpty() }
                 switch.performClick()
                 await(notice)
                 click(texts.get(Str.action_dismiss))
-                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(notice)).fetchSemanticsNodes().isEmpty() }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(hasText(notice)).fetchSemanticsNodes().isEmpty() }
                 open(MainScreen.REMINDERS)
                 onNodeWithText(notice).assertDoesNotExist()
             }
@@ -398,7 +387,7 @@ class ScreensTest {
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 click(texts.get(Str.preset_avalokiteshvara))
-                click(texts.get(Str.onboarding_action_finish))
+                finishOnboarding()
                 await(texts.get(Str.today_section_later))
                 val practices = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }
                 val id = practices.single { it.practiceType == "COUNT" }.id
@@ -412,7 +401,7 @@ class ScreensTest {
                 onNodeWithText(texts.get(Str.settings_sitting_interval)).performScrollTo().performClick()
                 picture("interval-gong")
                 click(texts.get(Str.settings_sitting_interval_halfway))
-                waitUntil(timeoutMillis = WAIT_MILLIS) {
+                waitUntil(timeoutMillis = SCREEN_WAIT) {
                     runBlocking {
                         app.graph.sittingSettings.preparationSeconds.first() == 20 &&
                             app.graph.sittingSettings.intervalGong.first() == IntervalGong.HALFWAY
@@ -426,7 +415,7 @@ class ScreensTest {
                 onNodeWithText(texts.get(Str.settings_sitting_sound_end)).performScrollTo().performClick()
                 click(texts.get(Str.gong_sound_tingsha))
                 click(texts.get(Str.action_ok))
-                waitUntil(timeoutMillis = WAIT_MILLIS) {
+                waitUntil(timeoutMillis = SCREEN_WAIT) {
                     runBlocking { app.graph.sittingSettings.sounds.first() } ==
                         mapOf(SittingMoment.START to GongSound.LARGE_BOWL, SittingMoment.END to GongSound.TINGSHA)
                 }
@@ -443,7 +432,7 @@ class ScreensTest {
                 onNode(hasSetTextAction()).performTextReplacement("Minden lény javára.")
                 picture("dedication-text")
                 click(texts.get(Str.mala_count_save))
-                waitUntil(timeoutMillis = WAIT_MILLIS) {
+                waitUntil(timeoutMillis = SCREEN_WAIT) {
                     runBlocking { app.graph.sittingSettings.texts.first() } == mapOf(
                         SittingText.OPENING to SittingTextChoice(true),
                         SittingText.DEDICATION to SittingTextChoice(true, "Minden lény javára."),
@@ -466,11 +455,11 @@ class ScreensTest {
                 goal.performScrollTo().performTextInput("111111")
                 picture("mantra-goal")
                 click(texts.get(Str.practice_editor_save))
-                waitUntil(timeoutMillis = WAIT_MILLIS) {
+                waitUntil(timeoutMillis = SCREEN_WAIT) {
                     runBlocking { app.graph.database.practiceDao().findById(id)?.mantraGoal } == 111_111
                 }
                 val progress = hasText("/ 111", substring = true)
-                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(progress).fetchSemanticsNodes().isNotEmpty() }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(progress).fetchSemanticsNodes().isNotEmpty() }
                 picture("mantra-of-goal")
             }
         }
@@ -483,7 +472,7 @@ class ScreensTest {
                 val id = runBlocking { app.addPractice("Tonglen") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
-                click(texts.get(Str.onboarding_action_finish))
+                finishOnboarding()
                 await("Tonglen")
                 open(MainScreen.TIMER)
                 onNodeWithContentDescription(texts.get(Str.sitting_settings)).performClick()
@@ -500,7 +489,7 @@ class ScreensTest {
                 picture("timer-length")
                 click("20")
                 await("20:00")
-                waitUntil(timeoutMillis = WAIT_MILLIS) { isGone(texts.get(Str.timer_length)) }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.timer_length)) }
                 click("20:00")
                 onNodeWithTag(TIMER_LENGTH_WHEEL_TEST_TAG).performTouchInput { swipeUp() }
                 waitForIdle()
@@ -508,7 +497,7 @@ class ScreensTest {
                 onNodeWithTag(TIMER_LENGTH_FIELD_TEST_TAG).performTextReplacement("42")
                 click(texts.get(Str.timer_length_done))
                 await("42:00")
-                waitUntil(timeoutMillis = WAIT_MILLIS) { isGone(texts.get(Str.timer_length)) }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.timer_length)) }
                 picture("timer-chosen")
 
                 click(texts.get(Str.timer_start))
@@ -518,7 +507,7 @@ class ScreensTest {
                 assertEquals(42 to "Tonglen", running.minutes to running.name)
                 store.setRunning(running.copy(endAt = running.endAt - Duration.ofMinutes(43).toMillis()))
                 // Nothing is asked: it is known what it was.
-                waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.isNotEmpty() }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(id) }.isNotEmpty() }
                 assertEquals(42, runBlocking { app.entries(id) }.single().minutes)
             }
         }
@@ -530,15 +519,15 @@ class ScreensTest {
                 val id = runBlocking { app.addPractice("Mani", type = "COUNT") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
-                click(texts.get(Str.onboarding_action_finish))
+                finishOnboarding()
                 val yes = hasContentDescription(texts.get(Str.today_answer_yes_a11y, "Mani"))
-                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(yes).fetchSemanticsNodes().isNotEmpty() }
+                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(yes).fetchSemanticsNodes().isNotEmpty() }
                 onNode(yes).performClick()
                 onAllNodes(hasSetTextAction())[0].performTextInput("2")
                 onAllNodes(hasSetTextAction())[1].performTextInput("A stúpánál")
                 picture("mala-note")
                 click(texts.get(Str.mala_count_save))
-                waitUntil(timeoutMillis = WAIT_MILLIS) {
+                waitUntil(timeoutMillis = SCREEN_WAIT) {
                     runBlocking { app.entries(id) }.singleOrNull()?.let { it.value to it.note } == (2 to "A stúpánál")
                 }
 
@@ -549,6 +538,10 @@ class ScreensTest {
                 picture("presets")
                 onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
                 await("Mani")
+                onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
+                click(texts.get(Str.today_add_practice))
+                await(texts.get(Str.practice_editor_name_label))
+                assertTrue(!isMenuOpen())
             }
         }
 
@@ -576,9 +569,9 @@ class ScreensTest {
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed(dark = true) { WindowContent(app.graph, state, BackHandlers()) } }
             click(texts.get(Str.preset_tawa))
-            click(texts.get(Str.onboarding_action_finish))
+            finishOnboarding()
             val menu = hasContentDescription(texts.get(Str.menu_open))
-            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(menu).fetchSemanticsNodes().isNotEmpty() }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(menu).fetchSemanticsNodes().isNotEmpty() }
             onNode(menu).performClick()
             waitForIdle()
             onAllNodes(hasText(texts.get(MainScreen.SETTINGS.label))).onLast().performClick()
@@ -586,13 +579,13 @@ class ScreensTest {
             onNode(hasScrollToNodeAction()).performScrollToNode(hasText(texts.get(Str.sync_show_code)))
             onNodeWithText(texts.get(Str.sync_show_code)).performScrollTo().performClick()
             val image = hasContentDescription(texts.get(Str.sync_code_image))
-            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(image).fetchSemanticsNodes().isNotEmpty() }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(image).fetchSemanticsNodes().isNotEmpty() }
             picture("sync-code")
             val code = checkNotNull(runBlocking { app.graph.sync.pairing.first() }).code
             onNodeWithText(code).assertExists()
             assertEquals(code, onNode(image).captureToImage().toAwtImage().readQrCode())
             click(texts.get(Str.action_cancel))
-            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.graph.sync.pairing.first() } == null }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.graph.sync.pairing.first() } == null }
 
             onNodeWithText(texts.get(Str.sync_enter_code)).performScrollTo().performClick()
             onNode(hasSetTextAction()).performTextInput(code)
@@ -601,10 +594,10 @@ class ScreensTest {
             picture("sync-paired")
             // The message would be in the way of the last row.
             val message = hasText(texts.get(Str.sync_joined))
-            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(message).fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(message).fetchSemanticsNodes().isEmpty() }
             onNodeWithText(texts.get(Str.sync_disconnect)).performScrollTo().performClick()
             onAllNodes(hasText(texts.get(Str.sync_disconnect))).onLast().performClick()
-            waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.graph.sync.pairing.first() } == null }
+            waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.graph.sync.pairing.first() } == null }
         }
     }
 
@@ -678,39 +671,5 @@ class ScreensTest {
                 assertEquals(listOf(BROWN, LEMON_YELLOW), chosen)
             }
         }
-    }
-
-    @Composable
-    private fun Themed(dark: Boolean = false, content: @Composable () -> Unit) =
-        CompositionLocalProvider(LocalTexts provides texts) { TawaTheme(dark, content) }
-
-    /** The screens read again what was just written, and SQLite can crash when its database is closed meanwhile. */
-    private inline fun DesktopComposeUiTest.show(app: TestApp, test: (TestApp) -> Unit) = app.use {
-        try {
-            test(app)
-        } finally {
-            repeat(SETTLING_ROUNDS) {
-                waitForIdle()
-                Thread.sleep(SETTLING_MILLIS)
-            }
-        }
-    }
-
-    private fun DesktopComposeUiTest.await(text: String) = waitUntil(timeoutMillis = WAIT_MILLIS) {
-        onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty()
-    }
-
-    private fun DesktopComposeUiTest.click(text: String) {
-        await(text)
-        onNodeWithText(text).performClick()
-        waitForIdle()
-    }
-
-    private fun DesktopComposeUiTest.picture(name: String) {
-        waitForIdle()
-        val file = File(System.getProperty("tawa.screens"), "$name.png")
-        file.parentFile.mkdirs()
-        // A dialog is a root of its own, over the screen.
-        ImageIO.write(onAllNodes(isRoot()).onLast().captureToImage().toAwtImage(), "png", file)
     }
 }

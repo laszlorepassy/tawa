@@ -123,9 +123,11 @@ class CoreFlowE2ETest {
         scenario?.close()
         scenario = ActivityScenario.launch(MainActivity::class.java)
         awaitText(string(R.string.timer_start))
+        closeTheMenu()
         scenario?.close()
         scenario = ActivityScenario.launch(reminderTapIntent(context))
         awaitText(string(R.string.today_title))
+        compose.onNode(hasText(string(R.string.menu_statistics)) and hasClickAction()).assertIsNotDisplayed()
         compose.onNodeWithText(string(R.string.timer_start)).assertDoesNotExist()
     }
 
@@ -152,6 +154,7 @@ class CoreFlowE2ETest {
         val name = string(PracticePreset.DEFAULT.titleRes.id)
         runBlocking { fixture.seedOnboardingDone(defaultPracticeOffered = false) }
         scenario = ActivityScenario.launch(MainActivity::class.java)
+        closeTheMenu()
         awaitText(name)
         assertEquals("UNTIMED", runBlocking { fixture.requirePracticeNamed(name) }.practiceType)
 
@@ -316,6 +319,7 @@ class CoreFlowE2ETest {
         if (compose.onAllNodesWithText(string(R.string.onboarding_action_finish)).fetchSemanticsNodes().isNotEmpty()) {
             compose.onNodeWithText(string(R.string.onboarding_action_finish)).performClick()
         }
+        closeTheMenu()
     }
 
     /** Starts the app past the onboarding. */
@@ -323,6 +327,17 @@ class CoreFlowE2ETest {
         runBlocking { fixture.seedOnboardingDone() }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         awaitText(string(R.string.today_title))
+        closeTheMenu()
+    }
+
+    /** The menu is open when the app opens, over its screen. */
+    private fun closeTheMenu() {
+        val statistics = hasText(string(R.string.menu_statistics)) and hasClickAction()
+        compose.waitUntil(UI_TIMEOUT_MS) {
+            compose.onAllNodes(statistics).fetchSemanticsNodes().isNotEmpty() && compose.onNode(statistics).isDisplayed()
+        }
+        UiDevice.getInstance(instrumentation).pressBack()
+        compose.waitUntil(UI_TIMEOUT_MS) { compose.onNode(statistics).isNotDisplayed() }
     }
 
     /** [language]: a context in the language of the app. */
