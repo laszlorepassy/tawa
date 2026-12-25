@@ -2,9 +2,10 @@ package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.core.data.inTransaction
 import hu.repassylaszlo.tawa.reminding.IntervalGong
-import hu.repassylaszlo.tawa.reminding.SittingSet
+import hu.repassylaszlo.tawa.reminding.SetupChoices
+import hu.repassylaszlo.tawa.reminding.SittingSetup
+import hu.repassylaszlo.tawa.reminding.SittingSetups
 import hu.repassylaszlo.tawa.reminding.SittingText
-import hu.repassylaszlo.tawa.reminding.SittingTextChoice
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
@@ -62,27 +63,27 @@ class BackupTest {
 
     @Test
     fun `the settings are in the backup, but not what is about the device`() = runBlocking {
+        val morning = SetupChoices(minutes = 20, practiceMinutes = 5, dedication = true)
         val json = TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
-            app.graph.sittingSettings.setOwnText(SittingText.OPENING, "Om")
-            app.graph.sittingSettings.setTextShown(SittingText.OPENING, true)
-            app.graph.sittingSettings.saveSet(SittingSet("Morning", 20))
+            app.graph.sittingSettings.setWording(SittingText.OPENING, "Om")
+            app.graph.sittingSettings.change(null, SetupChoices(opening = true, isHeardOnPc = false))
+            app.graph.sittingSettings.change("a", morning)
             app.graph.settings.setTheme(ThemeChoice.DARK)
-            app.graph.settings.setSittingGong(false)
             app.graph.settings.setPaused(true)
-            app.graph.settings.choices.first { it.paused && it.theme == ThemeChoice.DARK && !it.sittingGong }
+            app.graph.settings.choices.first { it.paused && it.theme == ThemeChoice.DARK }
             app.graph.exporter.serialize(app.graph.exporter.buildBackup())
         }
         assertTrue("onboarding" !in json && "paused" !in json, json)
         TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
             // Never touched there, so it goes back to its default here.
-            app.graph.sittingSettings.setIntervalGong(IntervalGong.HALFWAY)
+            app.graph.sittingSettings.change(null, SetupChoices(intervalGong = IntervalGong.HALFWAY))
             app.graph.importer.replaceAll(app.graph.importer.parseAndValidate(json))
 
-            assertEquals(SittingTextChoice(true, "Om"), app.graph.sittingSettings.texts.first()[SittingText.OPENING])
-            assertEquals(IntervalGong.OFF, app.graph.sittingSettings.intervalGong.first())
-            assertEquals(listOf(SittingSet("Morning", 20)), app.graph.sittingSettings.sets.first())
-            val choices = app.graph.settings.choices.first { it.theme == ThemeChoice.DARK }
-            assertEquals(false to false, choices.sittingGong to choices.paused)
+            val sittings = app.graph.sittingSettings
+            assertEquals(mapOf(SittingText.OPENING to "Om"), sittings.wordings.first())
+            val general = SittingSetup(opening = true, isHeardOnPc = false)
+            assertEquals(SittingSetups(general, mapOf("a" to morning)), sittings.setups.first())
+            assertEquals(false, app.graph.settings.choices.first { it.theme == ThemeChoice.DARK }.paused)
         }
     }
 
@@ -92,14 +93,17 @@ class BackupTest {
             "exportedAtZone": "Europe/Budapest", "practices": []"""
         val odd = """$old, "settings": {"sitting_preparation_seconds": 20, "sitting_interval_gong": 5,
             "sitting_text_opening": [1]}}"""
+        // From a version that was never released.
+        val sets = """$old, "settings": {"sitting_sets": "[{\"name\": \"Morning\", \"minutes\": 20}]"}}"""
         TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
-            app.graph.sittingSettings.setIntervalGong(IntervalGong.HALFWAY)
-            app.graph.sittingSettings.setTextShown(SittingText.OPENING, true)
+            app.graph.sittingSettings.change(null, SetupChoices(intervalGong = IntervalGong.HALFWAY))
+            app.graph.sittingSettings.change("a", SetupChoices(minutes = 20))
+            val setups = app.graph.sittingSettings.setups.first()
             for (json in listOf("$old}", odd)) {
                 app.graph.importer.replaceAll(app.graph.importer.parseAndValidate(json))
-                assertEquals(IntervalGong.HALFWAY, app.graph.sittingSettings.intervalGong.first())
-                assertEquals(SittingTextChoice(true), app.graph.sittingSettings.texts.first()[SittingText.OPENING])
+                assertEquals(setups, app.graph.sittingSettings.setups.first())
             }
+            app.graph.importer.replaceAll(app.graph.importer.parseAndValidate(sets))
         }
     }
 

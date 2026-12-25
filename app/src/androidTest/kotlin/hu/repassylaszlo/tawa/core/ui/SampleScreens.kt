@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.core.time.elapsedMillis
 import hu.repassylaszlo.tawa.core.ui.text.id
 import hu.repassylaszlo.tawa.core.ui.theme.PracticeColor
@@ -37,9 +38,11 @@ import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeTemplatesDialog
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
+import hu.repassylaszlo.tawa.reminding.QuickSetting
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.reminding.Sitting
 import hu.repassylaszlo.tawa.reminding.TimerActions
+import hu.repassylaszlo.tawa.reminding.TimerQuickButtons
 import hu.repassylaszlo.tawa.reminding.TimerScreen
 import hu.repassylaszlo.tawa.tracking.ChangeMalasDialog
 import hu.repassylaszlo.tawa.tracking.DoneSitting
@@ -145,7 +148,11 @@ internal object SampleScreens {
     )
 
     @Composable
-    fun Timer() = InNavigation(MainScreen.TIMER) { TimerScreen(null, null, TimerActions()) }
+    fun Timer() = InNavigation(MainScreen.TIMER) {
+        TimerScreen(null, null, TimerActions(), quick = {
+            TimerQuickButtons(mapOf(QuickSetting.SIGNAL to stringResource(R.string.settings_on))) {}
+        })
+    }
 
     /** Two thirds of a long sitting are left. */
     @Composable
@@ -187,7 +194,11 @@ internal object SampleScreens {
                         done(2, PracticePreset.AVALOKITESHVARA, malas = 2),
                     ),
                 ),
-            ),
+            ) + listOf(15, 20, 0, 10, 25, 15, 5, 20, 30, 0, 10).mapIndexedNotNull { index, minutes ->
+                // Enough earlier days for the chart.
+                val sat = done(1, PracticePreset.TAWA, listOf(DoneSitting(360, false, minutes)))
+                PracticeDay(today.minusDays(index + 3L), listOf(sat)).takeIf { minutes > 0 }
+            },
         )
     }
 

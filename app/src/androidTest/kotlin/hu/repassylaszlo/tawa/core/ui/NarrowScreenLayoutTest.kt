@@ -32,6 +32,7 @@ import hu.repassylaszlo.tawa.core.ui.text.id
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
+import hu.repassylaszlo.tawa.reminding.QuickSetting
 import hu.repassylaszlo.tawa.tracking.TodayRoute
 import hu.repassylaszlo.tawa.tracking.awaitRows
 import hu.repassylaszlo.tawa.tracking.todayViewModel
@@ -71,7 +72,11 @@ class NarrowScreenLayoutTest {
     }
 
     @Test
-    fun timer() = onEveryPhone({ SampleScreens.Timer() })
+    fun timer() = onEveryPhone({ SampleScreens.Timer() }) { context, phone ->
+        val icons = QuickSetting.entries.map { it.label }
+            .map { nodes(hasContentDescription(context.getString(it.id), substring = true)).first() }
+        assertEquals("$phone: one row", 1, icons.map { it.positionInRoot.y }.distinct().size)
+    }
 
     @Test
     fun runningTimer() = onEveryPhone({ SampleScreens.RunningTimer() }) { _, phone ->
@@ -83,7 +88,7 @@ class NarrowScreenLayoutTest {
 
     @Test
     fun mantras() = onEveryPhone({ SampleScreens.Mantras() }) { context, phone ->
-        val buttons = nodes(hasContentDescription(context.getString(R.string.mantras_add_one)))
+        val buttons = nodes(hasText(context.getString(R.string.mantras_add_one)))
         assertEquals("$phone: one button for each mantra", 2, buttons.size)
     }
 

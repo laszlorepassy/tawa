@@ -5,7 +5,6 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -52,9 +51,8 @@ import hu.repassylaszlo.tawa.practice.PRACTICE_COLOR_HUE_SLIDER_TEST_TAG
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.IntervalGong
-import hu.repassylaszlo.tawa.reminding.SittingMoment
+import hu.repassylaszlo.tawa.reminding.SetupChoices
 import hu.repassylaszlo.tawa.reminding.SittingText
-import hu.repassylaszlo.tawa.reminding.SittingTextChoice
 import hu.repassylaszlo.tawa.reminding.TIMER_LENGTH_FIELD_TEST_TAG
 import hu.repassylaszlo.tawa.reminding.TIMER_LENGTH_WHEEL_TEST_TAG
 import hu.repassylaszlo.tawa.update.Release
@@ -154,7 +152,7 @@ class ScreensTest {
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
             finishOnboarding()
-            runBlocking { SittingText.entries.forEach { app.graph.sittingSettings.setTextShown(it, true) } }
+            runBlocking { app.graph.sittingSettings.change(null, SetupChoices(opening = true, dedication = true)) }
             state.actions.onYes(app.graph.notices.shown.value.single())
             // The time runs from the first moment, with the text open.
             val prayer = texts.get(Str.sitting_opening_default)
@@ -427,7 +425,7 @@ class ScreensTest {
                 picture("interval-gong")
                 click(texts.get(Str.settings_sitting_interval_halfway))
                 waitUntil(timeoutMillis = SCREEN_WAIT) {
-                    runBlocking { app.graph.sittingSettings.intervalGong.first() } == IntervalGong.HALFWAY
+                    runBlocking { app.graph.sittingSettings.setups.first() }.general.intervalGong == IntervalGong.HALFWAY
                 }
                 await(texts.get(Str.settings_sitting_interval_halfway))
                 onNodeWithText(texts.get(Str.settings_sitting_sound_start)).performScrollTo().performClick()
@@ -438,8 +436,8 @@ class ScreensTest {
                 click(texts.get(Str.gong_sound_tingsha))
                 click(texts.get(Str.action_ok))
                 waitUntil(timeoutMillis = SCREEN_WAIT) {
-                    runBlocking { app.graph.sittingSettings.sounds.first() } ==
-                        mapOf(SittingMoment.START to GongSound.LARGE_BOWL, SittingMoment.END to GongSound.TINGSHA)
+                    val setup = runBlocking { app.graph.sittingSettings.setups.first() }.general
+                    (setup.startSound to setup.endSound) == (GongSound.LARGE_BOWL to GongSound.TINGSHA)
                 }
                 await(texts.get(Str.gong_sound_tingsha))
                 picture("settings-sitting")
@@ -455,10 +453,8 @@ class ScreensTest {
                 picture("dedication-text")
                 click(texts.get(Str.mala_count_save))
                 waitUntil(timeoutMillis = SCREEN_WAIT) {
-                    runBlocking { app.graph.sittingSettings.texts.first() } == mapOf(
-                        SittingText.OPENING to SittingTextChoice(true),
-                        SittingText.DEDICATION to SittingTextChoice(true, "Minden lény javára."),
-                    )
+                    val wordings = runBlocking { app.graph.sittingSettings.wordings.first() }
+                    wordings == mapOf(SittingText.DEDICATION to "Minden lény javára.")
                 }
                 onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
                 waitForIdle()
@@ -495,7 +491,7 @@ class ScreensTest {
                 await("Tonglen")
                 open(MainScreen.TIMER)
                 onNodeWithContentDescription(texts.get(Str.sitting_settings)).performClick()
-                await(texts.get(Str.sitting_settings_applies))
+                await(texts.get(Str.sitting_settings_practice, texts.get(Str.timer_open_practice)))
                 onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
                 await(texts.get(Str.timer_begin))
 

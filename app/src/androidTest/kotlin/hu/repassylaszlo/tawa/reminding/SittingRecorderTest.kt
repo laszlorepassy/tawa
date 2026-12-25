@@ -4,7 +4,9 @@ import android.content.Context
 import android.os.SystemClock
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.ui.AndroidTextSource
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
 import hu.repassylaszlo.tawa.tracking.InAppEntryStatus
@@ -12,7 +14,6 @@ import hu.repassylaszlo.tawa.tracking.entryWriter
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
-import kotlin.math.abs
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
@@ -26,6 +27,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.math.abs
 
 /** Where a finished sitting ends up, over a real database and the real on-disk [SittingStore]. */
 @RunWith(AndroidJUnit4::class)
@@ -44,6 +46,9 @@ class SittingRecorderTest {
             store, fixture.practiceRepository, fixture.database.entryDao(),
             fixture.database.reminderOccurrenceDao(), fixture.entryWriter(),
             WaitingReminders(store, fixture.database.reminderOccurrenceDao(), mockk(relaxed = true), fixture.timeProvider),
+            OpenPractice(
+                store, fixture.practiceRepository, fixture.database, fixture.timeProvider, AndroidTextSource(context),
+            ),
         )
     }
 
@@ -132,6 +137,22 @@ class SittingRecorderTest {
         assertEquals(0, entries(tawa).size)
         assertEquals(1, entries(other).size)
         assertTrue(store.unassigned.value.isEmpty())
+    }
+
+    @Test
+    fun anOpenSittingGoesToAPracticeOfItsOwnThatIsAddedOnce() = runBlocking {
+        val tawa = tawa()
+        val open = finished().copy(isOpen = true)
+        store.setRunning(open)
+        // On disk, as the process may end before the sitting does.
+        assertEquals(true, SittingStore(SittingPreferences(context)).running.value?.isOpen)
+        recorder.settle()
+        settle(open.copy(minutes = 7))
+
+        val added = fixture.practiceRepository.observeAll().first().single { it.id != tawa }
+        assertEquals(context.getString(R.string.timer_open_practice), added.name)
+        assertEquals(setOf<Int?>(5, 7), entries(added.id).map { it.minutes }.toSet())
+        assertTrue(entries(tawa).isEmpty() && store.unassigned.value.isEmpty())
     }
 
     @Test
@@ -231,9 +252,8 @@ class SittingRecorderTest {
     private fun timer(): SittingTimer {
         val settings = mockk<SittingSettingsStore> {
             coEvery { currentDoNotDisturb() } returns false
-            coEvery { currentCue(any()) } returns SittingCue(SittingSignal.CHIME)
-            every { intervalGong } returns flowOf(IntervalGong.OFF)
-            every { texts } returns flowOf(emptyMap())
+            every { setups } returns flowOf(SittingSetups())
+            coEvery { setupOf(any()) } returns SittingSetup()
         }
         return SittingTimer(AndroidSittingSignals(context, fixture.timeProvider), store, settings, fixture.timeProvider, recorder)
     }

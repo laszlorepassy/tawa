@@ -10,14 +10,10 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
 import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.IntervalGong
-import hu.repassylaszlo.tawa.reminding.SittingMoment
+import hu.repassylaszlo.tawa.reminding.SittingSetup
+import hu.repassylaszlo.tawa.reminding.SittingSetups
 import hu.repassylaszlo.tawa.reminding.SittingSignal
 import hu.repassylaszlo.tawa.reminding.SittingText
-import hu.repassylaszlo.tawa.reminding.SittingTextChoice
-import java.io.File
-import java.time.LocalTime
-import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -26,6 +22,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
+import java.io.File
+import java.time.LocalTime
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 private const val SETTINGS_FILE = "settings.preferences_pb"
 
@@ -54,18 +54,21 @@ class SettingsUpgradeTest {
         upgraded(stored) { app ->
             val sittings = app.graph.sittingSettings
             assertEquals(true, sittings.doNotDisturb.first())
-            assertEquals(SittingSignal.CHIME_AND_VIBRATION, sittings.signal.first())
-            assertEquals(IntervalGong.EVERY_15, sittings.intervalGong.first())
-            assertEquals(
-                mapOf(SittingMoment.START to GongSound.GONG, SittingMoment.END to GongSound.TINGSHA),
-                sittings.sounds.first(),
+            val setup = SittingSetup(
+                signal = SittingSignal.CHIME_AND_VIBRATION,
+                startSound = GongSound.GONG,
+                endSound = GongSound.TINGSHA,
+                intervalGong = IntervalGong.EVERY_15,
+                opening = true,
+                dedication = true,
             )
+            assertEquals(SittingSetups(setup), sittings.setups.first())
             assertEquals(
                 mapOf(
-                    SittingText.OPENING to SittingTextChoice(true, "Az én menedékem\n\nkét sorban "),
-                    SittingText.DEDICATION to SittingTextChoice(true, "Minden lény javára."),
+                    SittingText.OPENING to "Az én menedékem\n\nkét sorban ",
+                    SittingText.DEDICATION to "Minden lény javára.",
                 ),
-                sittings.texts.first(),
+                sittings.wordings.first(),
             )
             assertEquals(
                 DesktopChoices(AppLanguage.HUNGARIAN, ThemeChoice.DARK, paused = true),
@@ -78,8 +81,9 @@ class SettingsUpgradeTest {
     fun `what was turned off stays off`() = runBlocking {
         upgraded(switches(isOn = false)) { app ->
             assertEquals(false, app.graph.sittingSettings.doNotDisturb.first())
-            assertEquals(textsOff(), app.graph.sittingSettings.texts.first())
-            assertEquals(DesktopChoices(reminderGong = false, sittingGong = false), app.graph.settings.choices.value)
+            val setup = SittingSetup(isHeardOnPc = false)
+            assertEquals(SittingSetups(setup), app.graph.sittingSettings.setups.first())
+            assertEquals(DesktopChoices(reminderGong = false), app.graph.settings.choices.value)
         }
     }
 
@@ -88,15 +92,11 @@ class SettingsUpgradeTest {
         upgraded(emptyMap()) { app ->
             val sittings = app.graph.sittingSettings
             assertEquals(false, sittings.doNotDisturb.first())
-            assertEquals(SittingSignal.CHIME, sittings.signal.first())
-            assertEquals(IntervalGong.OFF, sittings.intervalGong.first())
-            assertEquals(SittingMoment.entries.associateWith { GongSound.SMALL_BOWL }, sittings.sounds.first())
-            assertEquals(textsOff(), sittings.texts.first())
+            assertEquals(SittingSetups(), sittings.setups.first())
+            assertEquals(emptyMap(), sittings.wordings.first())
             assertEquals(DesktopChoices(), app.graph.settings.choices.value)
         }
     }
-
-    private fun textsOff() = SittingText.entries.associateWith { SittingTextChoice(false) }
 
     private fun switches(isOn: Boolean): Map<Preferences.Key<*>, Any> = listOf(
         "sitting_do_not_disturb", "sitting_text_opening", "sitting_text_dedication", "windows_reminder_gong",

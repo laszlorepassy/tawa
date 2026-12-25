@@ -37,25 +37,36 @@ private val PICKER_ICON = 20.dp
 private val BUTTON_MAX_WIDTH = 400.dp
 
 /**
- * What the next free sitting will be: its length and which of the timed [practices], `null` for an open one. That is
- * called [openName] once it has a practice of its own.
+ * What the next free sitting will be: its length and which of the timed [practices], `null` for an open one. That has
+ * a practice of its own, [open], after the first of them.
  */
 data class TimerChoice(
     val minutes: Int = DEFAULT_TIMER_MINUTES,
     val practiceId: Long? = null,
     val practices: List<Practice> = emptyList(),
-    val openName: String? = null,
+    val open: Practice? = null,
 ) {
+    val practice: Practice? get() = practices.find { it.id == practiceId }
+
+    /** The length set in the editor of the practice; that of the open one is this until it is there. */
+    val practiceMinutes: Int get() = (practice ?: open)?.timerMinutes ?: DEFAULT_TIMER_MINUTES
+
+    val setupKey: String get() = practice?.setupKey ?: OPEN_SETUP_KEY
+
     @Composable
-    internal fun openName(): String = openName ?: stringResource(Str.timer_open_practice)
+    internal fun openName(): String = open?.name ?: stringResource(Str.timer_open_practice)
 
     /** What the next sitting is called. */
     @Composable
-    internal fun name(): String = practices.find { it.id == practiceId }?.name ?: openName()
+    internal fun name(): String = practice?.name ?: openName()
+
+    /** Whose setup is changed on the timer. */
+    @Composable
+    internal fun owner() = SetupOwner(setupKey, name())
 }
 
 /**
- * The Timer screen before a sitting: the [saved] sets, the practice, the length in the ring, and the button that begins
+ * The Timer screen before a sitting: the practice, the length in the ring, and the button that begins
  * it. [quick] is under the ring, and [notices] come above them all.
  */
 @Composable
@@ -64,7 +75,6 @@ internal fun TimerSetup(
     choice: TimerChoice,
     actions: TimerActions,
     modifier: Modifier = Modifier,
-    saved: SavedSets = SavedSets(),
     quick: @Composable () -> Unit = {},
     notices: @Composable () -> Unit = {},
 ) {
@@ -75,7 +85,6 @@ internal fun TimerSetup(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         notices()
-        SittingSetStrip(choice, saved)
         PracticePicker(choice, actions.onPractice)
         CountdownRing(
             1f,

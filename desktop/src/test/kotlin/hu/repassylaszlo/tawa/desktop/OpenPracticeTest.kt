@@ -37,7 +37,7 @@ class OpenPracticeTest : SyncDevices() {
         assertEquals(listOf(10, 20), one.sat(open.id).map { it.minutes })
         assertTrue(one.sat(one.practices().first().id).isEmpty())
         val free = one.graph.recorder.freePractices.first()
-        assertEquals(listOf("Shiné") to "Csend", free.practices.map { it.name } to free.openName)
+        assertEquals(listOf("Shiné") to "Csend", free.practices.map { it.name } to free.open?.name)
     }
 
     @Test

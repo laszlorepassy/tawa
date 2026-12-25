@@ -2,7 +2,7 @@ package hu.repassylaszlo.tawa.reminding
 
 import kotlin.time.Duration.Companion.minutes
 
-/** When the gong sounds during a sitting. The names are stored: see [SittingSettingsStore.intervalGong]. */
+/** When the gong sounds during a sitting. The names are stored: see [SittingSetup.intervalGong]. */
 enum class IntervalGong(val everyMinutes: Int? = null) {
     OFF,
     HALFWAY,

@@ -17,8 +17,9 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
+import hu.repassylaszlo.tawa.reminding.SetupChoices
+import hu.repassylaszlo.tawa.reminding.SetupEditor
 import hu.repassylaszlo.tawa.reminding.SignalSettings
-import hu.repassylaszlo.tawa.reminding.SittingSettingsContent
 import hu.repassylaszlo.tawa.reminding.SittingSoundRows
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
 
@@ -120,34 +121,25 @@ fun ReminderSettings(settings: DesktopSettings) {
     SettingsRowDivider()
 }
 
-/** [SittingSettingsContent] with the PC's own signal: it can only be heard. */
-@Composable
-fun WindowsSittingSettings(settings: DesktopSettings) {
-    SittingSettingsContent(signal = { SittingGongRows(settings) })
-}
-
-/** The PC's own signal, for the timer. */
-fun gongSettings(settings: DesktopSettings) = SignalSettings(
-    chosen = {
-        val choices by settings.choices.collectAsState()
-        stringResource(Str.settings_on).takeIf { choices.sittingGong }
-    },
-    rows = { SittingGongRows(settings) },
+/** The PC's own signal: it can only be heard. */
+fun gongSettings() = SignalSettings(
+    chosen = { setup -> stringResource(Str.settings_on).takeIf { setup.isHeardOnPc } },
+    rows = { SittingGongRows(it) },
 )
 
 @Composable
-private fun SittingGongRows(settings: DesktopSettings) {
-    val choices by settings.choices.collectAsState()
+private fun SittingGongRows(editor: SetupEditor) {
     val texts = ownTexts()
+    val isOn = editor.setup.isHeardOnPc
     Column {
         SettingsSwitchRow(
             title = texts.sittingGong,
             subtitle = texts.sittingGongSupporting,
-            checked = choices.sittingGong,
-            onCheckedChange = settings::setSittingGong,
+            checked = isOn,
+            onCheckedChange = { editor.change(SetupChoices(isHeardOnPc = it)) },
             icon = TawaIcons.Bell,
         )
         SettingsRowDivider()
-        if (choices.sittingGong) SittingSoundRows()
+        if (isOn) SittingSoundRows(editor)
     }
 }

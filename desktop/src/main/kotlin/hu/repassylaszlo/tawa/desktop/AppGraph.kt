@@ -42,6 +42,7 @@ import hu.repassylaszlo.tawa.reminding.SittingSettingsViewModel
 import hu.repassylaszlo.tawa.reminding.SittingStore
 import hu.repassylaszlo.tawa.reminding.SittingTimer
 import hu.repassylaszlo.tawa.reminding.SittingViewModel
+import hu.repassylaszlo.tawa.reminding.SlotSittings
 import hu.repassylaszlo.tawa.reminding.WaitingReminders
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.OccurrenceResolver
@@ -115,9 +116,11 @@ class AppGraph(
         sittingStore, repository, database.entryDao(), database.reminderOccurrenceDao(), entryWriter,
         WaitingReminders(sittingStore, daos.reminderOccurrenceDao, alarms, timeProvider), openPractice,
     )
-    private val signals = DesktopSittingSignals(gong, scope, keepAwake) { settings.choices.value.sittingGong }
+    private val signals = DesktopSittingSignals(gong, scope, keepAwake)
     internal val sittingSettings = SittingSettingsStore(dataStore)
     internal val timer = SittingTimer(signals, sittingStore, sittingSettings, timeProvider, recorder)
+
+    internal val slotSittings = SlotSittings(repository, openPractice, sittingSettings)
 
     private val reminders = ReminderLoop(
         daos,
@@ -127,7 +130,7 @@ class AppGraph(
         notices,
         timeProvider,
     )
-    val answers = ReminderAnswers(daos, entryWriter, timer, recorder)
+    val answers = ReminderAnswers(daos, entryWriter, timer, recorder, slotSittings)
 
     internal val syncTables = SyncTables(
         database, daos, database.syncDao(), SyncReminders(alarms, planner), timeProvider, PresetNames(texts),
@@ -177,7 +180,7 @@ class AppGraph(
         },
         PracticeEditorViewModel::class.java to { PracticeEditorViewModel(repository, timeProvider) },
         SittingViewModel::class.java to {
-            SittingViewModel(sittingStore, timer, recorder, repository, sittingSettings)
+            SittingViewModel(sittingStore, timer, recorder, slotSittings, sittingSettings)
         },
         SittingSettingsViewModel::class.java to { SittingSettingsViewModel(sittingSettings, Gong(scope)) },
         MantrasViewModel::class.java to {

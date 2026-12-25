@@ -3,12 +3,11 @@ package hu.repassylaszlo.tawa.desktop
 import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.time.TimeProvider
-import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import hu.repassylaszlo.tawa.reminding.SittingPlan
 import hu.repassylaszlo.tawa.reminding.SittingRecorder
 import hu.repassylaszlo.tawa.reminding.SittingSlot
 import hu.repassylaszlo.tawa.reminding.SittingTimer
+import hu.repassylaszlo.tawa.reminding.SlotSittings
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.OccurrenceResolver
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
@@ -16,13 +15,13 @@ import hu.repassylaszlo.tawa.scheduling.ReminderFireHandler
 import hu.repassylaszlo.tawa.scheduling.ReminderNotices
 import hu.repassylaszlo.tawa.tracking.EntryWriter
 import hu.repassylaszlo.tawa.tracking.NotificationEntryStatus
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
 
 /** A reminder older than this was missed: the PC was off or asleep, or something was being shown full screen. */
 private val ON_TIME: Duration = Duration.ofMinutes(2)
@@ -120,6 +119,7 @@ class ReminderAnswers(
     private val entryWriter: EntryWriter,
     private val timer: SittingTimer,
     private val recorder: SittingRecorder,
+    private val slotSittings: SlotSittings,
 ) {
     /** Records the "Yes" of a practice that is only done or not. */
     suspend fun complete(occurrenceId: Long) =
@@ -128,21 +128,12 @@ class ReminderAnswers(
     /** Records the "Yes" and starts the sitting; its length is added to it at the end. */
     suspend fun startSitting(occurrenceId: Long) {
         val occurrence = daos.reminderOccurrenceDao.findById(occurrenceId) ?: return
-        val practice = daos.practiceDao.findById(occurrence.practiceId) ?: return
+        val plan = slotSittings.plan(SittingSlot(occurrence.practiceId, occurrence.slotId)) ?: return
         entryWriter.answerOccurrence(occurrenceId, NotificationEntryStatus.COMPLETED)
         // One that has just run out must not be lost to this one.
         recorder.settle()
         recorder.forgetOutcome()
-        timer.start(
-            SittingPlan(
-                minutes = daos.reminderSlotDao.findSittingMinutes(occurrence.practiceId, occurrence.slotId)
-                    ?: DEFAULT_TIMER_MINUTES,
-                name = practice.name,
-                slot = SittingSlot(occurrence.practiceId, occurrence.slotId),
-                recorded = true,
-                date = occurrence.scheduledDate,
-            ),
-        )
+        timer.start(plan.copy(recorded = true, date = occurrence.scheduledDate))
     }
 
     suspend fun recordMalas(occurrenceId: Long, malas: Int) =

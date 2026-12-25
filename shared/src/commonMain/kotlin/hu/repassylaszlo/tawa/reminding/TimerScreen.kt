@@ -38,9 +38,6 @@ fun TimerRoute(
     val outcome by viewModel.outcome.collectAsState()
     val unassigned by viewModel.unassigned.collectAsState()
     val practices by viewModel.timedPractices.collectAsState()
-    val minutes by viewModel.minutes.collectAsState()
-    val practiceId by viewModel.practiceId.collectAsState()
-    val free by viewModel.freePractices.collectAsState()
     val openName = stringResource(Str.timer_open_practice)
     val actions = TimerActions(
         onStart = { viewModel.startFree(openName) },
@@ -61,12 +58,9 @@ fun TimerRoute(
         },
         onOpenSettings = onOpenSettings,
     )
-    val choice = TimerChoice(minutes, practiceId, free?.practices.orEmpty(), free?.openName)
-    val reading = SittingReading(viewModel.texts.words(), openText, viewModel::open)
-    val sets by viewModel.sets.collectAsState()
-    val usedSet by viewModel.usedSet.collectAsState(null)
-    val saved = SavedSets(sets, usedSet, viewModel::use, viewModel::saveSet, viewModel::deleteSet)
-    TimerScreen(running, outcome, actions, choice, reading, saved, quick = { TimerQuickSettings(signal) }) {
+    val choice by viewModel.choice.collectAsState()
+    val reading = SittingReading(viewModel.words(), openText, viewModel::open)
+    TimerScreen(running, outcome, actions, choice, reading, { TimerQuickSettings(choice.owner(), signal) }) {
         ExactAlarmNotice()
         if (practices?.isEmpty() == true) {
             unassigned.firstOrNull()?.let { WaitingSitting(it.minutes, onDrop = { viewModel.assign(null) }) }
@@ -109,7 +103,6 @@ fun TimerScreen(
     actions: TimerActions,
     choice: TimerChoice = TimerChoice(),
     reading: SittingReading = SittingReading(),
-    saved: SavedSets = SavedSets(),
     quick: @Composable () -> Unit = {},
     notices: @Composable () -> Unit = {},
 ) {
@@ -132,7 +125,7 @@ fun TimerScreen(
             val dedication = reading.words.dedication
             SittingDone(outcome, actions.onNote, actions.onClose, modifier, actions.onAddOvertime, dedication)
         } else {
-            TimerSetup(choice, actions, modifier, saved, quick, notices)
+            TimerSetup(choice, actions, modifier, quick, notices)
         }
     }
 }

@@ -35,7 +35,7 @@ class SittingTimer @Inject constructor(
     /** Replaces whatever is running, as if that had been stopped. An opening text is open from the first moment. */
     suspend fun start(plan: SittingPlan): Sitting {
         val doNotDisturb = settings.currentDoNotDisturb()
-        val interval = settings.intervalGong.first()
+        val setup = plan.setup ?: settings.setups.first().general
         val start = timeProvider.now().atZone(timeProvider.zone())
         val startAt = elapsedMillis()
         val sitting = Sitting(
@@ -47,17 +47,18 @@ class SittingTimer @Inject constructor(
             name = plan.name,
             slot = plan.slot,
             recorded = plan.recorded,
-            marks = sittingMarks(startAt, plan.minutes, interval),
+            marks = sittingMarks(startAt, plan.minutes, setup.intervalGong),
             practiceId = plan.practiceId,
             isOpen = plan.isOpen,
+            setup = setup,
         )
         store.running.value?.let(::keepMinutes)
-        store.setOpenText(SittingText.OPENING.takeIf { settings.texts.first()[it]?.isShown == true })
+        store.setOpenText(SittingText.OPENING.takeIf { setup.opening })
         store.setRunning(sitting)
         signals.scheduleEnd(sitting.endAt, plan.name)
         signals.scheduleMark(sitting.marks.firstOrNull())
         if (doNotDisturb) signals.beginQuiet(sitting.endAt)
-        signals.signalStart(settings.currentCue(SittingMoment.START))
+        signals.signalStart(setup.cue(SittingMoment.START))
         return sitting
     }
 
@@ -78,7 +79,7 @@ class SittingTimer @Inject constructor(
                 mark(it)
             }
             waitUntil(sitting.endAt)
-            signals.finish(sitting.endAt, sitting.name, settings.currentCue(SittingMoment.END))
+            signals.finish(sitting.endAt, sitting.name, settings.setupOf(sitting).cue(SittingMoment.END))
             recorder.settle()
         }
     }
@@ -96,7 +97,9 @@ class SittingTimer @Inject constructor(
         val sitting = store.running.value?.takeIf { at in it.marks } ?: return
         if (marked.getAndUpdate { maxOf(it, at) } >= at) return
         signals.scheduleMark(sitting.marks.firstOrNull { it > at })
-        if (elapsedMillis() - at <= MAX_MARK_DELAY_MILLIS) signals.mark(settings.currentCue(SittingMoment.START))
+        if (elapsedMillis() - at <= MAX_MARK_DELAY_MILLIS) {
+            signals.mark(settings.setupOf(sitting).cue(SittingMoment.START))
+        }
     }
 
     /** For an app start: the end alarm does not survive a force stop. */

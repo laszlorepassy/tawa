@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -24,39 +23,18 @@ import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 
-/**
- * [SittingSettingsContent] with what only the phone has: vibration and Do Not Disturb. Turning that on without the
- * system's access opens the screen that grants it.
- */
-@Composable
-fun PhoneSittingSettings(viewModel: SittingSettingsViewModel = tawaViewModel()) {
-    SittingSettingsContent(
-        viewModel,
-        phone = { DoNotDisturbRow(viewModel) },
-        signal = { PhoneSignalRows(viewModel) },
-    )
-}
-
-/** The phone's own signal, for the timer. It is never silent. */
+/** The phone's own signal. It is never silent. */
 fun phoneSignal() = SignalSettings(
-    chosen = {
-        val signal by tawaViewModel<SittingSettingsViewModel>().signal.collectAsState()
-        signalLabel(signal)
+    chosen = { signalLabel(it.signal) },
+    rows = { editor ->
+        SignalRow(editor.setup.signal, onSelect = { editor.change(SetupChoices(signal = it)) })
+        if (editor.setup.signal.chimes) SittingSoundRows(editor)
     },
-    rows = { PhoneSignalRows(tawaViewModel()) },
 )
 
+/** Turning Do Not Disturb on without the system's access opens the screen that grants it. */
 @Composable
-private fun PhoneSignalRows(viewModel: SittingSettingsViewModel) {
-    val signal by viewModel.signal.collectAsState()
-    Column {
-        SignalRow(signal, onSelect = viewModel::setSignal)
-        if (signal.chimes) SittingSoundRows(viewModel)
-    }
-}
-
-@Composable
-private fun DoNotDisturbRow(viewModel: SittingSettingsViewModel) {
+fun DoNotDisturbRow(viewModel: SittingSettingsViewModel = tawaViewModel()) {
     val context = LocalContext.current
     val wanted by viewModel.doNotDisturb.collectAsState()
     var hasAccess by remember { mutableStateOf(SittingDnd.hasAccess(context)) }

@@ -29,8 +29,8 @@ private const val STATE_END = "timerEnd"
 
 /**
  * A plain countdown, opened by the reminder notification's "Yes" action, then what was recorded of the sitting. Its
- * length is that of the answered reminder time, read when the answer arrives. Only Stop ends the sitting: left with
- * Back, it runs on and is on the Timer screen.
+ * length is that of the answered reminder time or its practice, read when the answer arrives. Only Stop ends the
+ * sitting: left with Back, it runs on and is on the Timer screen.
  */
 @AndroidEntryPoint
 @Suppress("TooManyFunctions")
@@ -42,6 +42,8 @@ class TimerActivity : ComponentActivity() {
     @Inject lateinit var sittingRecorder: SittingRecorder
 
     @Inject lateinit var sittingStore: SittingStore
+
+    @Inject lateinit var slotSittings: SlotSittings
 
     @Inject lateinit var sittingSettings: SittingSettingsStore
 
@@ -92,18 +94,9 @@ class TimerActivity : ComponentActivity() {
             // Either is null when it was deleted while the notification was showing.
             val occurrence = daos.reminderOccurrenceDao
                 .findById(intent.occurrenceId)
-            val practice = occurrence?.let { daos.practiceDao.findById(it.practiceId) }
-            val minutes = occurrence
-                ?.let { daos.reminderSlotDao.findSittingMinutes(it.practiceId, it.slotId) }
-            val sitting = sittingTimer.start(
-                SittingPlan(
-                    minutes = minutes ?: DEFAULT_TIMER_MINUTES,
-                    name = practice?.name,
-                    slot = occurrence?.let { SittingSlot(it.practiceId, it.slotId) },
-                    recorded = true,
-                    date = occurrence?.scheduledDate,
-                ),
-            )
+            val slot = occurrence?.let { SittingSlot(it.practiceId, it.slotId) }
+            val plan = slot?.let { slotSittings.plan(it) } ?: SittingPlan(DEFAULT_TIMER_MINUTES, slot = slot)
+            val sitting = sittingTimer.start(plan.copy(recorded = true, date = occurrence?.scheduledDate))
             endAt = sitting.endAt
             showCountdown()
         }
@@ -140,7 +133,7 @@ class TimerActivity : ComponentActivity() {
                 Surface(Modifier.fillMaxSize()) {
                     val running by sittingStore.running.collectAsState()
                     val outcome by sittingRecorder.outcome.collectAsState()
-                    val words = sittingSettings.texts.words()
+                    val words = sittingSettings.words(running, outcome)
                     val ended = outcome.takeIf { running == null }
                     if (ended == null) {
                         // Left open after the end, the screen goes off as any other.

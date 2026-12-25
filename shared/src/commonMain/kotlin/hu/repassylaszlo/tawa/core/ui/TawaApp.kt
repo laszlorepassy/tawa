@@ -27,6 +27,7 @@ import hu.repassylaszlo.tawa.practice.PracticeListRoute
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.reminding.SignalSettings
 import hu.repassylaszlo.tawa.reminding.SittingQuestion
+import hu.repassylaszlo.tawa.reminding.SittingSettingsContent
 import hu.repassylaszlo.tawa.reminding.SittingViewModel
 import hu.repassylaszlo.tawa.reminding.TimerRoute
 import hu.repassylaszlo.tawa.sync.SyncScreen
@@ -66,14 +67,14 @@ private sealed interface TawaRoute : java.io.Serializable {
 }
 
 /**
- * The settings, which each system has its own of: the Settings [screen], those of the [sittings] with their [signal],
- * and those of the [reminders], `null` where there are none; and the row that scans the code of another device, where
- * there is a camera.
+ * The settings, which each system has its own of: the Settings [screen], the [signal] of the sittings and, on a
+ * [phone], what else they have there, and those of the [reminders], `null` where there are none; and the row that scans
+ * the code of another device, where there is a camera.
  */
 class AppSettings(
     val screen: @Composable (onOpenSittings: () -> Unit) -> Unit,
-    val sittings: @Composable () -> Unit,
     val signal: SignalSettings,
+    val phone: (@Composable () -> Unit)? = null,
     val reminders: (@Composable () -> Unit)? = null,
     val scanSyncCode: @Composable (onCode: (String) -> Unit) -> Unit = {},
 )
@@ -129,7 +130,7 @@ private fun TawaNavigation(
             }
 
         is TawaRoute.SittingSettings ->
-            SittingSettingsRoute(settings, onBack = { route = TawaRoute.Main(current.from) })
+            SittingSettingsRoute(settings, current.from, sittingViewModel) { route = TawaRoute.Main(current.from) }
 
         is TawaRoute.ReminderSettings -> ReminderSettingsRoute(settings, onBack = { route = TODAY })
 
@@ -155,8 +156,21 @@ private fun TawaNavigation(
 }
 
 @Composable
-private fun SittingSettingsRoute(settings: AppSettings, onBack: () -> Unit) =
-    PageWidth { SettingsPage(stringResource(Str.sitting_settings), onBack, content = settings.sittings) }
+private fun SittingSettingsRoute(
+    settings: AppSettings,
+    from: MainScreen,
+    sittings: SittingViewModel,
+    onBack: () -> Unit,
+) {
+    val choice by sittings.choice.collectAsState()
+    // From the timer they are those of the practice chosen there.
+    val owner = if (from == MainScreen.TIMER) choice.owner() else null
+    PageWidth {
+        SettingsPage(stringResource(Str.sitting_settings), onBack) {
+            SittingSettingsContent(owner, settings.signal, settings.phone)
+        }
+    }
+}
 
 @Composable
 private fun ReminderSettingsRoute(settings: AppSettings, onBack: () -> Unit) =

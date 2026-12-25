@@ -24,8 +24,6 @@ data class DesktopChoices(
     val theme: ThemeChoice = ThemeChoice.SYSTEM,
     /** Whether a reminder is heard, not only seen. */
     val reminderGong: Boolean = true,
-    /** Whether the start and the end of a sitting are heard. */
-    val sittingGong: Boolean = true,
     /** While on, no reminder pops up; Today still asks about each. */
     val paused: Boolean = false,
 )
@@ -43,8 +41,6 @@ class DesktopSettings(private val dataStore: DataStore<Preferences>, private val
 
     fun setReminderGong(on: Boolean) = write(REMINDER_GONG, on)
 
-    fun setSittingGong(on: Boolean) = write(SITTING_GONG, on)
-
     fun setPaused(on: Boolean) = write(PAUSED, on)
 
     private fun <T> write(key: Preferences.Key<T>, value: T) {
@@ -55,11 +51,13 @@ class DesktopSettings(private val dataStore: DataStore<Preferences>, private val
         private val LANGUAGE = stringPreferencesKey("windows_language")
         private val THEME = stringPreferencesKey("windows_theme")
         private val REMINDER_GONG = booleanPreferencesKey("windows_reminder_gong")
-        private val SITTING_GONG = SittingSettingsStore.PC_SOUND_KEY
         private val PAUSED = booleanPreferencesKey("windows_reminders_paused")
 
         /** For the backups. Not the pause: an old backup must not silence the reminders. */
-        val KEYS = SettingKeys(switches = listOf(REMINDER_GONG, SITTING_GONG), texts = listOf(LANGUAGE, THEME))
+        val KEYS = SettingKeys(
+            switches = listOf(REMINDER_GONG, SittingSettingsStore.PC_SOUND_KEY),
+            texts = listOf(LANGUAGE, THEME),
+        )
 
         private fun choicesOf(stored: Preferences): DesktopChoices {
             val standard = DesktopChoices()
@@ -67,7 +65,6 @@ class DesktopSettings(private val dataStore: DataStore<Preferences>, private val
                 language = AppLanguage.entries.find { it.name == stored[LANGUAGE] } ?: standard.language,
                 theme = ThemeChoice.entries.find { it.name == stored[THEME] } ?: standard.theme,
                 reminderGong = stored[REMINDER_GONG] ?: standard.reminderGong,
-                sittingGong = stored[SITTING_GONG] ?: standard.sittingGong,
                 paused = stored[PAUSED] ?: standard.paused,
             )
         }

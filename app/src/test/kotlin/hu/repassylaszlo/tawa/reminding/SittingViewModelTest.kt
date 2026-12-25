@@ -1,6 +1,5 @@
 package hu.repassylaszlo.tawa.reminding
 
-import hu.repassylaszlo.tawa.practice.PracticeRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -33,13 +32,11 @@ class SittingViewModelTest {
         val store = mockk<SittingStore>(relaxed = true) { every { running } returns MutableStateFlow(null) }
         val timer = mockk<SittingTimer>(relaxed = true)
         val recorder = mockk<SittingRecorder>(relaxed = true) { every { timedPractices } returns flowOf(emptyList()) }
-        val practices = mockk<PracticeRepository> {
-            coEvery { findById(1) } returns mockk { every { name } returns "Meditate" }
-            coEvery { findSittingMinutes(1, 7) } returns 10
-        }
+        val plan = SittingPlan(10, "Meditate", SittingSlot(1, 7))
+        val slots = mockk<SlotSittings> { coEvery { plan(SittingSlot(1, 7)) } returns plan }
 
-        SittingViewModel(store, timer, recorder, practices, mockk(relaxed = true)).startSlot(practiceId = 1, slotId = 7)
+        SittingViewModel(store, timer, recorder, slots, mockk(relaxed = true)).startSlot(practiceId = 1, slotId = 7)
 
-        coVerify { timer.start(SittingPlan(10, "Meditate", SittingSlot(1, 7))) }
+        coVerify { timer.start(plan) }
     }
 }

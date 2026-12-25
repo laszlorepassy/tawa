@@ -92,6 +92,8 @@ object TimerEndAlarm {
 class TimerEndReceiver : BroadcastReceiver() {
     @Inject lateinit var sittingRecorder: SittingRecorder
 
+    @Inject lateinit var sittingStore: SittingStore
+
     @Inject lateinit var settings: SittingSettingsStore
 
     // A receiver has no scope of its own to inject one into; see RescheduleReceivers.
@@ -100,11 +102,13 @@ class TimerEndReceiver : BroadcastReceiver() {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.Main).launch {
             try {
+                val endAt = intent.getLongExtra(EXTRA_END_AT, 0L)
+                val sitting = sittingStore.running.value?.takeIf { it.endAt == endAt }
                 TimerEndAlarm.finish(
                     context,
-                    endAt = intent.getLongExtra(EXTRA_END_AT, 0L),
+                    endAt = endAt,
                     name = intent.getStringExtra(EXTRA_NAME),
-                    cue = settings.currentCue(SittingMoment.END),
+                    cue = settings.setupOf(sitting).cue(SittingMoment.END),
                 )
                 sittingRecorder.settle()
             } finally {

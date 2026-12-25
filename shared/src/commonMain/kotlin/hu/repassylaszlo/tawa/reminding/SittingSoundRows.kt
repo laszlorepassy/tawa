@@ -11,7 +11,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,14 +27,13 @@ import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
 /** The rows that choose the sound of the start and that of the end, for where a sitting is signalled with a sound. */
 @Composable
-fun SittingSoundRows(viewModel: SittingSettingsViewModel = tawaViewModel()) {
-    val sounds by viewModel.sounds.collectAsState()
+fun SittingSoundRows(editor: SetupEditor, viewModel: SittingSettingsViewModel = tawaViewModel()) {
     var choosing by rememberSaveable { mutableStateOf<SittingMoment?>(null) }
     Column {
         SittingMoment.entries.forEach { moment ->
             SettingsNavigationRow(
                 title = stringResource(moment.soundTitle),
-                subtitle = stringResource(sounds.getValue(moment).label),
+                subtitle = stringResource(editor.setup.sound(moment).label),
                 onClick = { choosing = moment },
                 icon = TawaIcons.Sound,
             )
@@ -45,10 +43,10 @@ fun SittingSoundRows(viewModel: SittingSettingsViewModel = tawaViewModel()) {
     choosing?.let { moment ->
         SoundDialog(
             title = stringResource(moment.soundTitle),
-            initial = sounds.getValue(moment),
+            initial = editor.setup.sound(moment),
             onPlay = viewModel::preview,
             onConfirm = {
-                viewModel.setSound(moment, it)
+                editor.change(SetupChoices.ofSound(moment, it))
                 choosing = null
             },
             onDismiss = { choosing = null },

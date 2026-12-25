@@ -19,8 +19,8 @@ import hu.repassylaszlo.tawa.core.ui.platform.LocalViewModelFactory
 import hu.repassylaszlo.tawa.core.ui.platform.VolumeKeys
 import hu.repassylaszlo.tawa.core.ui.platform.VolumeKeysOwner
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
+import hu.repassylaszlo.tawa.reminding.DoNotDisturbRow
 import hu.repassylaszlo.tawa.reminding.GeneralSection
-import hu.repassylaszlo.tawa.reminding.PhoneSittingSettings
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.reminding.SittingNotifications
 import hu.repassylaszlo.tawa.reminding.phoneSignal
@@ -66,8 +66,8 @@ class MainActivity : ComponentActivity(), VolumeKeysOwner {
                                     general = { GeneralSection() },
                                 )
                             },
-                            sittings = { PhoneSittingSettings() },
                             signal = phoneSignal(),
+                            phone = { DoNotDisturbRow() },
                             scanSyncCode = { onCode -> ScanRow(onCode) },
                         ),
                         openToday = openToday,

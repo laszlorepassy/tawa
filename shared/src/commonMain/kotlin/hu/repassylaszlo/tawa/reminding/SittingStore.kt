@@ -47,6 +47,8 @@ data class SittingPlan(
     val date: String? = null,
     val practiceId: Long? = null,
     val isOpen: Boolean = false,
+    /** `null` for the general one. */
+    val setup: SittingSetup? = null,
 )
 
 /** One countdown. [date] is the day it is recorded on, [startMinute] when it began. */
@@ -71,6 +73,8 @@ data class Sitting(
     val practiceId: Long? = null,
     /** A free sitting without one, which goes to the [OpenPractice]. */
     val isOpen: Boolean = false,
+    /** As it was at the start; `null` from an earlier version. */
+    val setup: SittingSetup? = null,
 ) {
     val isOver: Boolean get() = endAt <= elapsedMillis()
 

@@ -1,12 +1,12 @@
 package hu.repassylaszlo.tawa.reminding
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import hu.repassylaszlo.tawa.practice.PracticePreset
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
-import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -25,74 +25,56 @@ class SittingSettingsStoreTest {
             PreferenceDataStoreFactory.create(produceFile = { tempFolder.newFile(SETTINGS_FILE_NAME) }),
         )
         assertFalse(store.currentDoNotDisturb())
-        SittingMoment.entries.forEach { moment ->
-            assertEquals(SittingCue(SittingSignal.CHIME, GongSound.SMALL_BOWL), store.currentCue(moment))
-        }
+        assertEquals(SittingSetups(), store.setups.first())
+        assertEquals(SittingCue(SittingSignal.CHIME, GongSound.SMALL_BOWL), SittingSetup().cue(SittingMoment.END))
+        assertEquals(emptyMap(), store.wordings.first())
 
-        assertEquals(IntervalGong.OFF, store.intervalGong.first())
-
-        val none = SittingTextChoice()
-        assertEquals(mapOf(SittingText.OPENING to none, SittingText.DEDICATION to none), store.texts.first())
-
-        store.setTextShown(SittingText.DEDICATION, true)
-        store.setOwnText(SittingText.DEDICATION, "For all")
-        assertEquals(SittingTextChoice(true, "For all"), store.texts.first()[SittingText.DEDICATION])
-        assertEquals(none, store.texts.first()[SittingText.OPENING])
-        store.setOwnText(SittingText.DEDICATION, null)
-        assertEquals(SittingTextChoice(true), store.texts.first()[SittingText.DEDICATION])
-        store.setIntervalGong(IntervalGong.EVERY_15)
-        assertEquals(IntervalGong.EVERY_15, store.intervalGong.first())
+        store.setWording(SittingText.DEDICATION, "For all")
+        assertEquals(mapOf(SittingText.DEDICATION to "For all"), store.wordings.first())
+        store.setWording(SittingText.DEDICATION, null)
+        assertEquals(emptyMap(), store.wordings.first())
         store.setDoNotDisturb(true)
         assertTrue(store.currentDoNotDisturb())
-        store.setSignal(SittingSignal.VIBRATION)
-        store.setSound(SittingMoment.END, GongSound.TINGSHA)
-        assertEquals(SittingCue(SittingSignal.VIBRATION, GongSound.SMALL_BOWL), store.currentCue(SittingMoment.START))
-        assertEquals(SittingCue(SittingSignal.VIBRATION, GongSound.TINGSHA), store.currentCue(SittingMoment.END))
-        store.setSound(SittingMoment.START, GongSound.GONG)
-        assertEquals(
-            mapOf(SittingMoment.START to GongSound.GONG, SittingMoment.END to GongSound.TINGSHA),
-            store.sounds.first(),
-        )
+        store.change(null, SetupChoices(signal = SittingSignal.VIBRATION, dedication = true))
+        store.change(null, SetupChoices.ofSound(SittingMoment.END, GongSound.TINGSHA))
+        val general = SittingSetup(SittingSignal.VIBRATION, endSound = GongSound.TINGSHA, dedication = true)
+        assertEquals(SittingSetups(general), store.setups.first())
     }
 
     @Test
-    fun `a saved set brings back how the timer was, and leaves a wording it does not show`() = runBlocking {
+    fun `a practice keeps what was chosen for it, and has the general setup for the rest`() = runBlocking {
         val store = SittingSettingsStore(
             PreferenceDataStoreFactory.create(produceFile = { tempFolder.newFile(SETTINGS_FILE_NAME) }),
         )
-        store.setIntervalGong(IntervalGong.HALFWAY)
-        store.setSound(SittingMoment.END, GongSound.GONG)
-        store.setTextShown(SittingText.OPENING, true)
-        store.setOwnText(SittingText.OPENING, "Om")
-        store.setOwnText(SittingText.DEDICATION, "For all")
-        store.saveSet(SittingSet("Morning", 20, 1, "TAWA", store.setup.first()))
-        val saved = store.sets.first().single()
+        store.change("a", SetupChoices(intervalGong = IntervalGong.HALFWAY, opening = true))
+        store.change("a", SetupChoices(opening = false))
+        store.change("a", SetupChoices(minutes = 20, practiceMinutes = 5))
+        store.change(null, SetupChoices(startSound = GongSound.GONG, opening = true))
 
-        store.setIntervalGong(IntervalGong.OFF)
-        store.setSound(SittingMoment.END, GongSound.TINGSHA)
-        store.setTextShown(SittingText.OPENING, false)
-        store.setTextShown(SittingText.DEDICATION, true)
-        store.use(saved.setup)
-        assertEquals(saved.setup, store.setup.first())
-        assertEquals(SittingTextChoice(true, "Om"), store.texts.first()[SittingText.OPENING])
-        assertEquals(SittingTextChoice(false, "For all"), store.texts.first()[SittingText.DEDICATION])
-
-        store.saveSet(SittingSet("Evening", 5))
-        store.saveSet(SittingSet("Morning", 30))
-        assertEquals(listOf("Morning" to 30, "Evening" to 5), store.sets.first().map { it.name to it.minutes })
-        store.deleteSet("Morning")
-        assertEquals(listOf("Evening"), store.sets.first().map { it.name })
+        val setups = store.setups.first()
+        assertEquals(SittingSetup(startSound = GongSound.GONG, opening = true), setups.of("b"))
+        assertEquals(setups.of("b"), setups.of(null))
+        assertEquals(
+            SittingSetup(startSound = GongSound.GONG, intervalGong = IntervalGong.HALFWAY, opening = false),
+            setups.of("a"),
+        )
+        assertEquals(20, setups.minutesOf("a", practiceMinutes = 5))
+        // Changed since in the editor of the practice.
+        assertEquals(null, setups.minutesOf("a", practiceMinutes = 10))
+        assertEquals(null, setups.minutesOf("b", practiceMinutes = 5))
     }
 
     @Test
-    fun `a set of another version is read, and its practice found by its name`() {
-        val text = """[{"name": "A", "minutes": 7, "practiceId": 1, "practiceName": "TAWA", "new": 1,
-            "setup": {"intervalGong": "EVERY_7", "endSound": "GONG"}}]"""
-        val set = sittingSets(text).single()
-        assertEquals(SittingSetup(endSound = GongSound.GONG), set.setup)
-        val tawa = PracticePreset.TAWA.practice.toPractice("TAWA", Instant.EPOCH)
-        assertEquals(5L, set.practiceAmong(listOf(tawa.copy(id = 1, name = "Other"), tawa.copy(id = 5)))?.id)
-        assertEquals(null, set.practiceAmong(listOf(tawa.copy(id = 1, name = "Other"))))
-        assertEquals(emptyList<SittingSet>(), sittingSets("no"))
+    fun `the setups of another version are read, and the unreadable are none`() {
+        val text = """{"a": {"minutes": 7, "new": 1, "intervalGong": "EVERY_7", "endSound": "GONG"}}"""
+        assertEquals(mapOf("a" to SetupChoices(minutes = 7, endSound = GongSound.GONG)), storedSetups(text))
+        listOf("no", "[]", """{"a": 1}""", null).forEach { assertEquals(emptyMap(), storedSetups(it)) }
+    }
+
+    private fun storedSetups(text: String?): Map<String, SetupChoices> = runBlocking {
+        val file = tempFolder.newFolder().resolve(SETTINGS_FILE_NAME)
+        val store = PreferenceDataStoreFactory.create(produceFile = { file })
+        store.edit { if (text != null) it[stringPreferencesKey("sitting_practice_setups")] = text }
+        SittingSettingsStore(store).setups.first().own
     }
 }

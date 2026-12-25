@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -16,39 +15,52 @@ import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
-import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
 /**
- * The settings of the sittings, as the three dots of the Timer screen and the row in Settings open them. [signal] and,
- * on a phone, [phone] are what each system has its own of.
+ * The settings of the sittings: those of the practice [owner], as the three dots of the Timer screen open them, or with
+ * `null` the general ones, from the row in Settings. [signal] and, on a phone, [phone] are what each system has its own
+ * of.
  */
 @Composable
-fun SittingSettingsContent(
-    viewModel: SittingSettingsViewModel = tawaViewModel(),
-    phone: (@Composable () -> Unit)? = null,
-    signal: @Composable () -> Unit,
-) {
+fun SittingSettingsContent(owner: SetupOwner?, signal: SignalSettings, phone: (@Composable () -> Unit)? = null) {
+    val editor = setupEditor(owner?.key)
     Column {
-        Text(
-            stringResource(Str.sitting_settings_applies),
-            modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        SettingsNote(
+            if (owner == null) {
+                stringResource(Str.sitting_settings_general)
+            } else {
+                stringResource(Str.sitting_settings_practice, owner.name)
+            },
         )
         SectionHeader(stringResource(Str.sitting_settings_signal))
-        signal()
-        IntervalGongRow(viewModel)
+        SignalRows(editor, signal)
         SectionHeader(stringResource(Str.sitting_settings_texts))
-        SittingTextRows(viewModel)
+        SittingTextRows(editor)
         if (phone != null) {
             SectionHeader(stringResource(Str.sitting_settings_phone))
+            if (owner != null) SettingsNote(stringResource(Str.sitting_settings_common))
             phone()
         }
     }
 }
+
+/** All that is heard of a sitting: its start and end, and the gong between them. */
+@Composable
+internal fun SignalRows(editor: SetupEditor, signal: SignalSettings) {
+    signal.rows(editor)
+    IntervalGongRow(editor)
+}
+
+@Composable
+internal fun SettingsNote(text: String) = Text(
+    text,
+    modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.sm),
+    style = MaterialTheme.typography.bodyMedium,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
 
 /** The way to [SittingSettingsContent] from the Settings screen. */
 @Composable
@@ -65,9 +77,9 @@ fun SittingSettingsRow(onOpen: () -> Unit) {
 }
 
 @Composable
-private fun IntervalGongRow(viewModel: SittingSettingsViewModel) {
+private fun IntervalGongRow(editor: SetupEditor) {
     var choosing by rememberSaveable { mutableStateOf(false) }
-    val interval by viewModel.intervalGong.collectAsState()
+    val interval = editor.setup.intervalGong
     SettingsNavigationRow(
         title = stringResource(Str.settings_sitting_interval),
         subtitle = intervalLabel(interval),
@@ -75,22 +87,18 @@ private fun IntervalGongRow(viewModel: SittingSettingsViewModel) {
         icon = TawaIcons.Gong,
     )
     SettingsRowDivider()
-    if (choosing) IntervalGongDialog(viewModel, onClose = { choosing = false })
-}
-
-@Composable
-internal fun IntervalGongDialog(viewModel: SittingSettingsViewModel, onClose: () -> Unit) {
-    val interval by viewModel.intervalGong.collectAsState()
-    SingleChoiceDialog(
-        title = stringResource(Str.settings_sitting_interval),
-        options = IntervalGong.entries.map { it to intervalLabel(it) },
-        selected = interval,
-        onSelect = {
-            onClose()
-            viewModel.setIntervalGong(it)
-        },
-        onDismiss = onClose,
-    )
+    if (choosing) {
+        SingleChoiceDialog(
+            title = stringResource(Str.settings_sitting_interval),
+            options = IntervalGong.entries.map { it to intervalLabel(it) },
+            selected = interval,
+            onSelect = {
+                choosing = false
+                editor.change(SetupChoices(intervalGong = it))
+            },
+            onDismiss = { choosing = false },
+        )
+    }
 }
 
 @Composable

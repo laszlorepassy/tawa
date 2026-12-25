@@ -53,13 +53,15 @@ data class SittingOutcome(
     val overtimeSince: Long? = null,
     /** Started from a reminder time, not on the Timer screen: closing it leads back to the reminders. */
     val fromReminder: Boolean = false,
+    /** That of the sitting; see [Sitting.setup]. */
+    val setup: SittingSetup? = null,
 ) {
     fun isSameEntry(other: SittingOutcome): Boolean =
         practiceId == other.practiceId && date == other.date && slotId == other.slotId
 }
 
-/** The timed [practices] but the [OpenPractice], and what that is called; `null` before it is there. */
-data class FreePractices(val practices: List<Practice> = emptyList(), val openName: String? = null)
+/** The timed [practices] but the [OpenPractice], and that one; `null` before it is there. */
+data class FreePractices(val practices: List<Practice> = emptyList(), val open: Practice? = null)
 
 /**
  * Records finished sittings. The end alarm, the open screen and the next app start may all report the same
@@ -88,7 +90,7 @@ class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
     /** What can be chosen before a free sitting. */
     val freePractices: Flow<FreePractices> = timedPractices.map { practices ->
         val open = openPractice.find()
-        FreePractices(practices.filter { it.id != open?.id }, open?.name)
+        FreePractices(practices.filter { it.id != open?.id }, open)
     }
 
     fun forgetOutcome() {
@@ -218,6 +220,7 @@ class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
             practiceId, practice.name, sitting.date, slotId, sitting.minutes, sitting.interrupted, entry.note,
             overtimeSince = sitting.endAt.takeIf { !sitting.interrupted && sitting.boot == store.boot },
             fromReminder = sitting.slot != null,
+            setup = sitting.setup,
         )
     }
 

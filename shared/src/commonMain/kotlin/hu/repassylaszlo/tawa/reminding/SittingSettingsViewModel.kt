@@ -16,39 +16,19 @@ class SittingSettingsViewModel @Inject constructor(
     val doNotDisturb: StateFlow<Boolean> =
         settingsStore.doNotDisturb.stateIn(viewModelScope, SharingStarted.Eagerly, DEFAULT_DO_NOT_DISTURB_ENABLED)
 
-    val signal: StateFlow<SittingSignal> =
-        settingsStore.signal.stateIn(viewModelScope, SharingStarted.Eagerly, SittingSignal.CHIME)
+    val setups: StateFlow<SittingSetups> =
+        settingsStore.setups.stateIn(viewModelScope, SharingStarted.Eagerly, SittingSetups())
 
-    val sounds: StateFlow<Map<SittingMoment, GongSound>> = settingsStore.sounds.stateIn(
-        viewModelScope,
-        SharingStarted.Eagerly,
-        SittingMoment.entries.associateWith { GongSound.SMALL_BOWL },
-    )
+    val wordings: StateFlow<Map<SittingText, String>> =
+        settingsStore.wordings.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
-    val intervalGong: StateFlow<IntervalGong> =
-        settingsStore.intervalGong.stateIn(viewModelScope, SharingStarted.Eagerly, IntervalGong.OFF)
-
-    val texts: StateFlow<Map<SittingText, SittingTextChoice>> =
-        settingsStore.texts.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
-
-    fun setTextShown(text: SittingText, shown: Boolean) {
-        viewModelScope.launch { settingsStore.setTextShown(text, shown) }
+    /** [key]: `null` for the general setup. */
+    fun change(key: String?, choices: SetupChoices) {
+        viewModelScope.launch { settingsStore.change(key, choices) }
     }
 
-    fun setOwnText(text: SittingText, own: String?) {
-        viewModelScope.launch { settingsStore.setOwnText(text, own) }
-    }
-
-    fun setIntervalGong(interval: IntervalGong) {
-        viewModelScope.launch { settingsStore.setIntervalGong(interval) }
-    }
-
-    fun setSignal(signal: SittingSignal) {
-        viewModelScope.launch { settingsStore.setSignal(signal) }
-    }
-
-    fun setSound(moment: SittingMoment, sound: GongSound) {
-        viewModelScope.launch { settingsStore.setSound(moment, sound) }
+    fun setWording(text: SittingText, own: String?) {
+        viewModelScope.launch { settingsStore.setWording(text, own) }
     }
 
     fun preview(sound: GongSound) = soundPreview.play(sound)

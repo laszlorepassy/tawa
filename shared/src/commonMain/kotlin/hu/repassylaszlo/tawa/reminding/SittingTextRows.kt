@@ -21,6 +21,7 @@ import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
+import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 
@@ -34,12 +35,15 @@ internal val SittingText.title: Str
         SittingText.DEDICATION -> Str.settings_dedication
     }
 
-/** Each [SittingText] with its switch and, while that is on, its wording. */
+/** Each [SittingText] with its switch and, while that is on, its wording, which every practice shares. */
 @Composable
-internal fun SittingTextRows(viewModel: SittingSettingsViewModel) {
-    val choices by viewModel.texts.collectAsState()
+internal fun SittingTextRows(editor: SetupEditor, viewModel: SittingSettingsViewModel = tawaViewModel()) {
+    val wordings by viewModel.wordings.collectAsState()
+    if (!editor.isGeneral && SittingText.entries.any(editor.setup::shows)) {
+        SettingsNote(stringResource(Str.sitting_settings_common_wording))
+    }
     SittingText.entries.forEach { text ->
-        val choice = choices[text] ?: SittingTextChoice()
+        val isShown = editor.setup.shows(text)
         SettingsSwitchRow(
             title = stringResource(text.title),
             subtitle = stringResource(
@@ -48,12 +52,12 @@ internal fun SittingTextRows(viewModel: SittingSettingsViewModel) {
                     SittingText.DEDICATION -> Str.settings_dedication_supporting
                 },
             ),
-            checked = choice.isShown,
-            onCheckedChange = { viewModel.setTextShown(text, it) },
+            checked = isShown,
+            onCheckedChange = { editor.change(SetupChoices.ofText(text, it)) },
             icon = if (text == SittingText.OPENING) TawaIcons.Book else TawaIcons.Heart,
         )
         SettingsRowDivider()
-        if (choice.isShown) WordingRow(text, choice.own) { viewModel.setOwnText(text, it) }
+        if (isShown) WordingRow(text, wordings[text]) { viewModel.setWording(text, it) }
     }
 }
 

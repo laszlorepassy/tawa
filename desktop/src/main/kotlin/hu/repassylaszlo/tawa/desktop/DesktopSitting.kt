@@ -54,7 +54,6 @@ class DesktopSittingSignals(
     private val gong: Gong,
     private val scope: CoroutineScope,
     private val keepAwake: () -> Unit,
-    private val isAudible: () -> Boolean,
 ) : SittingSignals {
     private var awake: Job? = null
 
@@ -62,14 +61,15 @@ class DesktopSittingSignals(
     private var finished = 0L
 
     override fun signalStart(cue: SittingCue) {
-        if (isAudible()) gong.play(cue.sound)
+        if (cue.isHeardOnPc) gong.play(cue.sound)
     }
 
     override fun scheduleEnd(endAt: Long, name: String?) = Unit
 
     override fun scheduleMark(at: Long?) = Unit
 
-    override fun mark(cue: SittingCue) = signalStart(cue)
+    /** Turned on by itself, so it does not matter whether the start and the end are heard. */
+    override fun mark(cue: SittingCue) = gong.play(cue.sound)
 
     override fun keepAlive(name: String?, leftMillis: Long) {
         awake?.cancel()
