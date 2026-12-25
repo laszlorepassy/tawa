@@ -120,7 +120,7 @@ class CoreFlowE2ETest {
         val audio = context.getSystemService(AudioManager::class.java)
         fun volumes() = listOf(AudioManager.STREAM_MUSIC, AudioManager.STREAM_RING).map(audio::getStreamVolume)
         val before = volumes()
-        compose.onNodeWithText(string(PracticePreset.AVALOKITESHVARA.practice.nameRes.id)).performClick()
+        compose.onNodeWithText(string(R.string.mantras_counter)).performClick()
         awaitText(string(R.string.mantras_undo))
         val device = UiDevice.getInstance(instrumentation)
         device.pressKeyCode(KeyEvent.KEYCODE_VOLUME_UP)
