@@ -34,9 +34,8 @@ import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 const val REPOSITORY_URL = "https://github.com/laszlorepassy/tawa"
 const val FEEDBACK_URL = "$REPOSITORY_URL/issues/new/choose"
 
-/** Where the default texts of the sittings come from. */
-const val OPENING_PRAYER_URL = "https://lamalenateachings.com/drukpa-kargyu-lineage-prayer/"
-const val DEDICATION_PRAYER_URL = "https://lamalenateachings.com/sharing-merit/"
+/** Where the default opening prayer comes from; the dedication is on the same site. */
+const val PRAYER_URL = "https://lamalenateachings.com/drukpa-kargyu-lineage-prayer/"
 const val COOKIE_URL = "https://paypal.me/repassyl"
 
 /** The version, where the source is, where to write about the app, the licences and who made it. */
@@ -70,22 +69,14 @@ fun AboutScreen(version: String = appVersion(), builtFrom: String = BUILT_FROM) 
                 onClick = { showsLicences = true },
             )
             SettingsRowDivider()
-            PrayerSource(stringResource(Str.about_opening_prayer), OPENING_PRAYER_URL)
-            PrayerSource(stringResource(Str.about_dedication_prayer), DEDICATION_PRAYER_URL)
+            SettingsNavigationRow(
+                title = stringResource(Str.about_prayers),
+                onClick = { links.openUri(PRAYER_URL) },
+            )
+            SettingsRowDivider()
             Fact(stringResource(Str.about_author), stringResource(Str.about_author_name))
         }
     }
-}
-
-@Composable
-private fun PrayerSource(title: String, url: String) {
-    val links = LocalUriHandler.current
-    SettingsNavigationRow(
-        title = title,
-        subtitle = stringResource(Str.about_prayer_supporting),
-        onClick = { links.openUri(url) },
-    )
-    SettingsRowDivider()
 }
 
 /** A tap opens the commit on GitHub, a long press or a right click copies the line. */

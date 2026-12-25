@@ -300,9 +300,7 @@
     <string name="about_feedback_supporting">A GitHubon, ingyenes fiókkal</string>
     <string name="about_licences">Licencek</string>
     <string name="about_licences_supporting">GNU GPL 3 vagy későbbi, és azoké, amikre épül</string>
-    <string name="about_opening_prayer">Kezdő ima: a drukpa kagyü vonalima</string>
-    <string name="about_dedication_prayer">Záró ima: Az érdemek megosztása</string>
-    <string name="about_prayer_supporting">Lama Lena Teachings; a fordítás a Tawáé</string>
+    <string name="about_prayers">A kezdő és befejező imák Lama Lena oldaláról</string>
     <string name="about_author">Szerző</string>
     <string name="about_author_name">Répássy László</string>
     <string name="timer_begin">Kezdem</string>
