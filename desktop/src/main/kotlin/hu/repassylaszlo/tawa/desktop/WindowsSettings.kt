@@ -21,6 +21,7 @@ import hu.repassylaszlo.tawa.reminding.SetupChoices
 import hu.repassylaszlo.tawa.reminding.SetupEditor
 import hu.repassylaszlo.tawa.reminding.SignalSettings
 import hu.repassylaszlo.tawa.reminding.SittingSoundRows
+import hu.repassylaszlo.tawa.tracking.ReminderControls
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
 
 /** The Settings screen with the sections of the PC. */
@@ -98,26 +99,20 @@ private fun QuitRow(onQuit: () -> Unit) {
     SettingsRowDivider()
 }
 
-/** Behind the three dots of the Reminders screen. */
+/** The pause and the sound, behind the three dots of the Reminders screen. */
+fun reminderControls(settings: DesktopSettings) = ReminderControls(
+    isPaused = { settings.choices.collectAsState().value.paused },
+    onResume = { settings.setPaused(false) },
+    switches = { ReminderSwitches(settings) },
+)
+
 @Composable
-fun ReminderSettings(settings: DesktopSettings) {
+private fun ReminderSwitches(settings: DesktopSettings) {
     val choices by settings.choices.collectAsState()
     val texts = ownTexts()
-    SettingsSwitchRow(
-        title = texts.pause,
-        subtitle = texts.pauseSupporting,
-        checked = choices.paused,
-        onCheckedChange = settings::setPaused,
-        icon = TawaIcons.Pause,
-    )
+    SettingsSwitchRow(texts.pauseSwitch, choices.paused, settings::setPaused, icon = TawaIcons.Pause)
     SettingsRowDivider()
-    SettingsSwitchRow(
-        title = texts.reminderGong,
-        subtitle = texts.reminderGongSupporting,
-        checked = choices.reminderGong,
-        onCheckedChange = settings::setReminderGong,
-        icon = TawaIcons.Gong,
-    )
+    SettingsSwitchRow(texts.reminderGong, choices.reminderGong, settings::setReminderGong, icon = TawaIcons.Gong)
     SettingsRowDivider()
 }
 

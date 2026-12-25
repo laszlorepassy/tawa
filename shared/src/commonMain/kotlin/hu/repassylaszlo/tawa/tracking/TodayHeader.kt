@@ -19,7 +19,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -56,8 +60,6 @@ data class TodayHeaderActions(
     val onNextDay: () -> Unit,
     val onToday: () -> Unit,
     val onAddPractice: () -> Unit,
-    /** `null` where the reminders have no settings of their own. */
-    val onOpenSettings: (() -> Unit)? = null,
 )
 
 /**
@@ -65,7 +67,13 @@ data class TodayHeaderActions(
  * practices and its bar.
  */
 @Composable
-fun TodayHeader(date: LocalDate, isPastDay: Boolean, progress: TodayProgress, actions: TodayHeaderActions) {
+fun TodayHeader(
+    date: LocalDate,
+    isPastDay: Boolean,
+    progress: TodayProgress,
+    actions: TodayHeaderActions,
+    reminders: ReminderControls? = null,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -85,8 +93,9 @@ fun TodayHeader(date: LocalDate, isPastDay: Boolean, progress: TodayProgress, ac
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            TodayMoreButton(isPastDay, actions)
+            TodayMoreButton(isPastDay, actions, reminders)
         }
+        reminders?.let { PausedBar(it) }
         DayNavigation(date, isPastDay, actions)
         if (progress.total > 0) {
             Text(
@@ -102,17 +111,26 @@ fun TodayHeader(date: LocalDate, isPastDay: Boolean, progress: TodayProgress, ac
     }
 }
 
-/** A new practice starts today, so a past day has none here. */
+/**
+ * The practices, and the switches of the [reminders] where they have any: then all of it is in a sheet. A new practice
+ * starts today, so a past day has none here.
+ */
 @Composable
-private fun TodayMoreButton(isPastDay: Boolean, actions: TodayHeaderActions) {
+private fun TodayMoreButton(isPastDay: Boolean, actions: TodayHeaderActions, reminders: ReminderControls?) {
     val items = buildList {
         add(MoreItem(stringResource(Str.today_manage_practices), onClick = actions.onManagePractices))
         if (!isPastDay) {
             add(MoreItem(stringResource(Str.today_add_practice), onClick = actions.onAddPractice))
         }
-        actions.onOpenSettings?.let { add(MoreItem(stringResource(Str.today_reminder_settings), onClick = it)) }
     }
-    MoreButton(items, modifier = Modifier.size(Dimens.CompactIconButton), iconSize = HEADER_ICON_SIZE)
+    var isSheetOpen by rememberSaveable { mutableStateOf(false) }
+    val sheet = MoreItem(stringResource(Str.practice_list_more_options)) { isSheetOpen = true }
+    MoreButton(
+        if (reminders == null) items else listOf(sheet),
+        modifier = Modifier.size(Dimens.CompactIconButton),
+        iconSize = HEADER_ICON_SIZE,
+    )
+    if (reminders != null && isSheetOpen) ReminderSheet(reminders, items) { isSheetOpen = false }
 }
 
 /** The day in the middle, between its arrows, which stay at the two edges whatever is between them. */

@@ -39,14 +39,14 @@ class PlacesTest {
     private fun DesktopComposeUiTest.arrow(label: Str): Rect =
         onNodeWithContentDescription(texts.get(label)).fetchSemanticsNode().boundsInRoot
 
-    private fun inWindow(width: Int, test: DesktopComposeUiTest.() -> Unit) =
+    private fun inWindow(width: Int, test: DesktopComposeUiTest.(TestApp) -> Unit) =
         runDesktopComposeUiTest(width = width, height = 780) {
             show(TestApp(folder.newFolder(), now = LocalTime.of(20, 0))) { app ->
                 runBlocking { app.addPractice("Avalokitésvara mantra", LocalTime.of(20, 30), type = "COUNT") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
-                test()
+                test(app)
             }
         }
 
@@ -92,4 +92,15 @@ class PlacesTest {
 
     @Test
     fun `the two buttons of a mantra are alike in a wide window`() = buttonsAlike(WIDE)
+
+    @Test
+    fun `a tap on the bar of paused reminders resumes them`() = inWindow(NARROW) { app ->
+        assertTrue(isGone(texts.get(Str.today_paused)))
+        app.graph.settings.setPaused(true)
+        await(texts.get(Str.today_paused))
+        picture("paused-$NARROW")
+        click(texts.get(Str.today_paused))
+        waitUntil(timeoutMillis = SCREEN_WAIT) { !app.graph.settings.choices.value.paused }
+        waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.today_paused)) }
+    }
 }

@@ -119,10 +119,10 @@ class ScreensTest {
             open(MainScreen.REMINDERS)
             onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
             picture("reminders-more")
-            click(texts.get(Str.today_reminder_settings))
-            picture("reminder-settings")
-            click(texts.own.pause)
+            click(texts.own.pauseSwitch)
             waitUntil(timeoutMillis = SCREEN_WAIT) { app.graph.settings.choices.value.paused }
+            closeSheet()
+            picture("reminders-paused")
 
             runBlocking {
                 app.tick()
@@ -425,7 +425,8 @@ class ScreensTest {
                 picture("interval-gong")
                 click(texts.get(Str.settings_sitting_interval_halfway))
                 waitUntil(timeoutMillis = SCREEN_WAIT) {
-                    runBlocking { app.graph.sittingSettings.setups.first() }.general.intervalGong == IntervalGong.HALFWAY
+                    val general = runBlocking { app.graph.sittingSettings.setups.first() }.general
+                    general.intervalGong == IntervalGong.HALFWAY
                 }
                 await(texts.get(Str.settings_sitting_interval_halfway))
                 onNodeWithText(texts.get(Str.settings_sitting_sound_start)).performScrollTo().performClick()

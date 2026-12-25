@@ -33,6 +33,7 @@ import hu.repassylaszlo.tawa.reminding.TimerRoute
 import hu.repassylaszlo.tawa.sync.SyncScreen
 import hu.repassylaszlo.tawa.sync.SyncViewModel
 import hu.repassylaszlo.tawa.tracking.MantrasRoute
+import hu.repassylaszlo.tawa.tracking.ReminderControls
 import hu.repassylaszlo.tawa.tracking.StatisticsRoute
 import hu.repassylaszlo.tawa.tracking.TodayRoute
 import hu.repassylaszlo.tawa.tracking.TodayViewModel
@@ -62,8 +63,6 @@ private sealed interface TawaRoute : java.io.Serializable {
 
     /** The settings behind the three dots of a screen, or behind a row of Settings; [from] is where they opened. */
     data class SittingSettings(val from: MainScreen) : TawaRoute
-
-    data object ReminderSettings : TawaRoute
 }
 
 /**
@@ -75,7 +74,7 @@ class AppSettings(
     val screen: @Composable (onOpenSittings: () -> Unit) -> Unit,
     val signal: SignalSettings,
     val phone: (@Composable () -> Unit)? = null,
-    val reminders: (@Composable () -> Unit)? = null,
+    val reminders: ReminderControls? = null,
     val scanSyncCode: @Composable (onCode: (String) -> Unit) -> Unit = {},
 )
 
@@ -132,8 +131,6 @@ private fun TawaNavigation(
         is TawaRoute.SittingSettings ->
             SittingSettingsRoute(settings, current.from, sittingViewModel) { route = TawaRoute.Main(current.from) }
 
-        is TawaRoute.ReminderSettings -> ReminderSettingsRoute(settings, onBack = { route = TODAY })
-
         is TawaRoute.PracticeList -> PageWidth {
             PracticeListRoute(
                 onBack = { route = TODAY },
@@ -171,12 +168,6 @@ private fun SittingSettingsRoute(
         }
     }
 }
-
-@Composable
-private fun ReminderSettingsRoute(settings: AppSettings, onBack: () -> Unit) =
-    PageWidth {
-        SettingsPage(stringResource(Str.today_reminder_settings), onBack, content = settings.reminders ?: {})
-    }
 
 /** [screen]: `null` on the page "More". */
 @Composable
@@ -251,7 +242,7 @@ private fun MainRoute(
             onAddPractice = {
                 onNavigate(TawaRoute.PracticeEditor(practiceId = null, origin = TawaRoute.EditorOrigin.Today))
             },
-            onOpenSettings = { onNavigate(TawaRoute.ReminderSettings) }.takeIf { settings.reminders != null },
+            reminders = settings.reminders,
             onStartSitting = { row, slot ->
                 sittingViewModel.startSlot(row.practiceId, slot.slotId)
                 onSitting(true)

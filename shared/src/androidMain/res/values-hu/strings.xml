@@ -70,7 +70,7 @@
     <string name="practice_editor_slot_enabled_label">Bekapcsolva</string>
     <string name="practice_editor_reminder_time_none">Nincs emlékeztető. A gyakorlás így is ott lesz minden nap az Emlékeztetők között.</string>
     <string name="today_manage_practices">Gyakorlások kezelése</string>
-    <string name="today_reminder_settings">Az emlékeztetők beállításai</string>
+    <string name="today_paused">Szünetel · Folytatás</string>
     <string name="today_empty">Mára nincs gyakorlás.</string>
     <string name="today_empty_add">Új gyakorlás felvétele</string>
     <string name="presets_title">Gyakorlásminták</string>

@@ -1,24 +1,14 @@
-@file:OptIn(ExperimentalMaterial3Api::class)
-
 package hu.repassylaszlo.tawa.reminding
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import hu.repassylaszlo.tawa.core.ui.component.HintedIconButton
-import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
+import hu.repassylaszlo.tawa.core.ui.component.SettingsSheet
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
@@ -35,7 +25,7 @@ internal fun TimerQuickSettings(owner: SetupOwner, signal: SignalSettings) {
     )
     TimerQuickButtons(chosen) { open = it }
     open?.let { setting ->
-        QuickSheet(setting.label, onClose = { open = null }) {
+        SettingsSheet(stringResource(setting.label), onClose = { open = null }) {
             when (setting) {
                 QuickSetting.SIGNAL -> SignalRows(editor, signal)
                 QuickSetting.TEXTS -> SittingTextRows(editor)
@@ -60,16 +50,6 @@ fun TimerQuickButtons(chosen: Map<QuickSetting, String?>, onOpen: (QuickSetting)
             val value = chosen[setting]
             val label = "${stringResource(setting.label)}: ${value ?: stringResource(Str.settings_off)}"
             HintedIconButton(setting.icon, label, isOff = value == null) { onOpen(setting) }
-        }
-    }
-}
-
-@Composable
-private fun QuickSheet(title: Str, onClose: () -> Unit, content: @Composable () -> Unit) {
-    ModalBottomSheet(onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = Spacing.lg)) {
-            SectionHeader(stringResource(title))
-            content()
         }
     }
 }

@@ -87,7 +87,8 @@
     <string name="practice_editor_reminder_time_none">No reminder set. The practice is still on the Reminders screen every day.</string>
 
     <string name="today_manage_practices">Manage practices</string>
-    <string name="today_reminder_settings">Reminder settings</string>
+    <!-- A bar shown while the reminders are paused; a tap on it resumes them. -->
+    <string name="today_paused">Paused · Resume</string>
     <string name="today_empty">No practices for today.</string>
     <string name="today_empty_add">Add a new practice</string>
     <!-- The templates in the editor of a new practice. -->

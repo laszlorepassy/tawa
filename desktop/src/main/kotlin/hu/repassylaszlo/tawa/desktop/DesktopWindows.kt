@@ -233,7 +233,7 @@ fun WindowContent(graph: AppGraph, state: DesktopState, handlers: BackHandlers) 
                     settings = AppSettings(
                         screen = { WindowsSettingsScreen(graph.settings, graph.autostart, state.quit, it) },
                         signal = gongSettings(),
-                        reminders = { ReminderSettings(graph.settings) },
+                        reminders = reminderControls(graph.settings),
                     ),
                     openTimerSignal = state.timerSignal,
                 )

@@ -34,7 +34,7 @@ import java.time.LocalDate
 fun TodayRoute(
     onManagePractices: () -> Unit,
     onAddPractice: () -> Unit = {},
-    onOpenSettings: (() -> Unit)? = null,
+    reminders: ReminderControls? = null,
     onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
     viewModel: TodayViewModel = tawaViewModel(),
 ) {
@@ -66,14 +66,19 @@ fun TodayRoute(
         onToday = { viewModel.showToday() },
         onStartSitting = onStartSitting,
         onNote = viewModel.keepNote,
-        onOpenSettings = onOpenSettings,
+        reminders = reminders,
     )
 }
 
 @Composable
-private fun TodayTopBar(state: TodayUiState, progress: TodayProgress, actions: TodayHeaderActions) {
+private fun TodayTopBar(
+    state: TodayUiState,
+    progress: TodayProgress,
+    actions: TodayHeaderActions,
+    reminders: ReminderControls?,
+) {
     Column {
-        TodayHeader(state.date, state.isPastDay, progress, actions)
+        TodayHeader(state.date, state.isPastDay, progress, actions, reminders)
         LocalNotice.current()
     }
 }
@@ -93,7 +98,7 @@ fun TodayScreen(
     onToday: () -> Unit = {},
     onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
     onNote: (PracticeNote) -> Unit = {},
-    onOpenSettings: (() -> Unit)? = null,
+    reminders: ReminderControls? = null,
 ) {
     val dialogs = remember { TodayDialogState() }
     val answer: (ChangeDialogTarget, InAppEntryStatus) -> Unit = { target, status ->
@@ -120,14 +125,13 @@ fun TodayScreen(
         onNextDay = onNextDay,
         onToday = onToday,
         onAddPractice = onAddPractice,
-        onOpenSettings = onOpenSettings,
     )
     val progress = remember(state.rows) { todayProgress(state.rows) }
     ChangeDialog(dialogs, state.isPastDay, answer, onClearAnswer)
     AmountDialogs(dialogs, onAnswer)
     NoteDialog(dialogs, state.date, onNote)
     Scaffold(
-        topBar = { TodayTopBar(state, progress, headerActions) },
+        topBar = { TodayTopBar(state, progress, headerActions, reminders) },
     ) { padding ->
         Box(modifier = Modifier.padding(padding)) {
             TodayContent(state, actions, onNotificationPermissionRequested, onAddPractice)

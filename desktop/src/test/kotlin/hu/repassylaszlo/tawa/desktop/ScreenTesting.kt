@@ -5,8 +5,10 @@ package hu.repassylaszlo.tawa.desktop
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.toAwtImage
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasText
@@ -15,6 +17,7 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.Str
@@ -94,5 +97,12 @@ internal fun DesktopComposeUiTest.open(screen: MainScreen) {
     } else {
         onNode(entry(screen.label)).performClick()
     }
+    waitForIdle()
+}
+
+@OptIn(ExperimentalTestApi::class)
+fun DesktopComposeUiTest.closeSheet() {
+    onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.Dismiss)).onLast()
+        .performSemanticsAction(SemanticsActions.Dismiss)
     waitForIdle()
 }

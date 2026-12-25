@@ -98,8 +98,7 @@ class QuickSettingsTest {
                 val shown = "${texts.get(Str.timer_quick_texts)}: ${texts.get(Str.settings_opening)}"
                 val none = "${texts.get(Str.timer_quick_texts)}: ${texts.get(Str.settings_off)}"
                 awaitDescription(shown)
-                onNodeWithContentDescription(texts.get(Str.action_close)).performClick()
-                waitForIdle()
+                closeSheet()
 
                 choosePractice("Tonglen", "Shiné")
                 await("5:00")

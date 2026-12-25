@@ -59,7 +59,7 @@ class TodayAddPracticeComposeTest {
     }
 
     @Test
-    fun theThreeDotsLeadToThePracticesToANewOneAndToTheSettings() = runBlocking {
+    fun theThreeDotsLeadToThePracticesAndToANewOne() = runBlocking {
         fixture.seedPracticeWithEnabledSlot(name = PRACTICE_NAME, minuteOfDay = MORNING_MINUTE)
         viewModel.awaitRows(1)
         val opened = mutableListOf<String>()
@@ -67,15 +67,13 @@ class TodayAddPracticeComposeTest {
             TodayRoute(
                 onManagePractices = { opened += "manage" },
                 onAddPractice = { opened += "new" },
-                onOpenSettings = { opened += "settings" },
                 viewModel = viewModel,
             )
         }
 
         open(R.string.today_manage_practices)
         open(R.string.today_add_practice)
-        open(R.string.today_reminder_settings)
-        assertEquals(listOf("manage", "new", "settings"), opened)
+        assertEquals(listOf("manage", "new"), opened)
         // It is only for an empty list.
         composeTestRule.onNodeWithText(text(R.string.today_empty_add)).assertDoesNotExist()
     }
