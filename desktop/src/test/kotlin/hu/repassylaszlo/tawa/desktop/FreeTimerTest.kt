@@ -3,10 +3,13 @@ package hu.repassylaszlo.tawa.desktop
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.reminding.SittingPlan
@@ -81,7 +84,7 @@ class FreeTimerTest {
                 onNodeWithContentDescription(texts.get(Str.free_timer_open_a11y)).performClick()
                 await(texts.get(Str.timer_begin))
                 assertNull(app.graph.sittingStore.running.value)
-                openPractice(texts.get(Str.timer_open_practice))
+                openFreeTimer()
                 await("5:00")
                 click("5:00")
                 click("20")
@@ -89,7 +92,7 @@ class FreeTimerTest {
                 picture("free-timer")
                 openPractice("Shiné")
                 await("5:00")
-                openPractice(texts.get(Str.timer_open_practice))
+                openFreeTimer()
                 await("20:00")
                 click(texts.get(Str.timer_begin))
                 await(texts.get(Str.timer_stop))
@@ -103,4 +106,12 @@ class FreeTimerTest {
                 await("20:00")
             }
         }
+
+    /** From the list; there is nothing on its page to edit. */
+    private fun DesktopComposeUiTest.openFreeTimer() {
+        open(MainScreen.PRACTICES)
+        click(texts.get(Str.timer_open_practice))
+        waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.free_timer_supporting)) }
+        assertTrue(onAllNodes(hasContentDescription(texts.get(Str.practice_edit))).fetchSemanticsNodes().isEmpty())
+    }
 }

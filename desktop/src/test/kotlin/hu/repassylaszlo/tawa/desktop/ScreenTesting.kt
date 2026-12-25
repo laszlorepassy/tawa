@@ -77,9 +77,10 @@ internal fun DesktopComposeUiTest.picture(name: String) {
 internal fun DesktopComposeUiTest.finishOnboarding() {
     val name = texts.get(Str.practice_editor_name_label)
     val start = texts.get(Str.start_title)
-    val list = texts.get(Str.free_timer_supporting)
+    // Only the menu of a list with a practice has more than one thing; one that is still being read has no practice.
+    val menu = hasContentDescription(texts.get(Str.practice_list_more_options))
     waitUntil(timeoutMillis = SCREEN_WAIT) {
-        !isGone(name) || !isGone(start) || !isGone(list) && isGone(texts.get(Str.practice_list_empty_active))
+        !isGone(name) || !isGone(start) || onAllNodes(menu).fetchSemanticsNodes().isNotEmpty()
     }
     if (!isGone(name) || !isGone(start)) onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
     awaitScreen(MainScreen.PRACTICES)
