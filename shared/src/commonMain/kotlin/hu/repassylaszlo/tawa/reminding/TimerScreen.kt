@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -18,7 +16,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
-import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
+import hu.repassylaszlo.tawa.core.ui.component.MoreButton
+import hu.repassylaszlo.tawa.core.ui.component.MoreItem
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.KeepScreenOn
 import hu.repassylaszlo.tawa.core.ui.text.Str
@@ -121,7 +120,9 @@ fun TimerScreen(
         topBar = {
             MenuTopBar(stringResource(Str.menu_timer)) {
                 // What is changed during a sitting would only count for the next one.
-                if (isIdle) SittingSettingsButton(actions.onOpenSettings)
+                if (isIdle) {
+                    MoreButton(listOf(MoreItem(stringResource(Str.sitting_settings), onClick = actions.onOpenSettings)))
+                }
             }
         },
     ) { padding ->
@@ -137,13 +138,6 @@ fun TimerScreen(
         } else {
             TimerSetup(choice, actions, modifier, notices)
         }
-    }
-}
-
-@Composable
-private fun SittingSettingsButton(onClick: () -> Unit) {
-    IconButton(onClick = onClick) {
-        Icon(TawaIcons.Gear, contentDescription = stringResource(Str.sitting_settings))
     }
 }
 

@@ -11,7 +11,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
+import hu.repassylaszlo.tawa.core.ui.component.SettingsHeader
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.platform.rememberMessageBar
@@ -49,7 +49,7 @@ fun SyncSection(
         }
     }
     Column {
-        SectionHeader(stringResource(Str.sync_section_title))
+        SettingsHeader(stringResource(Str.sync_section_title))
         if (isPaired) StatusText(status)
         SettingsNavigationRow(
             title = stringResource(Str.sync_show_code),

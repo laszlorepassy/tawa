@@ -24,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
+import hu.repassylaszlo.tawa.core.ui.component.MoreButton
+import hu.repassylaszlo.tawa.core.ui.component.MoreItem
 import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
@@ -42,10 +44,10 @@ private enum class StatisticsView(val label: Str) {
 
 /** The Statistics screen: what was done, by day, week or month. */
 @Composable
-fun StatisticsRoute(viewModel: StatisticsViewModel = tawaViewModel()) {
+fun StatisticsRoute(onOpenExport: () -> Unit = {}, viewModel: StatisticsViewModel = tawaViewModel()) {
     val days by viewModel.days.collectAsState()
     val today by viewModel.today.collectAsState()
-    StatisticsScreen(days ?: return, today, viewModel::setMinutes)
+    StatisticsScreen(days ?: return, today, viewModel::setMinutes, onOpenExport)
 }
 
 @Composable
@@ -53,8 +55,15 @@ fun StatisticsScreen(
     days: List<PracticeDay>,
     today: LocalDate,
     onChangeMinutes: (Long, LocalDate, Map<Long, Int>) -> Unit = { _, _, _ -> },
+    onOpenExport: () -> Unit = {},
 ) {
-    Scaffold(topBar = { MenuTopBar(stringResource(Str.menu_statistics)) }) { padding ->
+    Scaffold(
+        topBar = {
+            MenuTopBar(stringResource(Str.menu_statistics)) {
+                MoreButton(listOf(MoreItem(stringResource(Str.export_title), onClick = onOpenExport)))
+            }
+        },
+    ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             if (days.isEmpty()) {
                 StatisticsEmptyText(stringResource(Str.stats_empty))

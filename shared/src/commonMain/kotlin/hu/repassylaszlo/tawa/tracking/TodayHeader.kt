@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import hu.repassylaszlo.tawa.core.ui.LocalOpenMenu
 import hu.repassylaszlo.tawa.core.ui.appLocale
+import hu.repassylaszlo.tawa.core.ui.component.MoreButton
+import hu.repassylaszlo.tawa.core.ui.component.MoreItem
 import hu.repassylaszlo.tawa.core.ui.component.ProgressLine
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
@@ -61,7 +63,7 @@ data class TodayHeaderActions(
 )
 
 /**
- * Today's header: the title between the icons of the menu, the settings and the practice list, then the date, the
+ * Today's header: the title between the icons of the menu, the practice list and the settings, then the date, the
  * count of settled practices and its bar.
  */
 @Composable
@@ -87,10 +89,14 @@ fun TodayHeader(date: LocalDate, isPastDay: Boolean, progress: TodayProgress, ac
             if (isPastDay) {
                 TextButton(onClick = actions.onToday) { Text(stringResource(Str.today_back_to_today)) }
             }
-            actions.onOpenSettings?.let {
-                HeaderIconButton(TawaIcons.Gear, stringResource(Str.today_reminder_settings), it)
-            }
             HeaderIconButton(TawaIcons.List, stringResource(Str.today_manage_practices), actions.onManagePractices)
+            actions.onOpenSettings?.let {
+                MoreButton(
+                    listOf(MoreItem(stringResource(Str.today_reminder_settings), onClick = it)),
+                    modifier = Modifier.size(Dimens.CompactIconButton),
+                    iconSize = HEADER_ICON_SIZE,
+                )
+            }
         }
         DateLine(date, isPastDay, actions)
         if (progress.total > 0) {

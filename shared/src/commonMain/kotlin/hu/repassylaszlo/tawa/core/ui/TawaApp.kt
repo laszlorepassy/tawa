@@ -17,11 +17,13 @@ import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.onboarding.OnboardingRoute
+import hu.repassylaszlo.tawa.portability.ExportRoute
 import hu.repassylaszlo.tawa.practice.DefaultPractice
 import hu.repassylaszlo.tawa.practice.PracticeEditorRoute
 import hu.repassylaszlo.tawa.practice.PracticeListRoute
 import hu.repassylaszlo.tawa.practice.PresetsRoute
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
+import hu.repassylaszlo.tawa.reminding.SettingsLinks
 import hu.repassylaszlo.tawa.reminding.SittingQuestion
 import hu.repassylaszlo.tawa.reminding.SittingViewModel
 import hu.repassylaszlo.tawa.reminding.TimerRoute
@@ -57,10 +59,13 @@ private sealed interface TawaRoute : java.io.Serializable {
 
     data class PracticeEditor(val practiceId: Long?, val origin: EditorOrigin = EditorOrigin.PracticeList) : TawaRoute
 
-    /** The settings behind the gear of a screen, or behind a row of Settings; [from] is where they were opened. */
+    /** The settings behind the three dots of a screen, or behind a row of Settings; [from] is where they opened. */
     data class SittingSettings(val from: MainScreen) : TawaRoute
 
     data object ReminderSettings : TawaRoute
+
+    /** Opened from Statistics or from Settings, and returns there. */
+    data class Export(val from: MainScreen) : TawaRoute
 }
 
 /**
@@ -68,7 +73,7 @@ private sealed interface TawaRoute : java.io.Serializable {
  * [reminders], `null` where there are none.
  */
 class AppSettings(
-    val screen: @Composable (onOpenSittings: () -> Unit) -> Unit,
+    val screen: @Composable (SettingsLinks) -> Unit,
     val sittings: @Composable () -> Unit,
     val reminders: (@Composable () -> Unit)? = null,
 )
@@ -126,6 +131,8 @@ private fun TawaNavigation(
             SittingSettingsRoute(settings, onBack = { route = TawaRoute.Main(current.from) })
 
         is TawaRoute.ReminderSettings -> ReminderSettingsRoute(settings, onBack = { route = TODAY })
+
+        is TawaRoute.Export -> ExportRoute(onBack = { route = TawaRoute.Main(current.from) })
 
         is TawaRoute.PracticeList -> PracticeListRoute(
             onBack = { route = TODAY },
@@ -185,9 +192,14 @@ private fun MainRoute(
             onEdit = { onNavigate(TawaRoute.PracticeEditor(it, TawaRoute.EditorOrigin.Mantras)) },
         )
 
-        MainScreen.STATISTICS -> StatisticsRoute()
+        MainScreen.STATISTICS -> StatisticsRoute(onOpenExport = { onNavigate(TawaRoute.Export(from = screen)) })
 
-        MainScreen.SETTINGS -> settings.screen { onNavigate(TawaRoute.SittingSettings(from = screen)) }
+        MainScreen.SETTINGS -> settings.screen(
+            SettingsLinks(
+                onOpenSittings = { onNavigate(TawaRoute.SittingSettings(from = screen)) },
+                onOpenExport = { onNavigate(TawaRoute.Export(from = screen)) },
+            ),
+        )
 
         MainScreen.ABOUT -> AboutScreen()
 

@@ -45,9 +45,9 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 - **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, asks for the number of malas, or simply records that it was done; *No* lets that time go, and *Later* puts the notification away and leaves the time open.
 - **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. A sitting can also be started at any time in *Timer*: tap the number to set the length, and choose the practice above it if you like. When one ends, the screen says what was recorded, and you can write a note about it.
-- **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both (the gear in *Timer*, *Start and end signal*). The start and the end can each have their own of five sounds: a small or a large singing bowl, a gong, a temple bell or tingsha; the gong during the sitting sounds like the start.
-- **Preparation time, and a gong during the sitting.** Both are optional and off by default (the gear in *Timer*). The start gong can wait 10, 20 or 30 seconds, which are not part of the sitting; and the gong can sound halfway, or every 5 to 60 minutes, with the phone locked too.
-- **Refuge and intention, and dedication of merit.** Both are optional and off by default (the gear in *Timer*). A text can be shown before the sitting, on a page of its own: read it for as long as you like, the time starts only with *Begin*. Another can be on the screen of the ended sitting. Each starts out with a traditional prayer from [Lama Lena Teachings](https://lamalenateachings.com), which you can replace with your own text.
+- **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both (the three dots in *Timer*, *Start and end signal*). The start and the end can each have their own of five sounds: a small or a large singing bowl, a gong, a temple bell or tingsha; the gong during the sitting sounds like the start.
+- **Preparation time, and a gong during the sitting.** Both are optional and off by default (the three dots in *Timer*). The start gong can wait 10, 20 or 30 seconds, which are not part of the sitting; and the gong can sound halfway, or every 5 to 60 minutes, with the phone locked too.
+- **Refuge and intention, and dedication of merit.** Both are optional and off by default (the three dots in *Timer*). A text can be shown before the sitting, on a page of its own: read it for as long as you like, the time starts only with *Begin*. Another can be on the screen of the ended sitting. Each starts out with a traditional prayer from [Lama Lena Teachings](https://lamalenateachings.com), which you can replace with your own text.
 - **A few words about what you did.** After ticking a practice you can write down what it was; or skip it. *Yes* on a notification does not ask.
 - **No reminder interrupts a sitting.** It waits for the end, and does not come if the sitting answered it.
 - **Do Not Disturb while you sit.** On a phone; optional and off by default. Alarms still get through, the end signal among them.
@@ -64,7 +64,7 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 ### Your records
 
 - **A daily record.** Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes. The minutes of a sitting can be entered or corrected later, with the pencil. The same is added up by week and by month, and a calendar marks the days on which you practised.
-- **Markdown export.** Any range of days as tables, saved to a file or shared with another app.
+- **Markdown export.** Any range of days as tables, saved to a file or shared with another app (the three dots in *Statistics*, or *Settings*, *Export*).
 - **Backup and restore.** Save everything to a file and load it again. Before an import Tawa saves the present data by itself, so it can be brought back later.
 - **Weekly backup** into a folder you choose, keeping the last five. Off by default (*Settings*). On a PC it is made while the app runs.
 - **Sync between phones and PCs.** Optional: scan or paste a code once, and the devices keep each other up to date. See [Sync](#sync).
@@ -99,10 +99,10 @@ For a new version, quit Tawa, put the new file in the place of the old one, allo
 
 ## Tawa on Windows and Linux
 
-The app for PCs has the same screens. It keeps its own records, and can sync them with other devices. Without that, *Export data* and *Import data* (in *Settings*) carry everything over in a file, in either direction.
+The app for PCs has the same screens. It keeps its own records, and can sync them with other devices. Without that, *Export data* (*Settings*, *Export*) and *Import data* (*Settings*) carry everything over in a file, in either direction.
 
 - It waits as an icon next to the clock, also after its window is closed. Clicking the icon opens it; the menu of the icon pauses the reminders or quits. Reminders only come while it runs, so *Settings* can start it with Windows, or at login on Linux.
-- A reminder pops up in the bottom right corner with a chime and with *Yes*, *No* and *Later*. *Later* leaves it open on the *Reminders* screen. The gear there turns the chime off, or pauses the reminders.
+- A reminder pops up in the bottom right corner with a chime and with *Yes*, *No* and *Later*. *Later* leaves it open on the *Reminders* screen. The three dots there turn the chime off, or pause the reminders.
 - While something is shown full screen, on the projector for example, nothing pops up or chimes. Of the reminders missed then, or while the PC was asleep, only the latest comes.
 - There is no vibration or Do Not Disturb. A sitting ends if you quit the app; closing the window does not matter.
 
@@ -150,7 +150,7 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 - Malas are kept by day only: no time of day is saved for them, on the device, in a backup or in the sync.
 - Backups, the weekly ones too, are files without encryption: anyone who can open the chosen folder can read them. If a cloud service syncs that folder, they go there too.
 - The QR code is read by the scanner of Google Play services, so the app needs no camera permission.
-- Android's automatic cloud backup and the transfer to a new phone are switched off for the app. If you lose the phone or uninstall Tawa, the records are gone unless you saved a backup elsewhere (*Settings*, *Export data* or *Weekly backup*).
+- Android's automatic cloud backup and the transfer to a new phone are switched off for the app. If you lose the phone or uninstall Tawa, the records are gone unless you saved a backup elsewhere (*Settings*, *Export*, *Export data*, or *Settings*, *Weekly backup*).
 
 ## Android permissions
 
@@ -170,7 +170,7 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 - A sitting stopped early keeps its whole minutes in the record, but does not count towards the goal. If you had already answered *Yes* on the notification, that time stays done.
 - A *Yes* given without the timer has no known length, so no minutes are shown for it until you enter them.
 - A backup that has a practice without a timer can only be restored in a Tawa from 2026-12-25 or later; an earlier one refuses the file and changes nothing.
-- Restoring a backup replaces everything in the app, the settings too if the backup has them. Those made before 2026-12-26 do not, and leave the settings as they are. It can be undone right afterwards, and later *Restore the data from before the last import* in *Settings* brings the old data back. With sync on, it replaces everything on the other devices too.
+- Restoring a backup replaces everything in the app, the settings too if the backup has them. Those made before the later build of 2026-12-25 do not, and leave the settings as they are. It can be undone right afterwards, and later *Restore the data from before the last import* in *Settings* brings the old data back. With sync on, it replaces everything on the other devices too.
 
 ## Feedback
 

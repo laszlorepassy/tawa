@@ -12,7 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
+import hu.repassylaszlo.tawa.core.ui.component.SettingsHeader
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
@@ -23,8 +23,8 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
 /**
- * The settings of the sittings, as the gear of the Timer screen and the row in Settings open them. [signal] and, on a
- * phone, [phone] are what each system has its own of.
+ * The settings of the sittings, as the three dots of the Timer screen and the row in Settings open them. [signal] and,
+ * on a phone, [phone] are what each system has its own of.
  */
 @Composable
 fun SittingSettingsContent(
@@ -39,14 +39,14 @@ fun SittingSettingsContent(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        SectionHeader(stringResource(Str.sitting_settings_signal))
+        SettingsHeader(stringResource(Str.sitting_settings_signal))
         signal()
-        SectionHeader(stringResource(Str.sitting_settings_course))
+        SettingsHeader(stringResource(Str.sitting_settings_course))
         SittingCourseRows(viewModel)
-        SectionHeader(stringResource(Str.sitting_settings_texts))
+        SettingsHeader(stringResource(Str.sitting_settings_texts))
         SittingTextRows(viewModel)
         if (phone != null) {
-            SectionHeader(stringResource(Str.sitting_settings_phone))
+            SettingsHeader(stringResource(Str.sitting_settings_phone))
             phone()
         }
     }
@@ -56,7 +56,7 @@ fun SittingSettingsContent(
 @Composable
 fun SittingSettingsRow(onOpen: () -> Unit) {
     Column {
-        SectionHeader(stringResource(Str.settings_sitting_section_title))
+        SettingsHeader(stringResource(Str.settings_sitting_section_title))
         SettingsNavigationRow(
             title = stringResource(Str.sitting_settings),
             subtitle = stringResource(Str.sitting_settings_supporting),

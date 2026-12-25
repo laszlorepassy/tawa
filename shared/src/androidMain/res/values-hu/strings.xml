@@ -163,7 +163,9 @@
     <string name="sync_disconnect_title">Leválasztod ezt az eszközt?</string>
     <string name="sync_disconnect_body">Megmarad rajta minden, ami most rajta van, de többé nem szinkronizál. A többi eszköz összekapcsolva marad egymással.</string>
     <string name="portability_section_title">Adatok és biztonsági mentés</string>
+    <string name="export_title">Exportálás</string>
     <string name="portability_export_action">Adatok exportálása</string>
+    <string name="portability_export_supporting">Minden gyakorlás, bejegyzés és beállítás egy fájlban, amely újra importálható.</string>
     <string name="portability_import_action">Adatok importálása</string>
     <string name="portability_export_success">A mentés elkészült.</string>
     <string name="portability_export_failed">A mentést nem sikerült kiírni. Válassz másik helyet.</string>
@@ -254,8 +256,8 @@
     <string name="practice_editor_earlier_malas_hint">Amit a Tawa használata előtt mondtál el. Az összegbe beleszámít, a napokba nem.</string>
     <string name="practice_editor_mantra_goal">Összes mantra</string>
     <string name="practice_editor_mantra_goal_hint">Ha vállaltál egy számot, például 100 000-et vagy 111 111-et. A Mantrák képernyő ekkor mutatja, ennyiből mennyi van meg.</string>
-    <string name="settings_sitting_section_title">Ülés</string>
-    <string name="sitting_settings">Az ülés beállításai</string>
+    <string name="settings_sitting_section_title">Időmérő</string>
+    <string name="sitting_settings">Az időmérő beállításai</string>
     <string name="sitting_settings_supporting">Jelzés és hangok, felkészülés, gongok, kezdő és záró szöveg.</string>
     <string name="sitting_settings_applies">Az emlékeztetőből indított ülésekre is érvényesek.</string>
     <string name="sitting_settings_signal">Jelzés és hang</string>

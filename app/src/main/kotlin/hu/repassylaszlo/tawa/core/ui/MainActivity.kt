@@ -23,7 +23,6 @@ import hu.repassylaszlo.tawa.reminding.GeneralSection
 import hu.repassylaszlo.tawa.reminding.PhoneSittingSettings
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.reminding.SittingNotifications
-import hu.repassylaszlo.tawa.reminding.SittingSettingsRow
 import hu.repassylaszlo.tawa.scheduling.ReplanOnResumeObserver
 import hu.repassylaszlo.tawa.sync.ScanRow
 import hu.repassylaszlo.tawa.sync.Sync
@@ -61,10 +60,10 @@ class MainActivity : ComponentActivity(), VolumeKeysOwner {
                 CompositionLocalProvider(LocalViewModelFactory provides viewModelFactory) {
                     TawaApp(
                         settings = AppSettings(
-                            screen = { onOpenSittings ->
+                            screen = { links ->
                                 SettingsScreen(
+                                    links = links,
                                     general = { GeneralSection() },
-                                    sitting = { SittingSettingsRow(onOpenSittings) },
                                     sync = { SyncSection { onCode -> ScanRow(onCode) } },
                                 )
                             },

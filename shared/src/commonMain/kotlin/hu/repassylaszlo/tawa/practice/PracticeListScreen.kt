@@ -18,17 +18,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -39,15 +35,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import hu.repassylaszlo.tawa.core.ui.component.MoreButton
+import hu.repassylaszlo.tawa.core.ui.component.MoreItem
 import hu.repassylaszlo.tawa.core.ui.component.PracticeDot
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
@@ -216,7 +212,6 @@ private fun PracticeRow(
     onRequestDelete: (Long) -> Unit,
 ) {
     val practice = item.practice
-    var menuExpanded by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -237,63 +232,16 @@ private fun PracticeRow(
             )
             ReminderSummary(item.slots)
         }
-        Box {
-            IconButton(onClick = { menuExpanded = true }) {
-                Icon(
-                    Icons.Filled.MoreVert,
-                    contentDescription = stringResource(Str.practice_list_more_options),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            PracticeRowMenu(
-                expanded = menuExpanded,
-                archived = practice.archived,
-                onDismiss = { menuExpanded = false },
-                onChoice = { choice ->
-                    when (choice) {
-                        RowMenuChoice.ARCHIVE_TOGGLE -> onArchiveToggle(practice.id, !practice.archived)
-                        RowMenuChoice.DELETE -> onRequestDelete(practice.id)
-                    }
+        val archiveRes = if (practice.archived) Str.practice_list_unarchive else Str.practice_list_archive
+        MoreButton(
+            listOf(
+                MoreItem(stringResource(archiveRes)) { onArchiveToggle(practice.id, !practice.archived) },
+                MoreItem(stringResource(Str.practice_list_delete), isDestructive = true) {
+                    onRequestDelete(practice.id)
                 },
-            )
-        }
+            ),
+        )
     }
-}
-
-/** The overflow menu's two items, in their on-screen order. */
-private enum class RowMenuChoice { ARCHIVE_TOGGLE, DELETE }
-
-/** Each item closes the menu first. */
-@Composable
-private fun PracticeRowMenu(
-    expanded: Boolean,
-    archived: Boolean,
-    onDismiss: () -> Unit,
-    onChoice: (RowMenuChoice) -> Unit,
-) {
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = onDismiss,
-    ) {
-        val archiveRes = if (archived) Str.practice_list_unarchive else Str.practice_list_archive
-        MenuItem(stringResource(archiveRes), MaterialTheme.colorScheme.onSurface) {
-            onDismiss()
-            onChoice(RowMenuChoice.ARCHIVE_TOGGLE)
-        }
-        MenuItem(stringResource(Str.practice_list_delete), MaterialTheme.colorScheme.error) {
-            onDismiss()
-            onChoice(RowMenuChoice.DELETE)
-        }
-    }
-}
-
-@Composable
-fun MenuItem(label: String, color: Color, onClick: () -> Unit) {
-    DropdownMenuItem(
-        text = { Text(label, style = MaterialTheme.typography.bodyLarge) },
-        onClick = onClick,
-        colors = MenuDefaults.itemColors(textColor = color),
-    )
 }
 
 /** Confirms the deletion, naming the practice; [body] says what goes with it. */

@@ -15,9 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +22,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,12 +30,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.ui.appLocale
+import hu.repassylaszlo.tawa.core.ui.component.MoreButton
+import hu.repassylaszlo.tawa.core.ui.component.MoreItem
 import hu.repassylaszlo.tawa.core.ui.component.PracticeDot
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Plural
@@ -49,11 +48,13 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.core.ui.theme.contrastingInk
 import hu.repassylaszlo.tawa.core.ui.theme.practiceColor
-import hu.repassylaszlo.tawa.practice.MenuItem
 import java.text.NumberFormat
 
 /** How much of the mantra's colour its card takes on. */
 private const val CARD_TINT = 0.18f
+
+/** Above this the name of a mantra does not share its line with the buttons. */
+private const val LARGE_FONT_SCALE = 1.3f
 
 /** Leaves the last card's buttons clear of the add button. */
 private val FAB_ROOM = 88.dp
@@ -96,20 +97,16 @@ private fun MantraCard(
         shape = MaterialTheme.shapes.large,
         color = color.copy(alpha = CARD_TINT).compositeOver(MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        // The name has the whole width of the card, so that large text does not break it inside a word.
-        Column(Modifier.padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.md, bottom = Spacing.sm)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-            ) {
-                PracticeDot(mantra.colorArgb)
-                Text(mantra.name, style = MaterialTheme.typography.titleMedium)
-            }
+        // Large text gets the whole width of the card for the name, so that it does not break inside a word.
+        val isNameAbove = LocalDensity.current.fontScale > LARGE_FONT_SCALE
+        Column(Modifier.padding(start = Spacing.lg, end = Spacing.sm, top = Spacing.md, bottom = Spacing.md)) {
+            if (isNameAbove) MantraName(mantra)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
             ) {
                 Column(Modifier.weight(1f)) {
+                    if (!isNameAbove) MantraName(mantra)
                     Text(
                         pluralStringResource(Plural.mantras_malas, mantra.total, numbers.format(mantra.total)),
                         style = MaterialTheme.typography.headlineMedium,
@@ -126,6 +123,15 @@ private fun MantraCard(
             }
         }
     }
+}
+
+@Composable
+private fun MantraName(mantra: MantraStats) = Row(
+    verticalAlignment = Alignment.CenterVertically,
+    horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+) {
+    PracticeDot(mantra.colorArgb)
+    Text(mantra.name, style = MaterialTheme.typography.titleMedium)
 }
 
 /** How many there are of the mantras to be said, only as two numbers: neither what is left nor by when. */
@@ -163,34 +169,15 @@ private fun AddOneButton(color: Color, onAddOne: () -> Unit, onChange: () -> Uni
 }
 
 @Composable
-private fun MantraMenu(mantra: MantraStats, actions: MantraActions, onAsk: (MantraQuestion) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    val choose: (() -> Unit) -> () -> Unit = { action ->
-        {
-            expanded = false
-            action()
-        }
-    }
-    Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(
-                Icons.Filled.MoreVert,
-                contentDescription = stringResource(Str.practice_list_more_options),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            val ink = MaterialTheme.colorScheme.onSurface
-            MenuItem(stringResource(Str.mantras_change), ink, choose { onAsk(MantraQuestion.Change(mantra)) })
-            MenuItem(stringResource(Str.mantras_settings), ink, choose { actions.onEdit(mantra.practiceId) })
-            MenuItem(
-                stringResource(Str.practice_list_delete),
-                MaterialTheme.colorScheme.error,
-                choose { onAsk(MantraQuestion.Delete(mantra)) },
-            )
-        }
-    }
-}
+private fun MantraMenu(mantra: MantraStats, actions: MantraActions, onAsk: (MantraQuestion) -> Unit) = MoreButton(
+    listOf(
+        MoreItem(stringResource(Str.mantras_change)) { onAsk(MantraQuestion.Change(mantra)) },
+        MoreItem(stringResource(Str.mantras_settings)) { actions.onEdit(mantra.practiceId) },
+        MoreItem(stringResource(Str.practice_list_delete), isDestructive = true) {
+            onAsk(MantraQuestion.Delete(mantra))
+        },
+    ),
+)
 
 /** The mantras with a button up and down each, which a screen reader can use too. */
 @Composable

@@ -7,7 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
-import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
+import hu.repassylaszlo.tawa.core.ui.component.SettingsHeader
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
@@ -23,7 +23,7 @@ fun GeneralSectionContent(
     var choosing by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(Str.settings_language)
     Column {
-        SectionHeader(stringResource(Str.settings_general_section_title))
+        SettingsHeader(stringResource(Str.settings_general_section_title))
         SettingsNavigationRow(title = title, subtitle = languageLabel(language), onClick = { choosing = true })
         SettingsRowDivider()
     }

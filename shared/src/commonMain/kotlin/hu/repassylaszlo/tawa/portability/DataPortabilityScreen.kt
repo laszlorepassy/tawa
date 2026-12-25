@@ -15,35 +15,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
+import hu.repassylaszlo.tawa.core.ui.component.SettingsHeader
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.platform.PickedFile
 import hu.repassylaszlo.tawa.core.ui.platform.rememberOpenPicker
-import hu.repassylaszlo.tawa.core.ui.platform.rememberSavePicker
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import java.time.LocalDate
 
-private const val BACKUP_JSON_MIME_TYPE = "application/json"
+internal const val BACKUP_JSON_MIME_TYPE = "application/json"
 
 @Composable
-fun DataPortabilitySection(viewModel: DataPortabilityViewModel = tawaViewModel()) {
+fun DataPortabilitySection(onOpenExport: () -> Unit, viewModel: DataPortabilityViewModel = tawaViewModel()) {
     var pendingImport by remember { mutableStateOf<PickedFile?>(null) }
     var restores by rememberSaveable { mutableStateOf(false) }
     val result by viewModel.result.collectAsState()
     val safetyCopy by viewModel.safetyCopy.collectAsState()
-    var exportsMarkdown by rememberSaveable { mutableStateOf(false) }
 
-    val pickExport = rememberSavePicker(BACKUP_JSON_MIME_TYPE, viewModel::export)
     val pickImport = rememberOpenPicker(BACKUP_JSON_MIME_TYPE) { pendingImport = it }
 
     DataPortabilitySectionContent(
-        result = result,
-        onExport = { pickExport(viewModel.suggestedFileName()) },
-        onExportMarkdown = { exportsMarkdown = true },
+        result = result.takeUnless { it.isOfExport } ?: PortabilityResult.Idle,
+        onOpenExport = onOpenExport,
         onImport = pickImport,
         onUndoImport = viewModel::undoImport,
         onDismissResult = viewModel::dismissResult,
@@ -52,8 +48,6 @@ fun DataPortabilitySection(viewModel: DataPortabilityViewModel = tawaViewModel()
             AutoBackupRow()
         },
     )
-
-    MarkdownExport(open = exportsMarkdown, onClose = { exportsMarkdown = false })
 
     pendingImport?.let { file ->
         ImportConfirmDialog(
@@ -89,29 +83,22 @@ private fun RestoreRow(savedOn: LocalDate, onClick: () -> Unit) {
 }
 
 /**
- * Presentational half of [DataPortabilitySection]: the three actions, the rows in [more], and how the last action
- * ended.
+ * Presentational half of [DataPortabilitySection]: the way to the exports, the import, the rows in [more], and how
+ * the last import ended.
  */
 @Suppress("LongParameterList")
 @Composable
 fun DataPortabilitySectionContent(
     result: PortabilityResult,
-    onExport: () -> Unit,
-    onExportMarkdown: () -> Unit,
+    onOpenExport: () -> Unit,
     onImport: () -> Unit,
     onUndoImport: () -> Unit,
     onDismissResult: () -> Unit,
     more: @Composable () -> Unit = {},
 ) {
     Column {
-        SectionHeader(stringResource(Str.portability_section_title))
-        SettingsNavigationRow(
-            title = stringResource(Str.markdown_export_title),
-            subtitle = stringResource(Str.markdown_export_supporting),
-            onClick = onExportMarkdown,
-        )
-        SettingsRowDivider()
-        SettingsNavigationRow(title = stringResource(Str.portability_export_action), onClick = onExport)
+        SettingsHeader(stringResource(Str.portability_section_title))
+        SettingsNavigationRow(title = stringResource(Str.export_title), onClick = onOpenExport)
         SettingsRowDivider()
         SettingsNavigationRow(title = stringResource(Str.portability_import_action), onClick = onImport)
         SettingsRowDivider()

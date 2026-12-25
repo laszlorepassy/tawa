@@ -45,9 +45,9 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 - **Helyben megválaszolható emlékeztetők.** Egy gyakorlásnak naponta több időpontja is lehet. Az értesítésen az *Igen* elindítja a visszaszámlálást, megkérdezi a málák számát, vagy egyszerűen feljegyzi, hogy megvolt; a *Nem* elengedi azt az időpontot, a *Később* pedig eltünteti az értesítést, és nyitva hagyja az időpontot.
 - **Időmérő az ülésekhez.** 1 és 180 perc között állítható, alapból 5 perc; a hátralévő időt egy lassan fogyó gyűrű mutatja. Minden gyakorlásnak megvan a maga hossza, és bármelyik emlékeztetőjénél ettől eltérőt is megadhatsz. Ülést bármikor indíthatsz az *Időmérő* képernyőn is: a számra koppintva állíthatod be a hosszát, fölötte pedig, ha szeretnéd, kiválaszthatod a gyakorlást. A végén a képernyő megmutatja, mi lett rögzítve, és megjegyzést is írhatsz hozzá.
-- **Hangtál** nyitja és zárja az ülést. Telefonon rezgés is lehet helyette, vagy a kettő együtt (az *Időmérő* fogaskereke, *Kezdő és záró jelzés*). A kezdő és a záró hang külön választható, ötféle van: kis és nagy hangtál, gong, kolostori harang és tingsa; az ülés közbeni gong a kezdő hangot követi.
-- **Felkészülési idő és gong ülés közben.** Mindkettő választható, alapból ki van kapcsolva (az *Időmérő* fogaskereke). A kezdő gong előtt 10, 20 vagy 30 másodperc telhet el, amely nem számít bele az ülésbe; közben pedig félidőben vagy 5–60 percenként szólhat a gong, zárolt telefonon is.
-- **Menedék és szándék, az érdemek felajánlása.** Mindkettő választható, alapból ki van kapcsolva (az *Időmérő* fogaskereke). Az ülés előtt egy szöveg jelenhet meg külön oldalon: addig olvasod, ameddig szeretnéd, az idő csak a *Kezdem* gombbal indul. Egy másik a véget ért ülés képernyőjén lehet. Mindkettő egy hagyományos imával indul a [Lama Lena Teachings](https://lamalenateachings.com) oldaláról, amelyet a saját szövegedre cserélhetsz.
+- **Hangtál** nyitja és zárja az ülést. Telefonon rezgés is lehet helyette, vagy a kettő együtt (az *Időmérő* három pontja, *Kezdő és záró jelzés*). A kezdő és a záró hang külön választható, ötféle van: kis és nagy hangtál, gong, kolostori harang és tingsa; az ülés közbeni gong a kezdő hangot követi.
+- **Felkészülési idő és gong ülés közben.** Mindkettő választható, alapból ki van kapcsolva (az *Időmérő* három pontja). A kezdő gong előtt 10, 20 vagy 30 másodperc telhet el, amely nem számít bele az ülésbe; közben pedig félidőben vagy 5–60 percenként szólhat a gong, zárolt telefonon is.
+- **Menedék és szándék, az érdemek felajánlása.** Mindkettő választható, alapból ki van kapcsolva (az *Időmérő* három pontja). Az ülés előtt egy szöveg jelenhet meg külön oldalon: addig olvasod, ameddig szeretnéd, az idő csak a *Kezdem* gombbal indul. Egy másik a véget ért ülés képernyőjén lehet. Mindkettő egy hagyományos imával indul a [Lama Lena Teachings](https://lamalenateachings.com) oldaláról, amelyet a saját szövegedre cserélhetsz.
 - **Néhány szó arról, mit csináltál.** Egy gyakorlás kipipálása után leírhatod, mi volt az; vagy kihagyhatod. Az értesítés *Igen* gombja nem kérdez rá.
 - **Ülés közben nem szól emlékeztető.** Megvárja az ülés végét, és ha az ülés megválaszolta, elmarad.
 - **Ne zavarjanak mód ülés közben.** Telefonon; választható, alapból ki van kapcsolva. Az ébresztések ilyenkor is megszólalnak, köztük a záró jelzés.
@@ -64,7 +64,7 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 ### A bejegyzéseid
 
 - **Napi áttekintés.** Minden napnál látszik, melyik gyakorlást végezted, mikor, hány percig vagy hány málát, vagy csak azt, hogy megvolt, és a megjegyzéseid is. Az ülés perceit utólag is beírhatod vagy javíthatod, a ceruzával. Ugyanez hetente és havonta összesítve is megnézhető, és naptár mutatja, mely napokon gyakoroltál.
-- **Exportálás Markdownba.** Tetszőleges időszak táblázatokban, fájlba mentve vagy egy másik appnak átadva.
+- **Exportálás Markdownba.** Tetszőleges időszak táblázatokban, fájlba mentve vagy egy másik appnak átadva (a *Statisztika* három pontja, vagy *Beállítások*, *Exportálás*).
 - **Biztonsági mentés és visszaállítás.** Mindent fájlba menthetsz, és onnan vissza is töltheted. Importálás előtt a Tawa magától elmenti a mostani adatokat, így azok később is visszahozhatók.
 - **Heti automatikus mentés** egy választott mappába, az utolsó öt megtartásával. Alapból ki van kapcsolva (*Beállítások*). Számítógépen akkor készül, amikor az app fut.
 - **Szinkronizálás telefonok és számítógépek között.** Nem kötelező: egyszer olvasol be vagy illesztesz be egy kódot, és az eszközök ezután frissítik egymást. Lásd: [Szinkronizálás](#szinkronizálás).
@@ -99,10 +99,10 @@ Töltsd le a [Tawa-2026-12-25-x86_64.AppImage](https://github.com/laszlorepassy/
 
 ## A Tawa Windowson és Linuxon
 
-A számítógépes app képernyői ugyanazok. Saját bejegyzései vannak, és ezeket szinkronizálni tudja más eszközökkel. Enélkül az *Adatok exportálása* és az *Adatok importálása* (a *Beállítások* képernyőn) visz át mindent egy fájlban, bármelyik irányba.
+A számítógépes app képernyői ugyanazok. Saját bejegyzései vannak, és ezeket szinkronizálni tudja más eszközökkel. Enélkül az *Adatok exportálása* (*Beállítások*, *Exportálás*) és az *Adatok importálása* (*Beállítások*) visz át mindent egy fájlban, bármelyik irányba.
 
 - Az óra melletti ikonként várakozik, az ablak bezárása után is. Az ikonra kattintva megnyílik; az ikon menüjéből szüneteltetheted az emlékeztetőket, vagy kiléphetsz. Emlékeztető csak akkor jön, ha az app fut, ezért a *Beállítások* képernyőn megadható, hogy a Windowszal, Linuxon pedig bejelentkezéskor induljon.
-- Az emlékeztető a jobb alsó sarokban ugrik fel, hanggal és *Igen*, *Nem* és *Később* gombbal. A *Később* nyitva hagyja az *Emlékeztetők* képernyőn. Az ottani fogaskerék kikapcsolja a hangot, vagy szünetelteti az emlékeztetőket.
+- Az emlékeztető a jobb alsó sarokban ugrik fel, hanggal és *Igen*, *Nem* és *Később* gombbal. A *Később* nyitva hagyja az *Emlékeztetők* képernyőn. Az ottani három pont mögött kikapcsolhatod a hangot, vagy szüneteltetheted az emlékeztetőket.
 - Amíg valami teljes képernyőn látszik, például kivetítve, semmi nem ugrik fel és nem szólal meg. Az ekkor vagy a gép alvása közben elmaradt emlékeztetők közül csak a legutóbbi jön meg.
 - Rezgés és Ne zavarjanak mód nincs. Ha kilépsz az appból, az ülés véget ér; az ablak bezárása nem számít.
 
@@ -150,7 +150,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 - A málákat csak naponként tárolja: az időpontjukat sem az eszközre, sem a biztonsági mentésbe, sem a szinkronizálásba nem menti.
 - A biztonsági mentések, a hetiek is, titkosítatlan fájlok: aki hozzáfér a választott mappához, elolvashatja őket. Ha a mappát egy felhőszolgáltatás szinkronizálja, oda is felkerülnek.
 - A QR-kódot a Google Play-szolgáltatások kódolvasója olvassa be, ezért az appnak nem kell kameraengedély.
-- Az Android automatikus felhőmentése és az új telefonra való átvitel ki van kapcsolva az appnál. Ha elveszted a telefont, vagy eltávolítod a Tawát, a bejegyzések elvesznek, hacsak nem mentetted el őket máshová (*Beállítások*, *Adatok exportálása* vagy *Heti automatikus mentés*).
+- Az Android automatikus felhőmentése és az új telefonra való átvitel ki van kapcsolva az appnál. Ha elveszted a telefont, vagy eltávolítod a Tawát, a bejegyzések elvesznek, hacsak nem mentetted el őket máshová (*Beállítások*, *Exportálás*, *Adatok exportálása*, vagy *Beállítások*, *Heti automatikus mentés*).
 
 ## Android-engedélyek
 
@@ -170,7 +170,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 - A korábban leállított ülésből az egész percek megmaradnak a bejegyzésben, de a célba nem számít bele. Ha az értesítésen már *Igen* volt a válasz, az az időpont kész marad.
 - Az időmérő nélkül adott *Igen* hossza nem ismert, ezért annál nem látszanak percek, amíg be nem írod őket.
 - Az a mentés, amelyben időmérés nélküli gyakorlás van, csak 2026-12-25-i vagy újabb Tawában állítható vissza; a régebbi elutasítja a fájlt, és semmit sem változtat.
-- A biztonsági mentés visszaállítása mindent lecserél az appban, a beállításokat is, ha benne vannak a mentésben. A 2026-12-26 előtt készültekben nincsenek, és azok a beállításokat nem módosítják. Közvetlenül utána visszavonható, később pedig a *Beállítások* képernyőn *Az utolsó importálás előtti adatok visszaállítása* hozza vissza a régieket. Bekapcsolt szinkronizálásnál a többi eszközön is mindent lecserél.
+- A biztonsági mentés visszaállítása mindent lecserél az appban, a beállításokat is, ha benne vannak a mentésben. A 2026-12-25-i kiadás késői változata előtt készültekben nincsenek, és azok a beállításokat nem módosítják. Közvetlenül utána visszavonható, később pedig a *Beállítások* képernyőn *Az utolsó importálás előtti adatok visszaállítása* hozza vissza a régieket. Bekapcsolt szinkronizálásnál a többi eszközön is mindent lecserél.
 
 ## Visszajelzés
 

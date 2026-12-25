@@ -16,6 +16,9 @@ sealed interface PortabilityResult {
     /** Whether the data the last import replaced can still be put back. */
     val canUndo: Boolean get() = false
 
+    /** The export screen tells about these, and Settings about the others. */
+    val isOfExport: Boolean get() = this == Exported || this == ExportFailed
+
     data object Idle : PortabilityResult
     data object Exported : PortabilityResult
     data object ExportFailed : PortabilityResult

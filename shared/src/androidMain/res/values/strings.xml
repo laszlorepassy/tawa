@@ -207,7 +207,9 @@
     <string name="sync_disconnect_title">Disconnect this device?</string>
     <string name="sync_disconnect_body">It keeps everything it has now, but no longer syncs. The other devices stay connected to each other.</string>
     <string name="portability_section_title">Data &amp; backup</string>
+    <string name="export_title">Export</string>
     <string name="portability_export_action">Export data</string>
+    <string name="portability_export_supporting">All practices, entries and settings in one file, which can be imported again.</string>
     <string name="portability_import_action">Import data</string>
     <string name="portability_export_success">Backup saved.</string>
     <string name="portability_export_failed">The backup could not be written. Choose another place.</string>
@@ -314,8 +316,8 @@
     <string name="practice_editor_earlier_malas_hint">Counted before you used Tawa. They are in the total, but not in the days.</string>
     <string name="practice_editor_mantra_goal">Mantras in all</string>
     <string name="practice_editor_mantra_goal_hint">If you have set yourself a number, such as 100,000 or 111,111. The Mantras screen then shows how many of them there are.</string>
-    <string name="settings_sitting_section_title">Sitting</string>
-    <string name="sitting_settings">Sitting settings</string>
+    <string name="settings_sitting_section_title">Timer</string>
+    <string name="sitting_settings">Timer settings</string>
     <string name="sitting_settings_supporting">Signal and sounds, preparation, gongs, opening and closing texts.</string>
     <string name="sitting_settings_applies">They also apply to the sittings started from a reminder.</string>
     <string name="sitting_settings_signal">Signal and sound</string>

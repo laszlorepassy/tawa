@@ -7,16 +7,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
+import hu.repassylaszlo.tawa.core.ui.component.SettingsHeader
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
 import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
+import hu.repassylaszlo.tawa.reminding.SettingsLinks
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.reminding.SittingSettingsContent
-import hu.repassylaszlo.tawa.reminding.SittingSettingsRow
 import hu.repassylaszlo.tawa.reminding.SittingSoundRows
 import hu.repassylaszlo.tawa.sync.SyncSection
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
@@ -27,10 +27,11 @@ fun WindowsSettingsScreen(
     settings: DesktopSettings,
     autostart: Autostart,
     onQuit: (() -> Unit)?,
-    onOpenSittings: () -> Unit,
+    links: SettingsLinks,
 ) {
     val choices by settings.choices.collectAsState()
     SettingsScreen(
+        links = links,
         general = {
             Column {
                 GeneralSectionContent(choices.language, settings::setLanguage)
@@ -40,7 +41,6 @@ fun WindowsSettingsScreen(
                 if (onQuit != null) QuitRow(onQuit)
             }
         },
-        sitting = { SittingSettingsRow(onOpenSittings) },
         sync = { SyncSection() },
     )
 }
@@ -75,7 +75,7 @@ private fun themeLabel(theme: ThemeChoice): String = when (theme) {
 @Composable
 private fun WindowsSection(autostart: Autostart) {
     val texts = ownTexts()
-    SectionHeader(texts.windowsSection)
+    SettingsHeader(texts.windowsSection)
     // The system's own settings can turn it off too, so it is read each time the screen opens.
     var starts by remember { mutableStateOf(autostart.isOn()) }
     SettingsSwitchRow(
@@ -97,7 +97,7 @@ private fun QuitRow(onQuit: () -> Unit) {
     SettingsRowDivider()
 }
 
-/** Behind the gear of the Reminders screen. */
+/** Behind the three dots of the Reminders screen. */
 @Composable
 fun ReminderSettings(settings: DesktopSettings) {
     val choices by settings.choices.collectAsState()

@@ -15,7 +15,7 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
-/** The settings of one screen, opened with the gear on it. */
+/** A page of settings or of exports, opened with the three dots of a screen or from Settings. */
 @Composable
 fun SettingsPage(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
     BackHandler(onBack = onBack)
