@@ -19,6 +19,9 @@ private const val KEY_INTERRUPTED = "interrupted"
 private const val KEY_LAST_MINUTES = "lastMinutes"
 private const val KEY_WAITING_REMINDERS = "waitingReminders"
 private const val MILLIS_PER_MINUTE = 60_000L
+
+/** What an earlier version kept of a sitting and this one does not know is left out. */
+private val FORMAT = Json { ignoreUnknownKeys = true }
 private val ONE = Sitting.serializer()
 private val WAITING = ListSerializer(Sitting.serializer())
 private val OCCURRENCES = ListSerializer(Long.serializer())
@@ -46,7 +49,7 @@ data class SittingPlan(
 /** One countdown. [date] is the day it is recorded on, [startMinute] when it began. */
 @Serializable
 data class Sitting(
-    /** On the [elapsedMillis] clock, which restarts with a phone; hence [boot]. A preparation precedes [minutes]. */
+    /** On the [elapsedMillis] clock, which restarts with a phone; hence [boot]. */
     val endAt: Long,
     val boot: Int,
     val minutes: Int,
@@ -61,8 +64,6 @@ data class Sitting(
     val interrupted: Boolean = false,
     /** When it is signalled before its end, on the clock of [endAt]; see [sittingMarks]. */
     val marks: List<Long> = emptyList(),
-    /** A preparation came before it. */
-    val prepared: Boolean = false,
     /** The practice chosen before a free sitting; `null` when it is still to be asked for. */
     val practiceId: Long? = null,
 ) {
@@ -160,12 +161,12 @@ class SittingStore @Inject constructor(private val disk: SittingDisk) {
 
     private fun <T> read(key: String, format: KSerializer<T>): T? = disk.read(key)?.let { json ->
         try {
-            Json.decodeFromString(format, json)
+            FORMAT.decodeFromString(format, json)
         } catch (_: SerializationException) {
             null
         }
     }
 
     private fun <T> write(key: String, format: KSerializer<T>, value: T?) =
-        disk.write(key, value?.let { Json.encodeToString(format, it) })
+        disk.write(key, value?.let { FORMAT.encodeToString(format, it) })
 }

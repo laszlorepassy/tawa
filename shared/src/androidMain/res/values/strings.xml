@@ -290,7 +290,6 @@
     </plurals>
     <string name="timer_done">Time is up</string>
     <!-- Under the seconds counted down before the sitting begins. -->
-    <string name="timer_preparation">Prepare</string>
     <string name="timer_stop">Stop</string>
     <string name="timer_close">Close</string>
     <string name="practice_editor_timer_label">Meditation length</string>
@@ -311,7 +310,7 @@
     <string name="practice_editor_mantra_goal_hint">If you have set yourself a number, such as 100,000 or 111,111. The Mantras screen then shows how many of them there are.</string>
     <string name="settings_sitting_section_title">Timer</string>
     <string name="sitting_settings">Timer settings</string>
-    <string name="sitting_settings_supporting">Signal and sounds, preparation, gongs, opening and closing texts.</string>
+    <string name="sitting_settings_supporting">Signal and sounds, gongs, opening and closing texts.</string>
     <string name="sitting_settings_applies">They also apply to the sittings started from a reminder.</string>
     <string name="sitting_settings_signal">Signal and sound</string>
     <string name="sitting_settings_course">Time</string>
@@ -331,9 +330,6 @@
     <string name="gong_sound_temple_bell">Temple bell</string>
     <!-- The two small cymbals of Tibetan practice, struck together. -->
     <string name="gong_sound_tingsha">Tingsha (small cymbals)</string>
-    <string name="settings_sitting_preparation">Preparation time</string>
-    <!-- Seconds. -->
-    <string name="settings_sitting_preparation_value">%1$d seconds before the start gong</string>
     <string name="settings_sitting_interval">Gong during the sitting</string>
     <string name="settings_sitting_interval_halfway">Halfway</string>
     <!-- 5 or more minutes. -->

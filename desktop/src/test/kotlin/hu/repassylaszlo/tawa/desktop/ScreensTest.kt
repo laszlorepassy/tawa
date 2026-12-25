@@ -401,16 +401,11 @@ class ScreensTest {
                 onNodeWithText(texts.get(Str.sitting_settings)).performScrollTo().performClick()
                 waitForIdle()
                 picture("sitting-settings")
-                onNodeWithText(texts.get(Str.settings_sitting_preparation)).performScrollTo().performClick()
-                click(texts.get(Str.settings_sitting_preparation_value, 20))
                 onNodeWithText(texts.get(Str.settings_sitting_interval)).performScrollTo().performClick()
                 picture("interval-gong")
                 click(texts.get(Str.settings_sitting_interval_halfway))
                 waitUntil(timeoutMillis = SCREEN_WAIT) {
-                    runBlocking {
-                        app.graph.sittingSettings.preparationSeconds.first() == 20 &&
-                            app.graph.sittingSettings.intervalGong.first() == IntervalGong.HALFWAY
-                    }
+                    runBlocking { app.graph.sittingSettings.intervalGong.first() } == IntervalGong.HALFWAY
                 }
                 await(texts.get(Str.settings_sitting_interval_halfway))
                 onNodeWithText(texts.get(Str.settings_sitting_sound_start)).performScrollTo().performClick()

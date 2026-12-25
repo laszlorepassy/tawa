@@ -231,7 +231,6 @@
         <item quantity="other">%1$d alkalom</item>
     </plurals>
     <string name="timer_done">Letelt az idő</string>
-    <string name="timer_preparation">Felkészülés</string>
     <string name="timer_stop">Leállítás</string>
     <string name="timer_close">Bezárás</string>
     <string name="practice_editor_timer_label">A meditáció hossza</string>
@@ -252,7 +251,7 @@
     <string name="practice_editor_mantra_goal_hint">Ha vállaltál egy számot, például 100 000-et vagy 111 111-et. A Mantrák képernyő ekkor mutatja, ennyiből mennyi van meg.</string>
     <string name="settings_sitting_section_title">Időmérő</string>
     <string name="sitting_settings">Az időmérő beállításai</string>
-    <string name="sitting_settings_supporting">Jelzés és hangok, felkészülés, gongok, kezdő és záró szöveg.</string>
+    <string name="sitting_settings_supporting">Jelzés és hangok, gongok, kezdő és záró szöveg.</string>
     <string name="sitting_settings_applies">Az emlékeztetőből indított ülésekre is érvényesek.</string>
     <string name="sitting_settings_signal">Jelzés és hang</string>
     <string name="sitting_settings_course">Idő</string>
@@ -270,8 +269,6 @@
     <string name="gong_sound_gong">Gong</string>
     <string name="gong_sound_temple_bell">Kolostori harang</string>
     <string name="gong_sound_tingsha">Tingsa (kis cintányér)</string>
-    <string name="settings_sitting_preparation">Felkészülési idő</string>
-    <string name="settings_sitting_preparation_value">%1$d másodperc a kezdő gong előtt</string>
     <string name="settings_sitting_interval">Gong ülés közben</string>
     <string name="settings_sitting_interval_halfway">Félidőben</string>
     <string name="settings_sitting_interval_every">%1$d percenként</string>

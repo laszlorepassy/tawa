@@ -40,6 +40,7 @@ class SettingsUpgradeTest {
     @Test
     fun `everything that was changed stays so`() = runBlocking {
         val stored = switches(isOn = true) + mapOf<Preferences.Key<*>, Any>(
+            // Not a setting any more, but still in the files.
             Pair(intPreferencesKey("sitting_preparation_seconds"), 20),
             Pair(stringPreferencesKey("sitting_signal"), "CHIME_AND_VIBRATION"),
             Pair(stringPreferencesKey("sitting_interval_gong"), "EVERY_15"),
@@ -54,7 +55,6 @@ class SettingsUpgradeTest {
             val sittings = app.graph.sittingSettings
             assertEquals(true, sittings.doNotDisturb.first())
             assertEquals(SittingSignal.CHIME_AND_VIBRATION, sittings.signal.first())
-            assertEquals(20, sittings.preparationSeconds.first())
             assertEquals(IntervalGong.EVERY_15, sittings.intervalGong.first())
             assertEquals(
                 mapOf(SittingMoment.START to GongSound.GONG, SittingMoment.END to GongSound.TINGSHA),
@@ -89,7 +89,6 @@ class SettingsUpgradeTest {
             val sittings = app.graph.sittingSettings
             assertEquals(false, sittings.doNotDisturb.first())
             assertEquals(SittingSignal.CHIME, sittings.signal.first())
-            assertEquals(0, sittings.preparationSeconds.first())
             assertEquals(IntervalGong.OFF, sittings.intervalGong.first())
             assertEquals(SittingMoment.entries.associateWith { GongSound.SMALL_BOWL }, sittings.sounds.first())
             assertEquals(textsOff(), sittings.texts.first())

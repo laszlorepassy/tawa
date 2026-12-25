@@ -42,7 +42,6 @@ private val CHOICE_ICON = 28.dp
 private const val LARGEST_TEXT = 0.3f
 private const val LARGEST_LONG_TEXT = 0.22f
 private const val SHORT_LENGTH = 5
-private const val LARGEST_LABEL = 0.1f
 private const val LINE_HEIGHT = 1.2f
 
 /** What is left of a sitting of [minutes], from 1 at its start to 0 at its end. */
@@ -50,15 +49,14 @@ internal fun countdownFraction(leftMillis: Long, minutes: Int): Float =
     if (minutes <= 0) 0f else (leftMillis / (minutes * MILLIS_PER_MINUTE)).coerceIn(0f, 1f)
 
 /**
- * The time left in a ring that empties with it, [fraction] of it still coloured, over a [label]. Fills its square. With
- * [onChoose] the time is a button to change it by.
+ * The time left in a ring that empties with it, [fraction] of it still coloured. Fills its square. With [onChoose] the
+ * time is a button to change it by.
  */
 @Composable
 internal fun CountdownRing(
     fraction: Float,
     text: String,
     modifier: Modifier = Modifier,
-    label: String? = null,
     onChoose: (() -> Unit)? = null,
 ) {
     val track = MaterialTheme.colorScheme.surfaceVariant
@@ -86,10 +84,6 @@ internal fun CountdownRing(
         }
         Column(choice, horizontalAlignment = Alignment.CenterHorizontally) {
             RingText(text, ring, isTime = fraction > 0f)
-            if (label != null) {
-                val style = MaterialTheme.typography.bodyLarge
-                Text(label, style = style.copy(fontSize = fitting(style, ring * LARGEST_LABEL)), softWrap = false)
-            }
             if (onChoose != null) {
                 Icon(
                     TawaIcons.ChevronDown,

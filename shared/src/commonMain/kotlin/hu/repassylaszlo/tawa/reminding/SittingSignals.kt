@@ -13,7 +13,7 @@ interface SittingSignals {
     /** Has [SittingTimer.mark] called at [at], under the same terms; `null` takes that back. One at a time. */
     fun scheduleMark(at: Long?)
 
-    /** The start after a preparation, or a gong during the sitting. */
+    /** A gong during the sitting. */
     fun mark(cue: SittingCue)
 
     /** Keeps the app able to signal the end, for as long as the sitting has [leftMillis] left. */

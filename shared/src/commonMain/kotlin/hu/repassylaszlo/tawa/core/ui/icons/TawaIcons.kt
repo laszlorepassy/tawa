@@ -83,15 +83,6 @@ object TawaIcons {
         )
     }
 
-    /** The time to settle down before a sitting. */
-    val Hourglass: ImageVector by lazy {
-        strokeIcon(
-            "Hourglass",
-            STROKE_REGULAR,
-            "M7 4h10M7 20h10M8 4c0 5 8 5.5 8 8s-8 3 -8 8M16 4c0 5 -8 5.5 -8 8s8 3 8 8",
-        )
-    }
-
     /** A gong hanging from its frame. */
     val Gong: ImageVector by lazy {
         strokeIcon("Gong", STROKE_REGULAR, "M4.5 4h15M8 4v4.5M16 4v4.5M6 14a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M12 14h.01")

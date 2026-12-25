@@ -2,12 +2,6 @@ package hu.repassylaszlo.tawa.reminding
 
 import kotlin.time.Duration.Companion.minutes
 
-private const val PREPARATION_STEP = 10
-private const val LONGEST_PREPARATION = 30
-
-/** The preparation times to choose from, in seconds; 0 is none. */
-val PREPARATION_SECONDS = (0..LONGEST_PREPARATION step PREPARATION_STEP).toList()
-
 /** When the gong sounds during a sitting. The names are stored: see [SittingSettingsStore.intervalGong]. */
 enum class IntervalGong(val everyMinutes: Int? = null) {
     OFF,
@@ -20,11 +14,8 @@ enum class IntervalGong(val everyMinutes: Int? = null) {
     EVERY_60(everyMinutes = 60),
 }
 
-/**
- * When a sitting of [length] minutes that begins at [startAt] is signalled before its end, earliest first. The start
- * is among them only after a preparation, as it is signalled at once otherwise.
- */
-internal fun sittingMarks(startAt: Long, length: Int, interval: IntervalGong, isPrepared: Boolean): List<Long> {
+/** When a sitting of [length] minutes that begins at [startAt] is signalled before its end, earliest first. */
+internal fun sittingMarks(startAt: Long, length: Int, interval: IntervalGong): List<Long> {
     val whole = length.minutes.inWholeMilliseconds
     val between = when (interval) {
         IntervalGong.OFF -> emptyList()
@@ -34,5 +25,5 @@ internal fun sittingMarks(startAt: Long, length: Int, interval: IntervalGong, is
             (every until whole step every).toList()
         }
     }
-    return (if (isPrepared) listOf(startAt) else emptyList()) + between.map { startAt + it }
+    return between.map { startAt + it }
 }

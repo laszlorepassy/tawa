@@ -4,7 +4,6 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import hu.repassylaszlo.tawa.portability.SettingKeys
 import javax.inject.Inject
@@ -34,10 +33,6 @@ class SittingSettingsStore @Inject constructor(
             GongSound.entries.firstOrNull { it.name == prefs[soundKey(moment)] } ?: GongSound.SMALL_BOWL
         }
     }
-
-    /** One of [PREPARATION_SECONDS]. */
-    val preparationSeconds: Flow<Int> =
-        dataStore.data.map { prefs -> prefs[PREPARATION_KEY]?.takeIf { it in PREPARATION_SECONDS } ?: 0 }
 
     val intervalGong: Flow<IntervalGong> = dataStore.data.map { prefs ->
         IntervalGong.entries.firstOrNull { it.name == prefs[INTERVAL_GONG_KEY] } ?: IntervalGong.OFF
@@ -72,10 +67,6 @@ class SittingSettingsStore @Inject constructor(
         dataStore.edit { it[soundKey(moment)] = sound.name }
     }
 
-    suspend fun setPreparationSeconds(seconds: Int) {
-        dataStore.edit { it[PREPARATION_KEY] = seconds }
-    }
-
     suspend fun setIntervalGong(interval: IntervalGong) {
         dataStore.edit { it[INTERVAL_GONG_KEY] = interval.name }
     }
@@ -83,13 +74,11 @@ class SittingSettingsStore @Inject constructor(
     companion object {
         private val DO_NOT_DISTURB_KEY = booleanPreferencesKey("sitting_do_not_disturb")
         private val SIGNAL_KEY = stringPreferencesKey("sitting_signal")
-        private val PREPARATION_KEY = intPreferencesKey("sitting_preparation_seconds")
         private val INTERVAL_GONG_KEY = stringPreferencesKey("sitting_interval_gong")
 
         /** For the backups. */
         val KEYS = SettingKeys(
             switches = SittingText.entries.map(::shownKey),
-            numbers = listOf(PREPARATION_KEY),
             texts = SittingMoment.entries.map(::soundKey) + SittingText.entries.map(::ownKey) + INTERVAL_GONG_KEY,
         )
 

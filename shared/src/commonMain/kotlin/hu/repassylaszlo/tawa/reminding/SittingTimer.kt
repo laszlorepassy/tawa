@@ -7,7 +7,6 @@ import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
@@ -47,17 +46,12 @@ class SittingTimer @Inject constructor(
     /** The opening text was read: starts the sitting that waited for it, once. */
     suspend fun begin(): Sitting? = beginning.withLock { store.opening.value?.let { start(it) } }
 
-    /**
-     * Replaces whatever is running, as if that had been stopped. With a preparation, the sitting itself begins only
-     * after that.
-     */
+    /** Replaces whatever is running, as if that had been stopped. */
     suspend fun start(plan: SittingPlan): Sitting {
         val doNotDisturb = settings.currentDoNotDisturb()
-        val preparation = settings.preparationSeconds.first().seconds
         val interval = settings.intervalGong.first()
-        val start = timeProvider.now().plusMillis(preparation.inWholeMilliseconds).atZone(timeProvider.zone())
-        val startAt = elapsedMillis() + preparation.inWholeMilliseconds
-        val isPrepared = preparation.isPositive()
+        val start = timeProvider.now().atZone(timeProvider.zone())
+        val startAt = elapsedMillis()
         val sitting = Sitting(
             endAt = startAt + plan.minutes.minutes.inWholeMilliseconds,
             boot = store.boot,
@@ -67,8 +61,7 @@ class SittingTimer @Inject constructor(
             name = plan.name,
             slot = plan.slot,
             recorded = plan.recorded,
-            marks = sittingMarks(startAt, plan.minutes, interval, isPrepared),
-            prepared = isPrepared,
+            marks = sittingMarks(startAt, plan.minutes, interval),
             practiceId = plan.practiceId,
         )
         store.running.value?.let(::keepMinutes)
@@ -76,7 +69,7 @@ class SittingTimer @Inject constructor(
         signals.scheduleEnd(sitting.endAt, plan.name)
         signals.scheduleMark(sitting.marks.firstOrNull())
         if (doNotDisturb) signals.beginQuiet(sitting.endAt)
-        if (!isPrepared) signals.signalStart(settings.currentCue(SittingMoment.START))
+        signals.signalStart(settings.currentCue(SittingMoment.START))
         return sitting
     }
 

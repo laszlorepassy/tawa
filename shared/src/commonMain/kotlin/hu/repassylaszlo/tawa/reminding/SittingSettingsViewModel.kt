@@ -25,9 +25,6 @@ class SittingSettingsViewModel @Inject constructor(
         SittingMoment.entries.associateWith { GongSound.SMALL_BOWL },
     )
 
-    val preparationSeconds: StateFlow<Int> =
-        settingsStore.preparationSeconds.stateIn(viewModelScope, SharingStarted.Eagerly, 0)
-
     val intervalGong: StateFlow<IntervalGong> =
         settingsStore.intervalGong.stateIn(viewModelScope, SharingStarted.Eagerly, IntervalGong.OFF)
 
@@ -40,10 +37,6 @@ class SittingSettingsViewModel @Inject constructor(
 
     fun setOwnText(text: SittingText, own: String?) {
         viewModelScope.launch { settingsStore.setOwnText(text, own) }
-    }
-
-    fun setPreparationSeconds(seconds: Int) {
-        viewModelScope.launch { settingsStore.setPreparationSeconds(seconds) }
     }
 
     fun setIntervalGong(interval: IntervalGong) {

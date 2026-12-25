@@ -58,20 +58,12 @@ internal fun clockText(seconds: Long): String {
     }
 }
 
-/** What is left of the preparation before a sitting of [minutes]; `null` once that has begun. */
-internal fun preparationLeft(leftMillis: Long, minutes: Int): Long? {
-    val before = leftMillis - minutes * SECONDS_PER_MINUTE * MILLIS_PER_SECOND
-    // Anything longer is a clock that was set back.
-    return before.takeIf { minutes > 0 && it in 1..PREPARATION_SECONDS.max() * MILLIS_PER_SECOND }
-}
-
 /** The full length of a countdown that has not started. */
 fun countdownText(minutes: Int): String = countdownText(minutes * SECONDS_PER_MINUTE * MILLIS_PER_SECOND)
 
 /**
  * The time left until [endAt] (on the `elapsedRealtime` clock) in a ring that empties over the [minutes] of the
  * sitting, and the button that leaves it: Stop while it runs, Close after. On a low, wide screen they are side by side.
- * Until the preparation is over, the full ring counts that down.
  */
 @Suppress("LongParameterList")
 @Composable
@@ -89,9 +81,7 @@ fun Countdown(
             left = millisUntil(endAt)
         }
     }
-    val preparation = preparationLeft(left, minutes)
-    val text = if (left > 0) countdownText(preparation ?: left) else stringResource(Str.timer_done)
-    val label = if (preparation == null) null else stringResource(Str.timer_preparation)
+    val text = if (left > 0) countdownText(left) else stringResource(Str.timer_done)
     val fraction = countdownFraction(left, minutes)
     val leave = stringResource(if (left > 0) Str.timer_stop else Str.timer_close)
     val ring = Modifier.sizeIn(maxWidth = RING_SIZE, maxHeight = RING_SIZE).aspectRatio(1f)
@@ -101,7 +91,7 @@ fun Countdown(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xxl),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                CountdownRing(fraction, text, Modifier.weight(1f, fill = false).then(ring), label)
+                CountdownRing(fraction, text, Modifier.weight(1f, fill = false).then(ring))
                 Column(
                     modifier = Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(Spacing.xl),
@@ -117,7 +107,7 @@ fun Countdown(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 SittingName(name)
-                CountdownRing(fraction, text, Modifier.weight(1f, fill = false).then(ring), label)
+                CountdownRing(fraction, text, Modifier.weight(1f, fill = false).then(ring))
                 Button(onClick = onLeave) { Text(leave) }
             }
         }

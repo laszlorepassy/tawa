@@ -10,16 +10,13 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.intOrNull
 
 /** Settings by the type of what is stored: a key does not tell it. */
 class SettingKeys(
     val switches: List<Preferences.Key<Boolean>> = emptyList(),
-    val numbers: List<Preferences.Key<Int>> = emptyList(),
     val texts: List<Preferences.Key<String>> = emptyList(),
 ) {
-    operator fun plus(other: SettingKeys) =
-        SettingKeys(switches + other.switches, numbers + other.numbers, texts + other.texts)
+    operator fun plus(other: SettingKeys) = SettingKeys(switches + other.switches, texts + other.texts)
 }
 
 /**
@@ -31,7 +28,6 @@ class SettingsBackup(private val dataStore: DataStore<Preferences>, private val 
     suspend fun read(): Map<String, JsonElement> {
         val stored = dataStore.data.first()
         return keys.switches.associate { it.name to JsonPrimitive(stored[it]) } +
-            keys.numbers.associate { it.name to JsonPrimitive(stored[it]) } +
             keys.texts.associate { it.name to JsonPrimitive(stored[it]) }
     }
 
@@ -39,7 +35,6 @@ class SettingsBackup(private val dataStore: DataStore<Preferences>, private val 
     suspend fun restore(saved: Map<String, JsonElement>) {
         dataStore.edit { stored ->
             keys.switches.forEach { key -> stored.restore(key, saved) { it.booleanOrNull } }
-            keys.numbers.forEach { key -> stored.restore(key, saved) { it.intOrNull } }
             keys.texts.forEach { key ->
                 stored.restore(key, saved) { text -> text.contentOrNull.takeIf { text.isString } }
             }

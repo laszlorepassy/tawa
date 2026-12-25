@@ -64,7 +64,6 @@ class BackupTest {
         val json = TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
             app.graph.sittingSettings.setOwnText(SittingText.OPENING, "Om")
             app.graph.sittingSettings.setTextShown(SittingText.OPENING, true)
-            app.graph.sittingSettings.setPreparationSeconds(20)
             app.graph.settings.setTheme(ThemeChoice.DARK)
             app.graph.settings.setSittingGong(false)
             app.graph.settings.setPaused(true)
@@ -78,7 +77,6 @@ class BackupTest {
             app.graph.importer.replaceAll(app.graph.importer.parseAndValidate(json))
 
             assertEquals(SittingTextChoice(true, "Om"), app.graph.sittingSettings.texts.first()[SittingText.OPENING])
-            assertEquals(20, app.graph.sittingSettings.preparationSeconds.first())
             assertEquals(IntervalGong.OFF, app.graph.sittingSettings.intervalGong.first())
             val choices = app.graph.settings.choices.first { it.theme == ThemeChoice.DARK }
             assertEquals(false to false, choices.sittingGong to choices.paused)
@@ -89,13 +87,14 @@ class BackupTest {
     fun `a backup without settings, or with unknown ones, leaves those here alone`() = runBlocking {
         val old = """{"format": "tawa.backup", "formatVersion": 1, "exportedAt": "2026-09-01T08:00:00Z",
             "exportedAtZone": "Europe/Budapest", "practices": []"""
-        val odd = """$old, "settings": {"sitting_preparation_seconds": "many", "sitting_text_opening": [1], "x": 1}}"""
+        val odd = """$old, "settings": {"sitting_preparation_seconds": 20, "sitting_interval_gong": 5,
+            "sitting_text_opening": [1]}}"""
         TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
-            app.graph.sittingSettings.setPreparationSeconds(20)
+            app.graph.sittingSettings.setIntervalGong(IntervalGong.HALFWAY)
             app.graph.sittingSettings.setTextShown(SittingText.OPENING, true)
             for (json in listOf("$old}", odd)) {
                 app.graph.importer.replaceAll(app.graph.importer.parseAndValidate(json))
-                assertEquals(20, app.graph.sittingSettings.preparationSeconds.first())
+                assertEquals(IntervalGong.HALFWAY, app.graph.sittingSettings.intervalGong.first())
                 assertEquals(SittingTextChoice(true), app.graph.sittingSettings.texts.first()[SittingText.OPENING])
             }
         }

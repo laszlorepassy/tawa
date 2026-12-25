@@ -232,7 +232,6 @@ class SittingRecorderTest {
         val settings = mockk<SittingSettingsStore> {
             coEvery { currentDoNotDisturb() } returns false
             coEvery { currentCue(any()) } returns SittingCue(SittingSignal.CHIME)
-            every { preparationSeconds } returns flowOf(0)
             every { intervalGong } returns flowOf(IntervalGong.OFF)
         }
         return SittingTimer(AndroidSittingSignals(context, fixture.timeProvider), store, settings, fixture.timeProvider, recorder)

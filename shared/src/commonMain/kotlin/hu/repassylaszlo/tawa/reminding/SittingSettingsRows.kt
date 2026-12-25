@@ -68,16 +68,8 @@ fun SittingSettingsRow(onOpen: () -> Unit) {
 
 @Composable
 private fun SittingCourseRows(viewModel: SittingSettingsViewModel) {
-    val preparation by viewModel.preparationSeconds.collectAsState()
     val interval by viewModel.intervalGong.collectAsState()
     Column {
-        ChoiceRow(
-            title = stringResource(Str.settings_sitting_preparation),
-            options = PREPARATION_SECONDS.map { it to preparationLabel(it) },
-            selected = preparation,
-            onSelect = viewModel::setPreparationSeconds,
-            icon = TawaIcons.Hourglass,
-        )
         ChoiceRow(
             title = stringResource(Str.settings_sitting_interval),
             options = IntervalGong.entries.map { it to intervalLabel(it) },
@@ -112,12 +104,6 @@ private fun <T> ChoiceRow(
             onDismiss = { choosing = false },
         )
     }
-}
-
-@Composable
-private fun preparationLabel(seconds: Int): String = when (seconds) {
-    0 -> stringResource(Str.settings_off)
-    else -> stringResource(Str.settings_sitting_preparation_value, seconds)
 }
 
 @Composable

@@ -96,15 +96,12 @@ class CountdownTest {
     }
 
     @Test
-    fun `the longest sitting fits into the ring, also after a preparation`() =
+    fun `the longest sitting fits into the ring`() =
         runDesktopComposeUiTest(width = 280, height = 440) {
-            var endAt by mutableStateOf(elapsedMillis() + 180 * MINUTE)
+            val endAt = elapsedMillis() + 180 * MINUTE
             setContent { Shown(dark = false, fontScale = 2f) { Countdown(endAt, 180, {}, name = NAME) } }
             picture("countdown-long")
             assertInsideRing("3:00:00")
-            endAt = elapsedMillis() + 180 * MINUTE + 20_000
-            picture("countdown-preparation")
-            assertInsideRing(texts.get(Str.timer_preparation))
             assertInside(width = 280, height = 440)
         }
 

@@ -27,7 +27,6 @@ class SittingSettingsStoreTest {
             assertEquals(SittingCue(SittingSignal.CHIME, GongSound.SMALL_BOWL), store.currentCue(moment))
         }
 
-        assertEquals(0, store.preparationSeconds.first())
         assertEquals(IntervalGong.OFF, store.intervalGong.first())
 
         val none = SittingTextChoice()
@@ -39,8 +38,6 @@ class SittingSettingsStoreTest {
         assertEquals(none, store.texts.first()[SittingText.OPENING])
         store.setOwnText(SittingText.DEDICATION, null)
         assertEquals(SittingTextChoice(true), store.texts.first()[SittingText.DEDICATION])
-        store.setPreparationSeconds(20)
-        assertEquals(20, store.preparationSeconds.first())
         store.setIntervalGong(IntervalGong.EVERY_15)
         assertEquals(IntervalGong.EVERY_15, store.intervalGong.first())
         store.setDoNotDisturb(true)
