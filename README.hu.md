@@ -43,28 +43,29 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 ### Emlékeztetők és ülések
 
+- **Minden kéznél van.** Az *Emlékeztetők*, az *Időmérő*, a *Mantrák* és a *Több* mindig látszik: a képernyő alján, széles ablakban a bal oldalon. A *Több* alatt van a statisztika, az exportálás, a szinkronizálás, a beállítások és a többi.
 - **Helyben megválaszolható emlékeztetők.** Egy gyakorlásnak naponta több időpontja is lehet. Az értesítésen az *Igen* elindítja a visszaszámlálást, megkérdezi a málák számát, vagy egyszerűen feljegyzi, hogy megvolt; a *Nem* elengedi azt az időpontot, a *Később* pedig eltünteti az értesítést, és nyitva hagyja az időpontot.
-- **Időmérő az ülésekhez.** 1 és 180 perc között állítható, alapból 5 perc; a hátralévő időt egy lassan fogyó gyűrű mutatja. Minden gyakorlásnak megvan a maga hossza, és bármelyik emlékeztetőjénél ettől eltérőt is megadhatsz. Ülést bármikor indíthatsz az *Időmérő* képernyőn is: a számra koppintva állíthatod be a hosszát, fölötte pedig, ha szeretnéd, kiválaszthatod a gyakorlást. A végén a képernyő megmutatja, mi lett rögzítve, és megjegyzést is írhatsz hozzá.
+- **Időmérő az ülésekhez.** 1 és 180 perc között állítható, alapból 5 perc; a hátralévő időt egy lassan fogyó gyűrű mutatja. Minden gyakorlásnak megvan a maga hossza, és bármelyik emlékeztetőjénél ettől eltérőt is megadhatsz. Ülést bármikor indíthatsz az *Időmérő* képernyőn is: a számra koppintva állíthatod be a hosszát, fölötte pedig, ha szeretnéd, kiválaszthatod a gyakorlást. A hossz, a gyakorlás, a hangok és a szövegek együtt, egy névvel el is menthetők (a három pont, *Összeállítás mentése*), és egy koppintással újra beállíthatók. A végén a képernyő megmutatja, mi lett rögzítve, és megjegyzést is írhatsz hozzá.
 - **Hangtál** nyitja és zárja az ülést. Telefonon rezgés is lehet helyette, vagy a kettő együtt (az *Időmérő* három pontja, *Kezdő és záró jelzés*). A kezdő és a záró hang külön választható, ötféle van: kis és nagy hangtál, gong, kolostori harang és tingsa; az ülés közbeni gong a kezdő hangot követi.
-- **Felkészülési idő és gong ülés közben.** Mindkettő választható, alapból ki van kapcsolva (az *Időmérő* három pontja). A kezdő gong előtt 10, 20 vagy 30 másodperc telhet el, amely nem számít bele az ülésbe; közben pedig félidőben vagy 5–60 percenként szólhat a gong, zárolt telefonon is.
-- **Menedék és szándék, az érdemek felajánlása.** Mindkettő választható, alapból ki van kapcsolva (az *Időmérő* három pontja). Az ülés előtt egy szöveg jelenhet meg külön oldalon: addig olvasod, ameddig szeretnéd, az idő csak a *Kezdem* gombbal indul. Egy másik a véget ért ülés képernyőjén lehet. Mindkettő egy hagyományos imával indul a [Lama Lena Teachings](https://lamalenateachings.com) oldaláról, amelyet a saját szövegedre cserélhetsz.
+- **Gong ülés közben.** Választható, alapból ki van kapcsolva (az *Időmérő* három pontja). Félidőben vagy 5–60 percenként szólhat, zárolt telefonon is.
+- **Kezdőima és érdemfelajánlás.** Mindkettő választható, alapból ki van kapcsolva (az *Időmérő* három pontja). A kezdőima a *Kezdem* gombbal együtt megjelenik, és az idő már közben telik; végig nyitva maradhat, vagy becsukhatod, és újra kinyithatod. Az utolsó percben ugyanígy nyitható ki az érdemfelajánlás, és a véget ért ülés képernyőjén is ott van. Mindkettő egy hagyományos imával indul, amelyet a saját szövegedre cserélhetsz; a forrásuk a *Névjegy* oldalán található.
 - **Néhány szó arról, mit csináltál.** Egy gyakorlás kipipálása után leírhatod, mi volt az; vagy kihagyhatod. Az értesítés *Igen* gombja nem kérdez rá.
 - **Ülés közben nem szól emlékeztető.** Megvárja az ülés végét, és ha az ülés megválaszolta, elmarad.
 - **Ne zavarjanak mód ülés közben.** Telefonon; választható, alapból ki van kapcsolva. Az ébresztések ilyenkor is megszólalnak, köztük a záró jelzés.
 - **Gyakorlás időmérés nélkül**, például egy qigong-, tai chi- vagy jógagyakorlatsorhoz: csak az számít, hogy megvolt-e, az idejét semmi nem méri.
-- **Kész gyakorlások.** Napi nyolc ülés 06:00 és 22:00 között, az első és az utolsó 10, a többi 5 perces; Zazen, 25 perc 06:45-kor és 20:00-kor; az Avalokitésvara mantra, egy saját mantra, a Ngöndro öt gyakorlata vagy időmérés nélkül a *Qigong, tai chi vagy jóga*. Kezdetben csak ez az utolsó van kijelölve; csak az jön létre, ami ki van jelölve, és minden szerkeszthető. Később az *Emlékeztetők* képernyőn, a három pont menüjének *Kész gyakorlások* pontjában vehetsz fel továbbiakat.
+- **Gyakorlásminták.** Napi nyolc ülés 06:00 és 22:00 között, az első és az utolsó 10, a többi 5 perces; Zazen, 25 perc 06:45-kor és 20:00-kor; az Avalokitésvara mantra, egy saját mantra, a Ngöndro öt gyakorlata külön-külön, vagy időmérés nélkül a *Qigong, tai chi vagy jóga*. Az új gyakorlás oldalán vannak: egy koppintás kitölti az oldalt, és mentés előtt bármit átírhatsz.
 
 ### Mantrák
 
 - **Minden gyűjtés külön színes kártyán**, az összeggel (1 málá = 108 mantra), a mai nappal és az utolsó 7 nappal. Egy koppintás egy málát ad hozzá; a kártya menüjében a *Málák módosítása* a mai vagy egy korábbi nap számát javítja.
 - **A számláló képernyő** egyesével számolja a mantrákat, bárhová koppintasz; telefonon a hangerőgombokkal is, oda sem kell nézned. A *Napi málák* sorolja fel a napokat, és mindegyik javítható.
-- **Saját mantrák**, színnel és sorrenddel, emlékeztetővel vagy anélkül. A máshol elkezdett számolást is folytathatod: írd be a *Korábbi málák* mezőbe a *Mantra beállításai* között.
+- **Saját mantrák**, színnel és tetszés szerinti sorrendben (a *Mantrák* három pontja), emlékeztetővel vagy anélkül. A máshol elkezdett számolást is folytathatod: írd be a *Korábbi málák* mezőbe a *Mantra beállításai* között.
 - **Összesített cél,** ha vállaltál egy számot, például 100 000-et vagy 111 111-et egy ngöndróhoz: írd be ugyanitt az *Összes mantra* mezőbe. A kártya ekkor azt is mutatja, ennyiből mennyi van meg; határidő és figyelmeztetés nincs.
 
 ### A bejegyzéseid
 
 - **Napi áttekintés.** Minden napnál látszik, melyik gyakorlást végezted, mikor, hány percig vagy hány málát, vagy csak azt, hogy megvolt, és a megjegyzéseid is. Az ülés perceit utólag is beírhatod vagy javíthatod, a ceruzával. Ugyanez hetente és havonta összesítve is megnézhető, és naptár mutatja, mely napokon gyakoroltál.
-- **Exportálás Markdownba.** Tetszőleges időszak táblázatokban, fájlba mentve vagy egy másik appnak átadva (a *Statisztika* három pontja, vagy *Beállítások*, *Exportálás*).
+- **Exportálás Markdownba.** Tetszőleges időszak táblázatokban, fájlba mentve vagy egy másik appnak átadva (*Több*, *Exportálás*).
 - **Biztonsági mentés és visszaállítás.** Mindent fájlba menthetsz, és onnan vissza is töltheted. Importálás előtt a Tawa magától elmenti a mostani adatokat, így azok később is visszahozhatók.
 - **Heti automatikus mentés** egy választott mappába, az utolsó öt megtartásával. Alapból ki van kapcsolva (*Beállítások*). Számítógépen akkor készül, amikor az app fut.
 - **Szinkronizálás telefonok és számítógépek között.** Nem kötelező: egyszer olvasol be vagy illesztesz be egy kódot, és az eszközök ezután frissítik egymást. Lásd: [Szinkronizálás](#szinkronizálás).
@@ -79,7 +80,7 @@ Android 12 vagy újabb kell hozzá.
 
 1. Töltsd le a telefonra a [tawa-2026-12-25.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-25.apk) fájlt.
 2. Nyisd meg, és ha az Android kéri, engedélyezd a telepítést ebből a forrásból.
-3. Jelöld ki a gyakorlásokat, ha szeretnél ilyeneket, majd engedélyezd az értesítéseket és a pontos ébresztéseket.
+3. Engedélyezd az értesítéseket és a pontos ébresztéseket, majd vedd fel az első gyakorlásodat.
 
 Az új változat a régire települ, az adataid megmaradnak. Az app nem frissíti magát, de szól, ha van új változat, és az értesítőben a *Letöltés* erre az oldalra vezet. Ha a *Beállítások* képernyőn kikapcsolod az *Új változat keresése* kapcsolót, időnként nézd meg a [kiadások oldalát](https://github.com/laszlorepassy/tawa/releases/latest). A verzió a kiadás dátuma; a tiédet a *Névjegy* mutatja, azzal az ággal és committal együtt, amelyből készült (koppintásra megnyílik a GitHubon, hosszú nyomásra vagy jobb kattintásra a vágólapra kerül). Ha egy kiadás még aznap javítást kap, a dátuma nem változik, de az app erről is szól.
 
@@ -99,7 +100,7 @@ Töltsd le a [Tawa-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releas
 
 ## A Tawa Windowson és Linuxon
 
-A számítógépes app képernyői ugyanazok. Saját bejegyzései vannak, és ezeket szinkronizálni tudja más eszközökkel. Enélkül az *Adatok exportálása* (*Beállítások*, *Exportálás*) és az *Adatok importálása* (*Beállítások*) visz át mindent egy fájlban, bármelyik irányba.
+A számítógépes app képernyői ugyanazok. Saját bejegyzései vannak, és ezeket szinkronizálni tudja más eszközökkel. Enélkül az *Adatok exportálása* (*Több*, *Exportálás*) és az *Adatok importálása* (*Beállítások*) visz át mindent egy fájlban, bármelyik irányba.
 
 - Az óra melletti ikonként várakozik, az ablak bezárása után is. Az ikonra kattintva megnyílik; az ikon menüjéből szüneteltetheted az emlékeztetőket, vagy kiléphetsz. Emlékeztető csak akkor jön, ha az app fut, ezért a *Beállítások* képernyőn megadható, hogy a Windowszal, Linuxon pedig bejelentkezéskor induljon.
 - Az emlékeztető a jobb alsó sarokban ugrik fel, hanggal és *Igen*, *Nem* és *Később* gombbal. A *Később* nyitva hagyja az *Emlékeztetők* képernyőn. Az ottani három pont mögött kikapcsolhatod a hangot, vagy szüneteltetheted az emlékeztetőket.
@@ -113,7 +114,7 @@ Linuxon néhány dolog az asztali környezettől függ:
 
 ## Szinkronizálás
 
-Telefonok és számítógépek tetszőleges összeállításban megoszthatják egymással a bejegyzéseiket. Az egyiken válaszd a *Beállítások* képernyőn a *Másik eszköz csatlakoztatása* sort: megjelenik egy QR-kód, és ugyanaz a kód szövegként is. A másikon válaszd a *Kód beolvasása* (csak telefonon) vagy a *Kód beírása* sort, és az utóbbinál illeszd be a szöveget. Mindegy, melyik mutatja a kódot, és az is, melyiket használtad eddig: az adataik összeadódnak, egyik sem írja felül a másikat. További eszközt ugyanígy csatlakoztathatsz, bármelyik már csatlakoztatott eszközzel; az új ezután mindegyikkel szinkronizál. Két olyan eszköz, amely már külön-külön másokkal van összekapcsolva, nem kapcsolható össze: előbb válaszd le az egyiket.
+Telefonok és számítógépek tetszőleges összeállításban megoszthatják egymással a bejegyzéseiket. Az egyiken válaszd a *Több*, *Szinkronizálás* oldalon a *Másik eszköz csatlakoztatása* sort: megjelenik egy QR-kód, és ugyanaz a kód szövegként is. A másikon válaszd a *Kód beolvasása* (csak telefonon) vagy a *Kód beírása* sort, és az utóbbinál illeszd be a szöveget. Mindegy, melyik mutatja a kódot, és az is, melyiket használtad eddig: az adataik összeadódnak, egyik sem írja felül a másikat. További eszközt ugyanígy csatlakoztathatsz, bármelyik már csatlakoztatott eszközzel; az új ezután mindegyikkel szinkronizál. Két olyan eszköz, amely már külön-külön másokkal van összekapcsolva, nem kapcsolható össze: előbb válaszd le az egyiket.
 
 <details>
 <summary><strong>Hogyan adódnak össze a bejegyzések?</strong></summary>
@@ -121,10 +122,10 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 - Adat csak egyszerre online lévő eszközök között megy át, legfeljebb tíz között: a telefonon legyen megnyitva a Tawa, a számítógépen fusson (elég az óra melletti ikon). Nem kell mindnek egyszerre jelen lennie: amit az egyik megtudott egy másiktól, azt továbbadja a harmadiknak. A telefon akkor is próbálkozik egy pillanatig, amikor az értesítésen válaszolsz egy emlékeztetőre.
 - A különböző eszközökön elmondott málák összeadódnak: minden eszköz külön számolja a napot, és a napi érték ezek összege. Csak az egész málák szinkronizálódnak; a félkész mála mantrái azon az eszközön maradnak, amelyiken számolod őket, amíg meg nem telik. Ha ugyanazt több eszközön is módosítottad, a legutóbbi módosítás marad meg, az eszközök órája szerint. Amit az egyiken törölsz, az mindegyiken törlődik.
 - Egy emlékeztető-időpontnak naponta egy válasza van. Ha két eszközön is válaszoltál rá, mielőtt találkoztak volna, a későbbi válasz marad.
-- Ha egy kész gyakorlásból felvett, vagy azonos nevű és típusú gyakorlás több eszközön is megvolt az összekapcsoláskor, egy lesz belőlük, mindegyik emlékeztetőinek időpontjaival. A kész gyakorlások általad módosított időpontjai az eredetiek helyére lépnek.
+- Ha egy mintából felvett, vagy azonos nevű és típusú gyakorlás több eszközön is megvolt az összekapcsoláskor, egy lesz belőlük, mindegyik emlékeztetőinek időpontjaival. A minták általad módosított időpontjai az eredetiek helyére lépnek.
 - Ha az eszközökön más-más korábbi állás volt megadva ugyanahhoz a mantrához (a *Mantra beállításai* között a *Korábbi málák*), a legnagyobb marad meg; ezek nem adódnak össze.
 - Minden eszközön 2026-12-25-i vagy újabb Tawa kell, vagy mindegyiken régebbi. Különben jelzik, hogy a másikon más változat van, és semmit sem veszítve várnak, amíg frissíted.
-- Az összesített mantracél is szinkronizálódik. A felkészülési idő, az ülés hangjai, az ülés közbeni gong, az ülés eleji és végi szöveg és a heti mentés mappája eszközönként külön állítható. A biztonsági mentésben a beállítások is benne vannak, de ez a mappa nem, és az sem, ami az eszközhöz tartozik, például a többivel való kapcsolat.
+- Az összesített mantracél is szinkronizálódik. Az ülés hangjai, az ülés közbeni gong, az ülés eleji és végi szöveg, az időmérő mentett összeállításai és a heti mentés mappája eszközönként külön állítható. A biztonsági mentésben a beállítások is benne vannak, de ez a mappa nem, és az sem, ami az eszközhöz tartozik, például a többivel való kapcsolat.
 - Az emlékeztetők minden eszközön megjelennek. Amelyikre az egyiken válaszoltál, az a többi képernyőjéről csak akkor tűnik el, ha éppen kapcsolatban vannak.
 
 </details>
@@ -150,7 +151,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 - A málákat csak naponként tárolja: az időpontjukat sem az eszközre, sem a biztonsági mentésbe, sem a szinkronizálásba nem menti.
 - A biztonsági mentések, a hetiek is, titkosítatlan fájlok: aki hozzáfér a választott mappához, elolvashatja őket. Ha a mappát egy felhőszolgáltatás szinkronizálja, oda is felkerülnek.
 - A QR-kódot a Google Play-szolgáltatások kódolvasója olvassa be, ezért az appnak nem kell kameraengedély.
-- Az Android automatikus felhőmentése és az új telefonra való átvitel ki van kapcsolva az appnál. Ha elveszted a telefont, vagy eltávolítod a Tawát, a bejegyzések elvesznek, hacsak nem mentetted el őket máshová (*Beállítások*, *Exportálás*, *Adatok exportálása*, vagy *Beállítások*, *Heti automatikus mentés*).
+- Az Android automatikus felhőmentése és az új telefonra való átvitel ki van kapcsolva az appnál. Ha elveszted a telefont, vagy eltávolítod a Tawát, a bejegyzések elvesznek, hacsak nem mentetted el őket máshová (*Több*, *Exportálás*, *Adatok exportálása*, vagy *Beállítások*, *Heti automatikus mentés*).
 
 ## Android-engedélyek
 
@@ -214,7 +215,7 @@ Az `out\linux\Tawa.AppImage` fájlt készíti el. Ez az asztali app a linuxos ra
 
 ### A szinkronizálás közvetítője
 
-Az eszközök egy kis Cloudflare Workeren találkoznak. A címe a `gradle.properties` fájlban a `tawa.syncRelay`, amely a szerző közvetítőjére mutat. Ha saját változatot adsz ki a Tawából, kérlek, [indíts sajátot](relay/README.md); az ingyenes csomag elég hozzá. Amíg a cím üres, a lefordított appokban nincs szinkronizálás, és a *Beállítások* sem mutatja.
+Az eszközök egy kis Cloudflare Workeren találkoznak. A címe a `gradle.properties` fájlban a `tawa.syncRelay`, amely a szerző közvetítőjére mutat. Ha saját változatot adsz ki a Tawából, kérlek, [indíts sajátot](relay/README.md); az ingyenes csomag elég hozzá. Amíg a cím üres, a lefordított appokban nincs szinkronizálás, és a *Több* oldal sem mutatja.
 
 ### Aláírás
 

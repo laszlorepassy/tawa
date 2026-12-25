@@ -43,28 +43,29 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 ### Reminders and sittings
 
+- **Everything within reach.** *Reminders*, *Timer*, *Mantras* and *More* are always in sight: at the bottom of the screen, or on the left in a wide window. Statistics, export, sync, the settings and the rest are under *More*.
 - **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, asks for the number of malas, or simply records that it was done; *No* lets that time go, and *Later* puts the notification away and leaves the time open.
-- **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. A sitting can also be started at any time in *Timer*: tap the number to set the length, and choose the practice above it if you like. When one ends, the screen says what was recorded, and you can write a note about it.
+- **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. A sitting can also be started at any time in *Timer*: tap the number to set the length, and choose the practice above it if you like. The length, the practice, the sounds and the texts can be saved together under a name (the three dots, *Save this setup*), and set again with one tap. When one ends, the screen says what was recorded, and you can write a note about it.
 - **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both (the three dots in *Timer*, *Start and end signal*). The start and the end can each have their own of five sounds: a small or a large singing bowl, a gong, a temple bell or tingsha; the gong during the sitting sounds like the start.
-- **Preparation time, and a gong during the sitting.** Both are optional and off by default (the three dots in *Timer*). The start gong can wait 10, 20 or 30 seconds, which are not part of the sitting; and the gong can sound halfway, or every 5 to 60 minutes, with the phone locked too.
-- **Refuge and intention, and dedication of merit.** Both are optional and off by default (the three dots in *Timer*). A text can be shown before the sitting, on a page of its own: read it for as long as you like, the time starts only with *Begin*. Another can be on the screen of the ended sitting. Each starts out with a traditional prayer from [Lama Lena Teachings](https://lamalenateachings.com), which you can replace with your own text.
+- **A gong during the sitting.** Optional and off by default (the three dots in *Timer*). It can sound halfway, or every 5 to 60 minutes, with the phone locked too.
+- **An opening prayer, and dedication of merit.** Both are optional and off by default (the three dots in *Timer*). The opening prayer is there from the moment you tap *Begin*, while the time already runs; it can stay open to the end, or be folded away and opened again. In the last minute the dedication can be opened in the same way, and it is on the screen of the ended sitting too. Each starts out with a traditional prayer, which you can replace with your own text; where the two come from is in *About*.
 - **A few words about what you did.** After ticking a practice you can write down what it was; or skip it. *Yes* on a notification does not ask.
 - **No reminder interrupts a sitting.** It waits for the end, and does not come if the sitting answered it.
 - **Do Not Disturb while you sit.** On a phone; optional and off by default. Alarms still get through, the end signal among them.
 - **Practices without a timer**, for a set of Qigong, Tai Chi or Yoga, for example: they are only done or not done, and nothing measures how long they took.
-- **Ready-made practices.** Eight sittings a day from 06:00 to 22:00, of 10 minutes the first and the last and of 5 the others; Zazen, 25 minutes at 06:45 and at 20:00; the Avalokiteshvara mantra, a mantra of your own, the five Ngöndro practices, or *Qigong or Tai Chi or Yoga* without a timer. Only this last one is ticked at first; only what is ticked is created, and everything can be edited. More can be added later with *Presets*, behind the three dots of the *Reminders* screen.
+- **Practice templates.** Eight sittings a day from 06:00 to 22:00, of 10 minutes the first and the last and of 5 the others; Zazen, 25 minutes at 06:45 and at 20:00; the Avalokiteshvara mantra, a mantra of your own, each of the five Ngöndro practices, or *Qigong or Tai Chi or Yoga* without a timer. They are on the page of a new practice: one tap fills it in, and you can change anything before you save it.
 
 ### Mantras
 
 - **Every collection on a coloured card**, with its total (1 mala = 108 mantras), today and the last 7 days. One tap adds a mala; *Change malas* in the card's menu corrects today or an earlier day.
 - **A counting screen** counts single mantras with a tap anywhere, or on a phone with the volume buttons, without looking at it. Its *Daily malas* lists the days, each of which can be corrected.
-- **Your own mantras**, with a colour and an order, with or without a reminder. They can continue a count begun elsewhere: enter it as *Earlier malas* in *Mantra settings*.
+- **Your own mantras**, with a colour and in an order you choose (the three dots in *Mantras*), with or without a reminder. They can continue a count begun elsewhere: enter it as *Earlier malas* in *Mantra settings*.
 - **A goal for all of them,** if you have set yourself a number, such as 100,000 or 111,111 for a Ngöndro: enter it there as *Mantras in all*. The card then also shows how many of them there are, without a deadline or a warning.
 
 ### Your records
 
 - **A daily record.** Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes. The minutes of a sitting can be entered or corrected later, with the pencil. The same is added up by week and by month, and a calendar marks the days on which you practised.
-- **Markdown export.** Any range of days as tables, saved to a file or shared with another app (the three dots in *Statistics*, or *Settings*, *Export*).
+- **Markdown export.** Any range of days as tables, saved to a file or shared with another app (*More*, *Export*).
 - **Backup and restore.** Save everything to a file and load it again. Before an import Tawa saves the present data by itself, so it can be brought back later.
 - **Weekly backup** into a folder you choose, keeping the last five. Off by default (*Settings*). On a PC it is made while the app runs.
 - **Sync between phones and PCs.** Optional: scan or paste a code once, and the devices keep each other up to date. See [Sync](#sync).
@@ -79,7 +80,7 @@ You need Android 12 or newer.
 
 1. On the phone, download [tawa-2026-12-25.apk](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-25.apk).
 2. Open the file and allow installation from this source when Android asks.
-3. Tick the practices you want, if any, then allow notifications and exact alarms.
+3. Allow the notifications and the exact alarms, then add your first practice.
 
 A new version installs over the old one and keeps your data. The app does not update itself, but it says when there is a new version, and *Download* in that notice leads to this page. With *Look for new versions* turned off in *Settings*, look at [the releases page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the date of the release; yours is in *About*, with the branch and the commit it was built from (a tap opens that on GitHub, a long press or a right click copies the line). If a release is corrected on the same day, the date stays, but the notice comes for it too.
 
@@ -99,7 +100,7 @@ For a new version, quit Tawa, put the new file in the place of the old one, allo
 
 ## Tawa on Windows and Linux
 
-The app for PCs has the same screens. It keeps its own records, and can sync them with other devices. Without that, *Export data* (*Settings*, *Export*) and *Import data* (*Settings*) carry everything over in a file, in either direction.
+The app for PCs has the same screens. It keeps its own records, and can sync them with other devices. Without that, *Export data* (*More*, *Export*) and *Import data* (*Settings*) carry everything over in a file, in either direction.
 
 - It waits as an icon next to the clock, also after its window is closed. Clicking the icon opens it; the menu of the icon pauses the reminders or quits. Reminders only come while it runs, so *Settings* can start it with Windows, or at login on Linux.
 - A reminder pops up in the bottom right corner with a chime and with *Yes*, *No* and *Later*. *Later* leaves it open on the *Reminders* screen. The three dots there turn the chime off, or pause the reminders.
@@ -113,7 +114,7 @@ On Linux a few things depend on the desktop:
 
 ## Sync
 
-Any mix of phones and PCs can share their records. On one of them choose *Settings*, *Connect another device*: it shows a QR code, and the same code as text. On the other choose *Scan a code* (phones only) or *Enter a code*, and paste the text. It does not matter which one shows the code, nor which you have used so far: what they have is put together, not replaced. Add a further device in the same way with any device that is already connected; the new one then syncs with all of them. Two devices that are each already connected to others cannot be joined: disconnect one of them first.
+Any mix of phones and PCs can share their records. On one of them choose *More*, *Sync*, *Connect another device*: it shows a QR code, and the same code as text. On the other choose *Scan a code* (phones only) or *Enter a code*, and paste the text. It does not matter which one shows the code, nor which you have used so far: what they have is put together, not replaced. Add a further device in the same way with any device that is already connected; the new one then syncs with all of them. Two devices that are each already connected to others cannot be joined: disconnect one of them first.
 
 <details>
 <summary><strong>How the records are put together</strong></summary>
@@ -121,10 +122,10 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 - Data goes over only between devices that are online at the same time, up to ten at once: Tawa open on a phone, running on a PC (its icon next to the clock is enough). They need not all be there: what one heard from another it passes on to a third. A phone also tries for a moment after you answer a reminder on the notification.
 - Malas said on different devices add up: each device has its own count for a day, and the day is their sum. Only whole malas are synced; the mantras of an unfinished one stay on the device where you count them, until they fill it. Where the same thing was changed on several, the latest change stays, by the clocks of the devices. What you delete on one is deleted on all.
 - A reminder time has one answer a day. If you answered it on two devices before they met, the later answer stays.
-- A ready-made practice, or one with the same name and type, that several devices had when they were connected becomes one, with the reminder times of all. A ready-made practice's times that you changed replace the original ones.
+- A practice made from a template, or one with the same name and type, that several devices had when they were connected becomes one, with the reminder times of all. A template's times that you changed replace the original ones.
 - If the devices had different earlier counts for the same mantras (*Earlier malas* in *Mantra settings*), the largest one stays; they are not added.
 - All devices need a Tawa from 2026-12-25 or later, or all an earlier one. Otherwise they say that the other has another version, and wait without losing anything until it is updated.
-- The goal for all the mantras is synced too. The preparation time, the sounds of the sitting, the gong during it, the texts at its start and end, and the folder of the weekly backup are set on each device separately. A backup has the settings in it too, but not that folder, nor what belongs to the device, such as the connection with the others.
+- The goal for all the mantras is synced too. The sounds of the sitting, the gong during it, the texts at its start and end, the saved setups of the timer, and the folder of the weekly backup are set on each device separately. A backup has the settings in it too, but not that folder, nor what belongs to the device, such as the connection with the others.
 - Reminders come on every device. One answered on one goes from the screen of the others only while they are connected.
 
 </details>
@@ -150,7 +151,7 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 - Malas are kept by day only: no time of day is saved for them, on the device, in a backup or in the sync.
 - Backups, the weekly ones too, are files without encryption: anyone who can open the chosen folder can read them. If a cloud service syncs that folder, they go there too.
 - The QR code is read by the scanner of Google Play services, so the app needs no camera permission.
-- Android's automatic cloud backup and the transfer to a new phone are switched off for the app. If you lose the phone or uninstall Tawa, the records are gone unless you saved a backup elsewhere (*Settings*, *Export*, *Export data*, or *Settings*, *Weekly backup*).
+- Android's automatic cloud backup and the transfer to a new phone are switched off for the app. If you lose the phone or uninstall Tawa, the records are gone unless you saved a backup elsewhere (*More*, *Export*, *Export data*, or *Settings*, *Weekly backup*).
 
 ## Android permissions
 
@@ -214,7 +215,7 @@ This makes `out\linux\Tawa.AppImage`. It is the desktop app with the drawing lib
 
 ### The sync relay
 
-The devices meet in a small Cloudflare Worker. Its address is `tawa.syncRelay` in `gradle.properties`, set to the author's relay. If you publish your own version of Tawa, please [put up your own](relay/README.md); the free plan is enough. While the address is empty, the builds have no sync and do not show it in *Settings*.
+The devices meet in a small Cloudflare Worker. Its address is `tawa.syncRelay` in `gradle.properties`, set to the author's relay. If you publish your own version of Tawa, please [put up your own](relay/README.md); the free plan is enough. While the address is empty, the builds have no sync and do not show it under *More*.
 
 ### Signing
 
