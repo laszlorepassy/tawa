@@ -209,7 +209,7 @@ class ScreensTest {
             open(MainScreen.STATISTICS)
             await("Nyugodt, tiszta ülés. Este.")
             picture("statistics-note")
-            open(MainScreen.EXPORT)
+            open(MainScreen.BACKUP)
             await(texts.get(Str.markdown_export_title))
             await(texts.get(Str.portability_export_action))
             onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
@@ -265,13 +265,13 @@ class ScreensTest {
                 assertEquals("COMPLETED", runBlocking { app.entries(plain) }.single().status)
                 picture("untimed-list")
                 openPractice("Jóga")
-                await(texts.get(Str.practice_on_this_day, texts.get(Str.practice_done)))
+                await(texts.get(Str.practice_today, texts.get(Str.practice_done)))
                 picture("page-untimed")
                 click(texts.get(Str.mantras_undo))
-                await(texts.get(Str.practice_on_this_day, texts.get(Str.practice_not_done)))
+                await(texts.get(Str.practice_today, texts.get(Str.practice_not_done)))
                 assertTrue(runBlocking { app.entries(plain) }.none { it.status == "COMPLETED" })
                 click(texts.get(Str.practice_finish))
-                await(texts.get(Str.practice_on_this_day, texts.get(Str.practice_done)))
+                await(texts.get(Str.practice_today, texts.get(Str.practice_done)))
 
                 // At its reminder.
                 open(MainScreen.REMINDERS)
@@ -644,7 +644,7 @@ class ScreensTest {
             .mapIndexed { index, name -> Notice(index.toLong(), name, PracticeType.TIMED) }
         setContent { Themed(dark = true) { PopupContent(notices, actions) } }
         picture("popup")
-        val labels = listOf(Str.notification_action_yes, Str.notification_action_no).map { texts.get(it) }
+        val labels = listOf(Str.timer_begin, Str.notification_action_no).map { texts.get(it) }
         for (label in labels + texts.own.close) {
             onAllNodes(hasText(label)).onFirst().performClick()
         }

@@ -48,7 +48,7 @@ private val MARK_SIZE = 72.dp
 
 /**
  * What is left on the screen of a sitting that has ended: that it is recorded, the [dedication] if any, and room
- * for a note about it. The note is kept as it is typed, so no way of leaving the screen loses it.
+ * for a note about it. One that was stopped can still be counted, with [onCount]. The note is kept as it is typed, so no way of leaving the screen loses it.
  */
 @Suppress("LongParameterList")
 @Composable
@@ -59,6 +59,7 @@ fun SittingDone(
     modifier: Modifier = Modifier,
     onAddOvertime: (SittingOutcome, Int) -> Unit = { _, _ -> },
     dedication: String? = null,
+    onCount: (SittingOutcome) -> Unit = {},
 ) {
     Column(
         modifier = modifier
@@ -90,6 +91,7 @@ fun SittingDone(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
+        if (outcome.interrupted && outcome.slotId < 0) StoppedCounts { onCount(outcome) }
         dedication?.let { SittingWordsText(it) }
         outcome.overtimeSince?.let { since -> key(since) { Overtime(since) { onAddOvertime(outcome, it) } } }
         // Another sitting begins with its own note.
@@ -98,6 +100,17 @@ fun SittingDone(
         }
         PrimaryPillButton(stringResource(Str.timer_close), onClick = onClose)
     }
+}
+
+/** That a stopped sitting is not part of the daily goal, and the button that makes it one. */
+@Composable
+private fun StoppedCounts(onCount: () -> Unit) {
+    Text(
+        text = stringResource(Str.sitting_stopped_counts),
+        style = MaterialTheme.typography.bodyLarge,
+        textAlign = TextAlign.Center,
+    )
+    OutlinedButton(onClick = onCount) { Text(stringResource(Str.sitting_count_in)) }
 }
 
 /**

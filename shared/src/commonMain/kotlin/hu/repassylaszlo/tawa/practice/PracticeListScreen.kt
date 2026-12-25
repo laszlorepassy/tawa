@@ -185,7 +185,7 @@ private fun practiceInfo(practice: Practice, doing: PracticeDoing): String {
     val row = doing.rows[practice.id]
     return when (practice.practiceType) {
         PracticeType.TIMED ->
-            stringResource(Str.minutes_value, practice.timerMinutes)
+            stringResource(Str.practice_list_timed, practice.timerMinutes, row?.done ?: 0, practice.dailyGoal)
 
         PracticeType.COUNT -> malasOfGoalText(row?.done ?: 0, practice.malaGoal)
         PracticeType.UNTIMED -> doneTodayText(row)

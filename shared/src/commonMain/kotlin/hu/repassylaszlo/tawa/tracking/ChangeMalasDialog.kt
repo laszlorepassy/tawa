@@ -43,13 +43,17 @@ import hu.repassylaszlo.tawa.practice.rowTextStyle
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-/** Changes how many malas a day had in all: [initial], unless another is chosen. Shows the total this would make. */
+/**
+ * Changes how many malas a day had in all: [initial], unless another is chosen. Shows the total this would make, and
+ * [extra] while the day is [initial].
+ */
 @Composable
 fun ChangeMalasDialog(
     mantra: MantraStats,
     onConfirm: (LocalDate, Int) -> Unit,
     onDismiss: () -> Unit,
     initial: LocalDate = mantra.lastDay,
+    extra: @Composable () -> Unit = {},
 ) {
     // Stays the same day when midnight passes meanwhile.
     var date by rememberSaveable { mutableStateOf(initial) }
@@ -64,10 +68,12 @@ fun ChangeMalasDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Spacing.md)) {
                 DayRow(date, isToday = date == mantra.lastDay, onClick = { choosing = true })
-                MalaStepper(malas, onChange = { changed = it }, onDone = save)
+                val day = if (date == mantra.lastDay) Str.practice_facts_today else Str.mala_count_on_day
+                MalaStepper(stringResource(day), malas, onChange = { changed = it }, onDone = save)
                 val total = mantra.totalWith(date, malas)
                 val text = pluralStringResource(Plural.mantras_malas, total, rememberNumberFormat().format(total))
                 Text(stringResource(Str.mantras_new_total, text), style = rowTextStyle())
+                if (date == initial) extra()
             }
         },
         confirmButton = { TextButton(onClick = save) { Text(stringResource(Str.mala_count_save)) } },
@@ -102,8 +108,7 @@ private fun DayRow(date: LocalDate, isToday: Boolean, onClick: () -> Unit) {
 
 /** The number can be typed too. Zero is an empty field, so that typing does not add digits to the zero. */
 @Composable
-private fun MalaStepper(malas: Int, onChange: (Int) -> Unit, onDone: () -> Unit) {
-    val label = stringResource(Str.mala_count_on_day)
+private fun MalaStepper(label: String, malas: Int, onChange: (Int) -> Unit, onDone: () -> Unit) {
     Column {
         FieldLabel(label)
         Row(verticalAlignment = Alignment.CenterVertically) {

@@ -76,6 +76,7 @@ fun StatisticsRoute(
                 onMinutes = viewModel::setMinutes,
                 onMalas = mantrasViewModel::setDay,
                 onTimes = viewModel::setTimes,
+                onNotes = viewModel::setNotes,
             ),
             onOpenMalas = { openMantra = it },
         )

@@ -133,3 +133,5 @@ private class ContentFile(private val content: ContentResolver, private val uri:
         false
     }
 }
+
+actual val hasVolumeButtons = true

@@ -48,7 +48,7 @@ import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 @Composable
 fun PracticeEditorRoute(
     practiceId: Long?,
-    onDone: () -> Unit,
+    onDone: (Long) -> Unit,
     onBack: () -> Unit,
     viewModel: PracticeEditorViewModel = tawaViewModel(),
     removal: @Composable (isDirty: Boolean) -> Unit = {},
@@ -61,7 +61,7 @@ fun PracticeEditorRoute(
         }
     }
     LaunchedEffect(viewModel) {
-        viewModel.events.collect { onDone() }
+        viewModel.events.collect { onDone((it as PracticeEditorEvent.Saved).practiceId) }
     }
     val state by viewModel.uiState.collectAsState()
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
@@ -150,11 +150,6 @@ private fun PracticeEditorForm(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
     ) {
-        if (state.practiceId == null) {
-            PracticeTemplates(onChoose = actions.onTemplate, modifier = Modifier.padding(bottom = Spacing.md))
-        }
-        // First, as it decides what the rest is about.
-        PracticeSection(state = state, onPracticeChange = actions.onPracticeChange)
         // Holds which field had focus last, so a rotation gives it back.
         val focusedFieldId = rememberSaveable { mutableStateOf<String?>(null) }
         EditorNameField(
@@ -163,18 +158,22 @@ private fun PracticeEditorForm(
             nameError = state.nameError,
             focusedFieldId = focusedFieldId,
         )
-        val notesLabel = stringResource(Str.practice_editor_notes_label)
-        FieldLabel(notesLabel, modifier = Modifier.padding(top = Spacing.xl))
+        val descriptionLabel = stringResource(Str.practice_editor_notes_label)
+        FieldLabel(descriptionLabel, modifier = Modifier.padding(top = Spacing.xl))
         OutlinedTextField(
             value = state.notes,
             onValueChange = actions.onNotesChange,
             placeholder = { Text(stringResource(Str.practice_editor_notes_placeholder)) },
-            minLines = NOTES_MIN_LINES,
+            minLines = DESCRIPTION_MIN_LINES,
             modifier = Modifier
                 .fillMaxWidth()
-                .fieldLabel(notesLabel)
+                .fieldLabel(descriptionLabel)
                 .then(focusRestoring(FIELD_NOTES, focusedFieldId)),
         )
+        if (state.practiceId == null) {
+            PracticeTemplates(onChoose = actions.onTemplate, modifier = Modifier.padding(top = Spacing.xl))
+        }
+        PracticeSection(state = state, onPracticeChange = actions.onPracticeChange)
         PracticeColorPicker(selected = state.colorArgb, onColorChange = actions.onColorChange)
         ReminderSlotsSection(slots = state.slots, onSlotAction = onSlotAction)
         footer()
@@ -226,7 +225,7 @@ private const val FIELD_NAME = "name"
 private const val FIELD_NOTES = "notes"
 
 /** One line that grows while typing, up to `maxLines`. */
-private const val NOTES_MIN_LINES = 3
+private const val DESCRIPTION_MIN_LINES = 3
 
 @Composable
 private fun focusRestoring(fieldId: String, focusedFieldId: MutableState<String?>): Modifier {

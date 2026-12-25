@@ -147,7 +147,7 @@ class CoreFlowE2ETest {
         )
         assertNull(posted.notification.extras.getCharSequence(Notification.EXTRA_TEXT))
 
-        val yes = posted.notification.actions.first { it.title == string(R.string.notification_action_yes) }
+        val yes = posted.notification.actions.first { it.title == string(R.string.timer_begin) }
         send(yes)
 
         val entry = fixture.awaitValue { runBlocking { fixture.entriesFor(practice.id).firstOrNull() } }
@@ -229,7 +229,15 @@ class CoreFlowE2ETest {
     }
 
     /** Names the practice, adds a reminder time and saves. */
+    /** The first screen offers the new practice; elsewhere the editor is already open. */
+    private fun openEditorFromStart() {
+        val start = compose.onAllNodesWithText(string(R.string.start_title))
+        if (start.fetchSemanticsNodes().isEmpty()) return
+        compose.onNodeWithText(string(R.string.practice_list_add_practice)).performClick()
+    }
+
     private fun fillInTheEditor(name: String) {
+        openEditorFromStart()
         awaitText(string(R.string.practice_editor_name_label))
         compose.onNodeWithText(string(R.string.practice_editor_name_label)).performTextInput(name)
         compose.onNodeWithText(string(R.string.practice_editor_slot_add)).performScrollTo().performClick()
@@ -248,7 +256,7 @@ class CoreFlowE2ETest {
     private fun finishOnboarding() {
         val finish = string(R.string.onboarding_action_finish)
         compose.waitUntil(UI_TIMEOUT_MS) {
-            listOf(finish, string(R.string.practice_editor_save)).any {
+            listOf(finish, string(R.string.practice_editor_save), string(R.string.start_title)).any {
                 compose.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty()
             }
         }

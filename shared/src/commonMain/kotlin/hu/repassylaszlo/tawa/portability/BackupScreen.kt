@@ -18,28 +18,30 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
-/** Every kind of export in one place. */
+/** Every kind of export, what brings one back, and the weekly backup. */
 @Composable
-fun ExportRoute(viewModel: DataPortabilityViewModel = tawaViewModel()) {
+fun BackupRoute(viewModel: DataPortabilityViewModel = tawaViewModel()) {
     val result by viewModel.result.collectAsState()
     var exportsMarkdown by rememberSaveable { mutableStateOf(false) }
     val pickBackup = rememberSavePicker(BACKUP_JSON_MIME_TYPE, viewModel::export)
-    ExportScreen(
+    BackupScreen(
         result = result.takeIf { it.isOfExport } ?: PortabilityResult.Idle,
         onExportMarkdown = { exportsMarkdown = true },
         onExportBackup = { pickBackup(viewModel.suggestedFileName()) },
         onDismissResult = viewModel::dismissResult,
+        restore = { DataPortabilitySection() },
     )
     MarkdownExport(open = exportsMarkdown, onClose = { exportsMarkdown = false })
 }
 
-/** Presentational half of [ExportRoute]. */
+/** Presentational half of [BackupRoute]. */
 @Composable
-fun ExportScreen(
+fun BackupScreen(
     result: PortabilityResult,
     onExportMarkdown: () -> Unit,
     onExportBackup: () -> Unit,
     onDismissResult: () -> Unit,
+    restore: @Composable () -> Unit = {},
 ) = MenuPage(stringResource(Str.export_title)) {
     SettingsNavigationRow(
         title = stringResource(Str.markdown_export_title),
@@ -56,4 +58,5 @@ fun ExportScreen(
     Column(Modifier.padding(horizontal = Spacing.lg)) {
         PortabilityResultMessage(result, onUndoImport = {}, onDismiss = onDismissResult)
     }
+    restore()
 }

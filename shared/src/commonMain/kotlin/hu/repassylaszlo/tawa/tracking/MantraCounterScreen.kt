@@ -5,16 +5,19 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,13 +53,15 @@ private const val TRACK_ALPHA = 0.18f
 
 /**
  * One mantra on the whole screen: a tap anywhere counts one, and the ring fills with the mala. The volume buttons of a
- * phone count too, without looking at it; for that the screen stays on.
+ * phone count too, without looking at it; for that the screen stays on. [onDismissHint] puts away the line about them;
+ * without it the line is not shown.
  */
 @Composable
 fun MantraCounterScreen(
     mantra: MantraStats,
     onCount: () -> Unit,
     onBack: () -> Unit,
+    onDismissHint: (() -> Unit)? = null,
 ) {
     BackHandler(onBack = onBack)
     KeepScreenOn()
@@ -95,8 +100,20 @@ fun MantraCounterScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
+            onDismissHint?.let { VolumeButtonsHint(it) }
             RingAndTotals(mantra)
         }
+    }
+}
+
+@Composable
+private fun VolumeButtonsHint(onDismiss: () -> Unit) = Row(
+    Modifier.padding(bottom = Spacing.lg),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Text(stringResource(Str.mantras_counter_hint), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+    TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current)) {
+        Text(stringResource(Str.action_dismiss))
     }
 }
 
@@ -107,7 +124,7 @@ private fun RingAndTotals(mantra: MantraStats) = Column(
 ) {
     MalaRing(mantra)
     Text(
-        stringResource(Str.practice_on_this_day, malasText(mantra.today)),
+        stringResource(Str.practice_today, malasText(mantra.today)),
         style = MaterialTheme.typography.headlineSmall,
     )
     val total = mantra.mantraGoal?.let { mantrasOfGoalText(mantra.mantras, it) } ?: malasText(mantra.total)

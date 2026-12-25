@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +41,11 @@ fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAct
                 }
             }
         }
+        Text(
+            stringResource(typeHintOf(state.practiceType)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         if (state.highestGoal > MIN_DAILY_GOAL) {
             NumberStepper(
                 label = stringResource(goalLabelOf(state.practiceType)),
@@ -54,6 +60,12 @@ fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAct
             MantraGoalField(state.mantraGoal) { onPracticeChange(PracticeAction.MantraGoal(it)) }
         }
     }
+}
+
+private fun typeHintOf(type: PracticeType) = when (type) {
+    PracticeType.TIMED -> Str.practice_type_timed_hint
+    PracticeType.COUNT -> Str.practice_type_count_hint
+    PracticeType.UNTIMED -> Str.practice_type_untimed_hint
 }
 
 @Composable

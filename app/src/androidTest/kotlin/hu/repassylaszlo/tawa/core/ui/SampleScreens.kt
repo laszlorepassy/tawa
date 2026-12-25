@@ -24,11 +24,9 @@ import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
 import hu.repassylaszlo.tawa.onboarding.OnboardingPermissionsPage
 import hu.repassylaszlo.tawa.onboarding.OnboardingScaffold
-import hu.repassylaszlo.tawa.portability.DataPortabilitySectionContent
 import hu.repassylaszlo.tawa.portability.ExportRange
 import hu.repassylaszlo.tawa.portability.MarkdownExportActions
 import hu.repassylaszlo.tawa.portability.MarkdownExportDialog
-import hu.repassylaszlo.tawa.portability.PortabilityResult
 import hu.repassylaszlo.tawa.practice.PracticeEditorActions
 import hu.repassylaszlo.tawa.practice.PracticeEditorScreen
 import hu.repassylaszlo.tawa.practice.PracticeEditorUiState
@@ -282,14 +280,6 @@ internal object SampleScreens {
                     GeneralSectionContent(language, onSelectLanguage = {})
                     UpdateCheckRow(isOn = true, onSwitch = {})
                 }
-            },
-            data = {
-                DataPortabilitySectionContent(
-                    result = PortabilityResult.Idle,
-                    onImport = {},
-                    onUndoImport = {},
-                    onDismissResult = {},
-                )
             },
         )
     }

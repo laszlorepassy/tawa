@@ -19,6 +19,9 @@ expect fun KeepScreenOn()
 @Composable
 expect fun VolumeButtons(onPress: () -> Unit)
 
+/** Whether [VolumeButtons] ever notices a press. */
+expect val hasVolumeButtons: Boolean
+
 /** The device's own 12/24-hour setting. */
 @Composable
 expect fun is24HourClock(): Boolean

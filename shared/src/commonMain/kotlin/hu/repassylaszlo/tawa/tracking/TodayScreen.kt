@@ -15,6 +15,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
@@ -36,6 +37,8 @@ import java.time.LocalDate
 fun TodayRoute(
     reminders: ReminderControls? = null,
     onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
+    onOpenPractice: (Long) -> Unit = {},
+    onAddReminder: (Long?) -> Unit = {},
     viewModel: TodayViewModel = tawaViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -53,6 +56,8 @@ fun TodayRoute(
     LaunchedEffect(lifecycleOwner, viewModel) {
         lifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) { viewModel.followTheClock() }
     }
+    var choosesPractice by rememberSaveable { mutableStateOf(false) }
+    if (choosesPractice) ReminderPracticeDialog(onAddReminder, onDismiss = { choosesPractice = false })
     TodayScreen(
         state = state,
         onToggleExpanded = viewModel::toggleExpanded,
@@ -65,6 +70,8 @@ fun TodayRoute(
         onStartSitting = onStartSitting,
         onNote = viewModel.keepNote,
         reminders = reminders,
+        onOpenPractice = onOpenPractice,
+        onAddReminder = { choosesPractice = true },
     )
 }
 
@@ -95,6 +102,8 @@ fun TodayScreen(
     onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
     onNote: (PracticeNote) -> Unit = {},
     reminders: ReminderControls? = null,
+    onOpenPractice: (Long) -> Unit = {},
+    onAddReminder: () -> Unit = {},
 ) {
     val dialogs = remember { TodayDialogState() }
     val answer: (ChangeDialogTarget, InAppEntryStatus) -> Unit = { target, status ->
@@ -116,6 +125,7 @@ fun TodayScreen(
             onAddMala = { row, slot ->
                 onAnswer(row.practiceId, slot.copy(value = 1, note = null), InAppEntryStatus.COMPLETED)
             },
+            onOpenPractice = onOpenPractice,
         )
     }
     val headerActions = TodayHeaderActions(
@@ -131,7 +141,7 @@ fun TodayScreen(
         topBar = { TodayTopBar(state, progress, headerActions, reminders) },
     ) { padding ->
         Box(modifier = Modifier.padding(padding)) {
-            TodayContent(state, actions, onNotificationPermissionRequested)
+            TodayContent(state, actions, onAddReminder, onNotificationPermissionRequested)
         }
     }
 }
@@ -150,6 +160,7 @@ data class SlotActions(
     val onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
     /** Answers with one mala. */
     val onAddMala: (TodayPracticeRow, TodaySlot) -> Unit = { _, _ -> },
+    val onOpenPractice: (Long) -> Unit = {},
 )
 
 /** The answered time whose dialog is open; the row may be gone from the list by the time it is drawn. */
@@ -257,6 +268,7 @@ private fun NoteDialog(dialogs: TodayDialogState, date: LocalDate, onNote: (Prac
 private fun TodayContent(
     state: TodayUiState,
     actions: SlotActions,
+    onAddReminder: () -> Unit,
     onNotificationPermissionRequested: () -> Unit,
 ) {
     // Not one `LazyColumn`: `fillParentMaxSize` ignores the banners above, so the text would not be centred in what is
@@ -266,7 +278,8 @@ private fun TodayContent(
             TodayPermissionBanners(state, onNotificationPermissionRequested)
             when {
                 state.isPastDay -> TodayEmptyState(stringResource(Str.today_empty_past), Modifier.weight(1f))
-                state.hasNoReminder -> TodayEmptyState(stringResource(Str.today_empty), Modifier.weight(1f))
+                state.hasNoReminder ->
+                    TodayEmptyState(stringResource(Str.today_empty), Modifier.weight(1f), onAddReminder)
             }
         }
         return

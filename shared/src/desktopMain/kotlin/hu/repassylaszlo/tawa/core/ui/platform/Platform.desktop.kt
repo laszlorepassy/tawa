@@ -47,6 +47,8 @@ actual fun KeepScreenOn() = Unit
 @Composable
 actual fun VolumeButtons(onPress: () -> Unit) = Unit
 
+actual val hasVolumeButtons = false
+
 /** Java does not know the system's own setting, so the language decides. */
 @Composable
 actual fun is24HourClock(): Boolean = currentTexts().locale.language != Locale.ENGLISH.language

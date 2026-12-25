@@ -152,13 +152,10 @@ class PracticeEditorViewModel @Inject constructor(
             )
             val earlierMalas = state.earlierMalas
                 .takeIf { state.practiceType == PracticeType.COUNT && it != pristineForm.earlierMalas }
-            if (state.practiceId == null) {
-                practiceRepository.create(practice, state.slots, earlierMalas)
-            } else {
-                practiceRepository.update(practice, state.slots, earlierMalas)
-            }
+            val id = state.practiceId?.also { practiceRepository.update(practice, state.slots, earlierMalas) }
+                ?: practiceRepository.create(practice, state.slots, earlierMalas)
             updateState { it.copy(isSaving = false) }
-            _events.send(PracticeEditorEvent.Saved)
+            _events.send(PracticeEditorEvent.Saved(id))
         }
     }
 }
@@ -201,5 +198,6 @@ sealed interface PracticeAction {
 }
 
 sealed interface PracticeEditorEvent {
-    data object Saved : PracticeEditorEvent
+    /** [practiceId] is the id of the saved practice, a new one included. */
+    data class Saved(val practiceId: Long) : PracticeEditorEvent
 }

@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogWindow
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import hu.repassylaszlo.tawa.domain.model.PracticeType
 import java.awt.Dialog
 import java.awt.GraphicsEnvironment
 import java.awt.Rectangle
@@ -116,7 +117,8 @@ private fun NoticeCard(notice: Notice, actions: ReminderActions) {
         ) {
             OutlinedButton(onClick = { actions.onLater(notice) }) { Text(ownTexts().close) }
             OutlinedButton(onClick = { actions.onNo(notice) }) { Text(stringResource(Str.notification_action_no)) }
-            Button(onClick = { actions.onYes(notice) }) { Text(stringResource(Str.notification_action_yes)) }
+            val yes = if (notice.practiceType == PracticeType.TIMED) Str.timer_begin else Str.notification_action_yes
+            Button(onClick = { actions.onYes(notice) }) { Text(stringResource(yes)) }
         }
     }
 }

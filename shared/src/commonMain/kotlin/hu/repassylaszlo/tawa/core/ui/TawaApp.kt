@@ -16,7 +16,8 @@ import hu.repassylaszlo.tawa.core.ui.component.PageWidth
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.onboarding.OnboardingRoute
-import hu.repassylaszlo.tawa.portability.ExportRoute
+import hu.repassylaszlo.tawa.onboarding.StartScreen
+import hu.repassylaszlo.tawa.portability.BackupRoute
 import hu.repassylaszlo.tawa.practice.PracticeEditorRoute
 import hu.repassylaszlo.tawa.practice.PracticeListRoute
 import hu.repassylaszlo.tawa.practice.PracticeListViewModel
@@ -40,6 +41,7 @@ import hu.repassylaszlo.tawa.update.UpdateViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 private val TODAY = TawaRoute.Main(MainScreen.REMINDERS)
@@ -50,6 +52,12 @@ private sealed interface TawaRoute : java.io.Serializable {
 
     /** The page that leads to the main screens under it. */
     data object More : TawaRoute
+
+    /** What the app begins with while there is no practice. */
+    data object Start : TawaRoute
+
+    /** The sync page, with the field for the code of the other device already open. */
+    data object JoinSync : TawaRoute
 
     data class Practice(val practiceId: Long) : TawaRoute
 
@@ -90,7 +98,10 @@ private fun TawaNavigation(
     SittingQuestion(sittingViewModel)
     val updateViewModel: UpdateViewModel = tawaViewModel()
     LookForUpdates(updateViewModel)
-    OpenEditorWhenEmpty(isHome = route == HOME) { route = TawaRoute.PracticeEditor(practiceId = null) }
+    val canJoin = tawaViewModel<SyncViewModel>().isAvailable
+    BeginWhenEmpty(isHome = route == HOME) {
+        route = if (canJoin) TawaRoute.Start else TawaRoute.PracticeEditor(practiceId = null)
+    }
     if (isInSitting(sittingViewModel)) {
         TimerRoute(sittingViewModel)
     } else {
@@ -118,6 +129,18 @@ private fun RouteContent(
             )
         }
 
+        is TawaRoute.Start -> PageWidth {
+            StartScreen(
+                onCreate = { onRoute(TawaRoute.PracticeEditor(practiceId = null)) },
+                onJoin = { onRoute(TawaRoute.JoinSync) },
+                onBack = { onRoute(HOME) },
+            )
+        }
+
+        is TawaRoute.JoinSync -> NavigationAndNotice(MainScreen.SYNC, updates, onRoute) {
+            SyncScreen(settings.scanSyncCode, entersCode = true)
+        }
+
         is TawaRoute.Practice -> NavigationAndNotice(MainScreen.PRACTICES, updates, onRoute) {
             val exits = PracticePageExits(
                 onBack = { onRoute(HOME) },
@@ -126,26 +149,30 @@ private fun RouteContent(
             PracticePageRoute(route.practiceId, sittings, settings.signal, exits)
         }
 
-        is TawaRoute.PracticeEditor -> PageWidth {
-            val leave = { onRoute(route.from) }
-            PracticeEditorRoute(
-                practiceId = route.practiceId,
-                onDone = leave,
-                onBack = leave,
-                removal = { isDirty ->
-                    route.practiceId?.let { PracticeRemoval(it, isDirty, onGone = { onRoute(HOME) }) }
-                },
-            )
-        }
+        is TawaRoute.PracticeEditor -> PageWidth { EditorPage(route, onRoute) }
     }
 }
 
+/** After a new practice comes its page. */
+@Composable
+private fun EditorPage(route: TawaRoute.PracticeEditor, onRoute: (TawaRoute) -> Unit) {
+    val leave = { onRoute(route.from) }
+    PracticeEditorRoute(
+        practiceId = route.practiceId,
+        onDone = { id -> if (route.practiceId == null) onRoute(TawaRoute.Practice(id)) else leave() },
+        onBack = leave,
+        removal = { isDirty ->
+            route.practiceId?.let { PracticeRemoval(it, isDirty, onGone = { onRoute(HOME) }) }
+        },
+    )
+}
+
 /**
- * Without a practice the app begins with a new one. Only once: whoever leaves that, or has archived the last one, is
+ * Without a practice the app begins with adding one. Only once: whoever leaves that, or has archived the last one, is
  * shown the empty list.
  */
 @Composable
-private fun OpenEditorWhenEmpty(isHome: Boolean, onOpen: () -> Unit) {
+private fun BeginWhenEmpty(isHome: Boolean, onOpen: () -> Unit) {
     var isDecided by rememberSaveable { mutableStateOf(false) }
     if (isDecided || !isHome) return
     val list by tawaViewModel<PracticeListViewModel>().uiState.collectAsState()
@@ -204,11 +231,13 @@ private fun MainRoute(
         MainScreen.REMINDERS -> TodayRoute(
             reminders = settings.reminders,
             onStartSitting = { row, slot -> sittings.startSlot(row.practiceId, slot.slotId) },
+            onOpenPractice = { onRoute(TawaRoute.Practice(it)) },
+            onAddReminder = { onRoute(TawaRoute.PracticeEditor(it, from = TODAY)) },
         )
 
         MainScreen.STATISTICS -> StatisticsRoute()
 
-        MainScreen.EXPORT -> ExportRoute()
+        MainScreen.BACKUP -> BackupRoute()
 
         MainScreen.SYNC -> SyncScreen(settings.scanSyncCode)
 
@@ -232,12 +261,21 @@ private fun OpenTodayEffect(signal: Int, onLandOnToday: () -> Unit) {
 }
 
 class FirstRunGateViewModel @Inject constructor(
-    settingsStore: ReminderSettingsStore,
+    private val settingsStore: ReminderSettingsStore,
     private val dates: CurrentDateSource,
 ) : ViewModel() {
     /** `null` until the settings are read. */
     val onboardingDone: StateFlow<Boolean?> =
         settingsStore.onboardingDone.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** `true` until the settings are read. */
+    val counterHintSeen: StateFlow<Boolean> by lazy {
+        settingsStore.counterHintSeen.stateIn(viewModelScope, SharingStarted.Eagerly, true)
+    }
+
+    fun hideCounterHint() {
+        viewModelScope.launch { settingsStore.setCounterHintSeen() }
+    }
 
     /** The app came to the front: it may have been away over midnight. */
     fun refreshDate() = dates.refresh()

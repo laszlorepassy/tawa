@@ -9,13 +9,11 @@ import androidx.compose.ui.Modifier
 import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
-import hu.repassylaszlo.tawa.portability.DataPortabilitySection
 
-/** The Settings screen. The sections are slots, because they are not all the same on Windows. */
+/** The Settings screen. What is on it is a slot, because it is not all the same on Windows. */
 @Composable
 fun SettingsScreen(
     general: @Composable () -> Unit,
-    data: @Composable () -> Unit = { DataPortabilitySection() },
 ) {
     Scaffold(
         topBar = {
@@ -24,7 +22,6 @@ fun SettingsScreen(
     ) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
             item { general() }
-            item { data() }
         }
     }
 }

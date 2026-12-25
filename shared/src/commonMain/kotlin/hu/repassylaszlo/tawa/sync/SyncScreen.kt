@@ -22,14 +22,21 @@ import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
 private enum class SyncDialog { CODE, ENTER, DISCONNECT }
 
-/** [scan] is a row that reads the code of another device with the camera, where there is one. */
+/**
+ * [scan] is a row that reads the code of another device with the camera, where there is one. With [entersCode] the page
+ * begins with the field for that code.
+ */
 @Composable
-fun SyncScreen(scan: @Composable (onCode: (String) -> Unit) -> Unit, viewModel: SyncViewModel = tawaViewModel()) {
+fun SyncScreen(
+    scan: @Composable (onCode: (String) -> Unit) -> Unit,
+    entersCode: Boolean = false,
+    viewModel: SyncViewModel = tawaViewModel(),
+) {
     val pairing by viewModel.pairing.collectAsStateWithLifecycle()
     val status by viewModel.status.collectAsStateWithLifecycle()
     val showMessage = rememberMessageBar()
     val texts = currentTexts()
-    var dialog by rememberSaveable { mutableStateOf<SyncDialog?>(null) }
+    var dialog by rememberSaveable { mutableStateOf(SyncDialog.ENTER.takeIf { entersCode }) }
     val isPaired = pairing?.isConfirmed == true
     val accept = { code: String ->
         viewModel.accept(code) { result ->

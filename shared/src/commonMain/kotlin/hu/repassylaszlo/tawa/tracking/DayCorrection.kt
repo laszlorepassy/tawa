@@ -2,6 +2,8 @@ package hu.repassylaszlo.tawa.tracking
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -10,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
@@ -27,12 +30,14 @@ class DayCorrections(
     val onMinutes: (Long, LocalDate, Map<Long, Int>) -> Unit = { _, _, _ -> },
     val onMalas: (Long, LocalDate, Int) -> Unit = { _, _, _ -> },
     val onTimes: (Long, LocalDate, Int) -> Unit = { _, _, _ -> },
+    /** The changed notes by the slot ids of the sittings, and what to do when they are written. */
+    val onNotes: (Long, LocalDate, Map<Long, String>, () -> Unit) -> Unit = { _, _, _, next -> next() },
 ) {
     /** An archived mantra has no pencil. */
     fun canChange(practice: PracticeOfDay) = practice.type != PracticeType.COUNT || practice.practiceId in mantras
 }
 
-/** Asks for the minutes, the malas or the number of times of [practice] on [date]. */
+/** Asks for the minutes, the malas or the number of times of [practice] on [date], and for its notes. */
 @Composable
 fun DayCorrectionDialog(
     practice: PracticeOfDay,
@@ -41,35 +46,47 @@ fun DayCorrectionDialog(
     onDismiss: () -> Unit,
 ) {
     val id = practice.practiceId
+    val notes = rememberDayNotes(practice)
+    // The notes first: what changes the day may move them to another sitting.
+    val save = { change: () -> Unit ->
+        corrections.onNotes(id, date, notes.changed, change)
+        onDismiss()
+    }
     when (practice.type) {
-        PracticeType.TIMED -> DayMinutesDialog(practice, onDismiss) {
-            corrections.onMinutes(id, date, it)
-            onDismiss()
+        PracticeType.TIMED -> DayMinutesDialog(practice, notes, onDismiss) { minutes ->
+            save { corrections.onMinutes(id, date, minutes) }
         }
 
         PracticeType.COUNT -> corrections.mantras[id]?.let { mantra ->
-            ChangeMalasDialog(mantra, initial = date, onDismiss = onDismiss, onConfirm = { day, malas ->
-                corrections.onMalas(id, day, malas)
-                onDismiss()
-            })
+            ChangeMalasDialog(
+                mantra,
+                onConfirm = { day, malas -> save { corrections.onMalas(id, day, malas) } },
+                onDismiss = onDismiss,
+                initial = date,
+                extra = { DayNoteFields(notes) },
+            )
         }
 
-        PracticeType.UNTIMED -> DayTimesDialog(practice, onDismiss) {
-            corrections.onTimes(id, date, it)
-            onDismiss()
+        PracticeType.UNTIMED -> DayTimesDialog(practice, notes, onDismiss) { times ->
+            save { corrections.onTimes(id, date, times) }
         }
     }
 }
 
 /** Asks how many times [practice] was done on a day. */
 @Composable
-private fun DayTimesDialog(practice: PracticeOfDay, onDismiss: () -> Unit, onSave: (Int) -> Unit) {
+private fun DayTimesDialog(
+    practice: PracticeOfDay,
+    notes: DayNotes,
+    onDismiss: () -> Unit,
+    onSave: (Int) -> Unit,
+) {
     var times by remember { mutableStateOf(practice.completed) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(practice.name) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Spacing.md)) {
                 NumberStepper(
                     label = stringResource(Str.stats_times_done),
                     value = times,
@@ -77,6 +94,7 @@ private fun DayTimesDialog(practice: PracticeOfDay, onDismiss: () -> Unit, onSav
                     range = 0..maxOf(MAX_TIMES, practice.completed),
                 )
                 if (times == 0 && practice.sittings.any { it.note != null }) Text(stringResource(Str.stats_note_lost))
+                DayNoteFields(notes)
             }
         },
         confirmButton = { TextButton(onClick = { onSave(times) }) { Text(stringResource(Str.mala_count_save)) } },

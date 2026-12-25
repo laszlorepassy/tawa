@@ -52,6 +52,7 @@ private suspend fun EntryDao.writeMalaDay(practiceId: Long, date: LocalDate, mal
                 value = malas,
                 answeredAt = malaTime(date),
                 source = "IN_APP",
+                note = day?.note,
             ),
         )
         day != null -> deleteByPracticeDateSlot(practiceId, day.date, day.slotId)

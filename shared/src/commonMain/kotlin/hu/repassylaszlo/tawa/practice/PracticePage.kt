@@ -1,6 +1,9 @@
 package hu.repassylaszlo.tawa.practice
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,6 +15,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import hu.repassylaszlo.tawa.core.ui.FirstRunGateViewModel
+import hu.repassylaszlo.tawa.core.ui.component.CARDS_MAX_WIDTH
 import hu.repassylaszlo.tawa.core.ui.component.CardPage
 import hu.repassylaszlo.tawa.core.ui.component.FactsCard
 import hu.repassylaszlo.tawa.core.ui.component.MoreButton
@@ -19,6 +24,7 @@ import hu.repassylaszlo.tawa.core.ui.component.MoreItem
 import hu.repassylaszlo.tawa.core.ui.component.ScreenTopBar
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
+import hu.repassylaszlo.tawa.core.ui.platform.hasVolumeButtons
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.rememberTimeOfDayFormat
 import hu.repassylaszlo.tawa.core.ui.text.Plural
@@ -79,7 +85,7 @@ fun PracticePageRoute(
     val close = { layer = null }
     BackHandler(onBack = exits.onBack)
     if (layer == PageLayer.COUNTER && mantra != null) {
-        MantraCounterScreen(mantra, onCount = { mantrasViewModel.count(practiceId) }, onBack = close)
+        CounterLayer(mantra, onCount = { mantrasViewModel.count(practiceId) }, onBack = close)
         return
     }
     if (layer == PageLayer.CHANGE_MALAS && mantra != null) {
@@ -92,6 +98,7 @@ fun PracticePageRoute(
         topBar = { PracticeTopBar(practice, exits) },
     ) { padding ->
         CardPage(Modifier.padding(padding)) {
+            practice.notes?.let { DescriptionText(it) }
             when (practice.practiceType) {
                 PracticeType.TIMED -> TimedCards(practice, sittings, signal)
                 PracticeType.UNTIMED -> UntimedCard(practiceId)
@@ -107,6 +114,25 @@ fun PracticePageRoute(
         }
     }
 }
+
+/** The counter, the first time with a line about the volume buttons where there are any. */
+@Composable
+private fun CounterLayer(
+    mantra: MantraStats,
+    onCount: () -> Unit,
+    onBack: () -> Unit,
+    gate: FirstRunGateViewModel = tawaViewModel(),
+) {
+    val hintSeen by gate.counterHintSeen.collectAsState()
+    MantraCounterScreen(mantra, onCount, onBack, gate::hideCounterHint.takeIf { hasVolumeButtons && !hintSeen })
+}
+
+@Composable
+private fun DescriptionText(text: String) = Text(
+    text,
+    modifier = Modifier.widthIn(max = CARDS_MAX_WIDTH).fillMaxWidth(),
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+)
 
 @Composable
 private fun PracticeTopBar(practice: Practice, exits: PracticePageExits) = ScreenTopBar(
@@ -136,10 +162,13 @@ private fun UntimedCard(practiceId: Long, viewModel: PracticesTodayViewModel = t
     FinishedNoteDialog(viewModel)
 }
 
-/** Today and the total of a mantra, the last week of the others, and the reminder times, each with its label. */
+/** Today, the total of a mantra or the last week of the others, and the reminder times, each with its label. */
 @Composable
 private fun practiceFacts(practice: Practice, mantra: MantraStats?, slots: List<ReminderSlot>) = buildList {
     if (mantra == null) {
+        if (practice.practiceType == PracticeType.TIMED) {
+            add(stringResource(Str.practice_facts_today) to sittingsTodayText(practice))
+        }
         if (practice.practiceType != PracticeType.COUNT) add(stringResource(Str.practice_week) to weekText(practice.id))
     } else {
         val total = mantra.mantraGoal?.let { mantrasOfGoalText(mantra.mantras, it) } ?: malasText(mantra.total)
@@ -149,6 +178,13 @@ private fun practiceFacts(practice: Practice, mantra: MantraStats?, slots: List<
     val timeFormat = rememberTimeOfDayFormat()
     val times = slots.filter { it.enabled }.map { it.minuteOfDay }.sorted().joinToString(transform = timeFormat::format)
     add(stringResource(Str.menu_reminders) to times.ifEmpty { stringResource(Str.practice_no_reminder) })
+}
+
+/** "1 / 2 sittings", against the daily goal. */
+@Composable
+private fun sittingsTodayText(practice: Practice, viewModel: PracticesTodayViewModel = tawaViewModel()): String {
+    val rows by viewModel.rows.collectAsState()
+    return stringResource(Str.practice_sittings_of_goal, rows[practice.id]?.done ?: 0, practice.dailyGoal)
 }
 
 /** "5 times · 150 min", or without a known length "5 times". */

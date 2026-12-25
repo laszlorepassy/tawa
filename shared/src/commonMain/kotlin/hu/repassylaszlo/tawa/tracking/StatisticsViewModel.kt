@@ -35,6 +35,16 @@ class StatisticsViewModel @Inject constructor(
         }
     }
 
+    /** [notes] by the slot id of the sittings of one practice on one day; [next] runs when they are written. */
+    fun setNotes(practiceId: Long, date: LocalDate, notes: Map<Long, String>, next: () -> Unit) {
+        viewModelScope.launch {
+            notes.forEach { (slotId, text) ->
+                entryDao.setNote(practiceId, "$date", slotId, text.trim().ifEmpty { null })
+            }
+            next()
+        }
+    }
+
     /** How many times a practice that is not timed was done on a day. */
     fun setTimes(practiceId: Long, date: LocalDate, times: Int) {
         viewModelScope.launch { dayTimes.set(practiceId, date, times) }

@@ -37,13 +37,14 @@ internal fun changedMinutes(sittings: List<SittingLength>, typed: List<String>):
         .takeIf { it.size == changed.size }
 }
 
-/** How long the sittings of one practice on one day were, to be entered or corrected afterwards. */
+/** How long the sittings of one practice on one day were, to be entered or corrected afterwards; [extra] is below. */
 @Composable
 fun SittingMinutesDialog(
     practiceName: String,
     sittings: List<SittingLength>,
     onSave: (Map<Long, Int>) -> Unit,
     onDismiss: () -> Unit,
+    extra: @Composable () -> Unit = {},
 ) {
     val typed = remember { sittings.map { it.minutes?.toString().orEmpty() }.toMutableStateList() }
     val changed = changedMinutes(sittings, typed)
@@ -56,6 +57,7 @@ fun SittingMinutesDialog(
                 sittings.forEachIndexed { index, sitting ->
                     MinutesField(sitting.name, typed[index]) { typed[index] = it }
                 }
+                extra()
             }
         },
         confirmButton = {

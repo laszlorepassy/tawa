@@ -126,15 +126,21 @@ private fun changeLabelOf(type: PracticeType): Str = when (type) {
     PracticeType.UNTIMED -> Str.stats_change_times
 }
 
-/** Asks for the minutes of the sittings of one day. */
+/** Asks for the minutes and the [notes] of the sittings of one day. */
 @Composable
-fun DayMinutesDialog(practice: PracticeOfDay, onDismiss: () -> Unit, onSave: (Map<Long, Int>) -> Unit) {
+fun DayMinutesDialog(
+    practice: PracticeOfDay,
+    notes: DayNotes,
+    onDismiss: () -> Unit,
+    onSave: (Map<Long, Int>) -> Unit,
+) {
     val times = rememberTimeOfDayFormat()
     SittingMinutesDialog(
         practiceName = practice.name,
         sittings = practice.sittings.map { SittingLength(it.slotId, sittingName(it, times), it.minutes) },
         onSave = onSave,
         onDismiss = onDismiss,
+        extra = { DayNoteFields(notes) },
     )
 }
 
@@ -172,7 +178,7 @@ private fun sittingsText(practice: PracticeOfDay, times: TimeOfDayFormat): Strin
 
 /** What tells a sitting from the others of its day; `null` for one without a reminder time. */
 @Composable
-private fun sittingName(sitting: DoneSitting, times: TimeOfDayFormat): String? {
+internal fun sittingName(sitting: DoneSitting, times: TimeOfDayFormat): String? {
     val minuteOfDay = sitting.minuteOfDay
     return when {
         sitting.interrupted -> stringResource(Str.stats_interrupted)

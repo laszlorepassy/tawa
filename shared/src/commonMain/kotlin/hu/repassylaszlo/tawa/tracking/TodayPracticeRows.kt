@@ -114,7 +114,7 @@ private fun SingleSlotRow(
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.padding(end = Spacing.sm)) {
-                PracticeName(row.practiceName, done)
+                PracticeName(row.practiceName, done) { actions.onOpenPractice(row.practiceId) }
                 subtitle?.let { Subtitle(it) }
             }
             // Always at the end edge, where the other rows have theirs.
@@ -152,7 +152,7 @@ private fun MultiSlotHeader(
             modifier = Modifier.weight(1f).padding(vertical = Spacing.sm),
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
-            PracticeName(row.practiceName, done)
+            PracticeName(row.practiceName, done) { actions.onOpenPractice(row.practiceId) }
             ReminderSummary(row, minuteNow)
         }
         Spacer(Modifier.width(Spacing.sm))
@@ -258,10 +258,12 @@ private fun SlotTrailing(row: TodayPracticeRow, slot: TodaySlot, actions: SlotAc
 }
 
 /** The name; paler once the practice is settled. */
+/** It opens the page of the practice. */
 @Composable
-private fun PracticeName(name: String, done: Boolean) {
+private fun PracticeName(name: String, done: Boolean, onOpen: () -> Unit) {
     Text(
         name,
+        Modifier.clickable(role = Role.Button, onClick = onOpen),
         style = MaterialTheme.typography.bodyLarge,
         color = if (done) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
     )

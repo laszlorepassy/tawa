@@ -127,12 +127,13 @@ class NotificationPoster @Inject constructor(
             PracticeType.UNTIMED ->
                 return action(ctx, occurrenceId, ActionIntentContract.ACTION_YES, R.string.notification_action_yes)
         }
+        val title = if (practiceType == PracticeType.TIMED) R.string.timer_begin else R.string.notification_action_yes
         val intent = Intent(ActionIntentContract.ACTION_YES)
         intent.setClass(ctx, screen)
         intent.putExtra(ActionIntentContract.EXTRA_OCCURRENCE_ID, occurrenceId)
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         val pendingIntent = PendingIntent.getActivity(ctx, occurrenceId.toInt(), intent, flags)
-        return NotificationCompat.Action(NO_ACTION_ICON, ctx.getString(R.string.notification_action_yes), pendingIntent)
+        return NotificationCompat.Action(NO_ACTION_ICON, ctx.getString(title), pendingIntent)
     }
 }
 

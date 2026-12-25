@@ -19,7 +19,7 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-/** The weekly backup in Settings: a tap picks the folder, and once it has one, offers to change it or turn it off. */
+/** The weekly backup: a tap picks the folder, and once it has one, offers to change it or turn it off. */
 @Composable
 fun AutoBackupRow(viewModel: AutoBackupViewModel = tawaViewModel()) {
     val state by viewModel.state.collectAsState(AutoBackupState())
