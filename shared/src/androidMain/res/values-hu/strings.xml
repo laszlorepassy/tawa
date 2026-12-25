@@ -129,7 +129,7 @@
     <string name="today_status_partial">Folyamatban</string>
     <string name="today_status_all_skipped">Kihagyva</string>
     <string name="today_status_pending">Hátravan</string>
-    <string name="today_section_now">Most</string>
+    <string name="today_section_now">Aktuális</string>
     <string name="today_section_later">Később</string>
     <string name="today_section_done">Megválaszolva</string>
     <string name="today_expand">Időpontok megjelenítése</string>
@@ -341,6 +341,7 @@
     <string name="timer_quick_texts">Imák</string>
     <string name="timer_open_practice">Szabad gyakorlás</string>
     <string name="free_timer_supporting">Egyszerű időmérő</string>
+    <string name="free_timer_open_a11y">Egyszerű időmérő beállítása</string>
     <string name="free_timer_unrecorded">Egyszerű időmérő: amit itt mérsz, nem kerül a statisztikába.</string>
     <string name="today_start_a11y">Visszaszámlálás indítása: %1$s</string>
     <string name="timer_recorded_for">Rögzítve: %1$s</string>

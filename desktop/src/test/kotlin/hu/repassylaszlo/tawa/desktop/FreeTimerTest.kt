@@ -1,6 +1,11 @@
 package hu.repassylaszlo.tawa.desktop
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.Str
@@ -61,7 +66,8 @@ class FreeTimerTest {
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
                 val state = DesktopState(app.graph, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                var dark by mutableStateOf(false)
+                setContent { Themed(dark) { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
                 await("+ ${texts.get(Str.practice_list_add_practice)}")
                 picture("free-timer-empty-list")
@@ -69,6 +75,12 @@ class FreeTimerTest {
                 await("Shiné")
                 waitUntil(timeoutMillis = SCREEN_WAIT) { isGone("+ ${texts.get(Str.practice_list_add_practice)}") }
                 picture("free-timer-list")
+                dark = true
+                picture("free-timer-list-dark")
+                dark = false
+                onNodeWithContentDescription(texts.get(Str.free_timer_open_a11y)).performClick()
+                await(texts.get(Str.timer_begin))
+                assertNull(app.graph.sittingStore.running.value)
                 openPractice(texts.get(Str.timer_open_practice))
                 await("5:00")
                 click("5:00")

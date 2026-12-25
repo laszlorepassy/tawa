@@ -166,7 +166,7 @@
     <string name="today_status_partial">In progress</string>
     <string name="today_status_all_skipped">Skipped</string>
     <string name="today_status_pending">Pending</string>
-    <string name="today_section_now">Now</string>
+    <string name="today_section_now">Due</string>
     <string name="today_section_later">Later</string>
     <!-- Practices with nothing left to answer; an answer may also be a "No". -->
     <string name="today_section_done">Answered</string>
@@ -420,6 +420,7 @@
     <!-- The timer that is no practice; earlier versions recorded such sittings to a practice of this name -->
     <string name="timer_open_practice">Open practice</string>
     <string name="free_timer_supporting">Simple timer</string>
+    <string name="free_timer_open_a11y">Set the simple timer</string>
     <string name="free_timer_unrecorded">A simple timer: what you sit here is not recorded.</string>
     <string name="today_start_a11y">Start the countdown for %1$s</string>
     <string name="timer_recorded_for">Recorded for %1$s</string>

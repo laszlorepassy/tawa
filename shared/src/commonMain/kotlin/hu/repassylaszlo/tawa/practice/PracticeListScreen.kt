@@ -2,6 +2,7 @@
 
 package hu.repassylaszlo.tawa.practice
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -64,8 +64,6 @@ private val DOT_TEXT_GAP = 14.dp
 
 /** A one-line row is still a comfortable 64dp target, as on the Reminders screen. */
 private val ROW_MIN_HEIGHT = 64.dp
-
-private const val FREE_TIMER_ALPHA = 0.75f
 
 /** The screen the app opens on. */
 @Suppress("LongParameterList")
@@ -193,14 +191,19 @@ private fun ActivePractices(practices: List<Practice>, actions: PracticeListActi
         item { FreeTimerRow(actions.onOpenFree) }
     }
 
-/** Always the last one. It looks like a practice, only fainter, as it is none: just a timer. */
+/**
+ * Always the last one. It looks like a practice, only on a ground of its own, as it is none: just a timer. Its button
+ * opens the timer like the row does, for a sitting to be set up before it begins.
+ */
 @Composable
 private fun FreeTimerRow(onOpen: () -> Unit) = PracticeRow(
     name = stringResource(Str.timer_open_practice),
     colorArgb = MaterialTheme.colorScheme.outline.toArgb(),
     info = stringResource(Str.free_timer_supporting),
-    modifier = Modifier.clickable(onClick = onOpen).alpha(FREE_TIMER_ALPHA),
-)
+    modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onOpen),
+) {
+    RoundIconButton(TawaIcons.Play, stringResource(Str.free_timer_open_a11y), onClick = onOpen)
+}
 
 /** The length of a sitting, today's malas, or whether it is done today. */
 @Composable
