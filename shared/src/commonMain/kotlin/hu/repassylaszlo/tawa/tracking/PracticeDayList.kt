@@ -34,14 +34,19 @@ import java.time.LocalDate
 
 private const val SEPARATOR = " · "
 
-/** Every day with something done, newest first; the minutes of the sittings can be entered or corrected. */
+/** The [chart], then every day with something done, newest first; the minutes can be entered or corrected. */
 @Composable
-fun PracticeDayList(days: List<PracticeDay>, onChange: (LocalDate, PracticeOfDay) -> Unit) {
+fun PracticeDayList(
+    days: List<PracticeDay>,
+    onChange: (LocalDate, PracticeOfDay) -> Unit,
+    chart: @Composable () -> Unit = {},
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
+        item { chart() }
         items(days, key = { it.date.toString() }) { day ->
             DayCard(day) { onChange(day.date, it) }
         }

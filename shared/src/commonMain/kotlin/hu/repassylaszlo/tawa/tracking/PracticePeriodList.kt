@@ -14,14 +14,19 @@ import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 
-/** What was done in each week or month, in the order of [periods]. */
+/** The [chart], then what was done in each week or month, in the order of [periods]. */
 @Composable
-fun PracticePeriodList(periods: List<PracticePeriod>, nameOf: (PracticePeriod) -> String) {
+fun PracticePeriodList(
+    periods: List<PracticePeriod>,
+    chart: @Composable () -> Unit = {},
+    nameOf: (PracticePeriod) -> String,
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
+        item { chart() }
         items(periods, key = { it.first.toString() }) { period ->
             StatisticsCard(nameOf(period)) {
                 period.practices.forEach { practice ->

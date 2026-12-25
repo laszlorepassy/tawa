@@ -341,6 +341,9 @@
     <string name="stats_view_weeks">Hetek</string>
     <string name="stats_view_months">Hónapok</string>
     <string name="stats_view_calendar">Naptár</string>
+    <string name="stats_chart_minutes">Gyakorolt percek</string>
+    <string name="stats_chart_malas">Málák</string>
+    <string name="stats_chart_empty">Az utóbbi időszakban nincs mért idő.</string>
     <string name="stats_previous_month">Előző hónap</string>
     <string name="stats_next_month">Következő hónap</string>
     <string name="stats_calendar_hint">Válassz egy megjelölt napot, és itt látod, mi volt meg aznap.</string>

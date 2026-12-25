@@ -409,6 +409,10 @@
     <string name="stats_view_weeks">Weeks</string>
     <string name="stats_view_months">Months</string>
     <string name="stats_view_calendar">Calendar</string>
+    <!-- Above the chart of the days, weeks or months -->
+    <string name="stats_chart_minutes">Minutes practised</string>
+    <string name="stats_chart_malas">Malas</string>
+    <string name="stats_chart_empty">No measured time in the last period.</string>
     <string name="stats_previous_month">Previous month</string>
     <string name="stats_next_month">Next month</string>
     <string name="stats_calendar_hint">Choose a marked day to see what you did.</string>

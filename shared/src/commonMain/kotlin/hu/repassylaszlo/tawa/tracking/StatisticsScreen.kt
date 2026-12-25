@@ -86,16 +86,18 @@ private fun Statistics(
     }
     ViewChips(view) { view = it }
     val firstDay = WeekFields.of(appLocale()).firstDayOfWeek
+    val chart: @Composable (ChartStep) -> Unit = { PracticeChart(days, it, today, firstDay) }
     when (view) {
-        StatisticsView.DAYS -> PracticeDayList(days, onChange)
+        StatisticsView.DAYS -> PracticeDayList(days, onChange) { chart(ChartStep.DAY) }
         StatisticsView.WEEKS -> {
             val dates = rememberDateNames("yMMMd")
             val weeks = remember(days, firstDay) { practiceWeeks(days, firstDay) }
-            PracticePeriodList(weeks) { "${dates(it.first)} – ${dates(it.last)}" }
+            PracticePeriodList(weeks, chart = { chart(ChartStep.WEEK) }) { "${dates(it.first)} – ${dates(it.last)}" }
         }
         StatisticsView.MONTHS -> {
             val dates = rememberDateNames("yMMMM")
-            PracticePeriodList(remember(days) { practiceMonths(days) }) { dates(it.first) }
+            val months = remember(days) { practiceMonths(days) }
+            PracticePeriodList(months, chart = { chart(ChartStep.MONTH) }) { dates(it.first) }
         }
         StatisticsView.CALENDAR -> PracticeCalendar(days, today, firstDay, onChange)
     }
