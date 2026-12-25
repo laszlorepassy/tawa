@@ -33,7 +33,6 @@ data class MantraStats(
     val lastDay: LocalDate get() = days.last().date
     val today: Int get() = days.last().malas
     val week: Int get() = days.sumOf { it.malas }
-    val canStepBack: Boolean get() = looseMantras > 0 || todayExtras > 0
 
     fun malasOn(date: LocalDate): Int = history.find { it.date == date }?.malas ?: 0
 

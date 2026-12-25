@@ -30,11 +30,9 @@ fun WindowsSettingsScreen(
     settings: DesktopSettings,
     autostart: Autostart,
     onQuit: (() -> Unit)?,
-    onOpenSittings: () -> Unit,
 ) {
     val choices by settings.choices.collectAsState()
     SettingsScreen(
-        onOpenSittings = onOpenSittings,
         general = {
             Column {
                 GeneralSectionContent(choices.language, settings::setLanguage)

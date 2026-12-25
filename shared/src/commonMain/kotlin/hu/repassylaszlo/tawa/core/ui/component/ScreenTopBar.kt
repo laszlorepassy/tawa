@@ -27,6 +27,9 @@ fun ScreenTopBar(
     actions: @Composable RowScope.() -> Unit = {},
     containerColor: Color = MaterialTheme.colorScheme.surface,
 ) {
+    // On a coloured one all of it has the colour of the texts there.
+    val content = contentColorFor(containerColor)
+    val isColoured = containerColor != MaterialTheme.colorScheme.surface
     TopAppBar(
         title = title,
         navigationIcon = {
@@ -37,8 +40,9 @@ fun ScreenTopBar(
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = containerColor,
-            // On a coloured one all of it has the colour of the texts there.
-            titleContentColor = contentColorFor(containerColor),
+            titleContentColor = content,
+            navigationIconContentColor = if (isColoured) content else Color.Unspecified,
+            actionIconContentColor = if (isColoured) content else Color.Unspecified,
         ),
     )
 }

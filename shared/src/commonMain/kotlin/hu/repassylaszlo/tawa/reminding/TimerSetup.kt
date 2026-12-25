@@ -19,8 +19,8 @@ import hu.repassylaszlo.tawa.domain.model.Practice
 private val RING_WIDTH = 220.dp
 
 /**
- * The next sitting of [practice], which will be [minutes] long: its length in the ring, its bell and prayers, and the
- * button that begins it.
+ * The next sitting of [practice], which will be [minutes] long: its length in the ring, the icons of its settings, and
+ * the button that begins it.
  */
 @Composable
 fun TimerSetupCard(
@@ -38,7 +38,7 @@ fun TimerSetupCard(
             Modifier.sizeIn(maxWidth = RING_WIDTH).aspectRatio(1f),
             onChoose = { choosingLength = true },
         )
-        TimerQuickSettings(SetupOwner(practice.setupKey, practice.name), signal)
+        TimerQuickSettings(practice.setupKey, signal)
         PrimaryPillButton(stringResource(Str.timer_begin), onClick = onBegin)
     }
     if (choosingLength) TimerLengthSheet(minutes, onMinutes, onClose = { choosingLength = false })

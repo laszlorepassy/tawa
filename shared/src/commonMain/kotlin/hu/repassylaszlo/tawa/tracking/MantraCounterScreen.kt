@@ -5,19 +5,16 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -45,14 +43,12 @@ import hu.repassylaszlo.tawa.core.ui.platform.VolumeButtons
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.core.ui.theme.contrastingInk
+import hu.repassylaszlo.tawa.core.ui.theme.practiceFill
 
 private val RING_SIZE = 240.dp
 private val RING_STROKE = 14.dp
 private const val TRACK_ALPHA = 0.18f
-
-/** The background of the counter and of the way to it, which nothing else has: here a tap counts. */
-@Composable
-internal fun counterColor(): Color = MaterialTheme.colorScheme.tertiaryContainer
 
 /**
  * One mantra on the whole screen: a tap anywhere counts one, and the ring fills with the mala. The volume buttons of a
@@ -62,7 +58,6 @@ internal fun counterColor(): Color = MaterialTheme.colorScheme.tertiaryContainer
 fun MantraCounterScreen(
     mantra: MantraStats,
     onCount: () -> Unit,
-    onStepBack: () -> Unit,
     onOpenDays: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -71,9 +66,11 @@ fun MantraCounterScreen(
     VolumeButtons(onPress = onCount)
     FullMalaVibration(mantra.total)
     val progress = "${mantra.looseMantras} / $MANTRAS_PER_MALA"
+    // The mantra's own colour, as on the way here: nothing else has it as a background, and here a tap counts.
+    val fill = practiceFill(mantra.colorArgb)
     Scaffold(
-        containerColor = counterColor(),
-        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+        containerColor = fill,
+        contentColor = contrastingInk(fill.toArgb()),
         topBar = {
             ScreenTopBar(
                 title = { Text(mantra.name) },
@@ -104,18 +101,9 @@ fun MantraCounterScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(Spacing.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.Center,
         ) {
-            // Holds the ring in the middle, between the top and the undo button.
-            Spacer(Modifier)
             RingAndTotals(mantra)
-            OutlinedButton(
-                onClick = onStepBack,
-                enabled = mantra.canStepBack,
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = LocalContentColor.current),
-            ) {
-                Text(stringResource(Str.mantras_undo))
-            }
         }
     }
 }

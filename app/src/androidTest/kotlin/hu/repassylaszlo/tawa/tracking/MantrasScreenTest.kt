@@ -68,7 +68,6 @@ class MantrasScreenTest {
                 isCounting -> MantraCounterScreen(
                     mantra = mantra,
                     onCount = { viewModel.count(mantra.practiceId) },
-                    onStepBack = { viewModel.stepBack(mantra.practiceId) },
                     onOpenDays = {},
                     onBack = { isCounting = false },
                 )
@@ -78,7 +77,7 @@ class MantrasScreenTest {
                         mantra = mantra,
                         goal = null,
                         onAddMala = { viewModel.addMala(mantra.practiceId) },
-                        onSetToday = { viewModel.setDay(mantra.practiceId, mantra.lastDay, it) },
+                        onChangeMalas = {},
                     )
                     MantraCounterCard(mantra) { isCounting = true }
                 }

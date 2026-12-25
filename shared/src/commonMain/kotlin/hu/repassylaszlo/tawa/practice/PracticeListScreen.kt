@@ -50,6 +50,7 @@ import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.reminding.SittingViewModel
 import hu.repassylaszlo.tawa.tracking.Detail
+import hu.repassylaszlo.tawa.tracking.FinishedNoteDialog
 import hu.repassylaszlo.tawa.tracking.MantrasViewModel
 import hu.repassylaszlo.tawa.tracking.PracticesTodayViewModel
 import hu.repassylaszlo.tawa.tracking.TodayPracticeRow
@@ -78,6 +79,7 @@ fun PracticeListRoute(
     val state by viewModel.uiState.collectAsState()
     val rows by today.rows.collectAsState()
     val lengths by sittings.lengths.collectAsState()
+    FinishedNoteDialog(today)
     val doing = PracticeDoing(
         lengths = lengths,
         rows = rows,
@@ -141,10 +143,17 @@ fun PracticeListScreen(
                 if (isOrdering) {
                     TextButton(onClick = { isOrdering = false }) { Text(stringResource(Str.practice_order_done)) }
                 } else {
+                    val create = MoreItem(stringResource(Str.practice_list_add_practice), onClick = actions.onCreate)
                     val order = MoreItem(stringResource(Str.practice_order)) { isOrdering = true }
                     val archived =
                         MoreItem(stringResource(Str.practice_list_archived), onClick = actions.onToggleShowArchived)
-                    MoreButton(listOfNotNull(order.takeIf { practices.size > 1 }, archived))
+                    MoreButton(
+                        listOfNotNull(
+                            create.takeIf { practices.isNotEmpty() },
+                            order.takeIf { practices.size > 1 },
+                            archived,
+                        ),
+                    )
                 }
             }
         },
@@ -162,15 +171,17 @@ fun PracticeListScreen(
 @Composable
 private fun ActivePractices(practices: List<Practice>, actions: PracticeListActions, doing: PracticeDoing) =
     LazyColumn(modifier = Modifier.fillMaxSize()) {
-        if (practices.isEmpty()) item { EmptyText(Str.practice_list_empty_active) }
+        if (practices.isEmpty()) {
+            item {
+                EmptyText(Str.practice_list_empty_active)
+                FilledTonalButton(onClick = actions.onCreate, modifier = Modifier.padding(horizontal = ROW_INSET)) {
+                    Text("+ ${stringResource(Str.practice_list_add_practice)}")
+                }
+            }
+        }
         items(practices, key = { it.id }) { practice ->
             PracticeRow(practice, practiceInfo(practice, doing), Modifier.clickable { actions.onOpen(practice.id) }) {
                 PracticeAction(practice, doing)
-            }
-        }
-        item {
-            FilledTonalButton(onClick = actions.onCreate, modifier = Modifier.padding(ROW_INSET)) {
-                Text("+ ${stringResource(Str.practice_list_add_practice)}")
             }
         }
     }

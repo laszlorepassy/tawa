@@ -33,6 +33,7 @@ import hu.repassylaszlo.tawa.reminding.SittingViewModel
 import hu.repassylaszlo.tawa.reminding.TimerSetupCard
 import hu.repassylaszlo.tawa.tracking.ChangeMalasDialog
 import hu.repassylaszlo.tawa.tracking.ExactAlarmNotice
+import hu.repassylaszlo.tawa.tracking.FinishedNoteDialog
 import hu.repassylaszlo.tawa.tracking.MantraCounterCard
 import hu.repassylaszlo.tawa.tracking.MantraCounterScreen
 import hu.repassylaszlo.tawa.tracking.MantraDaysScreen
@@ -48,7 +49,7 @@ import hu.repassylaszlo.tawa.tracking.mantrasOfGoalText
 private const val DAYS_OF_WEEK = 7L
 
 /** The ways out of the page of a practice. */
-class PracticePageExits(val onBack: () -> Unit, val onEdit: () -> Unit, val onTimerSettings: () -> Unit)
+class PracticePageExits(val onBack: () -> Unit, val onEdit: () -> Unit)
 
 /** What covers the page of a practice, or asks something over it. */
 private enum class PageLayer { COUNTER, DAYS, CHANGE_MALAS, DELETE }
@@ -104,7 +105,7 @@ fun PracticePageRoute(
                         mantra = it,
                         goal = practice.malaGoal,
                         onAddMala = { mantrasViewModel.addMala(practiceId) },
-                        onSetToday = { malas -> mantrasViewModel.setDay(practiceId, it.lastDay, malas) },
+                        onChangeMalas = { layer = PageLayer.CHANGE_MALAS },
                     )
                     MantraCounterCard(it) { layer = PageLayer.COUNTER }
                 }
@@ -150,7 +151,6 @@ private fun MantraLayer(
         MantraCounterScreen(
             mantra = mantra,
             onCount = { viewModel.count(id) },
-            onStepBack = { viewModel.stepBack(id) },
             onOpenDays = {
                 fromCounter = true
                 onLayer(PageLayer.DAYS)
@@ -172,19 +172,11 @@ private fun PracticeTopBar(
     navigationLabel = stringResource(Str.action_back),
     onNavigate = exits.onBack,
     actions = {
-        val ofType = when (practice.practiceType) {
-            PracticeType.TIMED ->
-                listOf(MoreItem(stringResource(Str.sitting_settings), onClick = exits.onTimerSettings))
-
-            PracticeType.COUNT -> listOf(
-                MoreItem(stringResource(Str.mantras_change)) { onLayer(PageLayer.CHANGE_MALAS) },
-                MoreItem(stringResource(Str.mantras_days)) { onLayer(PageLayer.DAYS) },
-            )
-
-            PracticeType.UNTIMED -> emptyList()
-        }
+        val days = MoreItem(stringResource(Str.mantras_days)) { onLayer(PageLayer.DAYS) }
         MoreButton(
-            listOf(MoreItem(stringResource(Str.practice_edit), onClick = exits.onEdit)) + ofType + listOf(
+            listOfNotNull(
+                MoreItem(stringResource(Str.practice_edit), onClick = exits.onEdit),
+                days.takeIf { practice.practiceType == PracticeType.COUNT },
                 MoreItem(stringResource(Str.practice_list_archive), onClick = onArchive),
                 MoreItem(stringResource(Str.practice_list_delete), isDestructive = true) { onLayer(PageLayer.DELETE) },
             ),
@@ -209,6 +201,7 @@ private fun TimedCards(practice: Practice, sittings: SittingViewModel, signal: S
 private fun UntimedCard(practiceId: Long, viewModel: PracticesTodayViewModel = tawaViewModel()) {
     val rows by viewModel.rows.collectAsState()
     rows[practiceId]?.let { DoneTodayCard(it, viewModel::finish, viewModel::takeBack) }
+    FinishedNoteDialog(viewModel)
 }
 
 /** The total, the last week and the reminder times, each with its label. */

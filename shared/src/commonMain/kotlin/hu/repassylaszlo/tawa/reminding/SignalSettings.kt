@@ -9,4 +9,9 @@ import androidx.compose.runtime.Composable
 class SignalSettings(
     val chosen: @Composable (SittingSetup) -> String?,
     val rows: @Composable (SetupEditor) -> Unit,
+    /** `null` where a sitting cannot turn it on. */
+    val doNotDisturb: DoNotDisturbSetting? = null,
 )
+
+/** Whether a sitting turns Do Not Disturb on, the same for every practice, and the [row] that changes it. */
+class DoNotDisturbSetting(val isOn: @Composable () -> Boolean, val row: @Composable () -> Unit)

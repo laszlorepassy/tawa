@@ -437,8 +437,8 @@ class ScreensTest {
                 await(texts.get(Str.preset_avalokiteshvara))
                 val id = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single().id
 
-                open(MainScreen.SETTINGS)
-                onNodeWithText(texts.get(Str.sitting_settings)).performScrollTo().performClick()
+                openPractice(texts.get(Str.preset_avalokiteshvara))
+                onNode(hasContentDescription(texts.get(Str.sitting_settings_signal), substring = true)).performClick()
                 waitForIdle()
                 picture("sitting-settings")
                 onNodeWithText(texts.get(Str.settings_sitting_interval)).performScrollTo().performClick()
@@ -510,9 +510,6 @@ class ScreensTest {
                 finishOnboarding()
                 picture("practices-timed")
                 openPractice("Tonglen")
-                chooseMore(Str.sitting_settings)
-                await(texts.get(Str.sitting_settings_practice, "Tonglen"))
-                onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
                 await(texts.get(Str.timer_begin))
 
                 picture("page-timed")

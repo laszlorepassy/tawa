@@ -13,22 +13,28 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
-/** What is often changed before a sitting, one icon each; the rows are those of [SittingSettingsContent]. */
+/** All that can be set for the sittings of the practice whose [setupKey] is [key], one icon each. */
 @Composable
-internal fun TimerQuickSettings(owner: SetupOwner, signal: SignalSettings) {
+internal fun TimerQuickSettings(key: String, signal: SignalSettings) {
     var open by rememberSaveable { mutableStateOf<QuickSetting?>(null) }
-    val editor = setupEditor(owner.key)
+    val editor = setupEditor(key)
     val texts = SittingText.entries.filter(editor.setup::shows).map { stringResource(it.title) }
-    val chosen = mapOf(
-        QuickSetting.SIGNAL to heard(editor.setup, signal),
-        QuickSetting.TEXTS to texts.joinToString(", ").ifEmpty { null },
-    )
+    val on = stringResource(Str.settings_on)
+    val chosen = buildMap {
+        put(QuickSetting.SIGNAL, heard(editor.setup, signal))
+        put(QuickSetting.TEXTS, texts.joinToString(", ").ifEmpty { null })
+        signal.doNotDisturb?.let { put(QuickSetting.DO_NOT_DISTURB, on.takeIf { _ -> it.isOn() }) }
+    }
     TimerQuickButtons(chosen) { open = it }
     open?.let { setting ->
         SettingsSheet(stringResource(setting.label), onClose = { open = null }) {
             when (setting) {
                 QuickSetting.SIGNAL -> SignalRows(editor, signal)
                 QuickSetting.TEXTS -> SittingTextRows(editor)
+                QuickSetting.DO_NOT_DISTURB -> {
+                    SettingsNote(stringResource(Str.sitting_settings_common))
+                    signal.doNotDisturb?.row?.invoke()
+                }
             }
         }
     }
@@ -42,12 +48,11 @@ private fun heard(setup: SittingSetup, signal: SignalSettings): String? {
     return listOfNotNull(signal.chosen(setup), interval).joinToString(", ").ifEmpty { null }
 }
 
-/** An icon for each setting with what is [chosen] in it; one with nothing chosen is off, and struck through. */
+/** An icon for each setting there is, with what is [chosen] in it. One with nothing chosen is off, and struck through. */
 @Composable
 fun TimerQuickButtons(chosen: Map<QuickSetting, String?>, onOpen: (QuickSetting) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lg)) {
-        QuickSetting.entries.forEach { setting ->
-            val value = chosen[setting]
+        chosen.forEach { (setting, value) ->
             val label = "${stringResource(setting.label)}: ${value ?: stringResource(Str.settings_off)}"
             HintedIconButton(setting.icon, label, isOff = value == null) { onOpen(setting) }
         }

@@ -4,6 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 
 /** What WCAG 2.1 asks of a graphic that has to be told from its ground. */
 internal const val GRAPHIC_CONTRAST = 3.0
@@ -18,6 +19,16 @@ private const val LUMINANCE_OFFSET = 0.05
 fun practiceColor(argb: Int): Color {
     val ground = MaterialTheme.colorScheme.surfaceContainer
     return remember(argb, ground) { practiceColorOn(argb, ground) }
+}
+
+/** How far a practice's colour goes to black where it fills a large part of a dark screen. */
+private const val DARK_FILL = 0.45f
+
+/** A practice's stored colour as a background; what is on it is in its [contrastingInk]. */
+@Composable
+fun practiceFill(argb: Int): Color {
+    val isDark = relativeLuminance(MaterialTheme.colorScheme.surface) <= MIDDLE_LUMINANCE
+    return if (isDark) lerp(Color(argb), Color.Black, DARK_FILL) else Color(argb)
 }
 
 /** [argb] on [ground]: the same hue, moved darker or lighter until it keeps [GRAPHIC_CONTRAST]. */

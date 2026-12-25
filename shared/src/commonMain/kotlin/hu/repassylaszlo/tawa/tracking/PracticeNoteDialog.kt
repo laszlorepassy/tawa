@@ -8,6 +8,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,6 +30,15 @@ fun PracticeNoteDialog(practiceName: String, initial: String?, onSave: (String) 
         confirmButton = { TextButton(onClick = { onSave(text) }) { Text(stringResource(Str.mala_count_save)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Str.practice_note_skip)) } },
     )
+}
+
+/** The same after the "Done" of a practice, in the list or on its page. */
+@Composable
+internal fun FinishedNoteDialog(viewModel: PracticesTodayViewModel) {
+    val finished by viewModel.finished.collectAsState()
+    finished?.let {
+        PracticeNoteDialog(it.practiceName, it.note.text, viewModel::closeFinished) { viewModel.closeFinished(null) }
+    }
 }
 
 @Composable

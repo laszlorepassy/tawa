@@ -52,13 +52,13 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 - **An opening prayer, and dedication of merit.** Both are optional and off by default (the book under the ring). The opening prayer is there from the moment you tap *Begin*, while the time already runs; it can stay open to the end, or be folded away and opened again. In the last minute the dedication can be opened in the same way, and it is on the screen of the ended sitting too. Each starts out with a traditional prayer, which you can replace with your own text; where the two come from is in *About*.
 - **A few words about what you did.** After ticking a practice you can write down what it was; or skip it. *Yes* on a notification does not ask.
 - **No reminder interrupts a sitting.** It waits for the end, and does not come if the sitting answered it.
-- **Do Not Disturb while you sit.** On a phone; optional and off by default. Alarms still get through, the end signal among them.
+- **Do Not Disturb while you sit.** On a phone; optional and off by default (the moon under the ring), the same for every practice. Alarms still get through, the end signal among them.
 - **Practices without a timer**, for a set of Qigong, Tai Chi or Yoga, for example: they are only done or not done, and nothing measures how long they took.
 - **Practice templates.** Eight sittings a day from 06:00 to 22:00, of 10 minutes the first and the last and of 5 the others; Zazen, 25 minutes at 06:45 and at 20:00; the Avalokiteshvara mantra, a mantra of your own, each of the five Ngöndro practices, or *Qigong or Tai Chi or Yoga* without a timer. They are on the page of a new practice: one tap fills it in, and you can change anything before you save it.
 
 ### Mantras
 
-- **Today's malas on the page of the mantra**, with the daily goal if you have one, the total (1 mala = 108 mantras) and the last 7 days. *+1 mala* adds one, and the pencil next to it corrects the number; *Change malas* under the three dots does so for an earlier day.
+- **Today's malas on the page of the mantra**, with the daily goal if you have one, the total (1 mala = 108 mantras) and the last 7 days. *+1 mala* adds one, and the pencil next to it corrects the number, of today or of any earlier day.
 - **A counting screen** (*Mantra counter* on the page) counts single mantras with a tap anywhere, or on a phone with the volume buttons, without looking at it. Its *Daily malas* lists the days, each of which can be corrected.
 - **Your own mantras**, with a colour and in an order you choose (the three dots in *My practices*), with or without a reminder. They can continue a count begun elsewhere: enter it as *Earlier malas* in *Edit practice*.
 - **A goal for all of them,** if you have set yourself a number, such as 100,000 or 111,111 for a Ngöndro: enter it there as *Mantras in all*. The page then also shows how many of them there are, without a deadline or a warning.

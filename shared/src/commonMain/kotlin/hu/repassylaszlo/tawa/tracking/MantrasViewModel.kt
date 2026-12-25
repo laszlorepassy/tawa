@@ -36,8 +36,4 @@ class MantrasViewModel @Inject constructor(
     fun count(practiceId: Long) {
         viewModelScope.launch { counter.count(practiceId, dateSource.today()) }
     }
-
-    fun stepBack(practiceId: Long) {
-        viewModelScope.launch { counter.stepBack(practiceId, dateSource.today()) }
-    }
 }

@@ -225,7 +225,7 @@ internal object SampleScreens {
     fun MantraPage() = InNavigation(MainScreen.PRACTICES) {
         val mantra = mantras.first()
         CardPage {
-            MantraTodayCard(mantra, goal = 3, onAddMala = {}, onSetToday = {})
+            MantraTodayCard(mantra, goal = 3, onAddMala = {}, onChangeMalas = {})
             MantraCounterCard(mantra) {}
             FactsCard(
                 listOf(
@@ -239,7 +239,7 @@ internal object SampleScreens {
 
     @Composable
     fun MantraCounter() =
-        MantraCounterScreen(mantras.last(), onCount = {}, onStepBack = {}, onOpenDays = {}, onBack = {})
+        MantraCounterScreen(mantras.last(), onCount = {}, onOpenDays = {}, onBack = {})
 
     @Composable
     fun PracticeOrder() = InNavigation(MainScreen.PRACTICES) {
@@ -277,7 +277,6 @@ internal object SampleScreens {
     @Composable
     fun Settings(language: AppLanguage) = InNavigation(MainScreen.SETTINGS) {
         SettingsScreen(
-            onOpenSittings = {},
             general = {
                 Column {
                     GeneralSectionContent(language, onSelectLanguage = {})

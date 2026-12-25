@@ -39,7 +39,7 @@ internal val SittingText.title: Str
 @Composable
 internal fun SittingTextRows(editor: SetupEditor, viewModel: SittingSettingsViewModel = tawaViewModel()) {
     val wordings by viewModel.wordings.collectAsState()
-    if (!editor.isGeneral && SittingText.entries.any(editor.setup::shows)) {
+    if (SittingText.entries.any(editor.setup::shows)) {
         SettingsNote(stringResource(Str.sitting_settings_common_wording))
     }
     SittingText.entries.forEach { text ->

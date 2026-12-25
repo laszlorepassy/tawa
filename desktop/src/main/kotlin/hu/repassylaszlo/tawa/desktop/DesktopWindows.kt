@@ -231,7 +231,7 @@ fun WindowContent(graph: AppGraph, state: DesktopState, handlers: BackHandlers) 
             Box {
                 TawaApp(
                     settings = AppSettings(
-                        screen = { WindowsSettingsScreen(graph.settings, graph.autostart, state.quit, it) },
+                        screen = { WindowsSettingsScreen(graph.settings, graph.autostart, state.quit) },
                         signal = gongSettings(),
                         reminders = reminderControls(graph.settings),
                     ),

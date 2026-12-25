@@ -13,11 +13,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.core.ui.component.PageWidth
-import hu.repassylaszlo.tawa.core.ui.component.SettingsPage
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
-import hu.repassylaszlo.tawa.core.ui.text.Str
-import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.onboarding.OnboardingRoute
 import hu.repassylaszlo.tawa.portability.ExportRoute
 import hu.repassylaszlo.tawa.practice.PracticeEditorRoute
@@ -26,13 +23,10 @@ import hu.repassylaszlo.tawa.practice.PracticeListViewModel
 import hu.repassylaszlo.tawa.practice.PracticePageExits
 import hu.repassylaszlo.tawa.practice.PracticePageRoute
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
-import hu.repassylaszlo.tawa.reminding.SetupOwner
 import hu.repassylaszlo.tawa.reminding.SignalSettings
 import hu.repassylaszlo.tawa.reminding.SittingQuestion
-import hu.repassylaszlo.tawa.reminding.SittingSettingsContent
 import hu.repassylaszlo.tawa.reminding.SittingViewModel
 import hu.repassylaszlo.tawa.reminding.TimerRoute
-import hu.repassylaszlo.tawa.reminding.setupKey
 import hu.repassylaszlo.tawa.sync.SyncScreen
 import hu.repassylaszlo.tawa.sync.SyncViewModel
 import hu.repassylaszlo.tawa.tracking.ReminderControls
@@ -60,20 +54,16 @@ private sealed interface TawaRoute : java.io.Serializable {
 
     /** A new practice without an id. It returns to [from]. */
     data class PracticeEditor(val practiceId: Long?, val from: TawaRoute = HOME) : TawaRoute
-
-    /** The timer settings of a practice, or without one the general ones, from Settings. */
-    data class SittingSettings(val practiceId: Long?) : TawaRoute
 }
 
 /**
- * The settings, which each system has its own of: the Settings [screen], the [signal] of the sittings and, on a
- * [phone], what else they have there, and those of the [reminders], `null` where there are none; and the row that scans
- * the code of another device, where there is a camera.
+ * The settings, which each system has its own of: the Settings [screen], the [signal] of the sittings, and
+ * those of the [reminders], `null` where there are none; and the row that scans the code of another device, where
+ * there is a camera.
  */
 class AppSettings(
-    val screen: @Composable (onOpenSittings: () -> Unit) -> Unit,
+    val screen: @Composable () -> Unit,
     val signal: SignalSettings,
-    val phone: (@Composable () -> Unit)? = null,
     val reminders: ReminderControls? = null,
     val scanSyncCode: @Composable (onCode: (String) -> Unit) -> Unit = {},
 )
@@ -131,13 +121,8 @@ private fun RouteContent(
             val exits = PracticePageExits(
                 onBack = { onRoute(HOME) },
                 onEdit = { onRoute(TawaRoute.PracticeEditor(route.practiceId, from = route)) },
-                onTimerSettings = { onRoute(TawaRoute.SittingSettings(route.practiceId)) },
             )
             PracticePageRoute(route.practiceId, sittings, settings.signal, exits)
-        }
-
-        is TawaRoute.SittingSettings -> SittingSettingsRoute(settings, route.practiceId, sittings) {
-            onRoute(route.practiceId?.let(TawaRoute::Practice) ?: TawaRoute.Main(MainScreen.SETTINGS))
         }
 
         is TawaRoute.PracticeEditor -> PageWidth {
@@ -160,24 +145,6 @@ private fun OpenEditorWhenEmpty(isHome: Boolean, onOpen: () -> Unit) {
         if (!list.isLoaded) return@LaunchedEffect
         isDecided = true
         if (list.items.isEmpty()) onOpen()
-    }
-}
-
-@Composable
-private fun SittingSettingsRoute(
-    settings: AppSettings,
-    practiceId: Long?,
-    sittings: SittingViewModel,
-    onBack: () -> Unit,
-) {
-    val practices by sittings.timedPractices.collectAsState()
-    val owner = practices?.find { it.id == practiceId }?.let { SetupOwner(it.setupKey, it.name) }
-    // Not the general ones while the practice is being read.
-    if (practiceId != null && owner == null) return
-    PageWidth {
-        SettingsPage(stringResource(Str.sitting_settings), onBack) {
-            SittingSettingsContent(owner, settings.signal, settings.phone)
-        }
     }
 }
 
@@ -237,7 +204,7 @@ private fun MainRoute(
 
         MainScreen.SYNC -> SyncScreen(settings.scanSyncCode)
 
-        MainScreen.SETTINGS -> settings.screen { onRoute(TawaRoute.SittingSettings(practiceId = null)) }
+        MainScreen.SETTINGS -> settings.screen()
 
         MainScreen.ABOUT -> AboutScreen()
     }

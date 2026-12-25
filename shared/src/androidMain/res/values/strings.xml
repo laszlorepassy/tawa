@@ -317,16 +317,9 @@
     <string name="practice_editor_earlier_malas_hint">Counted before you used Tawa. They are in the total, but not in the days.</string>
     <string name="practice_editor_mantra_goal">Mantras in all</string>
     <string name="practice_editor_mantra_goal_hint">If you have set yourself a number, such as 100,000 or 111,111. The page of the practice then shows how many of them there are.</string>
-    <string name="settings_sitting_section_title">Timer</string>
-    <string name="sitting_settings">Timer settings</string>
-    <string name="sitting_settings_supporting">Signal and sounds, gongs, opening and closing texts.</string>
-    <string name="sitting_settings_general">For every practice, until something else is set for it on its page.</string>
-    <string name="sitting_settings_practice">For this practice: %1$s. The sittings started from its reminders use them too.</string>
     <string name="sitting_settings_common">The same for every practice.</string>
     <string name="sitting_settings_common_wording">The wording is the same for every practice.</string>
     <string name="sitting_settings_signal">Signal and sound</string>
-    <string name="sitting_settings_texts">Texts</string>
-    <string name="sitting_settings_phone">Phone</string>
     <string name="settings_sitting_signal">Start and end signal</string>
     <string name="settings_sitting_signal_chime">Chime</string>
     <string name="settings_sitting_signal_vibration">Vibration</string>

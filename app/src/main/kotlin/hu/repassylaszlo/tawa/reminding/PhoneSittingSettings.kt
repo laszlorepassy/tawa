@@ -30,22 +30,30 @@ fun phoneSignal() = SignalSettings(
         SignalRow(editor.setup.signal, onSelect = { editor.change(SetupChoices(signal = it)) })
         if (editor.setup.signal.chimes) SittingSoundRows(editor)
     },
+    doNotDisturb = DoNotDisturbSetting(isOn = { isDoNotDisturbOn() }, row = { DoNotDisturbRow() }),
 )
 
-/** Turning Do Not Disturb on without the system's access opens the screen that grants it. */
+/** Wanted, and the system lets the app do it. */
 @Composable
-fun DoNotDisturbRow(viewModel: SittingSettingsViewModel = tawaViewModel()) {
+private fun isDoNotDisturbOn(viewModel: SittingSettingsViewModel = tawaViewModel()): Boolean {
     val context = LocalContext.current
     val wanted by viewModel.doNotDisturb.collectAsState()
     var hasAccess by remember { mutableStateOf(SittingDnd.hasAccess(context)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { hasAccess = SittingDnd.hasAccess(context) }
+    return wanted && hasAccess
+}
+
+/** Turning Do Not Disturb on without the system's access opens the screen that grants it. */
+@Composable
+private fun DoNotDisturbRow(viewModel: SittingSettingsViewModel = tawaViewModel()) {
+    val context = LocalContext.current
     SettingsSwitchRow(
         title = stringResource(R.string.settings_sitting_dnd_toggle),
         subtitle = stringResource(R.string.settings_sitting_dnd_toggle_supporting),
-        checked = wanted && hasAccess,
+        checked = isDoNotDisturbOn(),
         onCheckedChange = { enabled ->
             viewModel.setDoNotDisturb(enabled)
-            if (enabled && !hasAccess) openAccessSettings(context)
+            if (enabled && !SittingDnd.hasAccess(context)) openAccessSettings(context)
         },
         icon = TawaIcons.Moon,
     )
