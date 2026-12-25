@@ -41,8 +41,7 @@ fun SittingSettingsContent(
         )
         SectionHeader(stringResource(Str.sitting_settings_signal))
         signal()
-        SectionHeader(stringResource(Str.sitting_settings_course))
-        SittingCourseRows(viewModel)
+        IntervalGongRow(viewModel)
         SectionHeader(stringResource(Str.sitting_settings_texts))
         SittingTextRows(viewModel)
         if (phone != null) {
@@ -67,17 +66,15 @@ fun SittingSettingsRow(onOpen: () -> Unit) {
 }
 
 @Composable
-private fun SittingCourseRows(viewModel: SittingSettingsViewModel) {
+private fun IntervalGongRow(viewModel: SittingSettingsViewModel) {
     val interval by viewModel.intervalGong.collectAsState()
-    Column {
-        ChoiceRow(
-            title = stringResource(Str.settings_sitting_interval),
-            options = IntervalGong.entries.map { it to intervalLabel(it) },
-            selected = interval,
-            onSelect = viewModel::setIntervalGong,
-            icon = TawaIcons.Gong,
-        )
-    }
+    ChoiceRow(
+        title = stringResource(Str.settings_sitting_interval),
+        options = IntervalGong.entries.map { it to intervalLabel(it) },
+        selected = interval,
+        onSelect = viewModel::setIntervalGong,
+        icon = TawaIcons.Gong,
+    )
 }
 
 @Composable

@@ -313,7 +313,6 @@
     <string name="sitting_settings_supporting">Signal and sounds, gongs, opening and closing texts.</string>
     <string name="sitting_settings_applies">They also apply to the sittings started from a reminder.</string>
     <string name="sitting_settings_signal">Signal and sound</string>
-    <string name="sitting_settings_course">Time</string>
     <string name="sitting_settings_texts">Texts</string>
     <string name="sitting_settings_phone">Phone</string>
     <string name="settings_sitting_signal">Start and end signal</string>

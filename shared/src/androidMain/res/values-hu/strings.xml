@@ -254,7 +254,6 @@
     <string name="sitting_settings_supporting">Jelzés és hangok, gongok, kezdő és záró szöveg.</string>
     <string name="sitting_settings_applies">Az emlékeztetőből indított ülésekre is érvényesek.</string>
     <string name="sitting_settings_signal">Jelzés és hang</string>
-    <string name="sitting_settings_course">Idő</string>
     <string name="sitting_settings_texts">Szövegek</string>
     <string name="sitting_settings_phone">Telefon</string>
     <string name="settings_sitting_signal">Kezdő és záró jelzés</string>
