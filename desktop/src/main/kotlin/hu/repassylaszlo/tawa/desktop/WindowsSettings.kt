@@ -13,8 +13,11 @@ import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
 import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
+import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
+import hu.repassylaszlo.tawa.reminding.SignalSettings
 import hu.repassylaszlo.tawa.reminding.SittingSettingsContent
 import hu.repassylaszlo.tawa.reminding.SittingSoundRows
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
@@ -120,9 +123,23 @@ fun ReminderSettings(settings: DesktopSettings) {
 /** [SittingSettingsContent] with the PC's own signal: it can only be heard. */
 @Composable
 fun WindowsSittingSettings(settings: DesktopSettings) {
+    SittingSettingsContent(signal = { SittingGongRows(settings) })
+}
+
+/** The PC's own signal, for the timer. */
+fun gongSettings(settings: DesktopSettings) = SignalSettings(
+    chosen = {
+        val choices by settings.choices.collectAsState()
+        stringResource(Str.settings_on).takeIf { choices.sittingGong }
+    },
+    rows = { SittingGongRows(settings) },
+)
+
+@Composable
+private fun SittingGongRows(settings: DesktopSettings) {
     val choices by settings.choices.collectAsState()
     val texts = ownTexts()
-    SittingSettingsContent {
+    Column {
         SettingsSwitchRow(
             title = texts.sittingGong,
             subtitle = texts.sittingGongSupporting,

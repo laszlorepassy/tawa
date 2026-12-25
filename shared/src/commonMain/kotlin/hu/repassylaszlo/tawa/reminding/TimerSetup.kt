@@ -56,14 +56,16 @@ data class TimerChoice(
 
 /**
  * The Timer screen before a sitting: the [saved] sets, the practice, the length in the ring, and the button that begins
- * it. [notices] come above them all.
+ * it. [quick] is under the ring, and [notices] come above them all.
  */
 @Composable
+@Suppress("LongParameterList")
 internal fun TimerSetup(
     choice: TimerChoice,
     actions: TimerActions,
     modifier: Modifier = Modifier,
     saved: SavedSets = SavedSets(),
+    quick: @Composable () -> Unit = {},
     notices: @Composable () -> Unit = {},
 ) {
     var choosingLength by rememberSaveable { mutableStateOf(false) }
@@ -81,6 +83,7 @@ internal fun TimerSetup(
             Modifier.sizeIn(maxWidth = RING_SIZE).aspectRatio(1f),
             onChoose = { choosingLength = true },
         )
+        quick()
         PrimaryPillButton(
             stringResource(Str.timer_begin),
             modifier = Modifier.widthIn(max = BUTTON_MAX_WIDTH),

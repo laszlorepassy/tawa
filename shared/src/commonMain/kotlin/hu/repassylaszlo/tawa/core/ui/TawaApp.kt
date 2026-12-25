@@ -25,6 +25,7 @@ import hu.repassylaszlo.tawa.practice.DefaultPractice
 import hu.repassylaszlo.tawa.practice.PracticeEditorRoute
 import hu.repassylaszlo.tawa.practice.PracticeListRoute
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
+import hu.repassylaszlo.tawa.reminding.SignalSettings
 import hu.repassylaszlo.tawa.reminding.SittingQuestion
 import hu.repassylaszlo.tawa.reminding.SittingViewModel
 import hu.repassylaszlo.tawa.reminding.TimerRoute
@@ -65,18 +66,21 @@ private sealed interface TawaRoute : java.io.Serializable {
 }
 
 /**
- * The settings, which each system has its own of: the Settings [screen], those of the [sittings], and those of the
- * [reminders], `null` where there are none; and the row that scans the code of another device, where there is a camera.
+ * The settings, which each system has its own of: the Settings [screen], those of the [sittings] with their [signal],
+ * and those of the [reminders], `null` where there are none; and the row that scans the code of another device, where
+ * there is a camera.
  */
 class AppSettings(
     val screen: @Composable (onOpenSittings: () -> Unit) -> Unit,
     val sittings: @Composable () -> Unit,
+    val signal: SignalSettings,
     val reminders: (@Composable () -> Unit)? = null,
     val scanSyncCode: @Composable (onCode: (String) -> Unit) -> Unit = {},
 )
 
 /** [TawaRoute.PracticeList] is opened from Today and returns to it. [onScreen] gets each main screen shown. */
 @Composable
+@Suppress("LongMethod")
 private fun TawaNavigation(
     startRoute: TawaRoute,
     settings: AppSettings,
@@ -208,6 +212,7 @@ private fun MainRoute(
     when (screen) {
         MainScreen.TIMER -> TimerRoute(
             sittingViewModel,
+            settings.signal,
             onLeaveReminderSitting = { onSitting(false) },
             onOpenSettings = { onNavigate(TawaRoute.SittingSettings(from = screen)) },
         )

@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -29,15 +30,29 @@ import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
  */
 @Composable
 fun PhoneSittingSettings(viewModel: SittingSettingsViewModel = tawaViewModel()) {
-    val signal by viewModel.signal.collectAsState()
     SittingSettingsContent(
         viewModel,
         phone = { DoNotDisturbRow(viewModel) },
-        signal = {
-            SignalRow(signal, onSelect = viewModel::setSignal)
-            if (signal.chimes) SittingSoundRows(viewModel)
-        },
+        signal = { PhoneSignalRows(viewModel) },
     )
+}
+
+/** The phone's own signal, for the timer. It is never silent. */
+fun phoneSignal() = SignalSettings(
+    chosen = {
+        val signal by tawaViewModel<SittingSettingsViewModel>().signal.collectAsState()
+        signalLabel(signal)
+    },
+    rows = { PhoneSignalRows(tawaViewModel()) },
+)
+
+@Composable
+private fun PhoneSignalRows(viewModel: SittingSettingsViewModel) {
+    val signal by viewModel.signal.collectAsState()
+    Column {
+        SignalRow(signal, onSelect = viewModel::setSignal)
+        if (signal.chimes) SittingSoundRows(viewModel)
+    }
 }
 
 @Composable

@@ -345,6 +345,7 @@
     <string name="settings_text_restore">Original text</string>
     <!-- Of a setting. -->
     <string name="settings_off">Off</string>
+    <string name="settings_on">On</string>
     <string name="settings_sitting_dnd_toggle">Do Not Disturb while sitting</string>
     <string name="settings_sitting_dnd_toggle_supporting">Only alarms get through, the end signal among them. Needs Do Not Disturb access.</string>
     <string name="menu_reminders">Reminders</string>
@@ -377,6 +378,8 @@
     <string name="hours_value">%1$d h</string>
     <string name="timer_practice">Practice</string>
     <string name="timer_practice_of">Practice: %1$s</string>
+    <string name="timer_quick_signal">Start and end gong</string>
+    <string name="timer_quick_texts">Prayers</string>
     <!-- A sitting without a chosen practice, and the practice it is recorded to -->
     <string name="timer_open_practice">Open practice</string>
     <string name="sitting_set_save">Save this setup</string>

@@ -281,6 +281,7 @@
     <string name="sitting_dedication_default">Géva di ji\nnyur du da\ncsejcse szala\ngö par sog\n\nEz érdem által mielőbb\nérjem el a megvilágosodást,\nés vezessek el minden lényt\nugyanebbe az állapotba.</string>
     <string name="settings_text_restore">Eredeti szöveg</string>
     <string name="settings_off">Ki</string>
+    <string name="settings_on">Be</string>
     <string name="settings_sitting_dnd_toggle">Ne zavarjanak mód ülés közben</string>
     <string name="settings_sitting_dnd_toggle_supporting">Csak az ébresztések szólnak, köztük a záró jelzés. A „Ne zavarjanak” hozzáférés szükséges hozzá.</string>
     <string name="menu_reminders">Emlékeztetők</string>
@@ -311,6 +312,8 @@
     <string name="hours_value">%1$d óra</string>
     <string name="timer_practice">Gyakorlás</string>
     <string name="timer_practice_of">Gyakorlás: %1$s</string>
+    <string name="timer_quick_signal">Kezdő és záró gong</string>
+    <string name="timer_quick_texts">Imák</string>
     <string name="timer_open_practice">Szabad gyakorlás</string>
     <string name="sitting_set_save">Összeállítás mentése</string>
     <string name="sitting_set_name">Név</string>

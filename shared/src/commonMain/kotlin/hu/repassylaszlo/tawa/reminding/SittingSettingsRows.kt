@@ -11,7 +11,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
@@ -67,44 +66,35 @@ fun SittingSettingsRow(onOpen: () -> Unit) {
 
 @Composable
 private fun IntervalGongRow(viewModel: SittingSettingsViewModel) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
     val interval by viewModel.intervalGong.collectAsState()
-    ChoiceRow(
+    SettingsNavigationRow(
+        title = stringResource(Str.settings_sitting_interval),
+        subtitle = intervalLabel(interval),
+        onClick = { choosing = true },
+        icon = TawaIcons.Gong,
+    )
+    SettingsRowDivider()
+    if (choosing) IntervalGongDialog(viewModel, onClose = { choosing = false })
+}
+
+@Composable
+internal fun IntervalGongDialog(viewModel: SittingSettingsViewModel, onClose: () -> Unit) {
+    val interval by viewModel.intervalGong.collectAsState()
+    SingleChoiceDialog(
         title = stringResource(Str.settings_sitting_interval),
         options = IntervalGong.entries.map { it to intervalLabel(it) },
         selected = interval,
-        onSelect = viewModel::setIntervalGong,
-        icon = TawaIcons.Gong,
+        onSelect = {
+            onClose()
+            viewModel.setIntervalGong(it)
+        },
+        onDismiss = onClose,
     )
 }
 
 @Composable
-private fun <T> ChoiceRow(
-    title: String,
-    options: List<Pair<T, String>>,
-    selected: T,
-    onSelect: (T) -> Unit,
-    icon: ImageVector,
-) {
-    var choosing by rememberSaveable { mutableStateOf(false) }
-    val label = options.first { it.first == selected }.second
-    SettingsNavigationRow(title = title, subtitle = label, onClick = { choosing = true }, icon = icon)
-    SettingsRowDivider()
-    if (choosing) {
-        SingleChoiceDialog(
-            title = title,
-            options = options,
-            selected = selected,
-            onSelect = {
-                choosing = false
-                onSelect(it)
-            },
-            onDismiss = { choosing = false },
-        )
-    }
-}
-
-@Composable
-private fun intervalLabel(interval: IntervalGong): String = when (interval) {
+internal fun intervalLabel(interval: IntervalGong): String = when (interval) {
     IntervalGong.OFF -> stringResource(Str.settings_off)
     IntervalGong.HALFWAY -> stringResource(Str.settings_sitting_interval_halfway)
     else -> stringResource(Str.settings_sitting_interval_every, checkNotNull(interval.everyMinutes))

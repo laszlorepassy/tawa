@@ -28,6 +28,12 @@ private const val MAX_TEXT_LENGTH = 4000
 private const val TEXT_LINES = 4
 private const val PREVIEW_LINES = 2
 
+internal val SittingText.title: Str
+    get() = when (this) {
+        SittingText.OPENING -> Str.settings_opening
+        SittingText.DEDICATION -> Str.settings_dedication
+    }
+
 /** Each [SittingText] with its switch and, while that is on, its wording. */
 @Composable
 internal fun SittingTextRows(viewModel: SittingSettingsViewModel) {
@@ -35,7 +41,7 @@ internal fun SittingTextRows(viewModel: SittingSettingsViewModel) {
     SittingText.entries.forEach { text ->
         val choice = choices[text] ?: SittingTextChoice()
         SettingsSwitchRow(
-            title = stringResource(if (text == SittingText.OPENING) Str.settings_opening else Str.settings_dedication),
+            title = stringResource(text.title),
             subtitle = stringResource(
                 when (text) {
                     SittingText.OPENING -> Str.settings_opening_supporting

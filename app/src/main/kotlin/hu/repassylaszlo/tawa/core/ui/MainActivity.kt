@@ -23,12 +23,13 @@ import hu.repassylaszlo.tawa.reminding.GeneralSection
 import hu.repassylaszlo.tawa.reminding.PhoneSittingSettings
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.reminding.SittingNotifications
+import hu.repassylaszlo.tawa.reminding.phoneSignal
 import hu.repassylaszlo.tawa.scheduling.ReplanOnResumeObserver
 import hu.repassylaszlo.tawa.sync.ScanRow
 import hu.repassylaszlo.tawa.sync.Sync
 import hu.repassylaszlo.tawa.sync.SyncWorker
-import javax.inject.Inject
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /** The single launcher Activity. Hosts the main screens, the practice list, and the editor. */
 @AndroidEntryPoint
@@ -66,6 +67,7 @@ class MainActivity : ComponentActivity(), VolumeKeysOwner {
                                 )
                             },
                             sittings = { PhoneSittingSettings() },
+                            signal = phoneSignal(),
                             scanSyncCode = { onCode -> ScanRow(onCode) },
                         ),
                         openToday = openToday,

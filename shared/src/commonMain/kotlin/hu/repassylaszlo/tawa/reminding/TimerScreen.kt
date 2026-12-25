@@ -29,6 +29,7 @@ import hu.repassylaszlo.tawa.tracking.ExactAlarmNotice
 @Composable
 fun TimerRoute(
     viewModel: SittingViewModel,
+    signal: SignalSettings,
     onLeaveReminderSitting: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
 ) {
@@ -65,7 +66,7 @@ fun TimerRoute(
     val sets by viewModel.sets.collectAsState()
     val usedSet by viewModel.usedSet.collectAsState(null)
     val saved = SavedSets(sets, usedSet, viewModel::use, viewModel::saveSet, viewModel::deleteSet)
-    TimerScreen(running, outcome, actions, choice, reading, saved) {
+    TimerScreen(running, outcome, actions, choice, reading, saved, quick = { TimerQuickSettings(signal) }) {
         ExactAlarmNotice()
         if (practices?.isEmpty() == true) {
             unassigned.firstOrNull()?.let { WaitingSitting(it.minutes, onDrop = { viewModel.assign(null) }) }
@@ -99,7 +100,7 @@ data class TimerActions(
     val onOpenSettings: () -> Unit = {},
 )
 
-/** [notices] come above the next sitting. */
+/** [notices] come above the next sitting, and [quick] under its length. */
 @Suppress("LongParameterList")
 @Composable
 fun TimerScreen(
@@ -109,6 +110,7 @@ fun TimerScreen(
     choice: TimerChoice = TimerChoice(),
     reading: SittingReading = SittingReading(),
     saved: SavedSets = SavedSets(),
+    quick: @Composable () -> Unit = {},
     notices: @Composable () -> Unit = {},
 ) {
     val isIdle = running == null && outcome == null
@@ -130,7 +132,7 @@ fun TimerScreen(
             val dedication = reading.words.dedication
             SittingDone(outcome, actions.onNote, actions.onClose, modifier, actions.onAddOvertime, dedication)
         } else {
-            TimerSetup(choice, actions, modifier, saved, notices)
+            TimerSetup(choice, actions, modifier, saved, quick, notices)
         }
     }
 }
