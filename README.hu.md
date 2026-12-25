@@ -185,33 +185,35 @@ Kotlin, Compose Multiplatform és Room. A kód részei: `shared` (a képernyők,
 
 ### Fordítás
 
-Windows, Python, WSL Debian és azon belül Docker kell hozzá. A projekt mappájában:
+Csak Docker kell hozzá: Linuxon közvetlenül, Windowson a WSL Debianban (a `TAWA_WSL` változóval más disztribúció is megadható). Minden más, a szkriptek Pythonja is, a konténerekben van. A projekt mappájában:
 
 ```sh
-python build.py
+./dev.sh build
 ```
 
-Mindhárom appot elkészíti: `out\tawa.apk`, az aláírt kiadás (kiadási kulcs híján `out\tawa-debug.apk`), `out\windows\Tawa-setup.exe` (lásd [A windowsos app](#a-windowsos-app)) és `out\linux\Tawa.AppImage` (lásd [A linuxos app](#a-linuxos-app)). Argumentumként más Gradle-feladatok is megadhatók. A verzió neve a fordítás napja.
+Ez és az összes alábbi parancs linuxos; Windowson `./dev.sh` helyett `.\dev` kell, például `.\dev build`.
+
+Mindhárom appot elkészíti: `out/tawa.apk`, az aláírt kiadás (kiadási kulcs híján `out/tawa-debug.apk`), `out/windows/Tawa-setup.exe` (lásd [A windowsos app](#a-windowsos-app)) és `out/linux/Tawa.AppImage` (lásd [A linuxos app](#a-linuxos-app)). Argumentumként más Gradle-feladatok is megadhatók. A verzió neve a fordítás napja.
 
 Az első futás letölti a JDK-t, az Android SDK-t (a licencfeltételeit is elfogadja) és a függőségeket; ez néhány GB, és több percig tart. A Gradle gyorsítótára a `tawa-gradle` Docker-kötetben marad.
 
 ### A windowsos app
 
 ```sh
-python build_windows.py
+./dev.sh windows
 ```
 
-Két dolgot készít az `out\windows` mappába: a `Tawa` mappát, amely bárhonnan fut a benne lévő `Tawa.exe` fájllal, és a `Tawa-setup.exe` telepítőt. A Windowsra ehhez semmit nem kell telepíteni: a Docker-képben megvan az NSIS a telepítőhöz és egy windowsos JDK, amelyből a `jlink` kiveszi a Java-futtatókörnyezetet, és amelyben az exe is benne van. Az ikont ezután a Python teszi bele az exébe.
+Két dolgot készít az `out/windows` mappába: a `Tawa` mappát, amely bárhonnan fut a benne lévő `Tawa.exe` fájllal, és a `Tawa-setup.exe` telepítőt. Windows nem kell hozzá: a Docker-képben megvan az NSIS a telepítőhöz és egy windowsos JDK, amelyből a `jlink` kiveszi a Java-futtatókörnyezetet, és amelyben az exe is benne van. Az ikont ezután a `scripts/exe_resources.py` teszi bele az exébe.
 
 Ha a saját adataid érintése nélkül próbálnál ki egy fordítást, a `Tawa.exe` indítása előtt állítsd a `TAWA_DATA_DIR` változót egy üres mappára. Az így indított app nem állítható be a Windowszal való indulásra. A hibák az adatmappa `errors.log` fájljába kerülnek.
 
 ### A linuxos app
 
 ```sh
-python build_linux.py
+./dev.sh linux
 ```
 
-Az `out\linux\Tawa.AppImage` fájlt készíti el. Ez az asztali app a linuxos rajzkönyvtárral, egy Java-futtatókörnyezettel, amelyet a `jlink` a Docker-kép JDK-jából vesz ki, és az [AppImage-futtatóval](https://github.com/AppImage/type2-runtime), amely rögzített verzióban, ellenőrzőösszeggel töltődik le. A lépések a `docker/linux` mappában vannak. A `TAWA_DATA_DIR` ugyanúgy működik, mint Windowson.
+Az `out/linux/Tawa.AppImage` fájlt készíti el. Ez az asztali app a linuxos rajzkönyvtárral, egy Java-futtatókörnyezettel, amelyet a `jlink` a Docker-kép JDK-jából vesz ki, és az [AppImage-futtatóval](https://github.com/AppImage/type2-runtime), amely rögzített verzióban, ellenőrzőösszeggel töltődik le. A lépések a `docker/linux` mappában vannak. A `TAWA_DATA_DIR` ugyanúgy működik, mint Windowson.
 
 ### A szinkronizálás közvetítője
 
@@ -220,7 +222,7 @@ Az eszközök egy kis Cloudflare Workeren találkoznak. A címe a `gradle.proper
 ### Aláírás
 
 ```sh
-python make_release_key.py
+./dev.sh key
 ```
 
 Egyszer kell futtatni: jelszót kér, és elkészíti a kulcsot a felhasználói profilod `.tawa-signing` mappájába, a tárolón kívülre. **Erről a mappáról készíts biztonsági mentést:** nélküle nem telepíthető frissítés az appra. A fordítások innen olvassák; a jelszó sosem kerül parancssorba vagy naplóba. A `TAWA_SIGNING` változóval más mappa is megadható.
@@ -230,12 +232,15 @@ Más kulccsal aláírt változat, például amit magad fordítasz, nem települ 
 ### Kiadás
 
 ```sh
-python publish.py
+./dev.sh publish --dry-run
+./dev.sh publish
 ```
 
-A verzió a mai dátum, vagy amit megadsz: `python publish.py 2026-12-25`. Az appok csak a náluk újabbat ajánlják fel: a későbbi dátumot, vagy azonos dátumnál a később készült kiadást. Ehhez a készítés ideje benne van az appokban és a kiadás leírásának utolsó sorában.
+Az első csak ellenőrzi, hogy minden készen áll-e, és megmutatja, mit tenne a második.
 
-Kell hozzá a kiadási kulcs és a bejelentkezett `gh` CLI. Nem véglegesített módosításokkal nem indul el; feltölti az aktuális ágat, elkészíti a kiadást, a windowsos telepítőt és az AppImage-et, és lefuttatja az egységteszteket. Ezután a `latest` kiadásba tölti őket `tawa-<dátum>.apk`, `Tawa-setup-<dátum>.exe` és `Tawa-x86_64.AppImage` néven, a korábbiak helyére. Az utolsó neve mindig ugyanaz, hogy az új fájl a régi helyére kerülhessen. Mivel a többi név minden kiadásnál változik, utána beírja az újakat a fenti letöltési linkekbe, majd commitolja és pusholja a README-ket. A `latest` címkét is áthelyezi arra a commitra, amelyből a fájlok készültek, így a kiadás forráscsomagjai ezeknek a fájloknak a forrását adják.
+A verzió a mai dátum, vagy amit megadsz: `./dev.sh publish 2026-12-25`. Az appok csak a náluk újabbat ajánlják fel: a későbbi dátumot, vagy azonos dátumnál a később készült kiadást. Ehhez a készítés ideje benne van az appokban és a kiadás leírásának utolsó sorában.
+
+Kell hozzá a kiadási kulcs és a számítógépen (Windowson a windowsos) bejelentkezett `gh` CLI; a tokenje csak egy csövön át jut a konténerbe. Nem véglegesített módosításokkal nem indul el; feltölti az aktuális ágat, elkészíti a kiadást, a windowsos telepítőt és az AppImage-et, és lefuttatja az egységteszteket. Ezután a `latest` kiadásba tölti őket `tawa-<dátum>.apk`, `Tawa-setup-<dátum>.exe` és `Tawa-x86_64.AppImage` néven, a korábbiak helyére. Az utolsó neve mindig ugyanaz, hogy az új fájl a régi helyére kerülhessen. Mivel a többi név minden kiadásnál változik, utána beírja az újakat a fenti letöltési linkekbe, majd commitolja és pusholja a README-ket. A `latest` címkét is áthelyezi arra a commitra, amelyből a fájlok készültek, így a kiadás forráscsomagjai ezeknek a fájloknak a forrását adják.
 
 A korábbi fájlok letöltésszáma a cserével elveszne, ezért előbb feljegyzi a `download-counts.csv` fájlba, amely csak a gépeden marad. Ha ez nem sikerül, semmit nem tesz közzé.
 
@@ -243,24 +248,24 @@ A GitHub Actions munkafolyamat csak tartalék az APK-hoz, kézzel indítható. A
 
 ### A hangjelzés
 
-A `python make_chime.py` szintetizálja az ülés öt hangját az `app/src/main/res/raw` mappába; a `chime.wav` a kis hangtál, a számítógépen az emlékeztetők is ezt használják. Felvétel nincs bennük.
+A `./dev.sh chime` szintetizálja az ülés öt hangját az `app/src/main/res/raw` mappába; a `chime.wav` a kis hangtál, a számítógépen az emlékeztetők is ezt használják. Felvétel nincs bennük.
 
 ### Tesztelés
 
 Az egységtesztek:
 
 ```sh
-python build.py :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :domain:test :desktop:test
+./dev.sh build :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :domain:test :desktop:test
 ```
 
 A `:desktop` tesztjei végigmennek az asztali app képernyőin is, és képeket hagynak róluk az `out/desktopScreens` mappában.
 
-Az eszközön futó tesztek Android 17-es emulátoron mennek, Dockerben (a WSL-ben `/dev/kvm` kell hozzá):
+Az eszközön futó tesztek Android 17-es emulátoron mennek, Dockerben (`/dev/kvm` kell hozzá, Windowson a WSL-ben):
 
 ```sh
-python test.py --quick
-python test.py
-python test.py --screens
+./dev.sh test --quick
+./dev.sh test
+./dev.sh test --screens
 ```
 
 - `--quick` (nagyjából 5 perc): az app fő útvonala, a biztonsági mentés, az emlékeztetők és az időmérő rögzítése. A mindennapi módosításokhoz.
