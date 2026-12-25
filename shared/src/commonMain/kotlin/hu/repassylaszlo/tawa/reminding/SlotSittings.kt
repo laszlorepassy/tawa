@@ -11,11 +11,8 @@ class SlotSittings @Inject constructor(
     private val openPractice: OpenPractice,
     private val settings: SittingSettingsStore,
 ) {
-    /** One begun at a reminder time: a length given for the time itself comes first. `null` for a deleted practice. */
-    suspend fun plan(slot: SittingSlot): SittingPlan? {
-        val ofSlot = practiceRepository.findSlotsFor(slot.practiceId).find { it.id == slot.slotId }?.timerMinutes
-        return plan(slot.practiceId)?.let { it.copy(minutes = ofSlot ?: it.minutes, slot = slot) }
-    }
+    /** One begun at a reminder time, as long as the others of its practice. `null` for a deleted practice. */
+    suspend fun plan(slot: SittingSlot): SittingPlan? = plan(slot.practiceId)?.copy(slot = slot)
 
     /** One begun on the page of the practice. */
     suspend fun plan(practiceId: Long): SittingPlan? {

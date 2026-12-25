@@ -51,7 +51,7 @@ class MappersTest {
 
     @Test
     fun `reminder slot round-trips through its entity`() {
-        val slot = ReminderSlot(id = 10, practiceId = 1, minuteOfDay = 480, enabled = true, timerMinutes = 10)
+        val slot = ReminderSlot(id = 10, practiceId = 1, minuteOfDay = 480, enabled = true)
 
         assertEquals(slot, slot.toEntity().toDomain())
     }

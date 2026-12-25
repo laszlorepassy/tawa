@@ -15,7 +15,7 @@ class PracticePresetTest {
         toSlots().filter { it.enabled == enabled }.map { LocalTime.ofSecondOfDay(it.minuteOfDay * 60L).toString() }
 
     @Test
-    fun `TAWA is eight sittings a day, of ten minutes the first and the last and of five the others`() {
+    fun `TAWA is eight sittings a day, of five minutes each`() {
         val preset = PracticePreset.TAWA.practice
         val practice = preset.toPractice("TAWA", CREATED_AT)
 
@@ -29,7 +29,6 @@ class PracticePresetTest {
             preset.times(enabled = true),
         )
         assertEquals(emptyList(), preset.times(enabled = false))
-        assertEquals(listOf(10, null, null, null, null, null, null, 10), preset.toSlots().map { it.timerMinutes })
     }
 
     @Test
@@ -43,7 +42,6 @@ class PracticePresetTest {
         assertEquals(2, practice.dailyGoal)
         assertEquals(listOf("06:45", "20:00"), preset.times(enabled = true))
         assertEquals(emptyList(), preset.times(enabled = false))
-        assertEquals(listOf(null, null), preset.toSlots().map { it.timerMinutes })
     }
 
     @Test

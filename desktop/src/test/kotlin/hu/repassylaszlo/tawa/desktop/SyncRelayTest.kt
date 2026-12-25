@@ -62,12 +62,10 @@ class SyncRelayTest {
         val there = pc.graph.repository
         val copy = pc.graph.database.practiceDao().findAllSnapshot().single().id
 
-        val slots = here.findSlotsFor(id).map { it.copy(timerMinutes = 120) }
-        here.update(checkNotNull(here.findById(id)), slots, 50_000)
+        here.update(checkNotNull(here.findById(id)), here.findSlotsFor(id), 50_000)
         here.setTimerMinutes(id, MAX_TIMER_MINUTES)
         await { there.findEarlierMalas(copy) == 50_000 }
         assertEquals(MAX_TIMER_MINUTES, there.findById(copy)?.timerMinutes)
-        assertEquals(listOf<Int?>(120), there.findSlotsFor(copy).map { it.timerMinutes })
 
         there.update(checkNotNull(there.findById(copy)), there.findSlotsFor(copy), 7)
         await { here.findEarlierMalas(id) == 7 }

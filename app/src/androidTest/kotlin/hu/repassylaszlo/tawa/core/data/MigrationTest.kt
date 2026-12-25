@@ -55,7 +55,7 @@ class MigrationTest {
             assertNull(practice.mantraOrder)
             assertEquals(2, database.practiceDao().findAllSnapshot().size)
             assertEquals(480, database.reminderSlotDao().findByPracticeId(4).single().minuteOfDay)
-            assertEquals(5, database.reminderSlotDao().findSittingMinutes(4, slotId = 9))
+            assertEquals(5, practice.timerMinutes)
             assertEquals(2, database.entryDao().findByPracticeId(4).single().value)
             assertEquals(listOf(4L), database.mantraDao().observePractices().first().map { it.id })
         } finally {

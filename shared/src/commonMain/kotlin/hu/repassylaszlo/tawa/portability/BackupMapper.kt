@@ -57,14 +57,13 @@ fun BackupPractice.toEntity(): PracticeEntity = PracticeEntity(
 )
 
 fun ReminderSlotEntity.toBackup(): BackupSlot =
-    BackupSlot(id = id, minuteOfDay = minuteOfDay, enabled = enabled, timerMinutes = timerMinutes)
+    BackupSlot(id = id, minuteOfDay = minuteOfDay, enabled = enabled)
 
 fun BackupSlot.toEntity(practiceId: Long): ReminderSlotEntity = ReminderSlotEntity(
     id = 0,
     practiceId = practiceId,
     minuteOfDay = minuteOfDay,
     enabled = enabled,
-    timerMinutes = timerMinutes?.coerceIn(MIN_TIMER_MINUTES, MAX_TIMER_MINUTES),
 )
 
 /** Converts the `0` sentinel to `null`. */

@@ -56,15 +56,11 @@ class PracticePresetInstrumentedTest {
     }
 
     @Test
-    fun theFirstAndTheLastTawaSittingAreLonger() = runBlocking {
+    fun allEightTawaSittingsAreFiveMinutesLong() = runBlocking {
         val id = fixture.presetCreator.create(PracticePreset.TAWA)
 
-        val slots = fixture.practiceRepository.findSlotsFor(id).filter { it.enabled }.sortedBy { it.minuteOfDay }
-        assertEquals(
-            listOf(10, 5, 5, 5, 5, 5, 5, 10),
-            slots.map { fixture.practiceRepository.findSittingMinutes(id, it.id) },
-        )
-        assertEquals(5, fixture.practiceRepository.findSittingMinutes(id, slotId = null))
+        assertEquals(8, fixture.practiceRepository.findSlotsFor(id).count { it.enabled })
+        assertEquals(5, fixture.practiceRepository.findById(id)?.timerMinutes)
         assertTrue("TAWA must be armed", fixture.armedOccurrenceDates(id).isNotEmpty())
     }
 
@@ -76,7 +72,7 @@ class PracticePresetInstrumentedTest {
         assertEquals("Zazen", zazen.name)
         val slots = fixture.practiceRepository.findSlotsFor(zazen.id).filter { it.enabled }.sortedBy { it.minuteOfDay }
         assertEquals(listOf(6 * 60 + 45, 20 * 60), slots.map { it.minuteOfDay })
-        assertEquals(listOf(25, 25), slots.map { fixture.practiceRepository.findSittingMinutes(zazen.id, it.id) })
+        assertEquals(25, zazen.timerMinutes)
         assertTrue("Zazen must be armed", fixture.armedOccurrenceDates(zazen.id).isNotEmpty())
     }
 

@@ -1,12 +1,13 @@
 package hu.repassylaszlo.tawa.portability
 
 import hu.repassylaszlo.tawa.core.data.AppDatabase
-import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
+import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import io.mockk.mockk
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 
 class BackupImporterTest {
     private val importer = BackupImporter(
@@ -27,7 +28,8 @@ class BackupImporterTest {
         val entity = practice.toEntity()
 
         assertEquals(180, entity.timerMinutes)
-        assertEquals(1, practice.slots.single().toEntity(practiceId = 1).timerMinutes)
+        // Earlier versions could give a reminder time a length of its own.
+        assertNull(practice.slots.single().toEntity(practiceId = 1).timerMinutes)
         assertEquals(1, entity.dailyGoal)
     }
 

@@ -56,7 +56,6 @@ fun ReminderSlotEntity.toDomain(): ReminderSlot = ReminderSlot(
     practiceId = practiceId,
     minuteOfDay = minuteOfDay,
     enabled = enabled,
-    timerMinutes = timerMinutes,
 )
 
 fun ReminderSlot.toEntity(): ReminderSlotEntity = ReminderSlotEntity(
@@ -64,7 +63,6 @@ fun ReminderSlot.toEntity(): ReminderSlotEntity = ReminderSlotEntity(
     practiceId = practiceId,
     minuteOfDay = minuteOfDay,
     enabled = enabled,
-    timerMinutes = timerMinutes,
 )
 
 /** Converts the `0` sentinel back to `null`. */

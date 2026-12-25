@@ -52,10 +52,6 @@ class PracticeRepository @Inject constructor(
         daos.practiceDao.setTimerMinutes(practiceId, minutes.coerceIn(MIN_TIMER_MINUTES, MAX_TIMER_MINUTES))
     }
 
-    /** The length of a sitting begun at the reminder time [slotId], or at none. */
-    suspend fun findSittingMinutes(practiceId: Long, slotId: Long?): Int? =
-        daos.reminderSlotDao.findSittingMinutes(practiceId, slotId)
-
     /** [practice] has the sentinel `id = 0`; returns the real id. */
     suspend fun create(practice: Practice, slots: List<ReminderSlot> = emptyList(), earlierMalas: Int? = null): Long =
         database.inTransaction {

@@ -41,7 +41,6 @@ import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
-import hu.repassylaszlo.tawa.domain.model.PracticeType
 
 /**
  * [removal] is below the form of a practice that exists already, and gets whether something in it is not saved.
@@ -177,11 +176,7 @@ private fun PracticeEditorForm(
                 .then(focusRestoring(FIELD_NOTES, focusedFieldId)),
         )
         PracticeColorPicker(selected = state.colorArgb, onColorChange = actions.onColorChange)
-        ReminderSlotsSection(
-            slots = state.slots,
-            practiceMinutes = state.timerMinutes.takeIf { state.practiceType == PracticeType.TIMED },
-            onSlotAction = onSlotAction,
-        )
+        ReminderSlotsSection(slots = state.slots, onSlotAction = onSlotAction)
         footer()
     }
 }

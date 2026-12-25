@@ -323,7 +323,7 @@ internal object SampleScreens {
             name = if (untouchedNew) "" else "TAWA",
             colorArgb = PracticeColor.SAGE.argb,
             slots = listOf(
-                ReminderSlot(id = 1, practiceId = 1, minuteOfDay = 6 * 60, enabled = true, timerMinutes = 10),
+                ReminderSlot(id = 1, practiceId = 1, minuteOfDay = 6 * 60, enabled = true),
                 ReminderSlot(id = 2, practiceId = 1, minuteOfDay = 9 * 60 + 30, enabled = true),
             ),
         ),

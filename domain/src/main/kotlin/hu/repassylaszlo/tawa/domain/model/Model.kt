@@ -62,8 +62,6 @@ data class ReminderSlot(
     val practiceId: Long,
     val minuteOfDay: Int,
     val enabled: Boolean,
-    /** The length of the sitting begun at this time; `null` for [Practice.timerMinutes]. */
-    val timerMinutes: Int? = null,
 )
 
 enum class EntryStatus { COMPLETED, MISSED, SKIPPED, UNKNOWN }

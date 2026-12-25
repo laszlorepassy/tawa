@@ -20,7 +20,6 @@ import java.time.temporal.ChronoField
 import javax.inject.Inject
 import kotlinx.coroutines.flow.map
 
-private const val LONGER_SITTING_MINUTES = 10
 private const val ZAZEN_MINUTES = 25
 
 /** Minutes since midnight for each `HH:mm`. */
@@ -36,10 +35,8 @@ data class PresetPractice(
     val reminders: List<Int> = emptyList(),
     /** Times the editor lists but that do not ring until they are switched on there. */
     val disabledReminders: List<Int> = emptyList(),
-    /** How long a sitting is, unless [lengths] says otherwise. */
+    /** How long a sitting is. */
     val timerMinutes: Int = DEFAULT_TIMER_MINUTES,
-    /** The reminders whose sitting is not [timerMinutes] long, with its length. */
-    val lengths: Map<Int, Int> = emptyMap(),
 ) {
     fun toPractice(name: String, createdAt: Instant): Practice = Practice(
         id = 0,
@@ -58,13 +55,7 @@ data class PresetPractice(
         (reminders.map { it to true } + disabledReminders.map { it to false })
             .sortedBy { (minuteOfDay, _) -> minuteOfDay }
             .map { (minuteOfDay, enabled) ->
-                ReminderSlot(
-                    id = 0,
-                    practiceId = 0,
-                    minuteOfDay = minuteOfDay,
-                    enabled = enabled,
-                    timerMinutes = lengths[minuteOfDay],
-                )
+                ReminderSlot(id = 0, practiceId = 0, minuteOfDay = minuteOfDay, enabled = enabled)
             }
 }
 
@@ -73,7 +64,7 @@ private val EVENING = times("20:30")
 
 /** The practice templates of a new practice: choosing one fills the editor's form, see [PracticeTemplates]. */
 enum class PracticePreset(val practice: PresetPractice) {
-    /** Eight sittings through the day, the first and the last of them longer. */
+    /** Eight sittings through the day. */
     TAWA(
         PresetPractice(
             nameRes = Str.preset_tawa,
@@ -81,7 +72,6 @@ enum class PracticePreset(val practice: PresetPractice) {
             color = PracticeColor.BLUE,
             dailyGoal = 8,
             reminders = times("06:00", "07:25", "09:45", "13:20", "16:00", "18:00", "20:00", "22:00"),
-            lengths = times("06:00", "22:00").associateWith { LONGER_SITTING_MINUTES },
         ),
     ),
 

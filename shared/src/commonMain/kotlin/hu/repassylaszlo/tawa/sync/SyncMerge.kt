@@ -132,11 +132,13 @@ class SyncMerge(private val presets: PresetNames) {
 
     private fun SyncItem.hasPresetSlots(slots: Map<String, SlotContent>): Boolean {
         val preset = practice?.let(::presetOf) ?: return false
-        return slots.values.toSet() == preset.toSlots().map(ReminderSlot::toContent).toSet()
+        // Earlier versions made some of them longer.
+        val times = slots.values.map { it.copy(timerMinutes = null) }.toSet()
+        return times == preset.toSlots().map(ReminderSlot::toContent).toSet()
     }
 }
 
-private fun ReminderSlot.toContent() = SlotContent(minuteOfDay, enabled, timerMinutes)
+private fun ReminderSlot.toContent() = SlotContent(minuteOfDay, enabled)
 
 internal fun MutableMap<SyncKey, SyncItem>.offer(item: SyncItem) {
     val known = this[item.key]

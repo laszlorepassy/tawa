@@ -54,13 +54,12 @@ data class BackupPractice(
     val mantraGoal: Int? = null,
 )
 
+/** Files of earlier versions may also have a length for it, which is not read any more. */
 @Serializable
 data class BackupSlot(
     val id: Long,
     val minuteOfDay: Int,
     val enabled: Boolean,
-    /** As in `ReminderSlotEntity`. Files of earlier versions do not have it. */
-    val timerMinutes: Int? = null,
 )
 
 /**

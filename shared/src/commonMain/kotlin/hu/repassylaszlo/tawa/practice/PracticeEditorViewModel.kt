@@ -5,9 +5,7 @@ import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.model.MAX_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MAX_MANTRA_GOAL
-import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
-import hu.repassylaszlo.tawa.domain.model.MIN_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
@@ -124,11 +122,6 @@ class PracticeEditorViewModel @Inject constructor(
                     val bounded = action.minuteOfDay.coerceIn(0, MINUTES_PER_DAY - 1)
                     state.copy(slots = withSlot(state.slots, action.index) { it.copy(minuteOfDay = bounded) })
                 }
-
-                is SlotAction.SetTimerMinutes -> {
-                    val bounded = action.minutes?.coerceIn(MIN_TIMER_MINUTES, MAX_TIMER_MINUTES)
-                    state.copy(slots = withSlot(state.slots, action.index) { it.copy(timerMinutes = bounded) })
-                }
             }
         }
     }
@@ -195,9 +188,6 @@ sealed interface SlotAction {
     data class Remove(val index: Int) : SlotAction
     data class SetEnabled(val index: Int, val enabled: Boolean) : SlotAction
     data class SetTime(val index: Int, val minuteOfDay: Int) : SlotAction
-
-    /** `null`: as long as the practice's other sittings. */
-    data class SetTimerMinutes(val index: Int, val minutes: Int?) : SlotAction
 }
 
 /** A change of what the practice is: its type, its timer or its earlier malas (by the type), and its daily goal. */

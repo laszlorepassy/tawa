@@ -53,7 +53,7 @@ private const val SEND_TIMEOUT_SECONDS = 10L
 
 /** Away from the edge, where a swipe is the system's Back. */
 private const val REMINDED_PRACTICE = "Meditate"
-private const val SLOT_MINUTES = 12
+private const val PRACTICE_MINUTES = 12
 private const val DELETED_PRACTICE = "Journal"
 
 @RunWith(AndroidJUnit4::class)
@@ -136,10 +136,7 @@ class CoreFlowE2ETest {
 
         val practice = runBlocking { fixture.requirePracticeNamed(REMINDED_PRACTICE) }
         val occurrence = runBlocking { fixture.latestArmedOccurrenceFor(practice.id) }
-        runBlocking {
-            val slots = fixture.database.reminderSlotDao()
-            slots.update(slots.findByPracticeId(practice.id).single().copy(timerMinutes = SLOT_MINUTES))
-        }
+        runBlocking { fixture.database.practiceDao().setTimerMinutes(practice.id, PRACTICE_MINUTES) }
 
         fixture.fireArmedAlarmFor(occurrence)
         val posted = fixture.awaitPostedNotification(occurrence.id.toInt())
@@ -158,8 +155,9 @@ class CoreFlowE2ETest {
         assertEquals(EntryStatus.COMPLETED.name, entry?.status)
         assertEquals("the answer credits the day the reminder was for", occurrence.scheduledDate, entry?.date)
         fixture.awaitNotificationCancelled(occurrence.id.toInt())
-        // The countdown that Yes opens is as long as this reminder's sitting, not the practice's.
-        assertEquals(SLOT_MINUTES, fixture.awaitValue { SittingStore(SittingPreferences(context)).running.value }?.minutes)
+        // The countdown that Yes opens is as long as the sittings of the practice.
+        val sitting = fixture.awaitValue { SittingStore(SittingPreferences(context)).running.value }
+        assertEquals(PRACTICE_MINUTES, sitting?.minutes)
     }
 
     @Test

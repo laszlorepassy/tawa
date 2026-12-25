@@ -54,7 +54,7 @@ data class ReminderSlotEntity(
     val practiceId: Long,
     val minuteOfDay: Int,
     val enabled: Boolean = true,
-    /** The length of the sitting begun at this time; `null` for the practice's own. */
+    /** Not used any more: earlier versions gave a reminder time a length of its own. */
     val timerMinutes: Int? = null,
 )
 

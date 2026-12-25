@@ -78,8 +78,6 @@
     <string name="practice_editor_increment">+</string>
     <string name="practice_editor_slots_label">Emlékeztetők időpontjai</string>
     <string name="practice_editor_slot_add">Új időpont</string>
-    <string name="practice_editor_slot_length_title">Az ülés hossza ekkor: %1$s</string>
-    <string name="practice_editor_slot_length_default">Mint a gyakorlaté (%1$s)</string>
     <string name="practice_editor_slot_remove">Eltávolítás</string>
     <string name="practice_editor_slot_repeated">Két emlékeztetőnek ugyanaz az időpontja. A mentéshez módosítsd az egyiket.</string>
     <string name="practice_editor_slot_enabled_label">Bekapcsolva</string>
@@ -96,7 +94,7 @@
     <string name="preset_vajrasattva">Vadzsraszattva</string>
     <string name="preset_mandala">Mandala-felajánlás</string>
     <string name="preset_guru_yoga">Gurujóga</string>
-    <string name="presets_detail_timed">%1$s perces ülések, naponta %2$d emlékeztető %3$s és %4$s között</string>
+    <string name="presets_detail_timed">%1$d perces ülések, naponta %2$d emlékeztető %3$s és %4$s között</string>
     <string name="presets_detail_timed_twice">%1$d perces ülések, emlékeztetők: %2$s és %3$s</string>
     <string name="presets_detail_count">Málában számolva, emlékeztető: %1$s</string>
     <string name="presets_detail_untimed">Megvolt vagy nem, időmérés és emlékeztető nélkül</string>
@@ -246,7 +244,6 @@
     <string name="timer_done">Letelt az idő</string>
     <string name="timer_stop">Leállítás</string>
     <string name="timer_close">Bezárás</string>
-    <string name="practice_editor_timer_label">Az ülés hossza</string>
     <string name="minutes_value">%1$d perc</string>
     <string name="sitting_channel_name">Meditáció folyamatban</string>
     <string name="timer_channel_name">A meditáció vége</string>

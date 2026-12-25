@@ -24,7 +24,7 @@ class SlotSittingsTest {
     private suspend fun TestApp.key(id: Long) = checkNotNull(graph.repository.findById(id)).setupKey
 
     @Test
-    fun `the length of the reminder time wins over that of the timer, and a later one of the practice too`() =
+    fun `every sitting has the length of its practice, whatever an earlier version stored for its reminder time`() =
         runBlocking {
             TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
                 val id = app.addPractice("Shiné", LocalTime.of(8, 0), LocalTime.of(9, 0))
@@ -35,11 +35,11 @@ class SlotSittingsTest {
                     .change(app.key(id), SetupChoices(minutes = 20, practiceMinutes = 5, dedication = true))
                 suspend fun plan(slot: Long) = checkNotNull(app.graph.slotSittings.plan(SittingSlot(id, slot)))
 
-                assertEquals(listOf(30, 20), listOf(first.id, second.id).map { plan(it).minutes })
+                assertEquals(listOf(20, 20), listOf(first.id, second.id).map { plan(it).minutes })
                 assertEquals(true, plan(first.id).setup?.dedication)
                 val practices = app.graph.database.practiceDao()
                 practices.update(practices.findById(id)!!.copy(timerMinutes = 45, name = "Csend"))
-                assertEquals(listOf(30, 45), listOf(first.id, second.id).map { plan(it).minutes })
+                assertEquals(listOf(45, 45), listOf(first.id, second.id).map { plan(it).minutes })
                 assertEquals(true to "Csend", plan(second.id).let { it.setup?.dedication to it.name })
             }
         }

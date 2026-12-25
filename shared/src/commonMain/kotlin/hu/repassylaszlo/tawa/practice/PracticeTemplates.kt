@@ -106,7 +106,7 @@ private fun templateDetail(practice: PresetPractice): String {
         )
         practice.type == PracticeType.TIMED -> stringResource(
             Str.presets_detail_timed,
-            practice.reminders.map { practice.lengths[it] ?: practice.timerMinutes }.toSet().sorted().joinToString("–"),
+            practice.timerMinutes,
             practice.reminders.size,
             timeFormat.format(practice.reminders.first()),
             timeFormat.format(practice.reminders.last()),

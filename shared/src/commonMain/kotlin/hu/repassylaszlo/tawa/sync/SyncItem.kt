@@ -78,6 +78,9 @@ data class PracticeContent(
 @SerialName("amount")
 data class AmountContent(val amount: Int) : SyncContent
 
+/**
+ * [timerMinutes] is only passed on: devices with an earlier version may still give a reminder time a length of its own.
+ */
 @Serializable
 @SerialName("slot")
 data class SlotContent(val minuteOfDay: Int, val enabled: Boolean, val timerMinutes: Int? = null) : SyncContent
