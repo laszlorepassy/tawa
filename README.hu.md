@@ -52,7 +52,7 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 - **Ülés közben nem szól emlékeztető.** Megvárja az ülés végét, és ha az ülés megválaszolta, elmarad.
 - **Ne zavarjanak mód ülés közben.** Telefonon; választható, alapból ki van kapcsolva. Az ébresztések ilyenkor is megszólalnak, köztük a záró jelzés.
 - **Gyakorlás időmérés nélkül**, például egy qigong-, tai chi- vagy jógagyakorlatsorhoz: csak az számít, hogy megvolt-e, az idejét semmi nem méri.
-- **Kész gyakorlások.** Napi nyolc ülés 06:00 és 22:00 között, az első és az utolsó 10, a többi 5 perces; Zazen, 25 perc 06:45-kor és 20:00-kor; az Avalokitésvara mantra, egy saját mantra, a Ngöndro öt gyakorlata vagy időmérés nélkül a *Qigong, tai chi vagy jóga*. Kezdetben csak ez az utolsó van kijelölve; csak az jön létre, ami ki van jelölve, és minden szerkeszthető. Később az *Emlékeztetők* képernyőn, a *Kész gyakorlások* gombbal vehetsz fel továbbiakat.
+- **Kész gyakorlások.** Napi nyolc ülés 06:00 és 22:00 között, az első és az utolsó 10, a többi 5 perces; Zazen, 25 perc 06:45-kor és 20:00-kor; az Avalokitésvara mantra, egy saját mantra, a Ngöndro öt gyakorlata vagy időmérés nélkül a *Qigong, tai chi vagy jóga*. Kezdetben csak ez az utolsó van kijelölve; csak az jön létre, ami ki van jelölve, és minden szerkeszthető. Később az *Emlékeztetők* képernyőn, a három pont menüjének *Kész gyakorlások* pontjában vehetsz fel továbbiakat.
 
 ### Mantrák
 

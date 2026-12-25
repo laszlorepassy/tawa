@@ -119,7 +119,8 @@ class ScreensTest {
             picture("licences")
             onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
             open(MainScreen.REMINDERS)
-            onNodeWithContentDescription(texts.get(Str.today_reminder_settings)).performClick()
+            onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
+            click(texts.get(Str.today_reminder_settings))
             picture("reminder-settings")
             click(texts.own.pause)
             waitUntil(timeoutMillis = WAIT_MILLIS) { app.graph.settings.choices.value.paused }
@@ -542,7 +543,8 @@ class ScreensTest {
                 }
 
                 waitForIdle()
-                onNodeWithContentDescription(texts.get(Str.presets_title)).performClick()
+                onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()
+                click(texts.get(Str.presets_title))
                 await(texts.get(Str.preset_tawa))
                 picture("presets")
                 onNodeWithContentDescription(texts.get(Str.action_back)).performClick()

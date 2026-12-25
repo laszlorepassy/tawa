@@ -122,11 +122,6 @@ object TawaIcons {
 
     val Pause: ImageVector by lazy { strokeIcon("Pause", STROKE_HEAVY, "M9 6v12M15 6v12") }
 
-    /** The ready-made practices: sheets on each other. */
-    val Layers: ImageVector by lazy {
-        strokeIcon("Layers", STROKE_REGULAR, "M12 4l8 4.5l-8 4.5l-8 -4.5zM4 13l8 4.5l8 -4.5")
-    }
-
     /** The multi-reminder expander; the caller rotates it half a turn while expanded. */
     val ChevronDown: ImageVector by lazy { strokeIcon("ChevronDown", STROKE_REGULAR, "M6 9l6 6 6-6") }
 

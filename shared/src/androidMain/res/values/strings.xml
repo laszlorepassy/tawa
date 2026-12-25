@@ -90,6 +90,8 @@
     <string name="today_manage_practices">Practices</string>
     <string name="today_reminder_settings">Reminder settings</string>
     <string name="today_empty">No practices for today.</string>
+    <!-- Under today_empty, and under the presets offered while there is no practice. -->
+    <string name="today_add_hint">Add a new practice from the three dots at the top right.</string>
     <!-- The presets: on the first onboarding page, on Today while there is no practice, and from the editor. -->
     <string name="presets_title">Presets</string>
     <string name="presets_add">Add selected</string>

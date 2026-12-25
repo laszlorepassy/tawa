@@ -52,7 +52,7 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 - **No reminder interrupts a sitting.** It waits for the end, and does not come if the sitting answered it.
 - **Do Not Disturb while you sit.** On a phone; optional and off by default. Alarms still get through, the end signal among them.
 - **Practices without a timer**, for a set of Qigong, Tai Chi or Yoga, for example: they are only done or not done, and nothing measures how long they took.
-- **Ready-made practices.** Eight sittings a day from 06:00 to 22:00, of 10 minutes the first and the last and of 5 the others; Zazen, 25 minutes at 06:45 and at 20:00; the Avalokiteshvara mantra, a mantra of your own, the five Ngöndro practices, or *Qigong or Tai Chi or Yoga* without a timer. Only this last one is ticked at first; only what is ticked is created, and everything can be edited. More can be added later with *Presets* on the *Reminders* screen.
+- **Ready-made practices.** Eight sittings a day from 06:00 to 22:00, of 10 minutes the first and the last and of 5 the others; Zazen, 25 minutes at 06:45 and at 20:00; the Avalokiteshvara mantra, a mantra of your own, the five Ngöndro practices, or *Qigong or Tai Chi or Yoga* without a timer. Only this last one is ticked at first; only what is ticked is created, and everything can be edited. More can be added later with *Presets*, behind the three dots of the *Reminders* screen.
 
 ### Mantras
 

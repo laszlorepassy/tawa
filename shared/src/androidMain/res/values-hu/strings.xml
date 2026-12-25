@@ -73,6 +73,7 @@
     <string name="today_manage_practices">Gyakorlások</string>
     <string name="today_reminder_settings">Az emlékeztetők beállításai</string>
     <string name="today_empty">Mára nincs gyakorlás.</string>
+    <string name="today_add_hint">Új gyakorlást a jobb felső három pont menüjében vehetsz fel.</string>
     <string name="presets_title">Kész gyakorlások</string>
     <string name="presets_add">A kijelöltek felvétele</string>
     <string name="presets_added">Már fel van véve</string>

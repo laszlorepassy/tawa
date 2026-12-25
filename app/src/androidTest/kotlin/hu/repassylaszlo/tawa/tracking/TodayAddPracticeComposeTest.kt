@@ -3,10 +3,10 @@ package hu.repassylaszlo.tawa.tracking
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
@@ -15,7 +15,7 @@ import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -43,47 +43,45 @@ class TodayAddPracticeComposeTest {
 
     private fun text(resId: Int) = ApplicationProvider.getApplicationContext<Context>().getString(resId)
 
+    private fun open(item: Int) {
+        composeTestRule.onNodeWithContentDescription(text(R.string.practice_list_more_options)).performClick()
+        composeTestRule.onNodeWithText(text(item)).performClick()
+    }
+
     @Test
-    fun anEmptyTodayShowsTheAddPracticeFabBesideThePresets() {
+    fun anEmptyTodayOffersThePresetsAndSaysWhereToAddAnother() {
         runBlocking { viewModel.awaitState("offering the presets") { it.offersPresets } }
         var addPracticeTaps = 0
         composeTestRule.setContent {
             TodayRoute(onManagePractices = {}, onAddPractice = { addPracticeTaps++ }, viewModel = viewModel)
         }
 
-        composeTestRule.onNodeWithTag(TODAY_ADD_PRACTICE_FAB_TEST_TAG).assertIsDisplayed()
         composeTestRule.onNodeWithText(text(PracticePreset.TAWA.titleRes.id)).assertIsDisplayed()
         composeTestRule.onNodeWithText(text(R.string.today_empty)).assertDoesNotExist()
+        composeTestRule.onNodeWithText(text(R.string.today_add_hint)).performScrollTo().assertIsDisplayed()
 
-        composeTestRule.onNodeWithTag(TODAY_ADD_PRACTICE_FAB_TEST_TAG).performClick()
-        assertTrue("tapping the add-practice FAB must invoke the route's onAddPractice", addPracticeTaps == 1)
+        open(R.string.today_add_practice)
+        assertEquals(1, addPracticeTaps)
     }
 
-    /** The FAB floats in the bottom-right corner, over the list rather than inside it. */
     @Test
-    fun theAddPracticeFabSitsInTheBottomRightCornerOverTheList() = runBlocking {
+    fun theThreeDotsLeadToANewPracticeAndToThePresets() = runBlocking {
         fixture.seedPracticeWithEnabledSlot(name = PRACTICE_NAME, minuteOfDay = MORNING_MINUTE)
         viewModel.awaitRows(1)
-
+        val opened = mutableListOf<String>()
         composeTestRule.setContent {
-            TodayRoute(onManagePractices = {}, viewModel = viewModel)
+            TodayRoute(
+                onManagePractices = {},
+                onAddPractice = { opened += "new" },
+                onOpenPresets = { opened += "presets" },
+                viewModel = viewModel,
+            )
         }
 
-        val root = composeTestRule.onRoot().fetchSemanticsNode().boundsInRoot
-        val rowName = composeTestRule.onNodeWithText(PRACTICE_NAME).fetchSemanticsNode().boundsInRoot
-        val fab = composeTestRule.onNodeWithTag(TODAY_ADD_PRACTICE_FAB_TEST_TAG)
-            .fetchSemanticsNode().boundsInRoot
-
-        assertTrue("the FAB must sit in the right half of the screen", fab.left >= root.center.x)
-        assertTrue(
-            "the FAB must sit in the bottom quarter of the screen",
-            fab.top >= root.top + root.height * BOTTOM_QUARTER,
-        )
-        assertTrue("the FAB must sit below the practice's name", rowName.bottom <= fab.top)
-    }
-
-    private companion object {
-        /** Anything below this is at the bottom edge. */
-        const val BOTTOM_QUARTER = 0.75f
+        open(R.string.today_add_practice)
+        open(R.string.presets_title)
+        assertEquals(listOf("new", "presets"), opened)
+        // It is only for an empty list.
+        composeTestRule.onNodeWithText(text(R.string.today_add_hint)).assertDoesNotExist()
     }
 }

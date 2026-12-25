@@ -17,7 +17,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -121,27 +120,27 @@ fun TodayScreen(
             onStartSitting = startSitting,
         )
     }
-    val headerActions = remember(onManagePractices, onPreviousDay, onNextDay, onToday, onOpenSettings) {
-        TodayHeaderActions(onManagePractices, onPreviousDay, onNextDay, onToday, onOpenSettings)
-    }
+    val headerActions = TodayHeaderActions(
+        onManagePractices = onManagePractices,
+        onPreviousDay = onPreviousDay,
+        onNextDay = onNextDay,
+        onToday = onToday,
+        onAddPractice = onAddPractice,
+        onOpenPresets = onOpenPresets,
+        onOpenSettings = onOpenSettings,
+    )
     val progress = remember(state.rows) { todayProgress(state.rows) }
     ChangeDialog(dialogs, state.isPastDay, answer, onClearAnswer)
     AmountDialogs(dialogs, onAnswer)
     NoteDialog(dialogs, state.date, onNote)
     Scaffold(
         topBar = { TodayTopBar(state, progress, headerActions) },
-        floatingActionButton = {
-            if (!state.isPastDay) TodayAddButtons(onAddPractice, onOpenPresets.takeUnless { state.offersPresets })
-        },
     ) { padding ->
         Box(modifier = Modifier.padding(padding)) {
             TodayContent(state, actions, onNotificationPermissionRequested, onAddPresets)
         }
     }
 }
-
-/** Room at the end of the list, so that the add button does not cover the last row. */
-val FAB_SCROLL_CLEARANCE = 88.dp
 
 /** The left edge of every row, header and banner of Today. */
 val ROW_CONTENT_INSET = Spacing.lg
@@ -281,7 +280,7 @@ private fun TodayContent(
     // The room belongs to the list's content, so a short list is not pushed up.
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = FAB_SCROLL_CLEARANCE),
+        contentPadding = PaddingValues(bottom = Spacing.lg),
     ) {
         item { TodayPermissionBanners(state, onNotificationPermissionRequested) }
         state.sections.forEach { section ->

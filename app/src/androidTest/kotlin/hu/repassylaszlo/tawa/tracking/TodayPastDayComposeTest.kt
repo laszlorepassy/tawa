@@ -6,7 +6,6 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
@@ -114,27 +113,27 @@ class TodayPastDayComposeTest {
         viewModel.awaitRows(1)
 
         composeTestRule.setContent { TodayRoute(onManagePractices = {}, viewModel = viewModel) }
-        composeTestRule.onNodeWithTag(TODAY_ADD_PRACTICE_FAB_TEST_TAG).assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription(text(R.string.practice_list_more_options)).assertIsDisplayed()
 
         goToPreviousDay()
         viewModel.awaitState("viewing a past day") { it.isPastDay }
-        composeTestRule.onNodeWithTag(TODAY_ADD_PRACTICE_FAB_TEST_TAG).assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription(text(R.string.practice_list_more_options)).assertDoesNotExist()
 
         goToToday()
         viewModel.awaitState("back at the live edge") { !it.isPastDay }
-        composeTestRule.onNodeWithTag(TODAY_ADD_PRACTICE_FAB_TEST_TAG).assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription(text(R.string.practice_list_more_options)).assertIsDisplayed()
     }
 
     @Test
-    fun anEmptyPastDayShowsThePastEmptyTextAndNoButton(): Unit = runBlocking {
+    fun anEmptyPastDayShowsThePastEmptyTextAndNoWayToAdd(): Unit = runBlocking {
         composeTestRule.setContent { TodayRoute(onManagePractices = {}, viewModel = viewModel) }
-        composeTestRule.onNodeWithTag(TODAY_ADD_PRACTICE_FAB_TEST_TAG).assertIsDisplayed()
+        composeTestRule.onNodeWithContentDescription(text(R.string.practice_list_more_options)).assertIsDisplayed()
 
         goToPreviousDay()
         viewModel.awaitState("viewing an empty past day") { it.isPastDay }
 
         composeTestRule.onNodeWithText(text(R.string.today_empty_past)).assertIsDisplayed()
-        composeTestRule.onNodeWithTag(TODAY_ADD_PRACTICE_FAB_TEST_TAG).assertDoesNotExist()
+        composeTestRule.onNodeWithContentDescription(text(R.string.practice_list_more_options)).assertDoesNotExist()
     }
 
 }

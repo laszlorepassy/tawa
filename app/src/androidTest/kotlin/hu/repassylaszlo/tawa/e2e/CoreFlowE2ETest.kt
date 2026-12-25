@@ -15,7 +15,6 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -40,7 +39,6 @@ import hu.repassylaszlo.tawa.reminding.SittingPreferences
 import hu.repassylaszlo.tawa.reminding.SittingStore
 import hu.repassylaszlo.tawa.reminding.reminderTapIntent
 import hu.repassylaszlo.tawa.scheduling.insertPractice
-import hu.repassylaszlo.tawa.tracking.TODAY_ADD_PRACTICE_FAB_TEST_TAG
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.runBlocking
@@ -186,7 +184,7 @@ class CoreFlowE2ETest {
         awaitText(string(R.string.today_title))
         compose.onNodeWithText(string(R.string.today_notification_permission_banner)).assertDoesNotExist()
 
-        compose.onNodeWithTag(TODAY_ADD_PRACTICE_FAB_TEST_TAG).performClick()
+        openFromTheThreeDots(context, R.string.today_add_practice)
         fillInTheEditor(REMINDED_PRACTICE)
         relaunchOnboardedApp()
         awaitText(REMINDED_PRACTICE)
@@ -258,7 +256,7 @@ class CoreFlowE2ETest {
     fun settingsSwitchTheAppToHungarianAndOfferThePresetsAgain() {
         val hungarian = context.localized(AppLanguage.HUNGARIAN)
         val mantra = hungarian.getString(PracticePreset.AVALOKITESHVARA.titleRes.id)
-        // Without a practice the reminders are the presets themselves, with no button for them.
+        // Without a practice the reminders are the presets themselves.
         runBlocking { fixture.database.insertPractice() }
         launchOnboardedApp()
 
@@ -270,8 +268,7 @@ class CoreFlowE2ETest {
         awaitText(hungarian.getString(R.string.settings_language))
         compose.onNodeWithContentDescription(hungarian.getString(R.string.menu_open)).performClick()
         compose.onNode(hasText(hungarian.getString(R.string.menu_reminders)) and hasClickAction()).performClick()
-        awaitContentDescription(hungarian.getString(R.string.presets_title))
-        compose.onNodeWithContentDescription(hungarian.getString(R.string.presets_title)).performClick()
+        openFromTheThreeDots(hungarian, R.string.presets_title)
         awaitText(mantra)
         compose.onNodeWithText(mantra).performClick()
         compose.onNodeWithText(hungarian.getString(R.string.presets_add)).performScrollTo().performClick()
@@ -326,6 +323,13 @@ class CoreFlowE2ETest {
         runBlocking { fixture.seedOnboardingDone() }
         scenario = ActivityScenario.launch(MainActivity::class.java)
         awaitText(string(R.string.today_title))
+    }
+
+    /** [language]: a context in the language of the app. */
+    private fun openFromTheThreeDots(language: Context, label: Int) {
+        awaitContentDescription(language.getString(R.string.practice_list_more_options))
+        compose.onNodeWithContentDescription(language.getString(R.string.practice_list_more_options)).performClick()
+        compose.onNodeWithText(language.getString(label)).performClick()
     }
 
     /** Shows that what was done is stored, not only on screen. */
