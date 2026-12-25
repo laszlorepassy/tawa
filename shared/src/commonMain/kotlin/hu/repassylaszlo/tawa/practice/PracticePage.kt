@@ -42,6 +42,7 @@ import hu.repassylaszlo.tawa.tracking.MantrasViewModel
 import hu.repassylaszlo.tawa.tracking.PracticesTodayViewModel
 import hu.repassylaszlo.tawa.tracking.StatisticsViewModel
 import hu.repassylaszlo.tawa.tracking.malaGoal
+import hu.repassylaszlo.tawa.tracking.malasOfGoalText
 import hu.repassylaszlo.tawa.tracking.malasText
 import hu.repassylaszlo.tawa.tracking.mantrasOfGoalText
 
@@ -96,8 +97,6 @@ fun PracticePageRoute(
                 PracticeType.UNTIMED -> UntimedCard(practiceId)
                 PracticeType.COUNT -> mantra?.let {
                     MantraTodayCard(
-                        mantra = it,
-                        goal = practice.malaGoal,
                         onAddMala = { mantrasViewModel.addMala(practiceId) },
                         onChangeMalas = { layer = PageLayer.CHANGE_MALAS },
                     )
@@ -137,15 +136,15 @@ private fun UntimedCard(practiceId: Long, viewModel: PracticesTodayViewModel = t
     FinishedNoteDialog(viewModel)
 }
 
-/** The total, the last week and the reminder times, each with its label. */
+/** Today and the total of a mantra, the last week of the others, and the reminder times, each with its label. */
 @Composable
 private fun practiceFacts(practice: Practice, mantra: MantraStats?, slots: List<ReminderSlot>) = buildList {
     if (mantra == null) {
         if (practice.practiceType != PracticeType.COUNT) add(stringResource(Str.practice_week) to weekText(practice.id))
     } else {
         val total = mantra.mantraGoal?.let { mantrasOfGoalText(mantra.mantras, it) } ?: malasText(mantra.total)
+        add(stringResource(Str.practice_facts_today) to malasOfGoalText(mantra.today, practice.malaGoal))
         add(stringResource(Str.practice_total) to total)
-        add(stringResource(Str.practice_week) to malasText(mantra.week))
     }
     val timeFormat = rememberTimeOfDayFormat()
     val times = slots.filter { it.enabled }.map { it.minuteOfDay }.sorted().joinToString(transform = timeFormat::format)

@@ -338,9 +338,9 @@ class ScreensTest {
             click(texts.get(Str.mala_count_save))
             waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { malas() } == mapOf(yesterday.toString() to 4) }
 
-            // In the total and in the week, but not today.
-            waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(hasText("4 málá")).fetchSemanticsNodes().size == 2 }
-            await(texts.get(Str.practice_on_this_day, "0 málá"))
+            // In the total, but not today.
+            await("4 málá")
+            await("0 málá")
             click(texts.get(Str.mantras_counter))
             onNodeWithContentDescription(texts.get(Str.mantras_days)).performClick()
             waitForIdle()

@@ -79,7 +79,7 @@ class PlacesTest {
 
     private fun cardsInOrder(width: Int) = inWindow(width) {
         openPractice(MANTRA)
-        await(texts.get(Str.practice_on_this_day, "0 málá"))
+        await("0 málá")
         picture("page-mantra-$width")
         val add = bounds(texts.get(Str.mantras_add_one))
         val type = onNodeWithContentDescription(texts.get(Str.mantras_type_a11y, MANTRA)).fetchSemanticsNode()
@@ -111,14 +111,14 @@ class PlacesTest {
         picture("practices-dark")
         openPractice(MANTRA)
         click(texts.get(Str.mantras_add_one))
-        await(texts.get(Str.practice_on_this_day, "2 málá"))
+        await("2 málá")
         picture("page-mantra-dark")
         for (number in listOf(12, 5, 0)) {
             onNodeWithContentDescription(texts.get(Str.mantras_type_a11y, MANTRA)).performClick()
             onNode(hasSetTextAction()).performTextReplacement("$number")
             if (number == 5) picture("type-malas-dark")
             click(texts.get(Str.mala_count_save))
-            await(texts.get(Str.practice_on_this_day, "$number málá"))
+            await("$number málá")
             waitUntil(timeoutMillis = SCREEN_WAIT) { malas() == number }
         }
         click(texts.get(Str.mantras_counter))

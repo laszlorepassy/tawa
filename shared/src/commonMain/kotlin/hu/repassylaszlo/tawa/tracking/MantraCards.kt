@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.toArgb
 import hu.repassylaszlo.tawa.core.ui.component.CARDS_MAX_WIDTH
 import hu.repassylaszlo.tawa.core.ui.component.PageCard
 import hu.repassylaszlo.tawa.core.ui.component.PrimaryPillButton
-import hu.repassylaszlo.tawa.core.ui.component.ProgressLine
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
@@ -30,15 +29,10 @@ import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.core.ui.theme.contrastingInk
 import hu.repassylaszlo.tawa.core.ui.theme.practiceFill
 
-/** Today's malas, a button for one more, and a pencil that changes those of any day. */
+/** A button for one more mala, and a pencil that changes those of any day. */
 @Composable
-fun MantraTodayCard(mantra: MantraStats, goal: Int?, onAddMala: () -> Unit, onChangeMalas: () -> Unit) {
+fun MantraTodayCard(onAddMala: () -> Unit, onChangeMalas: () -> Unit) {
     PageCard {
-        Text(
-            stringResource(Str.practice_on_this_day, malasOfGoalText(mantra.today, goal)),
-            style = MaterialTheme.typography.headlineSmall,
-        )
-        goal?.let { ProgressLine(mantra.today.toFloat() / it) }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.md)) {
             PrimaryPillButton(stringResource(Str.mantras_add_one), onClick = onAddMala, modifier = Modifier.weight(1f))
             OutlinedIconButton(onClick = onChangeMalas, modifier = Modifier.size(Dimens.PrimaryButtonHeight)) {

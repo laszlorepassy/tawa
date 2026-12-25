@@ -30,6 +30,7 @@
     <string name="menu_practices">My practices</string>
     <string name="practice_edit">Edit</string>
     <string name="practice_on_this_day">On this day: %1$s</string>
+    <string name="practice_facts_today">Today</string>
     <string name="practice_today">Today: %1$s</string>
     <string name="practice_done">done</string>
     <string name="practice_not_done">not yet done</string>
@@ -311,7 +312,7 @@
     <string name="sitting_channel_name">Meditation in progress</string>
     <string name="timer_channel_name">End of meditation</string>
     <string name="timer_channel_sounding_name">End of meditation, with Tawa closed</string>
-    <string name="practice_editor_practice_label">Practice</string>
+    <string name="practice_editor_practice_label">Type of practice</string>
     <string name="practice_type_timed">Timed sitting</string>
     <string name="practice_type_count">Mantra (malas)</string>
     <string name="practice_type_untimed">Without a timer</string>

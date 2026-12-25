@@ -20,6 +20,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.core.time.SelfReschedulingCurrentDateSource
+import hu.repassylaszlo.tawa.core.ui.component.FactsCard
+import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
 import kotlinx.coroutines.flow.first
@@ -73,12 +76,11 @@ class MantrasScreenTest {
 
                 else -> Column {
                     MantraTodayCard(
-                        mantra = mantra,
-                        goal = null,
                         onAddMala = { viewModel.addMala(mantra.practiceId) },
                         onChangeMalas = {},
                     )
                     MantraCounterCard(mantra) { isCounting = true }
+                    FactsCard(listOf(stringResource(Str.practice_facts_today) to malasText(mantra.today)))
                 }
             }
         }
@@ -98,7 +100,7 @@ class MantrasScreenTest {
 
     private suspend fun recorded(): Int = dao.observeDays().first().sumOf { it.malas }
 
-    private fun awaitToday(malas: String) = await(context.getString(R.string.practice_on_this_day, malas))
+    private fun awaitToday(malas: String) = await(malas)
 
     @Test
     fun theMalasOfTodayAreAddedAndTypedAndTheRestOfTheTotalStays(): Unit = runBlocking {

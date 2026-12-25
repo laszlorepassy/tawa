@@ -62,7 +62,7 @@ import hu.repassylaszlo.tawa.tracking.TodayScreen
 import hu.repassylaszlo.tawa.tracking.TodaySlot
 import hu.repassylaszlo.tawa.tracking.TodayUiState
 import hu.repassylaszlo.tawa.tracking.groupTodayRows
-import hu.repassylaszlo.tawa.tracking.malasText
+import hu.repassylaszlo.tawa.tracking.malasOfGoalText
 import hu.repassylaszlo.tawa.tracking.mantrasOfGoalText
 import hu.repassylaszlo.tawa.tracking.minuteReached
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
@@ -225,12 +225,12 @@ internal object SampleScreens {
     fun MantraPage() = InNavigation(MainScreen.PRACTICES) {
         val mantra = mantras.first()
         CardPage {
-            MantraTodayCard(mantra, goal = 3, onAddMala = {}, onChangeMalas = {})
+            MantraTodayCard(onAddMala = {}, onChangeMalas = {})
             MantraCounterCard(mantra) {}
             FactsCard(
                 listOf(
+                    stringResource(R.string.practice_facts_today) to malasOfGoalText(mantra.today, 3),
                     stringResource(R.string.practice_total) to mantrasOfGoalText(mantra.mantras, 600_000),
-                    stringResource(R.string.practice_week) to malasText(mantra.week),
                     stringResource(R.string.menu_reminders) to stringResource(R.string.practice_no_reminder),
                 ),
             )

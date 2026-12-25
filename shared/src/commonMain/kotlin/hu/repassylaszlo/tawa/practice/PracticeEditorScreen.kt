@@ -171,7 +171,6 @@ private fun PracticeEditorForm(
             onValueChange = actions.onNotesChange,
             placeholder = { Text(stringResource(Str.practice_editor_notes_placeholder)) },
             minLines = NOTES_MIN_LINES,
-            maxLines = NOTES_MAX_LINES,
             modifier = Modifier
                 .fillMaxWidth()
                 .fieldLabel(notesLabel)
@@ -232,8 +231,7 @@ private const val FIELD_NAME = "name"
 private const val FIELD_NOTES = "notes"
 
 /** One line that grows while typing, up to `maxLines`. */
-private const val NOTES_MIN_LINES = 1
-private const val NOTES_MAX_LINES = 5
+private const val NOTES_MIN_LINES = 3
 
 @Composable
 private fun focusRestoring(fieldId: String, focusedFieldId: MutableState<String?>): Modifier {

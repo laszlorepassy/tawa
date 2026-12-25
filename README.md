@@ -44,7 +44,7 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 ### Reminders and sittings
 
 - **Everything within reach.** *My practices*, *Reminders*, *Statistics* and *More* are always in sight: at the bottom of the screen, or on the left in a wide window. Export, sync, the settings and the rest are under *More*.
-- **Every practice has its own page.** *My practices* lists them, each with a button that starts its timer, adds a mala or ticks it. Its page has the timer or the malas on top, and below them the last 7 days and the reminder times. The three dots open its form, where it can also be archived or deleted.
+- **Every practice has its own page.** *My practices* lists them, each with a button that starts its timer, adds a mala or ticks it. Its page has the timer or the malas on top, and below them a short summary and the reminder times. The three dots open its form, where it can also be archived or deleted.
 - **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, asks for the number of malas, or simply records that it was done; *No* lets that time go, and *Later* puts the notification away and leaves the time open.
 - **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. Set the length of a practice on its page, with a tap on the number, and start a sitting there at any time. Each practice remembers its sounds and its prayers too. When one ends, the screen says what was recorded, and you can write a note about it.
 - **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both. The bell under the ring sets it for that practice. The start and the end can each have their own of five sounds: a small or a large singing bowl, a gong, a temple bell or tingsha; the gong during the sitting sounds like the start.
@@ -58,7 +58,7 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 ### Mantras
 
-- **Today's malas on the page of the mantra**, with the daily goal if you have one, the total (1 mala = 108 mantras) and the last 7 days. *+1 mala* adds one, and the pencil next to it corrects the number, of today or of any earlier day.
+- **Today's malas on the page of the mantra**, with the daily goal if you have one, and the total (1 mala = 108 mantras). *+1 mala* adds one, and the pencil next to it corrects the number, of today or of any earlier day.
 - **A counting screen** (*Mantra counter* on the page) counts single mantras with a tap anywhere, or on a phone with the volume buttons, without looking at it.
 - **Your own mantras**, with a colour and in an order you choose (the three dots in *My practices*), with or without a reminder. They can continue a count begun elsewhere: enter it as *Earlier malas* in *Edit practice*.
 - **A goal for all of them,** if you have set yourself a number, such as 100,000 or 111,111 for a Ngöndro: enter it there as *Mantras in all*. The page then also shows how many of them there are, without a deadline or a warning.
