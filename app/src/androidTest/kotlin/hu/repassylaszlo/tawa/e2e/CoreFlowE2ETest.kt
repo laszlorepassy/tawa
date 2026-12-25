@@ -39,6 +39,7 @@ import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.reminding.SittingPreferences
 import hu.repassylaszlo.tawa.reminding.SittingStore
 import hu.repassylaszlo.tawa.reminding.reminderTapIntent
+import hu.repassylaszlo.tawa.scheduling.insertPractice
 import hu.repassylaszlo.tawa.tracking.TODAY_ADD_PRACTICE_FAB_TEST_TAG
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -252,11 +253,13 @@ class CoreFlowE2ETest {
         fixture.assertNoNotificationPosted(occurrence.id.toInt())
     }
 
-    /** The Settings screen: the language changes in place, and the presets can be opened again from there. */
+    /** The language changes in place on the Settings screen, and the presets can be opened again from the reminders. */
     @Test
     fun settingsSwitchTheAppToHungarianAndOfferThePresetsAgain() {
         val hungarian = context.localized(AppLanguage.HUNGARIAN)
         val mantra = hungarian.getString(PracticePreset.AVALOKITESHVARA.titleRes.id)
+        // Without a practice the reminders are the presets themselves, with no button for them.
+        runBlocking { fixture.database.insertPractice() }
         launchOnboardedApp()
 
         openFromMenu(R.string.menu_settings)
@@ -265,7 +268,10 @@ class CoreFlowE2ETest {
         compose.onNodeWithText(string(R.string.settings_language_hungarian)).performClick()
 
         awaitText(hungarian.getString(R.string.settings_language))
-        compose.onNodeWithText(hungarian.getString(R.string.presets_title)).performClick()
+        compose.onNodeWithContentDescription(hungarian.getString(R.string.menu_open)).performClick()
+        compose.onNode(hasText(hungarian.getString(R.string.menu_reminders)) and hasClickAction()).performClick()
+        awaitContentDescription(hungarian.getString(R.string.presets_title))
+        compose.onNodeWithContentDescription(hungarian.getString(R.string.presets_title)).performClick()
         awaitText(mantra)
         compose.onNodeWithText(mantra).performClick()
         compose.onNodeWithText(hungarian.getString(R.string.presets_add)).performScrollTo().performClick()

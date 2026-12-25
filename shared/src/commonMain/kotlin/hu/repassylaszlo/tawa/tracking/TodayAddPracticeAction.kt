@@ -2,12 +2,14 @@ package hu.repassylaszlo.tawa.tracking
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -16,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
@@ -51,9 +54,29 @@ fun TodayPresetOffer(onAddPresets: (Set<PracticePreset>) -> Unit, modifier: Modi
     }
 }
 
+/** The add button and, beside it, the way to the ready-made practices, unless Today offers those already. */
+@Composable
+fun TodayAddButtons(onAddPractice: () -> Unit, onOpenPresets: (() -> Unit)?) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onOpenPresets != null) {
+            ExtendedFloatingActionButton(
+                text = { Text(stringResource(Str.presets_title)) },
+                // Material keeps the text from the screen reader.
+                icon = { Icon(TawaIcons.Layers, contentDescription = stringResource(Str.presets_title)) },
+                onClick = onOpenPresets,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            )
+        }
+        TodayAddPracticeFab(onAddPractice)
+    }
+}
+
 /** The add button, the same as in [hu.repassylaszlo.tawa.practice.PracticeListScreen]. */
 @Composable
-fun TodayAddPracticeFab(onAddPractice: () -> Unit) {
+private fun TodayAddPracticeFab(onAddPractice: () -> Unit) {
     FloatingActionButton(
         onClick = onAddPractice,
         modifier = Modifier.testTag(TODAY_ADD_PRACTICE_FAB_TEST_TAG),

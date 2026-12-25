@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,63 +16,60 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import hu.repassylaszlo.tawa.R
-import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
 import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
+import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 
 /**
- * Container: the sitting's Settings section. Turning the switch on without the system's Do Not Disturb access
- * opens the screen that grants it.
+ * [SittingSettingsContent] with what only the phone has: vibration and Do Not Disturb. Turning that on without the
+ * system's access opens the screen that grants it.
  */
 @Composable
-fun SittingSection(viewModel: SittingSettingsViewModel = tawaViewModel()) {
-    val context = LocalContext.current
-    val wanted by viewModel.doNotDisturb.collectAsState()
-    var hasAccess by remember { mutableStateOf(SittingDnd.hasAccess(context)) }
-    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { hasAccess = SittingDnd.hasAccess(context) }
+fun PhoneSittingSettings(viewModel: SittingSettingsViewModel = tawaViewModel()) {
     val signal by viewModel.signal.collectAsState()
-    SittingSectionContent(
-        signal = signal,
-        onSelectSignal = viewModel::setSignal,
-        doNotDisturb = wanted && hasAccess,
-        onDoNotDisturbChange = { enabled ->
-            viewModel.setDoNotDisturb(enabled)
-            if (enabled && !hasAccess) openAccessSettings(context)
-        },
-        course = {
+    SittingSettingsContent(
+        viewModel,
+        phone = { DoNotDisturbRow(viewModel) },
+        signal = {
+            SignalRow(signal, onSelect = viewModel::setSignal)
             if (signal.chimes) SittingSoundRows(viewModel)
-            SittingCourseRows(viewModel)
         },
     )
 }
 
-/** Presentational half of [SittingSection]. */
 @Composable
-fun SittingSectionContent(
-    signal: SittingSignal,
-    onSelectSignal: (SittingSignal) -> Unit,
-    doNotDisturb: Boolean,
-    onDoNotDisturbChange: (Boolean) -> Unit,
-    course: @Composable () -> Unit = {},
-) {
+private fun DoNotDisturbRow(viewModel: SittingSettingsViewModel) {
+    val context = LocalContext.current
+    val wanted by viewModel.doNotDisturb.collectAsState()
+    var hasAccess by remember { mutableStateOf(SittingDnd.hasAccess(context)) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { hasAccess = SittingDnd.hasAccess(context) }
+    SettingsSwitchRow(
+        title = stringResource(R.string.settings_sitting_dnd_toggle),
+        subtitle = stringResource(R.string.settings_sitting_dnd_toggle_supporting),
+        checked = wanted && hasAccess,
+        onCheckedChange = { enabled ->
+            viewModel.setDoNotDisturb(enabled)
+            if (enabled && !hasAccess) openAccessSettings(context)
+        },
+        icon = TawaIcons.Moon,
+    )
+    SettingsRowDivider()
+}
+
+@Composable
+private fun SignalRow(signal: SittingSignal, onSelect: (SittingSignal) -> Unit) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.settings_sitting_signal)
-    Column {
-        SectionHeader(stringResource(R.string.settings_sitting_section_title))
-        SettingsNavigationRow(title = title, subtitle = signalLabel(signal), onClick = { choosing = true })
-        SettingsRowDivider()
-        course()
-        SettingsSwitchRow(
-            title = stringResource(R.string.settings_sitting_dnd_toggle),
-            subtitle = stringResource(R.string.settings_sitting_dnd_toggle_supporting),
-            checked = doNotDisturb,
-            onCheckedChange = onDoNotDisturbChange,
-        )
-        SettingsRowDivider()
-    }
+    SettingsNavigationRow(
+        title = title,
+        subtitle = signalLabel(signal),
+        onClick = { choosing = true },
+        icon = TawaIcons.Bell,
+    )
+    SettingsRowDivider()
     if (choosing) {
         SingleChoiceDialog(
             title = title,
@@ -81,7 +77,7 @@ fun SittingSectionContent(
             selected = signal,
             onSelect = {
                 choosing = false
-                onSelectSignal(it)
+                onSelect(it)
             },
             onDismiss = { choosing = false },
         )

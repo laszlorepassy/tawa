@@ -69,6 +69,64 @@ object TawaIcons {
     /** A pencil: change this. */
     val Pencil: ImageVector by lazy { strokeIcon("Pencil", STROKE_REGULAR, "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3") }
 
+    /** How a sitting is signalled. */
+    val Bell: ImageVector by lazy {
+        strokeIcon("Bell", STROKE_REGULAR, "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15l1.5 -1.5zM10 20.5h4")
+    }
+
+    /** A sound: a loudspeaker with two waves. */
+    val Sound: ImageVector by lazy {
+        strokeIcon(
+            "Sound",
+            STROKE_REGULAR,
+            "M4.5 10v4h3l4 3.5v-11l-4 3.5zM15 9.5a3.5 3.5 0 0 1 0 5M17.5 7a7 7 0 0 1 0 10",
+        )
+    }
+
+    /** The time to settle down before a sitting. */
+    val Hourglass: ImageVector by lazy {
+        strokeIcon(
+            "Hourglass",
+            STROKE_REGULAR,
+            "M7 4h10M7 20h10M8 4c0 5 8 5.5 8 8s-8 3 -8 8M16 4c0 5 -8 5.5 -8 8s8 3 8 8",
+        )
+    }
+
+    /** A gong hanging from its frame. */
+    val Gong: ImageVector by lazy {
+        strokeIcon("Gong", STROKE_REGULAR, "M4.5 4h15M8 4v4.5M16 4v4.5M6 14a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M12 14h.01")
+    }
+
+    /** The text before a sitting: an open book. */
+    val Book: ImageVector by lazy {
+        strokeIcon(
+            "Book",
+            STROKE_REGULAR,
+            "M12 7c-2 -1.5 -5 -2 -8 -2v13c3 0 6 .5 8 2c2 -1.5 5 -2 8 -2v-13c-3 0 -6 .5 -8 2zM12 7v13",
+        )
+    }
+
+    /** The dedication: a heart. */
+    val Heart: ImageVector by lazy {
+        strokeIcon(
+            "Heart",
+            STROKE_REGULAR,
+            "M12 20c-5 -4 -8 -7 -8 -10.5a4.2 4.2 0 0 1 8 -1.5a4.2 4.2 0 0 1 8 1.5c0 3.5 -3 6.5 -8 10.5z",
+        )
+    }
+
+    /** Do Not Disturb. */
+    val Moon: ImageVector by lazy {
+        strokeIcon("Moon", STROKE_REGULAR, "M19.5 14.5a8 8 0 1 1 -10 -10a6.5 6.5 0 0 0 10 10z")
+    }
+
+    val Pause: ImageVector by lazy { strokeIcon("Pause", STROKE_HEAVY, "M9 6v12M15 6v12") }
+
+    /** The ready-made practices: sheets on each other. */
+    val Layers: ImageVector by lazy {
+        strokeIcon("Layers", STROKE_REGULAR, "M12 4l8 4.5l-8 4.5l-8 -4.5zM4 13l8 4.5l8 -4.5")
+    }
+
     /** The multi-reminder expander; the caller rotates it half a turn while expanded. */
     val ChevronDown: ImageVector by lazy { strokeIcon("ChevronDown", STROKE_REGULAR, "M6 9l6 6 6-6") }
 

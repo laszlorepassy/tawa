@@ -14,24 +14,17 @@ import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 
-/** The language and the way back to the presets of the first start. */
+/** The language. */
 @Composable
 fun GeneralSectionContent(
     language: AppLanguage,
     onSelectLanguage: (AppLanguage) -> Unit,
-    onOpenPresets: () -> Unit,
 ) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(Str.settings_language)
     Column {
         SectionHeader(stringResource(Str.settings_general_section_title))
         SettingsNavigationRow(title = title, subtitle = languageLabel(language), onClick = { choosing = true })
-        SettingsRowDivider()
-        SettingsNavigationRow(
-            title = stringResource(Str.presets_title),
-            subtitle = stringResource(Str.settings_presets_supporting),
-            onClick = onOpenPresets,
-        )
         SettingsRowDivider()
     }
     if (choosing) {

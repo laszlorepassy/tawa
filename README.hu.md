@@ -5,7 +5,7 @@
 <h1 align="center">Tawa</h1>
 
 <p align="center">
-  <strong>Segítő a napi meditációhoz: emlékeztetők, időzítő az ülésekhez és málászámláló.</strong><br>
+  <strong>Segítő a napi meditációhoz: emlékeztetők, időmérő az ülésekhez és málászámláló.</strong><br>
   Androidra, Windowsra és Linuxra. Ingyenes, nyílt forráskódú, nincs benne reklám, és fiók sem kell hozzá.
 </p>
 
@@ -25,11 +25,11 @@
 - **Windows** 11: [**Tawa-setup-2026-12-25.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-25.exe). Futtasd; ha a Windows figyelmeztet, válaszd a *További információ*, majd a *Futtatás mindenképpen* lehetőséget.
 - **Linux**, 64 bites Intel vagy AMD: [**Tawa-2026-12-25-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-25-x86_64.AppImage). Engedélyezd, hogy programként fusson, majd kattints rá duplán.
 
-Ezek a linkek a legújabb változatot adják; a fájlnévben lévő dátum a verzió. A részletes lépések a [Telepítés](#telepítés) részben vannak.
+Ezek a linkek a legújabb változatot adják. A fájlnévben lévő dátum a verzió; a linuxos fájl neve mindig ugyanaz. A részletes lépések a [Telepítés](#telepítés) részben vannak.
 
 <p align="center">
   <img src="docs/screenshots/reminders.png" width="24%" alt="Emlékeztetők: a mai gyakorlások, az időpontjaik, és hogy mennyi van meg a napi célokból">
-  <img src="docs/screenshots/timer.png" width="24%" alt="Időzítő: egy folyamatban lévő ülés, a hátralévő idő egy fogyó gyűrűben">
+  <img src="docs/screenshots/timer.png" width="24%" alt="Időmérő: egy folyamatban lévő ülés, a hátralévő idő egy fogyó gyűrűben">
   <img src="docs/screenshots/mantras.png" width="24%" alt="Mantrák: minden mantrának színes kártyája van az összeggel és egy gombbal, amely egy málát ad hozzá">
   <img src="docs/screenshots/statistics.png" width="24%" alt="Statisztika: mi volt meg az egyes napokon">
 </p>
@@ -43,15 +43,16 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 ### Emlékeztetők és ülések
 
-- **Helyben megválaszolható emlékeztetők.** Egy gyakorlásnak naponta több időpontja is lehet. Az értesítésen az *Igen* elindítja a visszaszámlálást, megkérdezi a málák számát, vagy egyszerűen feljegyzi, hogy megvolt; a *Nem* elengedi azt az időpontot.
-- **Időzítő az ülésekhez.** 1 és 180 perc között állítható, alapból 5 perc; a hátralévő időt egy lassan fogyó gyűrű mutatja. Minden gyakorlásnak megvan a maga hossza, és bármelyik emlékeztetőjénél ettől eltérőt is megadhatsz. Ülést bármikor indíthatsz az *Időzítő* képernyőn is. A végén a képernyő megmutatja, mi lett rögzítve, és megjegyzést is írhatsz hozzá.
-- **Hangtál** nyitja és zárja az ülést. Telefonon rezgés is lehet helyette, vagy a kettő együtt (*Beállítások*, *Kezdő és záró jelzés*). A kezdő és a záró hang külön választható, ötféle van: kis és nagy hangtál, gong, kolostori harang és tingsa; az ülés közbeni gong a kezdő hangot követi.
-- **Felkészülési idő és gong ülés közben.** Mindkettő választható, alapból ki van kapcsolva (*Beállítások*). A kezdő gong előtt 10, 20 vagy 30 másodperc telhet el, amely nem számít bele az ülésbe; közben pedig félidőben vagy 5–60 percenként szólhat a gong, zárolt telefonon is.
-- **Menedék és szándék, az érdemek felajánlása.** Mindkettő választható, alapból ki van kapcsolva (*Beállítások*). Az ülés előtt egy rövid szöveg jelenhet meg, a felkészülési idő alatt vagy ha az nincs, az első fél percben, egy másik pedig a véget ért ülés képernyőjén. Mindkettő egy hagyományos szöveggel indul, amelyet a sajátodra cserélhetsz.
+- **Helyben megválaszolható emlékeztetők.** Egy gyakorlásnak naponta több időpontja is lehet. Az értesítésen az *Igen* elindítja a visszaszámlálást, megkérdezi a málák számát, vagy egyszerűen feljegyzi, hogy megvolt; a *Nem* elengedi azt az időpontot, a *Később* pedig eltünteti az értesítést, és nyitva hagyja az időpontot.
+- **Időmérő az ülésekhez.** 1 és 180 perc között állítható, alapból 5 perc; a hátralévő időt egy lassan fogyó gyűrű mutatja. Minden gyakorlásnak megvan a maga hossza, és bármelyik emlékeztetőjénél ettől eltérőt is megadhatsz. Ülést bármikor indíthatsz az *Időmérő* képernyőn is: a számra koppintva állíthatod be a hosszát, fölötte pedig, ha szeretnéd, kiválaszthatod a gyakorlást. A végén a képernyő megmutatja, mi lett rögzítve, és megjegyzést is írhatsz hozzá.
+- **Hangtál** nyitja és zárja az ülést. Telefonon rezgés is lehet helyette, vagy a kettő együtt (az *Időmérő* fogaskereke, *Kezdő és záró jelzés*). A kezdő és a záró hang külön választható, ötféle van: kis és nagy hangtál, gong, kolostori harang és tingsa; az ülés közbeni gong a kezdő hangot követi.
+- **Felkészülési idő és gong ülés közben.** Mindkettő választható, alapból ki van kapcsolva (az *Időmérő* fogaskereke). A kezdő gong előtt 10, 20 vagy 30 másodperc telhet el, amely nem számít bele az ülésbe; közben pedig félidőben vagy 5–60 percenként szólhat a gong, zárolt telefonon is.
+- **Menedék és szándék, az érdemek felajánlása.** Mindkettő választható, alapból ki van kapcsolva (az *Időmérő* fogaskereke). Az ülés előtt egy szöveg jelenhet meg külön oldalon: addig olvasod, ameddig szeretnéd, az idő csak a *Kezdem* gombbal indul. Egy másik a véget ért ülés képernyőjén lehet. Mindkettő egy hagyományos imával indul a [Lama Lena Teachings](https://lamalenateachings.com) oldaláról, amelyet a saját szövegedre cserélhetsz.
+- **Néhány szó arról, mit csináltál.** Egy gyakorlás kipipálása után leírhatod, mi volt az; vagy kihagyhatod. Az értesítés *Igen* gombja nem kérdez rá.
 - **Ülés közben nem szól emlékeztető.** Megvárja az ülés végét, és ha az ülés megválaszolta, elmarad.
 - **Ne zavarjanak mód ülés közben.** Telefonon; választható, alapból ki van kapcsolva. Az ébresztések ilyenkor is megszólalnak, köztük a záró jelzés.
 - **Gyakorlás időmérés nélkül**, például egy qigong-, tai chi- vagy jógagyakorlatsorhoz: csak az számít, hogy megvolt-e, az idejét semmi nem méri.
-- **Kész beállítások.** Napi nyolc ülés 06:00 és 22:00 között, az első és az utolsó 10, a többi 5 perces; Zazen, 25 perc 06:45-kor és 20:00-kor; az Avalokitésvara mantra, egy saját mantra, a Ngöndro öt gyakorlata vagy időmérés nélkül a *Qigong, tai chi vagy jóga*. Kezdetben csak ez az utolsó van kijelölve; csak az jön létre, ami ki van jelölve, és minden szerkeszthető.
+- **Kész gyakorlások.** Napi nyolc ülés 06:00 és 22:00 között, az első és az utolsó 10, a többi 5 perces; Zazen, 25 perc 06:45-kor és 20:00-kor; az Avalokitésvara mantra, egy saját mantra, a Ngöndro öt gyakorlata vagy időmérés nélkül a *Qigong, tai chi vagy jóga*. Kezdetben csak ez az utolsó van kijelölve; csak az jön létre, ami ki van jelölve, és minden szerkeszthető. Később az *Emlékeztetők* képernyőn, a *Kész gyakorlások* gombbal vehetsz fel továbbiakat.
 
 ### Mantrák
 
@@ -94,14 +95,14 @@ Töltsd le a [Tawa-2026-12-25-x86_64.AppImage](https://github.com/laszlorepassy/
 2. Engedélyezd a futtatását: a fájl tulajdonságainál vagy a `chmod +x Tawa-2026-12-25-x86_64.AppImage` paranccsal.
 3. Kattints rá duplán.
 
-Új változatnál lépj ki a Tawából, tedd az új fájlt a régi helyére, engedélyezd a futtatását, és indítsd el. Az adataid megmaradnak: a `~/.local/share/tawa` mappában vannak. A Tawa eltávolításához kapcsold ki az *Indítás bejelentkezéskor* kapcsolót a *Beállítások* képernyőn, lépj ki, majd töröld a fájlt és ezt a mappát. Ha a fájl a FUSE hiánya miatt nem indul el, például egyes konténerekben, indítsd az `--appimage-extract-and-run` kapcsolóval.
+Új változatnál lépj ki a Tawából, tedd az új fájlt a régi helyére, engedélyezd a futtatását, és indítsd el. A fájl neve mindig ugyanaz, így a hozzá készített ikon tovább működik; ha a böngésző más néven menti az újat, például `Tawa-x86_64(1).AppImage`, nevezd át. Az adataid megmaradnak: a `~/.local/share/tawa` mappában vannak. A Tawa eltávolításához kapcsold ki az *Indítás bejelentkezéskor* kapcsolót a *Beállítások* képernyőn, lépj ki, majd töröld a fájlt és ezt a mappát. Ha a fájl a FUSE hiánya miatt nem indul el, például egyes konténerekben, indítsd az `--appimage-extract-and-run` kapcsolóval.
 
 ## A Tawa Windowson és Linuxon
 
 A számítógépes app képernyői ugyanazok. Saját bejegyzései vannak, és ezeket szinkronizálni tudja más eszközökkel. Enélkül az *Adatok exportálása* és az *Adatok importálása* (a *Beállítások* képernyőn) visz át mindent egy fájlban, bármelyik irányba.
 
 - Az óra melletti ikonként várakozik, az ablak bezárása után is. Az ikonra kattintva megnyílik; az ikon menüjéből szüneteltetheted az emlékeztetőket, vagy kiléphetsz. Emlékeztető csak akkor jön, ha az app fut, ezért a *Beállítások* képernyőn megadható, hogy a Windowszal, Linuxon pedig bejelentkezéskor induljon.
-- Az emlékeztető a jobb alsó sarokban ugrik fel, hanggal és *Igen*, *Nem* és *Később* gombbal. A *Később* nyitva hagyja az *Emlékeztetők* képernyőn.
+- Az emlékeztető a jobb alsó sarokban ugrik fel, hanggal és *Igen*, *Nem* és *Később* gombbal. A *Később* nyitva hagyja az *Emlékeztetők* képernyőn. Az ottani fogaskerék kikapcsolja a hangot, vagy szünetelteti az emlékeztetőket.
 - Amíg valami teljes képernyőn látszik, például kivetítve, semmi nem ugrik fel és nem szólal meg. Az ekkor vagy a gép alvása közben elmaradt emlékeztetők közül csak a legutóbbi jön meg.
 - Rezgés és Ne zavarjanak mód nincs. Ha kilépsz az appból, az ülés véget ér; az ablak bezárása nem számít.
 
@@ -120,10 +121,10 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 - Adat csak egyszerre online lévő eszközök között megy át, legfeljebb tíz között: a telefonon legyen megnyitva a Tawa, a számítógépen fusson (elég az óra melletti ikon). Nem kell mindnek egyszerre jelen lennie: amit az egyik megtudott egy másiktól, azt továbbadja a harmadiknak. A telefon akkor is próbálkozik egy pillanatig, amikor az értesítésen válaszolsz egy emlékeztetőre.
 - A különböző eszközökön elmondott málák összeadódnak: minden eszköz külön számolja a napot, és a napi érték ezek összege. Csak az egész málák szinkronizálódnak; a félkész mála mantrái azon az eszközön maradnak, amelyiken számolod őket, amíg meg nem telik. Ha ugyanazt több eszközön is módosítottad, a legutóbbi módosítás marad meg, az eszközök órája szerint. Amit az egyiken törölsz, az mindegyiken törlődik.
 - Egy emlékeztető-időpontnak naponta egy válasza van. Ha két eszközön is válaszoltál rá, mielőtt találkoztak volna, a későbbi válasz marad.
-- Ha egy kész beállításból felvett, vagy azonos nevű és típusú gyakorlás több eszközön is megvolt az összekapcsoláskor, egy lesz belőlük, mindegyik emlékeztetőinek időpontjaival. A kész beállítások általad módosított időpontjai az eredetiek helyére lépnek.
+- Ha egy kész gyakorlásból felvett, vagy azonos nevű és típusú gyakorlás több eszközön is megvolt az összekapcsoláskor, egy lesz belőlük, mindegyik emlékeztetőinek időpontjaival. A kész gyakorlások általad módosított időpontjai az eredetiek helyére lépnek.
 - Ha az eszközökön más-más korábbi állás volt megadva ugyanahhoz a mantrához (a *Mantra beállításai* között a *Korábbi málák*), a legnagyobb marad meg; ezek nem adódnak össze.
 - Minden eszközön 2026-12-25-i vagy újabb Tawa kell, vagy mindegyiken régebbi. Különben jelzik, hogy a másikon más változat van, és semmit sem veszítve várnak, amíg frissíted.
-- Az összesített mantracél is szinkronizálódik. A felkészülési idő, az ülés hangjai, az ülés közbeni gong, az ülés eleji és végi szöveg és a heti mentés mappája eszközönként külön állítható.
+- Az összesített mantracél is szinkronizálódik. A felkészülési idő, az ülés hangjai, az ülés közbeni gong, az ülés eleji és végi szöveg és a heti mentés mappája eszközönként külön állítható. A biztonsági mentésben a beállítások is benne vannak, de ez a mappa nem, és az sem, ami az eszközhöz tartozik, például a többivel való kapcsolat.
 - Az emlékeztetők minden eszközön megjelennek. Amelyikre az egyiken válaszoltál, az a többi képernyőjéről csak akkor tűnik el, ha éppen kapcsolatban vannak.
 
 </details>
@@ -165,11 +166,11 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 ## Jó tudni
 
 - A kezdő, a közbeni és a záró jelzés a telefon ébresztési hangerejét és rezgését követi, nem az értesítések beállításait.
-- Az *Időzítő* képernyőn indított ülés a legközelebbi nyitott emlékeztető-időponthoz kerül, vagy külön ülésként lesz rögzítve. Ha több időzített gyakorlásod van, az app megkérdezi, melyik volt.
+- Az *Időmérő* képernyőn indított ülés a legközelebbi nyitott emlékeztető-időponthoz kerül, vagy külön ülésként lesz rögzítve. Ha több időméréses gyakorlásod van, előtte kiválaszthatod az egyiket; különben az app utána megkérdezi, melyik volt.
 - A korábban leállított ülésből az egész percek megmaradnak a bejegyzésben, de a célba nem számít bele. Ha az értesítésen már *Igen* volt a válasz, az az időpont kész marad.
-- Az időzítő nélkül adott *Igen* hossza nem ismert, ezért annál nem látszanak percek, amíg be nem írod őket.
+- Az időmérő nélkül adott *Igen* hossza nem ismert, ezért annál nem látszanak percek, amíg be nem írod őket.
 - Az a mentés, amelyben időmérés nélküli gyakorlás van, csak 2026-12-25-i vagy újabb Tawában állítható vissza; a régebbi elutasítja a fájlt, és semmit sem változtat.
-- A biztonsági mentés visszaállítása mindent lecserél az appban. Közvetlenül utána visszavonható, később pedig a *Beállítások* képernyőn *Az utolsó importálás előtti adatok visszaállítása* hozza vissza a régieket. Bekapcsolt szinkronizálásnál a többi eszközön is mindent lecserél.
+- A biztonsági mentés visszaállítása mindent lecserél az appban, a beállításokat is, ha benne vannak a mentésben. A 2026-12-26 előtt készültekben nincsenek, és azok a beállításokat nem módosítják. Közvetlenül utána visszavonható, később pedig a *Beállítások* képernyőn *Az utolsó importálás előtti adatok visszaállítása* hozza vissza a régieket. Bekapcsolt szinkronizálásnál a többi eszközön is mindent lecserél.
 
 ## Visszajelzés
 
@@ -233,7 +234,7 @@ python publish.py
 
 A verzió a mai dátum, vagy amit megadsz: `python publish.py 2026-12-25`. Az appok csak a náluk újabbat ajánlják fel: a későbbi dátumot, vagy azonos dátumnál a később készült kiadást. Ehhez a készítés ideje benne van az appokban és a kiadás leírásának utolsó sorában.
 
-Kell hozzá a kiadási kulcs és a bejelentkezett `gh` CLI. Nem véglegesített módosításokkal nem indul el; feltölti az aktuális ágat, elkészíti a kiadást, a windowsos telepítőt és az AppImage-et, és lefuttatja az egységteszteket. Ezután a `latest` kiadásba tölti őket `tawa-<dátum>.apk`, `Tawa-setup-<dátum>.exe` és `Tawa-<dátum>-x86_64.AppImage` néven, a korábbiak helyére. Mivel a nevek minden kiadásnál változnak, utána beírja az újakat a fenti letöltési linkekbe, majd commitolja és pusholja a README-ket. A `latest` címkét is áthelyezi arra a commitra, amelyből a fájlok készültek, így a kiadás forráscsomagjai ezeknek a fájloknak a forrását adják.
+Kell hozzá a kiadási kulcs és a bejelentkezett `gh` CLI. Nem véglegesített módosításokkal nem indul el; feltölti az aktuális ágat, elkészíti a kiadást, a windowsos telepítőt és az AppImage-et, és lefuttatja az egységteszteket. Ezután a `latest` kiadásba tölti őket `tawa-<dátum>.apk`, `Tawa-setup-<dátum>.exe` és `Tawa-x86_64.AppImage` néven, a korábbiak helyére. Az utolsó neve mindig ugyanaz, hogy az új fájl a régi helyére kerülhessen. Mivel a többi név minden kiadásnál változik, utána beírja az újakat a fenti letöltési linkekbe, majd commitolja és pusholja a README-ket. A `latest` címkét is áthelyezi arra a commitra, amelyből a fájlok készültek, így a kiadás forráscsomagjai ezeknek a fájloknak a forrását adják.
 
 A korábbi fájlok letöltésszáma a cserével elveszne, ezért előbb feljegyzi a `download-counts.csv` fájlba, amely csak a gépeden marad. Ha ez nem sikerül, semmit nem tesz közzé.
 
@@ -261,8 +262,8 @@ python test.py
 python test.py --screens
 ```
 
-- `--quick` (nagyjából 5 perc): az app fő útvonala, a biztonsági mentés, az emlékeztetők és az időzítő rögzítése. A mindennapi módosításokhoz.
-- Kapcsoló nélkül (nagyjából 8 perc): minden. Az adatbázis, a biztonsági mentés, az emlékeztetők, az időzítő vagy egy képernyő elrendezésének módosítása után, a kiadás előtt.
+- `--quick` (nagyjából 5 perc): az app fő útvonala, a biztonsági mentés, az emlékeztetők és az időmérő rögzítése. A mindennapi módosításokhoz.
+- Kapcsoló nélkül (nagyjából 8 perc): minden. Az adatbázis, a biztonsági mentés, az emlékeztetők, az időmérő vagy egy képernyő elrendezésének módosítása után, a kiadás előtt.
 - `--screens`: tesztek nélkül, csak képernyőképek a fő képernyőkről mintaadatokkal, az `out/screens` mappába. A fenti képek ezek közül négynek a másolatai a `docs/screenshots` mappában; a `timer.png` ott a `running-timer.png`.
 
 A jelentés az `out/androidTest/report/index.html`. Az első futás letölti az emulátort és a rendszerképet (nagyjából 1,2 GB); ezek a `tawa-sdk` Docker-kötetben maradnak. A kiadás ezeket a teszteket nem futtatja.
@@ -271,4 +272,4 @@ A jelentés az `out/androidTest/report/index.html`. Az első futás letölti az 
 
 A Tawa szabad szoftver a [GNU General Public License](LICENSE) 3-as vagy későbbi változata alatt: bárki használhatja, módosíthatja és továbbadhatja, és ami belőle készül, annak ugyanilyen szabadnak kell maradnia, nyílt forráskóddal. A [közlemény](NOTICE.md) külön engedélyt is ad az androidos app Google-féle QR-kód-olvasójához. A licenc és a közlemény angol nyelvű.
 
-Az app többek között ezekre épül: [Kotlin](https://kotlinlang.org), [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/), Jetpack Compose, Room, SQLite, Hilt, OkHttp, ZXing. Az időzítő gyűrűje Andrea [Zazen](https://github.com/tupini07/zazen) nevű appjáét követi. A [harmadik felek közleményei](THIRD_PARTY_NOTICES.md) mindet felsorolják a licencükkel együtt. Ami a Constanzából és a Zazenből származik, az MIT licenc alatt marad. Az androidos app QR-kód-olvasója a Google-é, és nem nyílt forráskódú; a windowsos és a linuxos apphoz tartozó Java-futtatókörnyezet licence GPL 2, Classpath-kivétellel.
+Az app többek között ezekre épül: [Kotlin](https://kotlinlang.org), [Compose Multiplatform](https://www.jetbrains.com/compose-multiplatform/), Jetpack Compose, Room, SQLite, Hilt, OkHttp, ZXing. Az időmérő gyűrűje Andrea [Zazen](https://github.com/tupini07/zazen) nevű appjáét követi. A [harmadik felek közleményei](THIRD_PARTY_NOTICES.md) mindet felsorolják a licencükkel együtt. Ami a Constanzából és a Zazenből származik, az MIT licenc alatt marad. Az androidos app QR-kód-olvasója a Google-é, és nem nyílt forráskódú; a windowsos és a linuxos apphoz tartozó Java-futtatókörnyezet licence GPL 2, Classpath-kivétellel.

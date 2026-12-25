@@ -29,12 +29,15 @@ import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.PracticePreset
+import java.time.LocalDate
 
 @Composable
 @Suppress("LongParameterList")
 fun TodayRoute(
     onManagePractices: () -> Unit,
     onAddPractice: () -> Unit = {},
+    onOpenPresets: () -> Unit = {},
+    onOpenSettings: (() -> Unit)? = null,
     onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
     viewModel: TodayViewModel = tawaViewModel(),
 ) {
@@ -66,6 +69,9 @@ fun TodayRoute(
         onToday = { viewModel.showToday() },
         onAddPresets = viewModel.addPresets,
         onStartSitting = onStartSitting,
+        onNote = viewModel.keepNote,
+        onOpenPresets = onOpenPresets,
+        onOpenSettings = onOpenSettings,
     )
 }
 
@@ -92,6 +98,9 @@ fun TodayScreen(
     onToday: () -> Unit = {},
     onAddPresets: (Set<PracticePreset>) -> Unit = {},
     onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
+    onNote: (PracticeNote) -> Unit = {},
+    onOpenPresets: () -> Unit = {},
+    onOpenSettings: (() -> Unit)? = null,
 ) {
     val dialogs = remember { TodayDialogState() }
     val answer: (ChangeDialogTarget, InAppEntryStatus) -> Unit = { target, status ->
@@ -99,6 +108,7 @@ fun TodayScreen(
             dialogs.malas = target
         } else {
             onAnswer(target.practiceId, target.slot.copy(value = null), status)
+            if (status == InAppEntryStatus.COMPLETED) dialogs.note = target
         }
     }
     // A sitting is recorded on the day it is sat, so a past day has no countdown to start.
@@ -111,15 +121,18 @@ fun TodayScreen(
             onStartSitting = startSitting,
         )
     }
-    val headerActions = remember(onManagePractices, onPreviousDay, onNextDay, onToday) {
-        TodayHeaderActions(onManagePractices, onPreviousDay, onNextDay, onToday)
+    val headerActions = remember(onManagePractices, onPreviousDay, onNextDay, onToday, onOpenSettings) {
+        TodayHeaderActions(onManagePractices, onPreviousDay, onNextDay, onToday, onOpenSettings)
     }
     val progress = remember(state.rows) { todayProgress(state.rows) }
     ChangeDialog(dialogs, state.isPastDay, answer, onClearAnswer)
     AmountDialogs(dialogs, onAnswer)
+    NoteDialog(dialogs, state.date, onNote)
     Scaffold(
         topBar = { TodayTopBar(state, progress, headerActions) },
-        floatingActionButton = { if (!state.isPastDay) TodayAddPracticeFab(onAddPractice) },
+        floatingActionButton = {
+            if (!state.isPastDay) TodayAddButtons(onAddPractice, onOpenPresets.takeUnless { state.offersPresets })
+        },
     ) { padding ->
         Box(modifier = Modifier.padding(padding)) {
             TodayContent(state, actions, onNotificationPermissionRequested, onAddPresets)
@@ -161,6 +174,9 @@ private class TodayDialogState {
     /** A "Yes" on a practice that counts malas needs the number first, wherever it was given. */
     var malas by mutableStateOf<ChangeDialogTarget?>(null)
     var minutes by mutableStateOf<ChangeDialogTarget?>(null)
+
+    /** Just answered with "Yes": what was practised can be added. */
+    var note by mutableStateOf<ChangeDialogTarget?>(null)
 }
 
 @Composable
@@ -196,11 +212,13 @@ private fun ChangeDialog(
 @Composable
 private fun AmountDialogs(dialogs: TodayDialogState, onAnswer: (Long, TodaySlot, InAppEntryStatus) -> Unit) {
     dialogs.malas?.let { target ->
-        MalaCountDialog(
+        MalaAndNoteDialog(
             practiceName = target.practiceName,
             initial = target.slot.value,
-            onConfirm = { malas ->
-                onAnswer(target.practiceId, target.slot.copy(value = malas), InAppEntryStatus.COMPLETED)
+            initialNote = target.slot.note,
+            onConfirm = { malas, note ->
+                val slot = target.slot.copy(value = malas, note = note)
+                onAnswer(target.practiceId, slot, InAppEntryStatus.COMPLETED)
                 dialogs.malas = null
             },
             onDismiss = { dialogs.malas = null },
@@ -218,6 +236,24 @@ private fun AmountDialogs(dialogs: TodayDialogState, onAnswer: (Long, TodaySlot,
                 dialogs.minutes = null
             },
             onDismiss = { dialogs.minutes = null },
+        )
+    }
+}
+
+/** Comes after the "Yes" is recorded, so closing it leaves that as it is. */
+@Composable
+private fun NoteDialog(dialogs: TodayDialogState, date: LocalDate, onNote: (PracticeNote) -> Unit) {
+    dialogs.note?.let { target ->
+        // The day may turn while it is open.
+        val answered = remember(target) { date }
+        PracticeNoteDialog(
+            practiceName = target.practiceName,
+            initial = target.slot.note,
+            onSave = {
+                onNote(PracticeNote(target.practiceId, answered, target.slot.slotId, it))
+                dialogs.note = null
+            },
+            onDismiss = { dialogs.note = null },
         )
     }
 }

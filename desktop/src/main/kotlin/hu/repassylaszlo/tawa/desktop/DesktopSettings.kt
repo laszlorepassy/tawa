@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
+import hu.repassylaszlo.tawa.portability.SettingKeys
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -49,14 +50,17 @@ class DesktopSettings(private val dataStore: DataStore<Preferences>, private val
         scope.launch { dataStore.edit { it[key] = value } }
     }
 
-    private companion object {
-        val LANGUAGE = stringPreferencesKey("windows_language")
-        val THEME = stringPreferencesKey("windows_theme")
-        val REMINDER_GONG = booleanPreferencesKey("windows_reminder_gong")
-        val SITTING_GONG = booleanPreferencesKey("windows_sitting_gong")
-        val PAUSED = booleanPreferencesKey("windows_reminders_paused")
+    companion object {
+        private val LANGUAGE = stringPreferencesKey("windows_language")
+        private val THEME = stringPreferencesKey("windows_theme")
+        private val REMINDER_GONG = booleanPreferencesKey("windows_reminder_gong")
+        private val SITTING_GONG = booleanPreferencesKey("windows_sitting_gong")
+        private val PAUSED = booleanPreferencesKey("windows_reminders_paused")
 
-        fun choicesOf(stored: Preferences): DesktopChoices {
+        /** For the backups. Not the pause: an old backup must not silence the reminders. */
+        val KEYS = SettingKeys(switches = listOf(REMINDER_GONG, SITTING_GONG), texts = listOf(LANGUAGE, THEME))
+
+        private fun choicesOf(stored: Preferences): DesktopChoices {
             val standard = DesktopChoices()
             return DesktopChoices(
                 language = AppLanguage.entries.find { it.name == stored[LANGUAGE] } ?: standard.language,

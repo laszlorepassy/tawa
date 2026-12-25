@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
+import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeRepository
@@ -125,6 +126,13 @@ class TodayViewModel @Inject constructor(
         viewModelScope.launch { presetCreator.create(presets) }
     }
 
+    /** Writes what the owner says of an answered time. A property for the same reason. */
+    val keepNote: (PracticeNote) -> Unit = { note ->
+        viewModelScope.launch {
+            entryDao.setNote(note.practiceId, note.date.toString(), note.slotId ?: NO_SLOT, noteOrNull(note.text))
+        }
+    }
+
     init {
         refreshNotificationPermission()
         viewModelScope.launch {
@@ -155,6 +163,8 @@ class TodayViewModel @Inject constructor(
             entryWriter.answerInApp(
                 practiceId, date, slot.slotId, status, slot.occurrenceId, done?.value, done?.minutes,
             )
+            // The malas and the words about them are given together.
+            if (done?.value != null) keepNote(PracticeNote(practiceId, date, slot.slotId, slot.note.orEmpty()))
         }
     }
 
@@ -215,6 +225,8 @@ class TodayViewModel @Inject constructor(
         }
     }
 }
+
+private fun noteOrNull(typed: String): String? = typed.trim().ifEmpty { null }
 
 /** The Unix epoch, spelled out: `LocalDate.EPOCH` is API 34 and minSdk is 31 (lint `NewApi`). */
 private val PLACEHOLDER_DATE: LocalDate = LocalDate.ofEpochDay(0)

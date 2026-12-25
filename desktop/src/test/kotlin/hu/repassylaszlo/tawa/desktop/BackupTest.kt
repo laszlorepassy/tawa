@@ -1,10 +1,15 @@
 package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.core.data.inTransaction
+import hu.repassylaszlo.tawa.reminding.IntervalGong
+import hu.repassylaszlo.tawa.reminding.SittingText
+import hu.repassylaszlo.tawa.reminding.SittingTextChoice
 import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -51,6 +56,48 @@ class BackupTest {
             val yoga = app.graph.database.practiceDao().findAllSnapshot().single { it.name == "Yoga" }
             assertEquals("UNTIMED", yoga.practiceType)
             assertEquals("COMPLETED", app.entries(yoga.id).single().status)
+        }
+    }
+
+    @Test
+    fun `the settings are in the backup, but not what is about the device`() = runBlocking {
+        val json = TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
+            app.graph.sittingSettings.setOwnText(SittingText.OPENING, "Om")
+            app.graph.sittingSettings.setTextShown(SittingText.OPENING, true)
+            app.graph.sittingSettings.setPreparationSeconds(20)
+            app.graph.settings.setTheme(ThemeChoice.DARK)
+            app.graph.settings.setSittingGong(false)
+            app.graph.settings.setPaused(true)
+            app.graph.settings.choices.first { it.paused && it.theme == ThemeChoice.DARK && !it.sittingGong }
+            app.graph.exporter.serialize(app.graph.exporter.buildBackup())
+        }
+        assertTrue("onboarding" !in json && "paused" !in json, json)
+        TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
+            // Never touched there, so it goes back to its default here.
+            app.graph.sittingSettings.setIntervalGong(IntervalGong.HALFWAY)
+            app.graph.importer.replaceAll(app.graph.importer.parseAndValidate(json))
+
+            assertEquals(SittingTextChoice(true, "Om"), app.graph.sittingSettings.texts.first()[SittingText.OPENING])
+            assertEquals(20, app.graph.sittingSettings.preparationSeconds.first())
+            assertEquals(IntervalGong.OFF, app.graph.sittingSettings.intervalGong.first())
+            val choices = app.graph.settings.choices.first { it.theme == ThemeChoice.DARK }
+            assertEquals(false to false, choices.sittingGong to choices.paused)
+        }
+    }
+
+    @Test
+    fun `a backup without settings, or with unknown ones, leaves those here alone`() = runBlocking {
+        val old = """{"format": "tawa.backup", "formatVersion": 1, "exportedAt": "2026-09-01T08:00:00Z",
+            "exportedAtZone": "Europe/Budapest", "practices": []"""
+        val odd = """$old, "settings": {"sitting_preparation_seconds": "many", "sitting_text_opening": [1], "x": 1}}"""
+        TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
+            app.graph.sittingSettings.setPreparationSeconds(20)
+            app.graph.sittingSettings.setTextShown(SittingText.OPENING, true)
+            for (json in listOf("$old}", odd)) {
+                app.graph.importer.replaceAll(app.graph.importer.parseAndValidate(json))
+                assertEquals(20, app.graph.sittingSettings.preparationSeconds.first())
+                assertEquals(SittingTextChoice(true), app.graph.sittingSettings.texts.first()[SittingText.OPENING])
+            }
         }
     }
 

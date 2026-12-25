@@ -12,11 +12,11 @@ import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
 import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
-import hu.repassylaszlo.tawa.core.ui.text.Str
-import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
-import hu.repassylaszlo.tawa.reminding.SittingCourseRows
+import hu.repassylaszlo.tawa.reminding.SittingSettingsContent
+import hu.repassylaszlo.tawa.reminding.SittingSettingsRow
 import hu.repassylaszlo.tawa.reminding.SittingSoundRows
 import hu.repassylaszlo.tawa.sync.SyncSection
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
@@ -27,20 +27,20 @@ fun WindowsSettingsScreen(
     settings: DesktopSettings,
     autostart: Autostart,
     onQuit: (() -> Unit)?,
-    onOpenPresets: () -> Unit,
+    onOpenSittings: () -> Unit,
 ) {
     val choices by settings.choices.collectAsState()
     SettingsScreen(
         general = {
             Column {
-                GeneralSectionContent(choices.language, settings::setLanguage, onOpenPresets)
+                GeneralSectionContent(choices.language, settings::setLanguage)
                 ThemeRow(choices.theme, settings::setTheme)
                 UpdateCheckRow()
-                WindowsSection(choices, settings, autostart)
+                if (autostart.isAvailable) WindowsSection(autostart)
                 if (onQuit != null) QuitRow(onQuit)
             }
         },
-        sitting = { SittingSection(choices, settings) },
+        sitting = { SittingSettingsRow(onOpenSittings) },
         sync = { SyncSection() },
     )
 }
@@ -73,35 +73,19 @@ private fun themeLabel(theme: ThemeChoice): String = when (theme) {
 }
 
 @Composable
-private fun WindowsSection(choices: DesktopChoices, settings: DesktopSettings, autostart: Autostart) {
+private fun WindowsSection(autostart: Autostart) {
     val texts = ownTexts()
     SectionHeader(texts.windowsSection)
-    if (autostart.isAvailable) {
-        // The system's own settings can turn it off too, so it is read each time the screen opens.
-        var starts by remember { mutableStateOf(autostart.isOn()) }
-        SettingsSwitchRow(
-            title = texts.autostart,
-            subtitle = texts.autostartSupporting,
-            checked = starts,
-            onCheckedChange = {
-                autostart.set(it)
-                starts = autostart.isOn()
-            },
-        )
-        SettingsRowDivider()
-    }
+    // The system's own settings can turn it off too, so it is read each time the screen opens.
+    var starts by remember { mutableStateOf(autostart.isOn()) }
     SettingsSwitchRow(
-        title = texts.pause,
-        subtitle = texts.pauseSupporting,
-        checked = choices.paused,
-        onCheckedChange = settings::setPaused,
-    )
-    SettingsRowDivider()
-    SettingsSwitchRow(
-        title = texts.reminderGong,
-        subtitle = texts.reminderGongSupporting,
-        checked = choices.reminderGong,
-        onCheckedChange = settings::setReminderGong,
+        title = texts.autostart,
+        subtitle = texts.autostartSupporting,
+        checked = starts,
+        onCheckedChange = {
+            autostart.set(it)
+            starts = autostart.isOn()
+        },
     )
     SettingsRowDivider()
 }
@@ -113,19 +97,43 @@ private fun QuitRow(onQuit: () -> Unit) {
     SettingsRowDivider()
 }
 
+/** Behind the gear of the Reminders screen. */
 @Composable
-private fun SittingSection(choices: DesktopChoices, settings: DesktopSettings) {
+fun ReminderSettings(settings: DesktopSettings) {
+    val choices by settings.choices.collectAsState()
     val texts = ownTexts()
-    Column {
-        SectionHeader(stringResource(Str.settings_sitting_section_title))
+    SettingsSwitchRow(
+        title = texts.pause,
+        subtitle = texts.pauseSupporting,
+        checked = choices.paused,
+        onCheckedChange = settings::setPaused,
+        icon = TawaIcons.Pause,
+    )
+    SettingsRowDivider()
+    SettingsSwitchRow(
+        title = texts.reminderGong,
+        subtitle = texts.reminderGongSupporting,
+        checked = choices.reminderGong,
+        onCheckedChange = settings::setReminderGong,
+        icon = TawaIcons.Gong,
+    )
+    SettingsRowDivider()
+}
+
+/** [SittingSettingsContent] with the PC's own signal: it can only be heard. */
+@Composable
+fun WindowsSittingSettings(settings: DesktopSettings) {
+    val choices by settings.choices.collectAsState()
+    val texts = ownTexts()
+    SittingSettingsContent {
         SettingsSwitchRow(
             title = texts.sittingGong,
             subtitle = texts.sittingGongSupporting,
             checked = choices.sittingGong,
             onCheckedChange = settings::setSittingGong,
+            icon = TawaIcons.Bell,
         )
         SettingsRowDivider()
         if (choices.sittingGong) SittingSoundRows()
-        SittingCourseRows()
     }
 }

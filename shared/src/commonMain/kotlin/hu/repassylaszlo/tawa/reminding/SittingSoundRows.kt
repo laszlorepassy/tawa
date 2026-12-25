@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import hu.repassylaszlo.tawa.core.ui.component.ChoiceRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
+import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
@@ -36,6 +37,7 @@ fun SittingSoundRows(viewModel: SittingSettingsViewModel = tawaViewModel()) {
                 title = stringResource(moment.soundTitle),
                 subtitle = stringResource(sounds.getValue(moment).label),
                 onClick = { choosing = moment },
+                icon = TawaIcons.Sound,
             )
             SettingsRowDivider()
         }

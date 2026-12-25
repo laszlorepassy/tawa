@@ -4,8 +4,9 @@ on the "latest" release of the GitHub repository, and moves the tag of that rele
 python publish.py             the version is the date of today
 python publish.py 2026-12-25  the version is this date
 
-The version is in the title of the release and in the names of the files. So the links of the READMEs change with every
-release: they are rewritten, committed and pushed after the upload. The time of the build is in the three apps and in the
+The version is in the title of the release and in the names of the files, but not in that of the Linux app: that file is
+the installed app itself, and a new one has to take the place of the old one for the launchers made for it to go on
+working. So the links of the READMEs change with every release: they are rewritten, committed and pushed after the upload. The time of the build is in the three apps and in the
 notes of the release: by it the apps notice a newer build of the same version.
 
 The files of the earlier version are deleted from the release, and their download counts with them. So these are first
@@ -45,7 +46,7 @@ def gh(*arguments, **options):
 
 
 def file_names(version):
-    return f"tawa-{version}.apk", f"Tawa-setup-{version}.exe", f"Tawa-{version}-x86_64.AppImage"
+    return f"tawa-{version}.apk", f"Tawa-setup-{version}.exe", "Tawa-x86_64.AppImage"
 
 
 def version_in(arguments):
@@ -71,19 +72,26 @@ def build_time(built):
     return f"{built:%Y-%m-%dT%H:%M:%SZ}"
 
 
+def date_in(text):
+    found = re.search(r"\d{4}-\d{2}-\d{2}", text)
+    return found.group() if found else ""
+
+
 def published_files():
-    """The download count of each app file on the release; none while there is no release."""
-    found = gh("release", "view", TAG, "--json", "assets", capture_output=True, text=True, encoding="utf-8")
+    """The version on the release, and the download count of each app file there; none while there is no release."""
+    found = gh("release", "view", TAG, "--json", "name,assets", capture_output=True, text=True, encoding="utf-8")
     if found.returncode != 0:
         if "release not found" in found.stderr:
-            return {}
+            return "", {}
         sys.exit(f"The download counts could not be read, nothing published. {found.stderr.strip()}")
-    return {asset["name"]: asset["downloadCount"] for asset in json.loads(found.stdout)["assets"]
-            if asset["name"].endswith((".apk", ".exe", ".AppImage"))}
+    release = json.loads(found.stdout)
+    return date_in(release["name"]), {asset["name"]: asset["downloadCount"] for asset in release["assets"]
+                                      if asset["name"].endswith((".apk", ".exe", ".AppImage"))}
 
 
-def log_downloads(counts, now, log=DOWNLOADS):
-    """Adds a line for each file: when it was read, the version of the file, its name and how often it was downloaded."""
+def log_downloads(released, counts, now, log=DOWNLOADS):
+    """Adds a line for each file: when it was read, the version of the file, its name and how often it was downloaded.
+    A file without a version in its name is of the [released] one."""
     if not counts:
         return
     try:
@@ -93,8 +101,7 @@ def log_downloads(counts, now, log=DOWNLOADS):
             if is_new:
                 lines.writerow(["date", "version", "file", "downloads"])
             for name, count in sorted(counts.items()):
-                version = re.search(r"\d{4}-\d{2}-\d{2}", name)
-                lines.writerow([f"{now:%Y-%m-%d %H:%M}", version.group() if version else "", name, count])
+                lines.writerow([f"{now:%Y-%m-%d %H:%M}", date_in(name) or released, name, count])
     except OSError as error:
         sys.exit(f"The download counts could not be written, nothing published. {error}")
 
@@ -153,8 +160,8 @@ def main(arguments):
         shutil.copyfile(made, file)
 
     # Before anything changes there: a file uploaded under the same name starts from zero too.
-    earlier = published_files()
-    log_downloads(earlier, datetime.now())
+    released, earlier = published_files()
+    log_downloads(released, earlier, datetime.now())
 
     # The source archives of the release are made from its tag, and have to be the source of these files.
     subprocess.run(["git", "tag", "--force", TAG, commit], cwd=ROOT, check=True)

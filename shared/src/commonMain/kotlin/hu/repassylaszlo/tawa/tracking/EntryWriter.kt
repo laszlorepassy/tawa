@@ -146,7 +146,7 @@ class EntryWriter @Inject constructor(
             minutes = answer.minutes ?: knownMinutes,
         ).toEntity(answer.source)
         if (answer.value != null) {
-            entryDao.upsert(entry.copy(answeredAt = malaTime(date)))
+            entryDao.upsert(entry.copy(answeredAt = malaTime(date), note = known?.note))
         } else {
             val time = known?.minuteOfDay ?: slotId?.let { entryDao.findSlotTime(it) }
             entryDao.upsert(entry.copy(minuteOfDay = time, note = known?.note))

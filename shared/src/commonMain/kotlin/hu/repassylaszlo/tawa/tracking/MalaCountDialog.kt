@@ -1,5 +1,7 @@
 package hu.repassylaszlo.tawa.tracking
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -20,23 +22,53 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
 /**
- * The one question a mantra practice asks: how many malas. Shown by the Today screen and by
- * [hu.repassylaszlo.tawa.reminding.MalaCountActivity] for a reminder's "Yes".
+ * The one question a mantra practice asks: how many malas. Shown by [hu.repassylaszlo.tawa.reminding.MalaCountActivity]
+ * and by the PC for a reminder's "Yes"; Today has [MalaAndNoteDialog].
  */
 @Composable
-fun MalaCountDialog(practiceName: String, initial: Int?, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
+fun MalaCountDialog(practiceName: String, initial: Int?, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) =
+    MalaDialog(practiceName, initial, onConfirm, onDismiss)
+
+/** The number of malas and, if the owner wants to add it, what was practised. */
+@Composable
+fun MalaAndNoteDialog(
+    practiceName: String,
+    initial: Int?,
+    initialNote: String?,
+    onConfirm: (Int, String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var note by rememberSaveable { mutableStateOf(initialNote.orEmpty()) }
+    MalaDialog(practiceName, initial, onConfirm = { onConfirm(it, note) }, onDismiss) { onDone ->
+        PracticeNoteField(note, onText = { note = it }, onDone)
+    }
+}
+
+@Composable
+private fun MalaDialog(
+    practiceName: String,
+    initial: Int?,
+    onConfirm: (Int) -> Unit,
+    onDismiss: () -> Unit,
+    below: @Composable (onDone: () -> Unit) -> Unit = {},
+) {
     var text by rememberSaveable { mutableStateOf(initial?.toString().orEmpty()) }
     val malas = parseMalaCount(text)
+    val confirm: () -> Unit = { malas?.let(onConfirm) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(practiceName) },
-        text = { MalaCountField(text, onText = { text = it }, onDone = { malas?.let(onConfirm) }) },
-        confirmButton = {
-            TextButton(onClick = { malas?.let(onConfirm) }, enabled = malas != null) {
-                Text(stringResource(Str.mala_count_save))
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+                MalaCountField(text, onText = { text = it }, onDone = confirm)
+                below(confirm)
             }
+        },
+        confirmButton = {
+            TextButton(onClick = confirm, enabled = malas != null) { Text(stringResource(Str.mala_count_save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Str.action_cancel)) } },
     )

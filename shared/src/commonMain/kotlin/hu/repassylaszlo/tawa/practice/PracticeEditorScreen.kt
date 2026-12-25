@@ -152,6 +152,8 @@ private fun PracticeEditorForm(
                 modifier = Modifier.align(Alignment.End),
             ) { Text(stringResource(Str.presets_title)) }
         }
+        // First, as it decides what the rest is about.
+        PracticeSection(state = state, onPracticeChange = actions.onPracticeChange)
         // Holds which field had focus last, so a rotation gives it back.
         val focusedFieldId = rememberSaveable { mutableStateOf<String?>(null) }
         EditorNameField(
@@ -179,7 +181,6 @@ private fun PracticeEditorForm(
             practiceMinutes = state.timerMinutes.takeIf { state.practiceType == PracticeType.TIMED },
             onSlotAction = onSlotAction,
         )
-        PracticeSection(state = state, onPracticeChange = actions.onPracticeChange)
     }
 }
 

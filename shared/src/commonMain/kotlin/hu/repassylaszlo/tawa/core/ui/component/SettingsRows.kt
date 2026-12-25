@@ -16,6 +16,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
@@ -23,13 +24,20 @@ import hu.repassylaszlo.tawa.core.ui.theme.Dimens
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
 private val TrailingChevronSize = 20.dp
+private val RowIconSize = 24.dp
 
 /**
- * One Settings row that opens something: [title], an optional [subtitle] and a chevron. The whole row is one
- * [Role.Button] node, so TalkBack reads it as one control.
+ * One Settings row that opens something: an optional [icon], [title], an optional [subtitle] and a chevron. The whole
+ * row is one [Role.Button] node, so TalkBack reads it as one control.
  */
 @Composable
-fun SettingsNavigationRow(title: String, onClick: () -> Unit, modifier: Modifier = Modifier, subtitle: String? = null) {
+fun SettingsNavigationRow(
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    icon: ImageVector? = null,
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -38,6 +46,7 @@ fun SettingsNavigationRow(title: String, onClick: () -> Unit, modifier: Modifier
             .padding(horizontal = Spacing.lg, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        RowIcon(icon)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 title,
@@ -67,12 +76,14 @@ fun SettingsNavigationRow(title: String, onClick: () -> Unit, modifier: Modifier
  * TalkBack reads the label with the state.
  */
 @Composable
+@Suppress("LongParameterList")
 fun SettingsSwitchRow(
     title: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
+    icon: ImageVector? = null,
 ) {
     Row(
         modifier = modifier
@@ -82,6 +93,7 @@ fun SettingsSwitchRow(
             .padding(horizontal = Spacing.lg, vertical = Spacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        RowIcon(icon)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 title,
@@ -102,6 +114,18 @@ fun SettingsSwitchRow(
             modifier = Modifier.padding(start = Spacing.md),
         )
     }
+}
+
+/** Decorative: the title says the same. */
+@Composable
+private fun RowIcon(icon: ImageVector?) {
+    if (icon == null) return
+    Icon(
+        icon,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(end = Spacing.lg).size(RowIconSize),
+    )
 }
 
 /** The hairline between Settings rows, inset to the screen margin like the rows' own text. */

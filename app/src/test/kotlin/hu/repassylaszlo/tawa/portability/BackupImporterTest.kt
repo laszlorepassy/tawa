@@ -14,6 +14,7 @@ class BackupImporterTest {
         database = mockk<AppDatabase>(),
         alarms = mockk<ReminderAlarms>(),
         occurrencePlanner = mockk<OccurrencePlanner>(),
+        settings = mockk(),
     )
 
     @Test

@@ -11,6 +11,7 @@ import hu.repassylaszlo.tawa.domain.AppBuild
 import hu.repassylaszlo.tawa.domain.UpdateCheck
 import hu.repassylaszlo.tawa.domain.buildOf
 import hu.repassylaszlo.tawa.domain.releasedBuild
+import hu.repassylaszlo.tawa.portability.SettingKeys
 import java.time.Instant
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
@@ -63,13 +64,16 @@ class Updates @Inject constructor(
         dataStore.edit { it[DISMISSED_KEY] = build.toString() }
     }
 
-    private companion object {
-        val ON_KEY = booleanPreferencesKey("update_check")
-        val LAST_LOOK_KEY = longPreferencesKey("update_last_look")
-        val LATEST_KEY = stringPreferencesKey("update_latest")
-        val DISMISSED_KEY = stringPreferencesKey("update_dismissed")
+    companion object {
+        private val ON_KEY = booleanPreferencesKey("update_check")
+        private val LAST_LOOK_KEY = longPreferencesKey("update_last_look")
+        private val LATEST_KEY = stringPreferencesKey("update_latest")
+        private val DISMISSED_KEY = stringPreferencesKey("update_dismissed")
 
-        fun checkIn(stored: Preferences) = UpdateCheck(
+        /** For the backups. */
+        val KEYS = SettingKeys(switches = listOf(ON_KEY))
+
+        private fun checkIn(stored: Preferences) = UpdateCheck(
             isOn = stored[ON_KEY] ?: true,
             lastLook = stored[LAST_LOOK_KEY]?.let(Instant::ofEpochMilli),
             latest = stored[LATEST_KEY]?.let(::buildOf),

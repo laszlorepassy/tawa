@@ -56,11 +56,13 @@ data class TodayHeaderActions(
     val onPreviousDay: () -> Unit,
     val onNextDay: () -> Unit,
     val onToday: () -> Unit,
+    /** `null` where the reminders have no settings of their own. */
+    val onOpenSettings: (() -> Unit)? = null,
 )
 
 /**
- * Today's header: the title between the icons of the menu and the practice list, then the date, the count of
- * settled practices and its bar.
+ * Today's header: the title between the icons of the menu, the settings and the practice list, then the date, the
+ * count of settled practices and its bar.
  */
 @Composable
 fun TodayHeader(date: LocalDate, isPastDay: Boolean, progress: TodayProgress, actions: TodayHeaderActions) {
@@ -84,6 +86,9 @@ fun TodayHeader(date: LocalDate, isPastDay: Boolean, progress: TodayProgress, ac
             )
             if (isPastDay) {
                 TextButton(onClick = actions.onToday) { Text(stringResource(Str.today_back_to_today)) }
+            }
+            actions.onOpenSettings?.let {
+                HeaderIconButton(TawaIcons.Gear, stringResource(Str.today_reminder_settings), it)
             }
             HeaderIconButton(TawaIcons.List, stringResource(Str.today_manage_practices), actions.onManagePractices)
         }

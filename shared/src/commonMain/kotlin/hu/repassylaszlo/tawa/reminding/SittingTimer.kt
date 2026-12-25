@@ -11,6 +11,8 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private const val MAX_WAIT_MILLIS = 1000L
 
@@ -33,17 +35,23 @@ class SittingTimer @Inject constructor(
     /** The gong before the end that was given last. */
     private val marked = AtomicLong(-1L)
 
+    private val beginning = Mutex()
+
+    /** Starts [plan] at once or, with an opening text, has that shown first; see [begin]. */
+    suspend fun open(plan: SittingPlan): Sitting? {
+        if (settings.texts.first()[SittingText.OPENING]?.isShown != true) return start(plan)
+        store.setOpening(plan)
+        return null
+    }
+
+    /** The opening text was read: starts the sitting that waited for it, once. */
+    suspend fun begin(): Sitting? = beginning.withLock { store.opening.value?.let { start(it) } }
+
     /**
-     * Replaces whatever is running, as if that had been stopped. [date] is the day the sitting belongs to, if
-     * not the present one. With a preparation, the sitting itself begins only after that.
+     * Replaces whatever is running, as if that had been stopped. With a preparation, the sitting itself begins only
+     * after that.
      */
-    suspend fun start(
-        length: Int,
-        name: String? = null,
-        slot: SittingSlot? = null,
-        recorded: Boolean = false,
-        date: String? = null,
-    ): Sitting {
+    suspend fun start(plan: SittingPlan): Sitting {
         val doNotDisturb = settings.currentDoNotDisturb()
         val preparation = settings.preparationSeconds.first().seconds
         val interval = settings.intervalGong.first()
@@ -51,20 +59,21 @@ class SittingTimer @Inject constructor(
         val startAt = elapsedMillis() + preparation.inWholeMilliseconds
         val isPrepared = preparation.isPositive()
         val sitting = Sitting(
-            endAt = startAt + length.minutes.inWholeMilliseconds,
+            endAt = startAt + plan.minutes.minutes.inWholeMilliseconds,
             boot = store.boot,
-            minutes = length,
-            date = date ?: start.toLocalDate().toString(),
+            minutes = plan.minutes,
+            date = plan.date ?: start.toLocalDate().toString(),
             startMinute = start.get(ChronoField.MINUTE_OF_DAY),
-            name = name,
-            slot = slot,
-            recorded = recorded,
-            marks = sittingMarks(startAt, length, interval, isPrepared),
+            name = plan.name,
+            slot = plan.slot,
+            recorded = plan.recorded,
+            marks = sittingMarks(startAt, plan.minutes, interval, isPrepared),
             prepared = isPrepared,
+            practiceId = plan.practiceId,
         )
         store.running.value?.let(::keepMinutes)
         store.setRunning(sitting)
-        signals.scheduleEnd(sitting.endAt, name)
+        signals.scheduleEnd(sitting.endAt, plan.name)
         signals.scheduleMark(sitting.marks.firstOrNull())
         if (doNotDisturb) signals.beginQuiet(sitting.endAt)
         if (!isPrepared) signals.signalStart(settings.currentCue(SittingMoment.START))

@@ -84,8 +84,9 @@ class NotificationPoster @Inject constructor(
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(false)
             .setContentIntent(contentIntent(ctx, occurrenceId))
-            .addAction(yesAction(ctx, occurrenceId, practiceType))
+            .addAction(action(ctx, occurrenceId, ActionIntentContract.ACTION_LATER, R.string.notification_action_later))
             .addAction(action(ctx, occurrenceId, ActionIntentContract.ACTION_NO, R.string.notification_action_no))
+            .addAction(yesAction(ctx, occurrenceId, practiceType))
             .build()
 
     /**

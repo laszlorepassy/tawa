@@ -40,6 +40,7 @@ class BackupImporter @Inject constructor(
     private val database: AppDatabase,
     private val alarms: ReminderAlarms,
     private val occurrencePlanner: OccurrencePlanner,
+    private val settings: SettingsBackup,
 ) {
     /** Throws [BackupException]; never writes. */
     fun parseAndValidate(json: String): BackupFile {
@@ -62,8 +63,8 @@ class BackupImporter @Inject constructor(
     }
 
     /**
-     * Replaces everything with [backup], which has to come from [parseAndValidate]. All of it is written or
-     * none of it.
+     * Replaces everything with [backup], which has to come from [parseAndValidate]. All the practices are written or
+     * none of them; without settings in it, those here stay.
      */
     suspend fun replaceAll(backup: BackupFile) {
         val armedOccurrenceIds = daos.practiceDao.findAllSnapshot()
@@ -75,6 +76,7 @@ class BackupImporter @Inject constructor(
             backup.practices.forEach { insertPractice(it) }
         }
 
+        backup.settings?.let { settings.restore(it) }
         armedOccurrenceIds.forEach { alarms.cancel(it) }
         occurrencePlanner.replanAll()
     }

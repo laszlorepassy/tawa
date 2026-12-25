@@ -30,6 +30,19 @@ private const val MAX_WAITING_REMINDERS = 50
 @Serializable
 data class SittingSlot(val practiceId: Long, val slotId: Long?)
 
+/**
+ * A sitting that is to be started, [minutes] long. [practiceId] is the practice chosen for a free one; [date] is the
+ * day it belongs to, if not the present one. For the rest see [Sitting].
+ */
+data class SittingPlan(
+    val minutes: Int,
+    val name: String? = null,
+    val slot: SittingSlot? = null,
+    val recorded: Boolean = false,
+    val date: String? = null,
+    val practiceId: Long? = null,
+)
+
 /** One countdown. [date] is the day it is recorded on, [startMinute] when it began. */
 @Serializable
 data class Sitting(
@@ -50,6 +63,8 @@ data class Sitting(
     val marks: List<Long> = emptyList(),
     /** A preparation came before it. */
     val prepared: Boolean = false,
+    /** The practice chosen before a free sitting; `null` when it is still to be asked for. */
+    val practiceId: Long? = null,
 ) {
     val isOver: Boolean get() = endAt <= elapsedMillis()
 
@@ -83,9 +98,13 @@ class SittingStore @Inject constructor(private val disk: SittingDisk) {
 
     private val mutableRunning = MutableStateFlow(read(KEY_RUNNING, ONE)?.takeIf { it.boot == boot })
     private val mutableUnassigned = MutableStateFlow(read(KEY_UNASSIGNED, WAITING).orEmpty())
+    private val mutableOpening = MutableStateFlow<SittingPlan?>(null)
     private val mutableInterrupted = MutableStateFlow(read(KEY_INTERRUPTED, ONE))
 
     val running: StateFlow<Sitting?> = mutableRunning.asStateFlow()
+
+    /** The sitting whose opening text is being read; it begins only when its reader says so. Not kept on the disk. */
+    val opening: StateFlow<SittingPlan?> = mutableOpening.asStateFlow()
 
     /** Oldest first. */
     val unassigned: StateFlow<List<Sitting>> = mutableUnassigned.asStateFlow()
@@ -103,6 +122,12 @@ class SittingStore @Inject constructor(private val disk: SittingDisk) {
         }
         write(KEY_RUNNING, ONE, sitting)
         mutableRunning.value = sitting
+        // After it, so that no screen sees neither of them.
+        if (sitting != null) setOpening(null)
+    }
+
+    fun setOpening(plan: SittingPlan?) {
+        mutableOpening.value = plan
     }
 
     fun setUnassigned(sittings: List<Sitting>) {

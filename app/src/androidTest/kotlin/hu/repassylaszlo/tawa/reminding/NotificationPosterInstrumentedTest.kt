@@ -27,7 +27,7 @@ import org.junit.runner.RunWith
 private const val OCCURRENCE_ID = 9001L
 
 private const val HUNGARIAN_OCCURRENCE_ID = 9_417L
-private const val EXPECTED_ACTION_COUNT = 2
+private const val EXPECTED_ACTION_COUNT = 3
 private const val GRANT_TIMEOUT_MS = 5_000L
 private const val GRANT_POLL_INTERVAL_MS = 50L
 
@@ -83,7 +83,7 @@ class NotificationPosterInstrumentedTest {
 
         val posted = awaitPosted(HUNGARIAN_OCCURRENCE_ID).notification
         assertEquals("TAWA", posted.title())
-        assertEquals(listOf("Igen", "Nem"), posted.actions.map { it.title.toString() })
+        assertEquals(listOf("Később", "Nem", "Igen"), posted.actions.map { it.title.toString() })
     }
 
     @Test

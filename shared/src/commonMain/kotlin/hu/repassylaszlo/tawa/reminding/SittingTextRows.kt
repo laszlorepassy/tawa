@@ -6,6 +6,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,11 +21,13 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
+import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 
-private const val MAX_TEXT_LENGTH = 1000
+private const val MAX_TEXT_LENGTH = 4000
 private const val TEXT_LINES = 4
+private const val PREVIEW_LINES = 2
 
 /** Each [SittingText] with its switch and, while that is on, its wording. */
 @Composable
@@ -42,6 +45,7 @@ internal fun SittingTextRows(viewModel: SittingSettingsViewModel) {
             ),
             checked = choice.isShown,
             onCheckedChange = { viewModel.setTextShown(text, it) },
+            icon = if (text == SittingText.OPENING) TawaIcons.Book else TawaIcons.Heart,
         )
         SettingsRowDivider()
         if (choice.isShown) WordingRow(text, choice.own) { viewModel.setOwnText(text, it) }
@@ -55,7 +59,12 @@ private fun WordingRow(text: SittingText, own: String?, onSave: (String?) -> Uni
         if (text == SittingText.OPENING) Str.settings_opening_text else Str.settings_dedication_text,
     )
     val default = stringResource(text.default)
-    SettingsNavigationRow(title = title, subtitle = own ?: default, onClick = { isOpen = true })
+    SettingsNavigationRow(
+        title = title,
+        subtitle = preview(own ?: default),
+        onClick = { isOpen = true },
+        icon = TawaIcons.Pencil,
+    )
     SettingsRowDivider()
     if (isOpen) {
         WordingDialog(
@@ -70,6 +79,12 @@ private fun WordingRow(text: SittingText, own: String?, onSave: (String?) -> Uni
             onDismiss = { isOpen = false },
         )
     }
+}
+
+/** The beginning of a long text. */
+private fun preview(text: String): String {
+    val lines = text.lines().filter { it.isNotBlank() }
+    return lines.take(PREVIEW_LINES).joinToString("\n") + if (lines.size > PREVIEW_LINES) "\u2026" else ""
 }
 
 @Composable
@@ -93,6 +108,9 @@ private fun WordingDialog(
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (typed.trim() == default) {
+                    Text(stringResource(Str.sitting_text_source), style = MaterialTheme.typography.bodySmall)
+                }
                 TextButton(onClick = { typed = default }, enabled = typed != default) {
                     Text(stringResource(Str.settings_text_restore))
                 }

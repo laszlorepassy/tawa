@@ -23,6 +23,7 @@ import org.junit.runner.RunWith
 
 private const val YES_OCCURRENCE_ID = 9101L
 private const val UNTIMED_OCCURRENCE_ID = 9102L
+private const val LATER_OCCURRENCE_ID = 9103L
 private const val SEND_TIMEOUT_SECONDS = 5L
 private const val POLL_TIMEOUT_MS = 5_000L
 private const val POLL_INTERVAL_MS = 50L
@@ -75,6 +76,22 @@ class NotificationActionWiringInstrumentedTest {
 
         assertEquals(2, awaitWorkInfos("answer-$UNTIMED_OCCURRENCE_ID").size)
     }
+
+    /** The time stays open: the notification goes, and nothing is recorded. */
+    @Test
+    fun laterOnlyPutsTheNotificationAway() {
+        val action = postAndFindAction(LATER_OCCURRENCE_ID, R.string.notification_action_later)
+
+        send(action)
+
+        val deadline = System.currentTimeMillis() + POLL_TIMEOUT_MS
+        while (isShown(LATER_OCCURRENCE_ID) && System.currentTimeMillis() < deadline) Thread.sleep(POLL_INTERVAL_MS)
+        assertTrue("The notification is still there", !isShown(LATER_OCCURRENCE_ID))
+        assertEquals(0, workManager.getWorkInfosForUniqueWork("answer-$LATER_OCCURRENCE_ID").get().size)
+    }
+
+    private fun isShown(occurrenceId: Long) =
+        notificationManager.activeNotifications.any { it.id == occurrenceId.toInt() }
 
     private fun postAndFindAction(
         occurrenceId: Long,

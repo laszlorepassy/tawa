@@ -91,7 +91,7 @@ class ReturnFromRecentsTest {
 
     @Test
     fun aRunningSittingIsShownAgainAsItIs() {
-        val started = runBlocking { application.sittingTimer.start(length = 7, name = "Meditate") }
+        val started = runBlocking { application.sittingTimer.start(SittingPlan(minutes = 7, name = "Meditate")) }
 
         ActivityScenario.launch<TimerActivity>(yes(TimerActivity::class.java, fromRecents = true)).use { scenario ->
             scenario.onActivity { assertTrue(it.intent.isFromRecents()) }

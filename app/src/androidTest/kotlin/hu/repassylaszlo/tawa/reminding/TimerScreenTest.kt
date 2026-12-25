@@ -34,13 +34,13 @@ class TimerScreenTest {
 
     @Test
     fun aFreeSittingStartsAtFiveMinutes() {
-        val started = mutableListOf<Int>()
-        composeTestRule.setContent { TimerScreen(null, null, TimerActions(onStart = { started += it })) }
+        var starts = 0
+        composeTestRule.setContent { TimerScreen(null, null, TimerActions(onStart = { starts++ })) }
 
         composeTestRule.onNodeWithText("5:00").assertIsDisplayed()
         composeTestRule.onNodeWithText(text(R.string.timer_start)).performClick()
 
-        assertEquals(listOf(5), started)
+        assertEquals(1, starts)
     }
 
     @Test

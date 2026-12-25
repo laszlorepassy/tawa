@@ -12,6 +12,7 @@
     <string name="notification_channel_reminders_name">Reminders</string>
     <string name="notification_action_yes">Yes</string>
     <string name="notification_action_no">No</string>
+    <string name="notification_action_later">Later</string>
 
     <string name="practice_list_title">Practices</string>
     <string name="practice_list_add_practice">Add practice</string>
@@ -87,6 +88,7 @@
 
     <string name="today_title">Today</string>
     <string name="today_manage_practices">Practices</string>
+    <string name="today_reminder_settings">Reminder settings</string>
     <string name="today_empty">No practices for today.</string>
     <!-- The presets: on the first onboarding page, on Today while there is no practice, and from the editor. -->
     <string name="presets_title">Presets</string>
@@ -174,7 +176,6 @@
     <!-- Every language under its own name. -->
     <string name="settings_language_english" translatable="false">English</string>
     <string name="settings_language_hungarian" translatable="false">Magyar</string>
-    <string name="settings_presets_supporting">Add ready-made practices.</string>
     <string name="settings_update_check">Look for new versions</string>
     <string name="settings_update_check_supporting">Asks GitHub at every start, then every two hours at most, and tells you if there is one. Downloads nothing.</string>
     <!-- The version, such as 2026-12-23. -->
@@ -211,7 +212,7 @@
     <string name="portability_export_success">Backup saved.</string>
     <string name="portability_export_failed">The backup could not be written. Choose another place.</string>
     <string name="portability_import_confirm_title">Replace all data?</string>
-    <string name="portability_import_confirm_body">Importing this file replaces every practice, reminder and entry currently on this device, and on those it is in sync with. The present data is saved first, and you can bring it back here later.</string>
+    <string name="portability_import_confirm_body">Importing this file replaces every practice, reminder and entry currently on this device, and on those it is in sync with. The present data is saved first, and you can bring it back here later. The settings in the file replace the present ones too.</string>
     <string name="portability_import_confirm_action">Replace</string>
     <string name="portability_import_success">Import complete.</string>
     <string name="portability_import_undo">Undo</string>
@@ -314,6 +315,13 @@
     <string name="practice_editor_mantra_goal">Mantras in all</string>
     <string name="practice_editor_mantra_goal_hint">If you have set yourself a number, such as 100,000 or 111,111. The Mantras screen then shows how many of them there are.</string>
     <string name="settings_sitting_section_title">Sitting</string>
+    <string name="sitting_settings">Sitting settings</string>
+    <string name="sitting_settings_supporting">Signal and sounds, preparation, gongs, opening and closing texts.</string>
+    <string name="sitting_settings_applies">They also apply to the sittings started from a reminder.</string>
+    <string name="sitting_settings_signal">Signal and sound</string>
+    <string name="sitting_settings_course">Time</string>
+    <string name="sitting_settings_texts">Texts</string>
+    <string name="sitting_settings_phone">Phone</string>
     <string name="settings_sitting_signal">Start and end signal</string>
     <string name="settings_sitting_signal_chime">Chime</string>
     <string name="settings_sitting_signal_vibration">Vibration</string>
@@ -336,14 +344,15 @@
     <!-- 5 or more minutes. -->
     <string name="settings_sitting_interval_every">Every %1$d minutes</string>
     <string name="settings_opening">Refuge and intention at the start</string>
-    <string name="settings_opening_supporting">A short text during the preparation time or, without one, in the first half minute of the sitting.</string>
+    <string name="settings_opening_supporting">On a page of its own before the sitting. The time starts only when you press Begin.</string>
     <string name="settings_opening_text">Text of the refuge and intention</string>
     <!-- The traditional verse of refuge and bodhicitta. -->
-    <string name="sitting_opening_default">In the Buddha, the Dharma and the Sangha I take refuge until awakening. Through the merit of my practice, may I attain buddhahood for the benefit of all beings.</string>
+    <string name="sitting_opening_default">Chuku kundu zong bo gompa yi\nDorje Sempa Garab Dorje dang\nShere Singhi bardu shinlap de\nDe dang mab zong tata tu sum chi\nDzogchen ju pe lama la solwa deb\nUrgen pemma juney la solwa deb\n\nDorje Chang che Tilo, Naro, dang\nMarpa, Mila, Gompo ta tsa pa\nNa pupa dang palden drukpa sok\nKargyu lama nam la solwa deb.\n\n(here, you can pray to the lineages that you have a personal connection to)\n\nFour Words\nby Zigar Khenpo Chuchong of Garab Dorje\n\nPal con du zong dang yer me pa\nGon Garab Dorje zhin tragpa\nJi te dang nyi su me pa yi\nPa lama nom che tenter chong.\n\nFrom the awakened mind of Kuntuzangpo, the dharmakaya,\nthrough Dorje Sempa and Garab Dorje,\nthe blessing has flowed down to Shri Singha.\nOf the past, the future and the present, all three times:\nto the lamas of the Dzogchen lineage I pray.\nTo Pema Jungne of Orgyen I pray.\n\nGreat Dorje Chang, Tilopa and Naropa,\nMarpa, Milarepa, Gampopa and Phagmo Drupa,\nNaphupa, the glorious Drukpas and all the others:\nto the lamas of the Kargyu lineage I pray.\n\n(Here you can pray to the lineages you have a personal connection to.)\n\nFour Lines to Garab Dorje\nby Zigar Khenpo Chuchong\n\nInseparable from glorious Kuntuzangpo\nis the protector renowned as Garab Dorje.\nGlorious lamas, not two with that lord,\nwatch over us always!</string>
     <string name="settings_dedication">Dedication of merit at the end</string>
     <string name="settings_dedication_supporting">A short text on the screen of the ended sitting.</string>
     <string name="settings_dedication_text">Text of the dedication</string>
-    <string name="sitting_dedication_default">I dedicate the merit of this practice to all beings. May they be happy, be free from suffering, and attain awakening.</string>
+    <string name="sitting_dedication_default">Geywa dee yee\nNur du da\nCheyche sala\nGo par shog\n\nThrough this merit, may I swiftly attain enlightenment,\nand establish all beings in that very same state.</string>
+    <string name="sitting_text_source">Source: Lama Lena Teachings, lamalenateachings.com</string>
     <string name="settings_text_restore">Original text</string>
     <!-- Of a setting. -->
     <string name="settings_off">Off</string>
@@ -366,15 +375,26 @@
     <string name="about_feedback_supporting">On GitHub, with a free account</string>
     <string name="about_licences">Licences</string>
     <string name="about_licences_supporting">GNU GPL 3 or later, and those of what it is built on</string>
+    <string name="about_opening_prayer">Opening prayer: Drukpa Kargyu Lineage Prayer</string>
+    <string name="about_dedication_prayer">Closing prayer: Sharing Merit</string>
+    <string name="about_prayer_supporting">From Lama Lena Teachings; the translation is Tawa\'s own</string>
     <string name="about_author">Author</string>
     <string name="about_author_name">László Répássy</string>
     <string name="about_cookie">🍪 Buy me a cookie</string>
     <string name="timer_start">Start</string>
+    <string name="timer_begin">Begin</string>
+    <string name="timer_length">Length of the sitting</string>
+    <string name="timer_length_done">Done</string>
+    <string name="timer_length_field">Minutes</string>
+    <string name="timer_practice">Practice</string>
+    <string name="timer_practice_later">I\'ll choose at the end</string>
     <string name="today_start_a11y">Start the countdown for %1$s</string>
     <string name="timer_recorded_for">Recorded for %1$s</string>
     <string name="sitting_done">Sitting complete</string>
     <string name="sitting_stopped">Stopped early</string>
     <string name="sitting_note">Note</string>
+    <string name="practice_note_title">What did you practise?</string>
+    <string name="practice_note_skip">Skip</string>
     <string name="sitting_add_overtime">Add %1$d min</string>
     <string name="timer_waiting_sitting">You sat for %1$d min. Add a timed practice to record it.</string>
     <string name="sitting_question_title">Which practice was it?</string>

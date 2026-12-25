@@ -3,6 +3,7 @@ package hu.repassylaszlo.tawa.reminding
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import androidx.core.app.NotificationManagerCompat
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
 import androidx.work.OneTimeWorkRequestBuilder
@@ -16,7 +17,15 @@ class ActionReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val occurrenceId = intent.occurrenceId
         if (occurrenceId == ActionIntentContract.NO_OCCURRENCE_ID) return
-        val status = when (intent.action) {
+        if (intent.action == ActionIntentContract.ACTION_LATER) {
+            NotificationManagerCompat.from(context).cancel(occurrenceId.toInt())
+        } else {
+            answer(context, occurrenceId, intent.action)
+        }
+    }
+
+    private fun answer(context: Context, occurrenceId: Long, action: String?) {
+        val status = when (action) {
             ActionIntentContract.ACTION_YES -> AnswerWorker.STATUS_COMPLETED
             ActionIntentContract.ACTION_NO -> AnswerWorker.STATUS_MISSED
             else -> return

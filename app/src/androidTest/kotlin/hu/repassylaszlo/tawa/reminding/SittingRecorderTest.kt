@@ -210,9 +210,9 @@ class SittingRecorderTest {
     @Test
     fun stoppingAnOlderSittingLeavesTheNewerOneRunning() = runBlocking {
         val timer = timer()
-        val older = timer.start(5)
+        val older = timer.start(SittingPlan(5))
         SystemClock.sleep(5)
-        val newer = timer.start(1, name = "TAWA")
+        val newer = timer.start(SittingPlan(1, name = "TAWA"))
 
         timer.stop(older.endAt)
         assertEquals(newer, store.running.value)

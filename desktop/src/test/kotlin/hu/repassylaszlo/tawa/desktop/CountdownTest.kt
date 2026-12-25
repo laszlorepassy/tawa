@@ -13,11 +13,14 @@ import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.DesktopComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -28,8 +31,8 @@ import hu.repassylaszlo.tawa.core.ui.theme.DarkColors
 import hu.repassylaszlo.tawa.core.ui.theme.LightColors
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.reminding.Countdown
-import hu.repassylaszlo.tawa.reminding.Sitting
-import hu.repassylaszlo.tawa.reminding.opening
+import hu.repassylaszlo.tawa.reminding.SittingOpening
+import hu.repassylaszlo.tawa.reminding.SittingWording
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
@@ -107,34 +110,34 @@ class CountdownTest {
         }
 
     @Test
-    fun `the opening text is there until its time is over, and leaves the rest its place`() {
+    fun `however long the opening text, the button that starts the time is in sight`() {
         for ((width, height, fontScale) in listOf(Triple(460, 780, 1f), Triple(280, 440, 2f), Triple(640, 260, 1f))) {
             runDesktopComposeUiTest(width, height) {
                 val text = texts.get(Str.sitting_opening_default)
-                val now = elapsedMillis()
-                fun sitting(gong: Long) =
-                    Sitting(gong + 5 * MINUTE, boot = 0, minutes = 5, date = "", startMinute = 0, prepared = true)
-                var sitting by mutableStateOf(sitting(now + 25_000))
+                var begun = 0
                 setContent {
                     Shown(dark = false, fontScale) {
-                        Countdown(sitting.endAt, 5, {}, name = NAME, opening = sitting.opening(text))
+                        SittingOpening(SittingWording(text), onBegin = { begun++ }, onCancel = {}, name = NAME)
                     }
                 }
                 picture("opening-$width")
-                onNodeWithText(text).assertExists()
-                val stop = onNodeWithText(texts.get(Str.timer_stop)).getBoundsInRoot()
-                assertTrue(stop.bottom - stop.top >= 16.dp && stop.bottom <= height.dp, "$stop")
-                val time = onNode(hasText(":", substring = true)).getBoundsInRoot()
-                assertTrue(time.right - time.left >= 60.dp, "$time")
-                sitting = sitting(now - 1000)
-                waitForIdle()
-                onNodeWithText(text).assertDoesNotExist()
-                // Without a preparation it stays for the first half minute.
-                sitting = sitting.copy(prepared = false)
-                waitForIdle()
-                onNodeWithText(text).assertExists()
+                onNodeWithText(texts.get(Str.sitting_text_source)).performScrollTo().assertIsDisplayed()
+                val begin = onNodeWithText(texts.get(Str.timer_begin))
+                val bounds = begin.getBoundsInRoot()
+                assertTrue(bounds.bottom - bounds.top >= 16.dp && bounds.bottom <= height.dp, "$bounds")
+                begin.performClick()
+                assertEquals(1, begun)
             }
         }
+    }
+
+    @Test
+    fun `the owner's own text has no source below it`() = runDesktopComposeUiTest(460, 780) {
+        setContent {
+            Shown(dark = false) { SittingOpening(SittingWording("Om", isOwn = true), onBegin = {}, onCancel = {}) }
+        }
+        onNodeWithText("Om").assertIsDisplayed()
+        onNodeWithText(texts.get(Str.sitting_text_source)).assertDoesNotExist()
     }
 
     /** Within the line of the ring, which is 176 dp wide on this screen. */

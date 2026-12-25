@@ -34,8 +34,10 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.test.swipeUp
 import com.google.zxing.BinaryBitmap
 import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
@@ -55,6 +57,8 @@ import hu.repassylaszlo.tawa.reminding.IntervalGong
 import hu.repassylaszlo.tawa.reminding.SittingMoment
 import hu.repassylaszlo.tawa.reminding.SittingText
 import hu.repassylaszlo.tawa.reminding.SittingTextChoice
+import hu.repassylaszlo.tawa.reminding.TIMER_LENGTH_FIELD_TEST_TAG
+import hu.repassylaszlo.tawa.reminding.TIMER_LENGTH_WHEEL_TEST_TAG
 import hu.repassylaszlo.tawa.update.Release
 import java.awt.image.BufferedImage
 import java.io.File
@@ -114,8 +118,10 @@ class ScreensTest {
             onNodeWithText("Copyright (C) 2026 Laszlo Repassy", substring = true).assertExists()
             picture("licences")
             onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
-            open(MainScreen.SETTINGS)
-            onNodeWithText(texts.own.pause).performScrollTo().performClick()
+            open(MainScreen.REMINDERS)
+            onNodeWithContentDescription(texts.get(Str.today_reminder_settings)).performClick()
+            picture("reminder-settings")
+            click(texts.own.pause)
             waitUntil(timeoutMillis = WAIT_MILLIS) { app.graph.settings.choices.value.paused }
 
             runBlocking {
@@ -134,6 +140,7 @@ class ScreensTest {
         }
     }
 
+    @Suppress("LongMethod")
     @Test
     fun `a yes to a sitting opens the running timer`() = runDesktopComposeUiTest(width = 460, height = 780) {
         show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
@@ -147,8 +154,15 @@ class ScreensTest {
             click(texts.get(Str.onboarding_action_finish))
             runBlocking { SittingText.entries.forEach { app.graph.sittingSettings.setTextShown(it, true) } }
             state.actions.onYes(app.graph.notices.shown.value.single())
-            await(texts.get(Str.timer_stop))
+            // The text can be read for as long as it takes: the time has not started.
             await(texts.get(Str.sitting_opening_default))
+            onNodeWithText(texts.get(Str.sitting_text_source)).assertExists()
+            onNodeWithText(texts.get(Str.timer_stop)).assertDoesNotExist()
+            assertEquals(null, app.graph.sittingStore.running.value)
+            picture("sitting-opening")
+            click(texts.get(Str.timer_begin))
+            await(texts.get(Str.timer_stop))
+            onNodeWithText(texts.get(Str.sitting_opening_default)).assertDoesNotExist()
             picture("sitting")
             assertEquals("COMPLETED", runBlocking { app.entries(id) }.single().status)
             assertEquals(emptyList(), app.shown)
@@ -221,6 +235,15 @@ class ScreensTest {
                 assertEquals("UNTIMED", movement.practiceType)
                 picture("untimed")
                 onNode(yes).performClick()
+                await(texts.get(Str.practice_note_title))
+                // It is recorded already, whatever becomes of the question.
+                waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(movement.id) }.isNotEmpty() }
+                onNode(hasSetTextAction()).performTextInput("Napüdvözlet")
+                picture("untimed-note")
+                click(texts.get(Str.mala_count_save))
+                waitUntil(timeoutMillis = WAIT_MILLIS) {
+                    runBlocking { app.entries(movement.id) }.single().note == "Napüdvözlet"
+                }
                 waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(yes).fetchSemanticsNodes().isEmpty() }
                 assertEquals(null, runBlocking { app.entries(movement.id) }.single().minutes)
                 picture("untimed-done")
@@ -359,6 +382,7 @@ class ScreensTest {
         }
     }
 
+    @Suppress("LongMethod")
     @Test
     fun `the optional parts of a sitting and the goal of a mantra are set, and shown`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
@@ -372,6 +396,9 @@ class ScreensTest {
                 val id = practices.single { it.practiceType == "COUNT" }.id
 
                 open(MainScreen.SETTINGS)
+                onNodeWithText(texts.get(Str.sitting_settings)).performScrollTo().performClick()
+                waitForIdle()
+                picture("sitting-settings")
                 onNodeWithText(texts.get(Str.settings_sitting_preparation)).performScrollTo().performClick()
                 click(texts.get(Str.settings_sitting_preparation_value, 20))
                 onNodeWithText(texts.get(Str.settings_sitting_interval)).performScrollTo().performClick()
@@ -397,7 +424,6 @@ class ScreensTest {
                 }
                 await(texts.get(Str.gong_sound_tingsha))
                 picture("settings-sitting")
-                val settings = onNode(hasScrollToNodeAction())
                 for (switch in listOf(Str.settings_opening, Str.settings_dedication)) {
                     onNodeWithText(texts.get(switch)).performScrollTo().performClick()
                 }
@@ -415,7 +441,9 @@ class ScreensTest {
                         SittingText.DEDICATION to SittingTextChoice(true, "Minden lény javára."),
                     )
                 }
-                settings.performScrollToNode(hasText(texts.get(Str.auto_backup_title)))
+                onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
+                waitForIdle()
+                onNode(hasScrollToNodeAction()).performScrollToNode(hasText(texts.get(Str.auto_backup_title)))
                 picture("settings-data")
 
                 open(MainScreen.MANTRAS)
@@ -434,6 +462,84 @@ class ScreensTest {
                 picture("mantra-of-goal")
             }
         }
+
+    @Test
+    fun `the length and the practice of a free sitting are chosen before it`() =
+        runDesktopComposeUiTest(width = 460, height = 780) {
+            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+                runBlocking { app.addPractice("Shiné") }
+                val id = runBlocking { app.addPractice("Tonglen") }
+                val state = DesktopState(app.graph, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                click(texts.get(Str.onboarding_action_finish))
+                await("Tonglen")
+                open(MainScreen.TIMER)
+                onNodeWithContentDescription(texts.get(Str.sitting_settings)).performClick()
+                await(texts.get(Str.sitting_settings_applies))
+                onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
+                await(texts.get(Str.timer_start))
+
+                click(texts.get(Str.timer_practice))
+                picture("timer-practice")
+                click("Tonglen")
+                click("5:00")
+                await(texts.get(Str.timer_length))
+                waitForIdle()
+                picture("timer-length")
+                click("20")
+                await("20:00")
+                waitUntil(timeoutMillis = WAIT_MILLIS) { isGone(texts.get(Str.timer_length)) }
+                click("20:00")
+                onNodeWithTag(TIMER_LENGTH_WHEEL_TEST_TAG).performTouchInput { swipeUp() }
+                waitForIdle()
+                onNodeWithText("20:00").assertDoesNotExist()
+                onNodeWithTag(TIMER_LENGTH_FIELD_TEST_TAG).performTextReplacement("42")
+                click(texts.get(Str.timer_length_done))
+                await("42:00")
+                waitUntil(timeoutMillis = WAIT_MILLIS) { isGone(texts.get(Str.timer_length)) }
+                picture("timer-chosen")
+
+                click(texts.get(Str.timer_start))
+                await(texts.get(Str.timer_stop))
+                val store = app.graph.sittingStore
+                val running = checkNotNull(store.running.value)
+                assertEquals(42 to "Tonglen", running.minutes to running.name)
+                store.setRunning(running.copy(endAt = running.endAt - Duration.ofMinutes(43).toMillis()))
+                // Nothing is asked: it is known what it was.
+                waitUntil(timeoutMillis = WAIT_MILLIS) { runBlocking { app.entries(id) }.isNotEmpty() }
+                assertEquals(42, runBlocking { app.entries(id) }.single().minutes)
+            }
+        }
+
+    @Test
+    fun `the presets are on the reminders, and malas can have a note`() =
+        runDesktopComposeUiTest(width = 460, height = 780) {
+            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+                val id = runBlocking { app.addPractice("Mani", type = "COUNT") }
+                val state = DesktopState(app.graph, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                click(texts.get(Str.onboarding_action_finish))
+                val yes = hasContentDescription(texts.get(Str.today_answer_yes_a11y, "Mani"))
+                waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(yes).fetchSemanticsNodes().isNotEmpty() }
+                onNode(yes).performClick()
+                onAllNodes(hasSetTextAction())[0].performTextInput("2")
+                onAllNodes(hasSetTextAction())[1].performTextInput("A stúpánál")
+                picture("mala-note")
+                click(texts.get(Str.mala_count_save))
+                waitUntil(timeoutMillis = WAIT_MILLIS) {
+                    runBlocking { app.entries(id) }.singleOrNull()?.let { it.value to it.note } == (2 to "A stúpánál")
+                }
+
+                waitForIdle()
+                onNodeWithContentDescription(texts.get(Str.presets_title)).performClick()
+                await(texts.get(Str.preset_tawa))
+                picture("presets")
+                onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
+                await("Mani")
+            }
+        }
+
+    private fun DesktopComposeUiTest.isGone(text: String) = onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty()
 
     /** The picker says the whole date of a day, in the language of the computer. */
     private fun dayCell(date: LocalDate) = SemanticsMatcher("the day $date") { node ->

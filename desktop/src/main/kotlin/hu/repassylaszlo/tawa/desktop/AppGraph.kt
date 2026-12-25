@@ -24,6 +24,7 @@ import hu.repassylaszlo.tawa.portability.DataPortabilityViewModel
 import hu.repassylaszlo.tawa.portability.MarkdownExportViewModel
 import hu.repassylaszlo.tawa.portability.MarkdownExporter
 import hu.repassylaszlo.tawa.portability.SafetyCopies
+import hu.repassylaszlo.tawa.portability.SettingsBackup
 import hu.repassylaszlo.tawa.practice.DefaultPractice
 import hu.repassylaszlo.tawa.practice.PracticeEditorViewModel
 import hu.repassylaszlo.tawa.practice.PracticeListViewModel
@@ -97,8 +98,10 @@ class AppGraph(
         database, database.entryDao(), database.reminderOccurrenceDao(), alarms, notices, timeProvider,
     )
     internal val counter = MantraCounter(database, database.mantraDao(), database.entryDao())
-    internal val exporter = BackupExporter(daos, timeProvider)
-    internal val importer = BackupImporter(daos, database, alarms, planner)
+    private val settingsBackup =
+        SettingsBackup(dataStore, SittingSettingsStore.KEYS + DesktopSettings.KEYS + Updates.KEYS)
+    internal val exporter = BackupExporter(daos, timeProvider, settingsBackup)
+    internal val importer = BackupImporter(daos, database, alarms, planner, settingsBackup)
     private val backupPlaces = DesktopBackupPlaces(folder)
     internal val safetyCopies = SafetyCopies(backupPlaces)
     internal val autoBackup = AutoBackup(dataStore, backupPlaces, exporter, timeProvider)

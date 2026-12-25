@@ -12,7 +12,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
+import hu.repassylaszlo.tawa.core.ui.component.SettingsPage
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
+import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.onboarding.OnboardingRoute
 import hu.repassylaszlo.tawa.practice.DefaultPractice
 import hu.repassylaszlo.tawa.practice.PracticeEditorRoute
@@ -45,21 +48,36 @@ private sealed interface TawaRoute : java.io.Serializable {
     data object PracticeList : TawaRoute
 
     /**
-     * The preset picker after the first start; [origin] is Settings, or that of the add-practice editor it was
+     * The preset picker after the first start; [origin] is Reminders, or that of the add-practice editor it was
      * opened from.
      */
     data class Presets(val origin: EditorOrigin) : TawaRoute
 
-    enum class EditorOrigin { PracticeList, Today, Mantras, Settings }
+    enum class EditorOrigin { PracticeList, Today, Mantras, Reminders }
 
     data class PracticeEditor(val practiceId: Long?, val origin: EditorOrigin = EditorOrigin.PracticeList) : TawaRoute
+
+    /** The settings behind the gear of a screen, or behind a row of Settings; [from] is where they were opened. */
+    data class SittingSettings(val from: MainScreen) : TawaRoute
+
+    data object ReminderSettings : TawaRoute
 }
+
+/**
+ * The settings, which each system has its own of: the Settings [screen], those of the [sittings], and those of the
+ * [reminders], `null` where there are none.
+ */
+class AppSettings(
+    val screen: @Composable (onOpenSittings: () -> Unit) -> Unit,
+    val sittings: @Composable () -> Unit,
+    val reminders: (@Composable () -> Unit)? = null,
+)
 
 /** [TawaRoute.PracticeList] is opened from Today and returns to it. [onScreen] gets each main screen shown. */
 @Composable
 private fun TawaNavigation(
     startRoute: TawaRoute,
-    settings: @Composable (onOpenPresets: () -> Unit) -> Unit,
+    settings: AppSettings,
     onScreen: (MainScreen) -> Unit,
     resetToTodaySignal: Int = 0,
     openTimerSignal: Int = 0,
@@ -101,13 +119,13 @@ private fun TawaNavigation(
 
         is TawaRoute.Presets -> PresetsRoute(
             onDone = { route = leaveEditorTo(current.origin) },
-            onBack = {
-                route = when (current.origin) {
-                    TawaRoute.EditorOrigin.Settings -> TawaRoute.Main(MainScreen.SETTINGS)
-                    else -> TawaRoute.PracticeEditor(practiceId = null, origin = current.origin)
-                }
-            },
+            onBack = { route = leavePresetsTo(current.origin) },
         )
+
+        is TawaRoute.SittingSettings ->
+            SittingSettingsRoute(settings, onBack = { route = TawaRoute.Main(current.from) })
+
+        is TawaRoute.ReminderSettings -> ReminderSettingsRoute(settings, onBack = { route = TODAY })
 
         is TawaRoute.PracticeList -> PracticeListRoute(
             onBack = { route = TODAY },
@@ -128,6 +146,14 @@ private fun TawaNavigation(
 }
 
 @Composable
+private fun SittingSettingsRoute(settings: AppSettings, onBack: () -> Unit) =
+    SettingsPage(stringResource(Str.sitting_settings), onBack, content = settings.sittings)
+
+@Composable
+private fun ReminderSettingsRoute(settings: AppSettings, onBack: () -> Unit) =
+    SettingsPage(stringResource(Str.today_reminder_settings), onBack, content = settings.reminders ?: {})
+
+@Composable
 private fun MenuAndNotice(
     screen: MainScreen,
     updates: UpdateViewModel,
@@ -143,13 +169,17 @@ private fun MenuAndNotice(
 private fun MainRoute(
     screen: MainScreen,
     sittingViewModel: SittingViewModel,
-    settings: @Composable (onOpenPresets: () -> Unit) -> Unit,
+    settings: AppSettings,
     onNavigate: (TawaRoute) -> Unit,
     /** `true` shows the timer for a reminder's sitting, `false` returns from it. */
     onSitting: (Boolean) -> Unit,
 ) {
     when (screen) {
-        MainScreen.TIMER -> TimerRoute(sittingViewModel, onLeaveReminderSitting = { onSitting(false) })
+        MainScreen.TIMER -> TimerRoute(
+            sittingViewModel,
+            onLeaveReminderSitting = { onSitting(false) },
+            onOpenSettings = { onNavigate(TawaRoute.SittingSettings(from = screen)) },
+        )
 
         MainScreen.MANTRAS -> MantrasRoute(
             onEdit = { onNavigate(TawaRoute.PracticeEditor(it, TawaRoute.EditorOrigin.Mantras)) },
@@ -157,9 +187,7 @@ private fun MainRoute(
 
         MainScreen.STATISTICS -> StatisticsRoute()
 
-        MainScreen.SETTINGS -> settings {
-            onNavigate(TawaRoute.Presets(TawaRoute.EditorOrigin.Settings))
-        }
+        MainScreen.SETTINGS -> settings.screen { onNavigate(TawaRoute.SittingSettings(from = screen)) }
 
         MainScreen.ABOUT -> AboutScreen()
 
@@ -169,6 +197,8 @@ private fun MainRoute(
             onAddPractice = {
                 onNavigate(TawaRoute.PracticeEditor(practiceId = null, origin = TawaRoute.EditorOrigin.Today))
             },
+            onOpenPresets = { onNavigate(TawaRoute.Presets(TawaRoute.EditorOrigin.Reminders)) },
+            onOpenSettings = { onNavigate(TawaRoute.ReminderSettings) }.takeIf { settings.reminders != null },
             onStartSitting = { row, slot ->
                 sittingViewModel.startSlot(row.practiceId, slot.slotId)
                 onSitting(true)
@@ -177,12 +207,14 @@ private fun MainRoute(
     }
 }
 
+private fun leavePresetsTo(origin: TawaRoute.EditorOrigin): TawaRoute =
+    if (origin == TawaRoute.EditorOrigin.Reminders) TODAY else TawaRoute.PracticeEditor(practiceId = null, origin)
+
 private fun leaveEditorTo(origin: TawaRoute.EditorOrigin): TawaRoute = when (origin) {
     TawaRoute.EditorOrigin.PracticeList -> TawaRoute.PracticeList
     TawaRoute.EditorOrigin.Mantras -> TawaRoute.Main(MainScreen.MANTRAS)
-    // Settings too: what the presets added is on Today.
     TawaRoute.EditorOrigin.Today,
-    TawaRoute.EditorOrigin.Settings,
+    TawaRoute.EditorOrigin.Reminders,
     -> TODAY
 }
 
@@ -226,13 +258,13 @@ class FirstRunGateViewModel @Inject constructor(
 data class StartupState(val onboardingDone: Boolean, val lastScreen: MainScreen)
 
 /**
- * The whole app but its theme: the first pages, then the screens. [settings] draws the Settings screen, which each
- * system has its own of. [openToday]: the app was started from a notification, so it does not open on the last
- * screen; it goes to Today at each new [resetToTodaySignal] too, and to the timer at each new [openTimerSignal].
+ * The whole app but its theme: the first pages, then the screens. [openToday]: the app was started from a
+ * notification, so it does not open on the last screen; it goes to Today at each new [resetToTodaySignal] too, and to
+ * the timer at each new [openTimerSignal].
  */
 @Composable
 fun TawaApp(
-    settings: @Composable (onOpenPresets: () -> Unit) -> Unit,
+    settings: AppSettings,
     openToday: Boolean = false,
     resetToTodaySignal: Int = 0,
     openTimerSignal: Int = 0,

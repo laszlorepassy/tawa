@@ -121,10 +121,10 @@ class SittingRecorder @Inject constructor(
 
     /**
      * Records the minutes of a stopped sitting, and the running one if it is over. One from the Timer screen goes
-     * to the only timed practice there is. With several, or none, it waits in [SittingStore.unassigned] for
-     * [assign], as does one whose practice was deleted meanwhile. The reminders that waited for the end come after it,
-     * as only then is it known which of them it answered. It is always carried through: [SittingTimer.followToEnd],
-     * which calls it, is cut short when the sitting is taken away.
+     * to the practice chosen for it, or to the only timed one there is. With several, or none, it waits in
+     * [SittingStore.unassigned] for [assign], as does one whose practice was deleted meanwhile. The
+     * reminders that waited for the end come after it, as only then is it known which of them it answered. It is always
+     * carried through: [SittingTimer.followToEnd], which calls it, is cut short when the sitting is taken away.
      */
     suspend fun settle() = withContext(NonCancellable) {
         mutex.withLock {
@@ -142,6 +142,7 @@ class SittingRecorder @Inject constructor(
 
     private suspend fun place(sitting: Sitting) {
         val slot = sitting.slot?.takeIf { practiceRepository.findById(it.practiceId) != null }
+        val chosen = sitting.practiceId?.takeIf { practiceRepository.findById(it) != null }
         val onlyPractice = timedPractices.first().singleOrNull()
         when {
             // Its "Yes" was written at the start; how long it was is only known now.
@@ -152,6 +153,8 @@ class SittingRecorder @Inject constructor(
             }
 
             slot != null -> record(slot.practiceId, sitting)
+
+            chosen != null -> record(chosen, sitting)
 
             onlyPractice != null && sitting.name == null -> record(onlyPractice.id, sitting)
 

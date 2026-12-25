@@ -52,8 +52,10 @@ import com.sun.jna.Pointer
 import com.sun.jna.platform.win32.WinDef.HWND
 import com.sun.jna.ptr.IntByReference
 import hu.repassylaszlo.tawa.core.ui.platform.isLinux
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.awt.Color
 import java.awt.Dialog
 import java.awt.Dimension
 import java.awt.GraphicsConfiguration
@@ -71,6 +73,7 @@ import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.awt.event.WindowAdapter
 import java.awt.event.WindowEvent
+import java.awt.image.BufferedImage
 
 private const val MENU_WIDTH = 288
 private const val ROW_HEIGHT = 40
@@ -83,7 +86,7 @@ private const val MENU_HEIGHT = ROWS * ROW_HEIGHT + 4 * MENU_PADDING + DIVIDER_H
 
 /** Java scales it to the size Windows or the Linux desktop asks for. */
 private const val WINDOWS_ICON_SIZE = 16f
-private const val LINUX_ICON_SIZE = 22f
+private const val LINUX_ICON_SIZE = 24
 
 private const val DWMWA_WINDOW_CORNER_PREFERENCE = 33
 private const val DWMWCP_ROUND = 2
@@ -155,8 +158,27 @@ fun MenuTray(
 private fun trayImage(icon: Painter): Image {
     val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration
     val density = Density(screen.defaultTransform.scaleX.toFloat())
-    val size = if (isLinux) LINUX_ICON_SIZE else WINDOWS_ICON_SIZE
-    return icon.toAwtImage(density, LayoutDirection.Ltr, Size(size, size))
+    if (!isLinux) return icon.toAwtImage(density, LayoutDirection.Ltr, Size(WINDOWS_ICON_SIZE, WINDOWS_ICON_SIZE))
+    val size = (LINUX_ICON_SIZE * density.density).roundToInt()
+    val drawn = icon.toAwtImage(density, LayoutDirection.Ltr, Size(size.toFloat(), size.toFloat()))
+    return withoutTransparency(drawn, size)
+}
+
+/**
+ * The [image] as a full square, with the round corners filled in its own colour. The window Java draws a tray icon in
+ * on Linux cannot be seen through: it is light grey, which showed in the corners on a dark panel.
+ */
+internal fun withoutTransparency(image: Image, size: Int): BufferedImage {
+    val rounded = BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB)
+    rounded.createGraphics().apply { drawImage(image, 0, 0, size, size, null) }.dispose()
+    val square = BufferedImage(size, size, BufferedImage.TYPE_INT_RGB)
+    square.createGraphics().apply {
+        // The middle of the upper edge is the background of the icon.
+        color = Color(rounded.getRGB(size / 2, 1))
+        fillRect(0, 0, size, size)
+        drawImage(rounded, 0, 0, null)
+    }.dispose()
+    return square
 }
 
 /**

@@ -9,7 +9,7 @@ import hu.repassylaszlo.tawa.update.UpdateCheckRow
 
 /** The [GeneralSectionContent] of the phone, and the switch of the look for new versions. */
 @Composable
-fun GeneralSection(onOpenPresets: () -> Unit) {
+fun GeneralSection() {
     val context = LocalContext.current
     val activity = LocalActivity.current
     Column {
@@ -20,7 +20,6 @@ fun GeneralSection(onOpenPresets: () -> Unit) {
                 // The Activity takes its language when it is created.
                 activity?.recreate()
             },
-            onOpenPresets = onOpenPresets,
         )
         UpdateCheckRow()
     }

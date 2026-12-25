@@ -2,6 +2,7 @@ package hu.repassylaszlo.tawa.portability
 
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 /** Raised when an app from before the change could no longer read the file. */
 const val CURRENT_BACKUP_FORMAT_VERSION = 2
@@ -27,6 +28,8 @@ data class BackupFile(
     val exportedAt: String,
     val exportedAtZone: String,
     val practices: List<BackupPractice>,
+    /** See [SettingsBackup]. Files of earlier versions do not have them. */
+    val settings: Map<String, JsonElement>? = null,
 )
 
 @Serializable

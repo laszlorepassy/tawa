@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import hu.repassylaszlo.tawa.portability.SettingKeys
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -16,7 +17,7 @@ const val DEFAULT_DO_NOT_DISTURB_ENABLED = false
 
 /**
  * How a sitting is signalled, what it begins and ends with, and whether it turns Do Not Disturb on ([SittingDnd]), in
- * the app's shared store. Of this device only: it is not synced.
+ * the app's shared store. Of this device only: it is not synced, but is in the backups.
  */
 class SittingSettingsStore @Inject constructor(
     private val dataStore: DataStore<Preferences>,
@@ -79,14 +80,24 @@ class SittingSettingsStore @Inject constructor(
         dataStore.edit { it[INTERVAL_GONG_KEY] = interval.name }
     }
 
-    private companion object {
-        val DO_NOT_DISTURB_KEY = booleanPreferencesKey("sitting_do_not_disturb")
-        val SIGNAL_KEY = stringPreferencesKey("sitting_signal")
-        val PREPARATION_KEY = intPreferencesKey("sitting_preparation_seconds")
-        val INTERVAL_GONG_KEY = stringPreferencesKey("sitting_interval_gong")
+    companion object {
+        private val DO_NOT_DISTURB_KEY = booleanPreferencesKey("sitting_do_not_disturb")
+        private val SIGNAL_KEY = stringPreferencesKey("sitting_signal")
+        private val PREPARATION_KEY = intPreferencesKey("sitting_preparation_seconds")
+        private val INTERVAL_GONG_KEY = stringPreferencesKey("sitting_interval_gong")
 
-        fun soundKey(moment: SittingMoment) = stringPreferencesKey("sitting_sound_${moment.name.lowercase()}")
-        fun shownKey(text: SittingText) = booleanPreferencesKey("sitting_text_${text.name.lowercase()}")
-        fun ownKey(text: SittingText) = stringPreferencesKey("sitting_text_${text.name.lowercase()}_own")
+        /** For the backups. */
+        val KEYS = SettingKeys(
+            switches = SittingText.entries.map(::shownKey),
+            numbers = listOf(PREPARATION_KEY),
+            texts = SittingMoment.entries.map(::soundKey) + SittingText.entries.map(::ownKey) + INTERVAL_GONG_KEY,
+        )
+
+        /** Those that only the phone has. */
+        val PHONE_KEYS = SettingKeys(switches = listOf(DO_NOT_DISTURB_KEY), texts = listOf(SIGNAL_KEY))
+
+        private fun soundKey(moment: SittingMoment) = stringPreferencesKey("sitting_sound_${moment.name.lowercase()}")
+        private fun shownKey(text: SittingText) = booleanPreferencesKey("sitting_text_${text.name.lowercase()}")
+        private fun ownKey(text: SittingText) = stringPreferencesKey("sitting_text_${text.name.lowercase()}_own")
     }
 }

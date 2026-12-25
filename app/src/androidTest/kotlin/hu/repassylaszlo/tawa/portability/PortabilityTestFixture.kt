@@ -27,8 +27,9 @@ class PortabilityTestFixture(context: Context) {
         timeProvider,
         RESOLVE_DEADLINE_HOURS,
     )
-    val exporter = BackupExporter(daos, timeProvider)
-    val importer = BackupImporter(daos, database, alarmScheduler, occurrencePlanner)
+    private val settings = mockk<SettingsBackup>(relaxed = true)
+    val exporter = BackupExporter(daos, timeProvider, settings)
+    val importer = BackupImporter(daos, database, alarmScheduler, occurrencePlanner, settings)
 
     fun close() = database.close()
 }

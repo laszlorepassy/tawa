@@ -1,14 +1,12 @@
 package hu.repassylaszlo.tawa.reminding
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -16,34 +14,42 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
-import hu.repassylaszlo.tawa.core.ui.component.PrimaryPillButton
+import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
+import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.KeepScreenOn
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
-import hu.repassylaszlo.tawa.core.ui.theme.Spacing
-import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.Practice
-import hu.repassylaszlo.tawa.practice.TimerLengthField
 import hu.repassylaszlo.tawa.tracking.ExactAlarmNotice
 
 /** The Timer screen: the running sitting, the one that has just ended, or the length and Start of a free one. */
 @Composable
-fun TimerRoute(viewModel: SittingViewModel, onLeaveReminderSitting: () -> Unit = {}) {
+fun TimerRoute(
+    viewModel: SittingViewModel,
+    onLeaveReminderSitting: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
+) {
+    val opening by viewModel.opening.collectAsState()
     val running by viewModel.running.collectAsState()
     val outcome by viewModel.outcome.collectAsState()
     val unassigned by viewModel.unassigned.collectAsState()
     val practices by viewModel.timedPractices.collectAsState()
+    val minutes by viewModel.minutes.collectAsState()
+    val practiceId by viewModel.practiceId.collectAsState()
     val actions = TimerActions(
         onStart = viewModel::startFree,
+        onMinutes = viewModel::choose,
+        onPractice = viewModel::choosePractice,
+        onBegin = viewModel::begin,
+        onCancel = {
+            val leaves = opening?.slot != null
+            viewModel.cancelOpening()
+            if (leaves) onLeaveReminderSitting()
+        },
         onStop = {
             // Under a minute nothing is recorded, so there is no ended screen to close.
             val leaves = running?.let { it.slot != null && it.interruptedNow() == null } == true
@@ -57,8 +63,10 @@ fun TimerRoute(viewModel: SittingViewModel, onLeaveReminderSitting: () -> Unit =
             viewModel.closeOutcome()
             if (leaves) onLeaveReminderSitting()
         },
+        onOpenSettings = onOpenSettings,
     )
-    TimerScreen(running, outcome, actions, viewModel.lastMinutes, viewModel.texts.words()) {
+    val choice = TimerChoice(minutes, practiceId, practices.orEmpty())
+    TimerScreen(running, outcome, actions, choice, viewModel.texts.words(), opening) {
         ExactAlarmNotice()
         if (practices?.isEmpty() == true) {
             unassigned.firstOrNull()?.let { WaitingSitting(it.minutes, onDrop = { viewModel.assign(null) }) }
@@ -80,55 +88,62 @@ fun WaitingSitting(minutes: Int, onDrop: () -> Unit) {
     }
 }
 
-/** [TimerScreen]'s callbacks. [onClose] leaves the ended sitting. */
+/**
+ * [TimerScreen]'s callbacks. [onBegin] and [onCancel] leave the opening text, [onClose] the ended sitting.
+ */
 data class TimerActions(
-    val onStart: (Int) -> Unit = {},
+    val onStart: () -> Unit = {},
+    val onMinutes: (Int) -> Unit = {},
+    val onPractice: (Long?) -> Unit = {},
+    val onBegin: () -> Unit = {},
+    val onCancel: () -> Unit = {},
     val onStop: () -> Unit = {},
     val onNote: (SittingOutcome, String) -> Unit = { _, _ -> },
     val onClose: () -> Unit = {},
     val onAddOvertime: (SittingOutcome, Int) -> Unit = { _, _ -> },
+    val onOpenSettings: () -> Unit = {},
 )
 
-/** [notices] come above the length of the next sitting. */
+/** [opening] is the sitting that waits for its opening text to be read. [notices] come above the next sitting. */
 @Suppress("LongParameterList")
 @Composable
 fun TimerScreen(
     running: Sitting?,
     outcome: SittingOutcome?,
     actions: TimerActions,
-    lastMinutes: Int = DEFAULT_TIMER_MINUTES,
+    choice: TimerChoice = TimerChoice(),
     words: SittingWords = SittingWords(),
+    opening: SittingPlan? = null,
     notices: @Composable () -> Unit = {},
 ) {
-    var minutes by rememberSaveable(lastMinutes) { mutableIntStateOf(lastMinutes) }
-    Scaffold(topBar = { MenuTopBar(stringResource(Str.menu_timer)) }) { padding ->
-        if (running != null) {
-            KeepScreenOn()
-            Countdown(
-                running.endAt, running.minutes, actions.onStop, Modifier.padding(padding), running.name,
-                running.opening(words.opening),
-            )
-        } else if (outcome != null) {
-            SittingDone(
-                outcome, actions.onNote, actions.onClose, Modifier.padding(padding), actions.onAddOvertime,
-                words.dedication,
-            )
-        } else {
-            Column(
-                modifier = Modifier
-                    .padding(padding)
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(Spacing.lg),
-                verticalArrangement = Arrangement.spacedBy(Spacing.xl, Alignment.CenterVertically),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                notices()
-                CountdownRing(1f, countdownText(minutes), Modifier.sizeIn(maxWidth = RING_SIZE).aspectRatio(1f))
-                TimerLengthField(minutes) { minutes = it }
-                PrimaryPillButton(stringResource(Str.timer_start), onClick = { actions.onStart(minutes) })
+    val isIdle = opening == null && running == null && outcome == null
+    Scaffold(
+        topBar = {
+            MenuTopBar(stringResource(Str.menu_timer)) {
+                // What is changed during a sitting would only count for the next one.
+                if (isIdle) SittingSettingsButton(actions.onOpenSettings)
             }
+        },
+    ) { padding ->
+        val modifier = Modifier.padding(padding)
+        if (opening != null) {
+            BackHandler(onBack = actions.onCancel)
+            SittingOpening(words.opening, actions.onBegin, actions.onCancel, modifier, opening.name)
+        } else if (running != null) {
+            KeepScreenOn()
+            Countdown(running.endAt, running.minutes, actions.onStop, modifier, running.name)
+        } else if (outcome != null) {
+            SittingDone(outcome, actions.onNote, actions.onClose, modifier, actions.onAddOvertime, words.dedication)
+        } else {
+            TimerSetup(choice, actions, modifier, notices)
         }
+    }
+}
+
+@Composable
+private fun SittingSettingsButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(TawaIcons.Gear, contentDescription = stringResource(Str.sitting_settings))
     }
 }
 

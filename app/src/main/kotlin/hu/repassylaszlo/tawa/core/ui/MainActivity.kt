@@ -20,9 +20,10 @@ import hu.repassylaszlo.tawa.core.ui.platform.VolumeKeys
 import hu.repassylaszlo.tawa.core.ui.platform.VolumeKeysOwner
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.reminding.GeneralSection
+import hu.repassylaszlo.tawa.reminding.PhoneSittingSettings
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.reminding.SittingNotifications
-import hu.repassylaszlo.tawa.reminding.SittingSection
+import hu.repassylaszlo.tawa.reminding.SittingSettingsRow
 import hu.repassylaszlo.tawa.scheduling.ReplanOnResumeObserver
 import hu.repassylaszlo.tawa.sync.ScanRow
 import hu.repassylaszlo.tawa.sync.Sync
@@ -59,13 +60,16 @@ class MainActivity : ComponentActivity(), VolumeKeysOwner {
             TawaTheme {
                 CompositionLocalProvider(LocalViewModelFactory provides viewModelFactory) {
                     TawaApp(
-                        settings = { onOpenPresets ->
-                            SettingsScreen(
-                                general = { GeneralSection(onOpenPresets) },
-                                sitting = { SittingSection() },
-                                sync = { SyncSection { onCode -> ScanRow(onCode) } },
-                            )
-                        },
+                        settings = AppSettings(
+                            screen = { onOpenSittings ->
+                                SettingsScreen(
+                                    general = { GeneralSection() },
+                                    sitting = { SittingSettingsRow(onOpenSittings) },
+                                    sync = { SyncSection { onCode -> ScanRow(onCode) } },
+                                )
+                            },
+                            sittings = { PhoneSittingSettings() },
+                        ),
                         openToday = openToday,
                         resetToTodaySignal = resetToTodaySignal,
                     )

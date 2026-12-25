@@ -37,6 +37,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import hu.repassylaszlo.tawa.core.time.SystemTimeProvider
+import hu.repassylaszlo.tawa.core.ui.AppSettings
 import hu.repassylaszlo.tawa.core.ui.TawaApp
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.platform.LocalBackHandlers
@@ -222,9 +223,11 @@ fun WindowContent(graph: AppGraph, state: DesktopState, handlers: BackHandlers) 
         Surface(Modifier.fillMaxSize()) {
             Box {
                 TawaApp(
-                    settings = { onOpenPresets ->
-                        WindowsSettingsScreen(graph.settings, graph.autostart, state.quit, onOpenPresets)
-                    },
+                    settings = AppSettings(
+                        screen = { WindowsSettingsScreen(graph.settings, graph.autostart, state.quit, it) },
+                        sittings = { WindowsSittingSettings(graph.settings) },
+                        reminders = { ReminderSettings(graph.settings) },
+                    ),
                     openTimerSignal = state.timerSignal,
                 )
                 SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))

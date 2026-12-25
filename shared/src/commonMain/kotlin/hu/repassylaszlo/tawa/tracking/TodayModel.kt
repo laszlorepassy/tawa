@@ -6,7 +6,6 @@ import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.mapper.toDomain
 import hu.repassylaszlo.tawa.domain.model.DailyGoal
 import hu.repassylaszlo.tawa.domain.model.DayStatus
-import hu.repassylaszlo.tawa.domain.model.Entry
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
@@ -33,7 +32,7 @@ data class TodayPracticeRow(
 
 /**
  * [occurrenceId] is the open occurrence of this time, if any: an answer closes it. [value] is the number of malas
- * recorded, [minutes] the length of the sitting if it is known.
+ * recorded, [minutes] the length of the sitting if it is known, [note] what the owner says of it.
  */
 data class TodaySlot(
     val slotId: Long?,
@@ -42,6 +41,7 @@ data class TodaySlot(
     val occurrenceId: Long?,
     val value: Int? = null,
     val minutes: Int? = null,
+    val note: String? = null,
 )
 
 /** The day's data of all practices, for [buildTodayPracticeRow]. */
@@ -58,7 +58,8 @@ fun buildTodayPracticeRow(
     snapshot: TodaySnapshot,
 ): TodayPracticeRow {
     val enabledSlots = slots.filter { it.enabled }
-    val domainEntries = snapshot.entriesToday.filter { it.practiceId == practice.id }.map { it.toDomain() }
+    val entries = snapshot.entriesToday.filter { it.practiceId == practice.id }
+    val domainEntries = entries.map { it.toDomain() }
     val dayStatus = rollupDay(snapshot.today, practice.goal, domainEntries)
 
     // Those of this day only: the open ones span several days.
@@ -71,13 +72,13 @@ fun buildTodayPracticeRow(
             toTodaySlot(
                 slotId = null,
                 minuteOfDay = null,
-                entries = domainEntries,
+                entries = entries,
                 occurrences = practiceOccurrences,
             ),
         )
     } else {
         enabledSlots.map { slot ->
-            toTodaySlot(slot.id, slot.minuteOfDay, domainEntries, practiceOccurrences)
+            toTodaySlot(slot.id, slot.minuteOfDay, entries, practiceOccurrences)
         }
     }
     return TodayPracticeRow(
@@ -94,19 +95,20 @@ fun buildTodayPracticeRow(
 private fun toTodaySlot(
     slotId: Long?,
     minuteOfDay: Int?,
-    entries: List<Entry>,
+    entries: List<EntryEntity>,
     occurrences: List<ReminderOccurrenceEntity>,
 ): TodaySlot {
-    val entry = entries.firstOrNull { it.slotId == slotId }
     val storedSlotId = slotId ?: NO_SLOT
+    val entry = entries.firstOrNull { it.slotId == storedSlotId }
     val occurrence = occurrences.firstOrNull { it.slotId == storedSlotId }
     return TodaySlot(
         slotId = slotId,
         minuteOfDay = minuteOfDay,
-        status = entry?.status ?: EntryStatus.UNKNOWN,
+        status = entry?.let { EntryStatus.valueOf(it.status) } ?: EntryStatus.UNKNOWN,
         occurrenceId = occurrence?.id,
         value = entry?.value,
         minutes = entry?.minutes,
+        note = entry?.note,
     )
 }
 

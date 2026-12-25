@@ -25,7 +25,7 @@
 - **Windows** 11: [**Tawa-setup-2026-12-25.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-25.exe). Run it; if Windows warns, choose *More info*, then *Run anyway*.
 - **Linux**, 64-bit Intel or AMD: [**Tawa-2026-12-25-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-25-x86_64.AppImage). Allow it to run as a program, then double-click it.
 
-These links give the latest version; the date in the file name is the version. The steps in detail are under [Install](#install).
+These links give the latest version. The date in the file name is the version; the Linux file always has the same name. The steps in detail are under [Install](#install).
 
 <p align="center">
   <img src="docs/screenshots/reminders.png" width="24%" alt="Reminders: today's practices, their times and the progress towards each goal">
@@ -43,15 +43,16 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 ### Reminders and sittings
 
-- **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, asks for the number of malas, or simply records that it was done; *No* lets that time go.
-- **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. A sitting can also be started at any time in *Timer*. When one ends, the screen says what was recorded, and you can write a note about it.
-- **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both (*Settings*, *Start and end signal*). The start and the end can each have their own of five sounds: a small or a large singing bowl, a gong, a temple bell or tingsha; the gong during the sitting sounds like the start.
-- **Preparation time, and a gong during the sitting.** Both are optional and off by default (*Settings*). The start gong can wait 10, 20 or 30 seconds, which are not part of the sitting; and the gong can sound halfway, or every 5 to 60 minutes, with the phone locked too.
-- **Refuge and intention, and dedication of merit.** Both are optional and off by default (*Settings*). A short text can be shown before the sitting, during the preparation time or else in the first half minute, and another on the screen of the ended sitting. Each starts out with a traditional verse that you can replace with your own.
+- **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, asks for the number of malas, or simply records that it was done; *No* lets that time go, and *Later* puts the notification away and leaves the time open.
+- **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. A sitting can also be started at any time in *Timer*: tap the number to set the length, and choose the practice above it if you like. When one ends, the screen says what was recorded, and you can write a note about it.
+- **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both (the gear in *Timer*, *Start and end signal*). The start and the end can each have their own of five sounds: a small or a large singing bowl, a gong, a temple bell or tingsha; the gong during the sitting sounds like the start.
+- **Preparation time, and a gong during the sitting.** Both are optional and off by default (the gear in *Timer*). The start gong can wait 10, 20 or 30 seconds, which are not part of the sitting; and the gong can sound halfway, or every 5 to 60 minutes, with the phone locked too.
+- **Refuge and intention, and dedication of merit.** Both are optional and off by default (the gear in *Timer*). A text can be shown before the sitting, on a page of its own: read it for as long as you like, the time starts only with *Begin*. Another can be on the screen of the ended sitting. Each starts out with a traditional prayer from [Lama Lena Teachings](https://lamalenateachings.com), which you can replace with your own text.
+- **A few words about what you did.** After ticking a practice you can write down what it was; or skip it. *Yes* on a notification does not ask.
 - **No reminder interrupts a sitting.** It waits for the end, and does not come if the sitting answered it.
 - **Do Not Disturb while you sit.** On a phone; optional and off by default. Alarms still get through, the end signal among them.
 - **Practices without a timer**, for a set of Qigong, Tai Chi or Yoga, for example: they are only done or not done, and nothing measures how long they took.
-- **Ready-made practices.** Eight sittings a day from 06:00 to 22:00, of 10 minutes the first and the last and of 5 the others; Zazen, 25 minutes at 06:45 and at 20:00; the Avalokiteshvara mantra, a mantra of your own, the five Ngöndro practices, or *Qigong or Tai Chi or Yoga* without a timer. Only this last one is ticked at first; only what is ticked is created, and everything can be edited.
+- **Ready-made practices.** Eight sittings a day from 06:00 to 22:00, of 10 minutes the first and the last and of 5 the others; Zazen, 25 minutes at 06:45 and at 20:00; the Avalokiteshvara mantra, a mantra of your own, the five Ngöndro practices, or *Qigong or Tai Chi or Yoga* without a timer. Only this last one is ticked at first; only what is ticked is created, and everything can be edited. More can be added later with *Presets* on the *Reminders* screen.
 
 ### Mantras
 
@@ -94,14 +95,14 @@ Download [Tawa-2026-12-25-x86_64.AppImage](https://github.com/laszlorepassy/tawa
 2. Allow it to run: in the properties of the file, or with `chmod +x Tawa-2026-12-25-x86_64.AppImage`.
 3. Double-click it.
 
-For a new version, quit Tawa, put the new file in the place of the old one, allow it to run and start it. Your data stays: it is in `~/.local/share/tawa`. To remove Tawa, turn off *Start at login* in *Settings*, quit it, and delete the file and that folder. If the file does not start for lack of FUSE, as in some containers, start it with `--appimage-extract-and-run`.
+For a new version, quit Tawa, put the new file in the place of the old one, allow it to run and start it. The file always has the same name, so an icon you made for it goes on working; if your browser saves the new one under another name, such as `Tawa-x86_64(1).AppImage`, rename it. Your data stays: it is in `~/.local/share/tawa`. To remove Tawa, turn off *Start at login* in *Settings*, quit it, and delete the file and that folder. If the file does not start for lack of FUSE, as in some containers, start it with `--appimage-extract-and-run`.
 
 ## Tawa on Windows and Linux
 
 The app for PCs has the same screens. It keeps its own records, and can sync them with other devices. Without that, *Export data* and *Import data* (in *Settings*) carry everything over in a file, in either direction.
 
 - It waits as an icon next to the clock, also after its window is closed. Clicking the icon opens it; the menu of the icon pauses the reminders or quits. Reminders only come while it runs, so *Settings* can start it with Windows, or at login on Linux.
-- A reminder pops up in the bottom right corner with a chime and with *Yes*, *No* and *Later*. *Later* leaves it open on the *Reminders* screen.
+- A reminder pops up in the bottom right corner with a chime and with *Yes*, *No* and *Later*. *Later* leaves it open on the *Reminders* screen. The gear there turns the chime off, or pauses the reminders.
 - While something is shown full screen, on the projector for example, nothing pops up or chimes. Of the reminders missed then, or while the PC was asleep, only the latest comes.
 - There is no vibration or Do Not Disturb. A sitting ends if you quit the app; closing the window does not matter.
 
@@ -123,7 +124,7 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 - A ready-made practice, or one with the same name and type, that several devices had when they were connected becomes one, with the reminder times of all. A ready-made practice's times that you changed replace the original ones.
 - If the devices had different earlier counts for the same mantras (*Earlier malas* in *Mantra settings*), the largest one stays; they are not added.
 - All devices need a Tawa from 2026-12-25 or later, or all an earlier one. Otherwise they say that the other has another version, and wait without losing anything until it is updated.
-- The goal for all the mantras is synced too. The preparation time, the sounds of the sitting, the gong during it, the texts at its start and end, and the folder of the weekly backup are set on each device separately.
+- The goal for all the mantras is synced too. The preparation time, the sounds of the sitting, the gong during it, the texts at its start and end, and the folder of the weekly backup are set on each device separately. A backup has the settings in it too, but not that folder, nor what belongs to the device, such as the connection with the others.
 - Reminders come on every device. One answered on one goes from the screen of the others only while they are connected.
 
 </details>
@@ -165,11 +166,11 @@ Any mix of phones and PCs can share their records. On one of them choose *Settin
 ## Good to know
 
 - The signals at the start, during and at the end of a sitting follow the phone's alarm volume and alarm vibration, not the notification settings.
-- A sitting started in *Timer* is recorded for the nearest open reminder time, or as an extra sitting. With several timed practices the app asks which one it was.
+- A sitting started in *Timer* is recorded for the nearest open reminder time, or as an extra sitting. With several timed practices you can choose one before it; otherwise the app asks afterwards which one it was.
 - A sitting stopped early keeps its whole minutes in the record, but does not count towards the goal. If you had already answered *Yes* on the notification, that time stays done.
 - A *Yes* given without the timer has no known length, so no minutes are shown for it until you enter them.
 - A backup that has a practice without a timer can only be restored in a Tawa from 2026-12-25 or later; an earlier one refuses the file and changes nothing.
-- Restoring a backup replaces everything in the app. It can be undone right afterwards, and later *Restore the data from before the last import* in *Settings* brings the old data back. With sync on, it replaces everything on the other devices too.
+- Restoring a backup replaces everything in the app, the settings too if the backup has them. Those made before 2026-12-26 do not, and leave the settings as they are. It can be undone right afterwards, and later *Restore the data from before the last import* in *Settings* brings the old data back. With sync on, it replaces everything on the other devices too.
 
 ## Feedback
 
@@ -233,7 +234,7 @@ python publish.py
 
 The version is the date of the day, or the one you give: `python publish.py 2026-12-25`. The apps offer only what is newer than they are: a later date, or on the same date a later build. For this the time of the build is in the apps, and in the last line of the notes of the release.
 
-This needs the release key and the `gh` CLI, signed in. It refuses to run with uncommitted changes, pushes the current branch, builds the release, the Windows installer and the AppImage, and runs the unit tests. Then it uploads them to the `latest` release as `tawa-<date>.apk`, `Tawa-setup-<date>.exe` and `Tawa-<date>-x86_64.AppImage`, in place of the earlier ones. As the names change with every release, it then puts the new ones into the download links above, and commits and pushes the READMEs. It also moves the `latest` tag to the commit they were built from, so the source archives of the release are the source of these files.
+This needs the release key and the `gh` CLI, signed in. It refuses to run with uncommitted changes, pushes the current branch, builds the release, the Windows installer and the AppImage, and runs the unit tests. Then it uploads them to the `latest` release as `tawa-<date>.apk`, `Tawa-setup-<date>.exe` and `Tawa-x86_64.AppImage`, in place of the earlier ones. The name of the last one is always the same, so that a new file can take the place of the old one. As the other names change with every release, it then puts the new ones into the download links above, and commits and pushes the READMEs. It also moves the `latest` tag to the commit they were built from, so the source archives of the release are the source of these files.
 
 The download counts of the earlier files are lost when they are replaced, so it first adds them to `download-counts.csv`, a file that stays on your PC. If it cannot, it publishes nothing.
 

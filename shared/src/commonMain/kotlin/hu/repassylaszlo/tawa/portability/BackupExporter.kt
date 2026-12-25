@@ -24,6 +24,7 @@ internal fun backupTime(fileName: String): LocalDateTime? = try {
 class BackupExporter @Inject constructor(
     private val daos: Daos,
     private val timeProvider: TimeProvider,
+    private val settings: SettingsBackup,
 ) {
     suspend fun buildBackup(): BackupFile {
         val practices = daos.practiceDao.findAllSnapshot().map { practice ->
@@ -40,6 +41,7 @@ class BackupExporter @Inject constructor(
             exportedAt = timeProvider.now().toString(),
             exportedAtZone = timeProvider.zone().id,
             practices = practices,
+            settings = settings.read(),
         )
     }
 

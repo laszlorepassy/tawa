@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -115,7 +114,7 @@ private fun NoticeCard(notice: Notice, actions: ReminderActions) {
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            TextButton(onClick = { actions.onLater(notice) }) { Text(ownTexts().close) }
+            OutlinedButton(onClick = { actions.onLater(notice) }) { Text(ownTexts().close) }
             OutlinedButton(onClick = { actions.onNo(notice) }) { Text(stringResource(Str.notification_action_no)) }
             Button(onClick = { actions.onYes(notice) }) { Text(stringResource(Str.notification_action_yes)) }
         }

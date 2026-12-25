@@ -7,9 +7,7 @@ import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -46,20 +44,19 @@ import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.reminding.Sitting
-import hu.repassylaszlo.tawa.reminding.SittingSectionContent
-import hu.repassylaszlo.tawa.reminding.SittingSignal
+import hu.repassylaszlo.tawa.reminding.SittingSettingsRow
 import hu.repassylaszlo.tawa.reminding.TimerActions
 import hu.repassylaszlo.tawa.reminding.TimerScreen
-import hu.repassylaszlo.tawa.tracking.DoneSitting
 import hu.repassylaszlo.tawa.tracking.ChangeMalasDialog
+import hu.repassylaszlo.tawa.tracking.DoneSitting
 import hu.repassylaszlo.tawa.tracking.MantraActions
 import hu.repassylaszlo.tawa.tracking.MantraCounterScreen
+import hu.repassylaszlo.tawa.tracking.MantraDay
 import hu.repassylaszlo.tawa.tracking.MantraOrderList
 import hu.repassylaszlo.tawa.tracking.MantraQuestion
 import hu.repassylaszlo.tawa.tracking.MantraQuestionDialog
-import hu.repassylaszlo.tawa.tracking.MantrasScreen
-import hu.repassylaszlo.tawa.tracking.MantraDay
 import hu.repassylaszlo.tawa.tracking.MantraStats
+import hu.repassylaszlo.tawa.tracking.MantrasScreen
 import hu.repassylaszlo.tawa.tracking.PracticeDay
 import hu.repassylaszlo.tawa.tracking.PracticeOfDay
 import hu.repassylaszlo.tawa.tracking.StatisticsScreen
@@ -248,11 +245,11 @@ internal object SampleScreens {
         SettingsScreen(
             general = {
                 Column {
-                    GeneralSectionContent(language, onSelectLanguage = {}, onOpenPresets = {})
+                    GeneralSectionContent(language, onSelectLanguage = {})
                     UpdateCheckRow(isOn = true, onSwitch = {})
                 }
             },
-            sitting = { SittingSectionContent(SittingSignal.CHIME, {}, doNotDisturb = false, onDoNotDisturbChange = {}) },
+            sitting = { SittingSettingsRow(onOpen = {}) },
             data = {
                 DataPortabilitySectionContent(
                     result = PortabilityResult.Idle,
