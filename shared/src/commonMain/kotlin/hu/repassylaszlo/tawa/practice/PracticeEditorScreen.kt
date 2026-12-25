@@ -43,12 +43,17 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 
+/**
+ * [removal] is below the form of a practice that exists already. What it hands to its argument is done when nothing is
+ * left unsaved, or when the owner discards that.
+ */
 @Composable
 fun PracticeEditorRoute(
     practiceId: Long?,
     onDone: () -> Unit,
     onBack: () -> Unit,
     viewModel: PracticeEditorViewModel = tawaViewModel(),
+    removal: @Composable (leave: (() -> Unit) -> Unit) -> Unit = {},
 ) {
     var hasInitialized by rememberSaveable(practiceId) { mutableStateOf(false) }
     LaunchedEffect(practiceId) {
@@ -62,7 +67,12 @@ fun PracticeEditorRoute(
     }
     val state by viewModel.uiState.collectAsState()
     var showDiscardDialog by rememberSaveable { mutableStateOf(false) }
-    val requestBack = { if (state.isDirty) showDiscardDialog = true else onBack() }
+    var leaving by remember { mutableStateOf<(() -> Unit)?>(null) }
+    val requestLeave = { leave: () -> Unit ->
+        leaving = leave
+        if (state.isDirty) showDiscardDialog = true else leave()
+    }
+    val requestBack = { requestLeave(onBack) }
 
     BackHandler(enabled = !showDiscardDialog) { requestBack() }
 
@@ -77,13 +87,14 @@ fun PracticeEditorRoute(
             onBackRequest = requestBack,
             onDiscardConfirm = {
                 showDiscardDialog = false
-                onBack()
+                (leaving ?: onBack)()
             },
             onDiscardDismiss = { showDiscardDialog = false },
             onTemplate = viewModel::useTemplate,
         ),
         showDiscardDialog = showDiscardDialog,
         onSlotAction = viewModel::onSlotAction,
+        footer = { if (practiceId != null) removal(requestLeave) },
     )
 }
 
@@ -108,6 +119,7 @@ fun PracticeEditorScreen(
     actions: PracticeEditorActions,
     onSlotAction: (SlotAction) -> Unit,
     showDiscardDialog: Boolean = false,
+    footer: @Composable () -> Unit = {},
 ) {
     val titleRes = if (state.practiceId == null) {
         Str.practice_editor_title_create
@@ -125,6 +137,7 @@ fun PracticeEditorScreen(
             state = state,
             actions = actions,
             onSlotAction = onSlotAction,
+            footer = footer,
             modifier = Modifier.padding(padding),
         )
     }
@@ -136,6 +149,7 @@ private fun PracticeEditorForm(
     state: PracticeEditorUiState,
     actions: PracticeEditorActions,
     onSlotAction: (SlotAction) -> Unit,
+    footer: @Composable () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -175,6 +189,7 @@ private fun PracticeEditorForm(
             practiceMinutes = state.timerMinutes.takeIf { state.practiceType == PracticeType.TIMED },
             onSlotAction = onSlotAction,
         )
+        footer()
     }
 }
 

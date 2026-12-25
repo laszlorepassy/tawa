@@ -41,9 +41,7 @@ import hu.repassylaszlo.tawa.core.ui.component.ScreenTopBar
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
-import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
-import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.Practice
@@ -251,15 +249,14 @@ private fun ArchivedPractices(state: PracticeListUiState, actions: PracticeListA
     var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
     BackHandler(onBack = actions.onToggleShowArchived)
     state.items.find { it.practice.id == deletingId }?.practice?.let { practice ->
-        val entries = state.entryCounts[practice.id] ?: 0
-        DeletePracticeDialog(
-            practiceName = practice.name,
-            body = pluralStringResource(Plural.practice_delete_dialog_body, entries, entries),
+        DeletePracticeQuestion(
+            practice = practice,
+            entries = state.entryCounts[practice.id] ?: 0,
+            onDismiss = { deletingId = null },
             onConfirm = {
                 actions.onDelete(practice.id)
                 deletingId = null
             },
-            onDismiss = { deletingId = null },
         )
     }
     Scaffold(

@@ -12,9 +12,12 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -25,11 +28,13 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.core.ui.theme.practiceColor
+import hu.repassylaszlo.tawa.domain.model.PracticeType
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
-private val BAR_MAX_HEIGHT = 120.dp
+private val BAR_MAX_HEIGHT = 80.dp
 private val BAR_MIN_HEIGHT = 2.dp
 private val BAR_MAX_WIDTH = 36.dp
 private val BAR_SHAPE = RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp)
@@ -43,8 +48,18 @@ enum class ChartStep(val place: Dp, val most: Int) {
     MONTH(place = 48.dp, most = 12),
 }
 
-/** The minutes sat, and the malas said, from [first] on. */
-data class ChartBar(val first: LocalDate, val minutes: Int, val malas: Int)
+/** The minutes sat, the malas said and the times something was done to the end, from [first] on. */
+data class ChartBar(val first: LocalDate, val minutes: Int, val malas: Int, val times: Int = 0)
+
+/** What the bars of a practice count. */
+private enum class ChartMeasure(val label: Str, val amount: (ChartBar) -> Int) {
+    MINUTES(Str.stats_chart_minutes, ChartBar::minutes),
+    MALAS(Str.stats_chart_malas, ChartBar::malas),
+    TIMES(Str.stats_chart_times, ChartBar::times),
+}
+
+/** The steps of the bars up to [today]; a week begins on [firstDay]. */
+data class ChartRange(val step: ChartStep, val today: LocalDate, val firstDay: DayOfWeek)
 
 /** The last [count] days, weeks or months up to [today], oldest first, the ones without practice too. */
 fun chartBars(
@@ -69,39 +84,65 @@ fun chartBars(
             ChartStep.MONTH -> start(today).minusMonths(back)
         }
         val practices = done[first].orEmpty().flatten()
-        ChartBar(first, practices.sumOf { it.minutes ?: 0 }, practices.sumOf { it.malas })
+        ChartBar(
+            first = first,
+            minutes = practices.sumOf { it.minutes ?: 0 },
+            malas = practices.sumOf { it.malas },
+            times = practices.sumOf { it.completed },
+        )
+    }
+}
+
+/** A practice whose time was never measured, as in the records of former versions, has its times counted. */
+private fun measureOf(practice: PracticeOfDay, days: List<PracticeDay>): ChartMeasure = when (practice.type) {
+    PracticeType.COUNT -> ChartMeasure.MALAS
+    PracticeType.UNTIMED -> ChartMeasure.TIMES
+    PracticeType.TIMED -> {
+        val isMeasured = days.any { day -> day.practices.any { it.minutes != null } }
+        if (isMeasured) ChartMeasure.MINUTES else ChartMeasure.TIMES
     }
 }
 
 /**
- * The practice of the last days, weeks or months as bars, as many as there is room for. They are minutes; only for an
- * owner who never measured any are they malas.
+ * One [practice] in the last days, weeks or months as bars, as many as there is room for, in its minutes, malas or
+ * times. [onOpenMalas] leads to the malas of each day, where there are any.
  */
 @Composable
-fun PracticeChart(days: List<PracticeDay>, step: ChartStep, today: LocalDate, firstDay: DayOfWeek) {
-    val isMalas = days.all { day -> day.practices.all { it.minutes == null } } &&
-        days.any { day -> day.practices.any { it.malas > 0 } }
-    val title = stringResource(if (isMalas) Str.stats_chart_malas else Str.stats_chart_minutes)
-    StatisticsCard(title) {
+fun PracticeChart(
+    practice: PracticeOfDay,
+    days: List<PracticeDay>,
+    range: ChartRange,
+    onOpenMalas: (() -> Unit)? = null,
+) {
+    val own = remember(practice.practiceId, days) { days.onlyOf(setOf(practice.practiceId)) }
+    val measure = measureOf(practice, own)
+    StatisticsCard(practice.name) {
+        Text(
+            stringResource(measure.label),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val count = (maxWidth / (step.place * LocalDensity.current.fontScale)).toInt().coerceIn(MIN_BARS, step.most)
-            val bars = chartBars(days, step, today, firstDay, count)
-            val amounts = bars.map { if (isMalas) it.malas else it.minutes }
-            if (amounts.all { it == 0 }) {
+            val place = range.step.place * LocalDensity.current.fontScale
+            val count = (maxWidth / place).toInt().coerceIn(MIN_BARS, range.step.most)
+            val bars = chartBars(own, range.step, range.today, range.firstDay, count)
+            if (bars.all { measure.amount(it) == 0 }) {
                 Text(
                     stringResource(Str.stats_chart_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             } else {
-                Bars(bars.map { it.first }, amounts, step, spokenBars(bars, amounts, step, isMalas))
+                Bars(bars, measure, range.step, practiceColor(practice.colorArgb))
             }
         }
+        onOpenMalas?.let { TextButton(onClick = it) { Text(stringResource(Str.mantras_days)) } }
     }
 }
 
 @Composable
-private fun Bars(starts: List<LocalDate>, amounts: List<Int>, step: ChartStep, spoken: String) {
+private fun Bars(bars: List<ChartBar>, measure: ChartMeasure, step: ChartStep, color: Color) {
+    val spoken = spokenBars(bars, measure, step)
     val names = rememberDateNames(
         when (step) {
             ChartStep.DAY -> "d"
@@ -110,13 +151,15 @@ private fun Bars(starts: List<LocalDate>, amounts: List<Int>, step: ChartStep, s
         },
     )
     val weekdays = rememberDateNames("EEEEE")
-    val most = amounts.max()
+    val most = bars.maxOf(measure.amount)
     Row(
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = spoken },
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
         verticalAlignment = Alignment.Bottom,
     ) {
-        starts.zip(amounts).forEach { (start, amount) ->
+        bars.forEach { bar ->
+            val start = bar.first
+            val amount = measure.amount(bar)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (amount > 0) ChartText(amount.toString())
                 Box(
@@ -125,7 +168,7 @@ private fun Bars(starts: List<LocalDate>, amounts: List<Int>, step: ChartStep, s
                         .fillMaxWidth()
                         .height((BAR_MAX_HEIGHT * amount / most).coerceAtLeast(BAR_MIN_HEIGHT))
                         .background(
-                            with(MaterialTheme.colorScheme) { if (amount > 0) primary else surfaceContainerHighest },
+                            if (amount > 0) color else MaterialTheme.colorScheme.surfaceContainerHighest,
                             BAR_SHAPE,
                         ),
                 )
@@ -149,13 +192,14 @@ private fun ChartText(text: String) {
 
 /** What the bars show, for who cannot see them: those with something done. */
 @Composable
-private fun spokenBars(bars: List<ChartBar>, amounts: List<Int>, step: ChartStep, isMalas: Boolean): String {
+private fun spokenBars(bars: List<ChartBar>, measure: ChartMeasure, step: ChartStep): String {
     val names = rememberDateNames(if (step == ChartStep.MONTH) "yMMMM" else "yMMMMd")
-    return bars.zip(amounts).filter { it.second > 0 }.map { (bar, amount) ->
-        val done = if (isMalas) {
-            pluralStringResource(Plural.markdown_malas, amount, amount)
-        } else {
-            stringResource(Str.minutes_value, amount)
+    return bars.filter { measure.amount(it) > 0 }.map { bar ->
+        val amount = measure.amount(bar)
+        val done = when (measure) {
+            ChartMeasure.MINUTES -> stringResource(Str.minutes_value, amount)
+            ChartMeasure.MALAS -> pluralStringResource(Plural.markdown_malas, amount, amount)
+            ChartMeasure.TIMES -> pluralStringResource(Plural.markdown_times, amount, amount)
         }
         "${names(bar.first)}: $done"
     }.joinToString("; ")

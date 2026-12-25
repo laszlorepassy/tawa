@@ -6,10 +6,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +41,12 @@ fun MantraDaysScreen(mantra: MantraStats, onSetDay: (LocalDate, Int) -> Unit, on
     Scaffold(
         topBar = {
             ScreenTopBar(
-                title = { Text(mantra.name) },
+                title = {
+                    Column {
+                        Text(stringResource(Str.mantras_days))
+                        Detail(mantra.name)
+                    }
+                },
                 navigationIcon = TawaIcons.ChevronStart,
                 navigationLabel = stringResource(Str.action_back),
                 onNavigate = onBack,
@@ -72,32 +75,14 @@ fun MantraDaysScreen(mantra: MantraStats, onSetDay: (LocalDate, Int) -> Unit, on
         }
     }
     changing?.let { date ->
-        MalasOfDayDialog(
-            day = nameOf(date),
-            current = mantra.history.find { it.date == date }?.malas ?: 0,
-            onConfirm = {
+        ChangeMalasDialog(
+            mantra = mantra,
+            onConfirm = { day, malas ->
                 changing = null
-                onSetDay(date, it)
+                onSetDay(day, malas)
             },
             onDismiss = { changing = null },
+            initial = date,
         )
     }
-}
-
-/** Asks how many malas a day had in all. Zero is a valid answer. */
-@Composable
-internal fun MalasOfDayDialog(day: String, current: Int, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf(current.toString()) }
-    val malas = text.toIntOrNull()
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(day) },
-        text = { MalaCountField(text, onText = { text = it }, onDone = { malas?.let(onConfirm) }) },
-        confirmButton = {
-            TextButton(onClick = { malas?.let(onConfirm) }, enabled = malas != null) {
-                Text(stringResource(Str.mala_count_save))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Str.action_cancel)) } },
-    )
 }

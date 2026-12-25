@@ -83,7 +83,7 @@ class PracticeDeleteDialogComposeTest {
         openDeleteDialog()
 
         waitForNodeWithText(text(R.string.practice_delete_dialog_title, "Read"))
-        waitForNodeWithText("7 recorded answer")
+        waitForNodeWithText("7 record")
     }
 
     @Test
@@ -93,7 +93,7 @@ class PracticeDeleteDialogComposeTest {
         showContentFor(practiceId)
         openDeleteDialog()
 
-        waitForNodeWithText("0 recorded answer")
+        waitForNodeWithText("0 record")
     }
 
     @Test

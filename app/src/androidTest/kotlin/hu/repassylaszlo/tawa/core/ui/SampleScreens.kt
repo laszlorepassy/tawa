@@ -239,7 +239,7 @@ internal object SampleScreens {
 
     @Composable
     fun MantraCounter() =
-        MantraCounterScreen(mantras.last(), onCount = {}, onOpenDays = {}, onBack = {})
+        MantraCounterScreen(mantras.last(), onCount = {}, onBack = {})
 
     @Composable
     fun PracticeOrder() = InNavigation(MainScreen.PRACTICES) {

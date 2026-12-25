@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -58,7 +56,6 @@ private const val TRACK_ALPHA = 0.18f
 fun MantraCounterScreen(
     mantra: MantraStats,
     onCount: () -> Unit,
-    onOpenDays: () -> Unit,
     onBack: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
@@ -77,11 +74,6 @@ fun MantraCounterScreen(
                 navigationIcon = TawaIcons.ChevronStart,
                 navigationLabel = stringResource(Str.action_back),
                 onNavigate = onBack,
-                actions = {
-                    IconButton(onClick = onOpenDays) {
-                        Icon(TawaIcons.Bars, contentDescription = stringResource(Str.mantras_days))
-                    }
-                },
                 containerColor = Color.Transparent,
             )
         },

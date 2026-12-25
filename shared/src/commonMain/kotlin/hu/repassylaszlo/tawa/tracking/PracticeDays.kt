@@ -37,6 +37,14 @@ data class DoneSitting(
     val slotId: Long = 0,
 )
 
+/** Every practice that was done, once, as on its latest day. */
+fun List<PracticeDay>.practices(): List<PracticeOfDay> = flatMap { it.practices }.distinctBy { it.practiceId }
+
+/** The days with only these practices, without the days that had none of them. */
+fun List<PracticeDay>.onlyOf(practiceIds: Set<Long>): List<PracticeDay> =
+    map { day -> day.copy(practices = day.practices.filter { it.practiceId in practiceIds }) }
+        .filter { it.practices.isNotEmpty() }
+
 /** Groups [entries] by day and practice, in the order they come. */
 fun practiceDays(entries: List<DoneEntry>): List<PracticeDay> = entries.groupBy { it.date }.map { (date, ofDay) ->
     PracticeDay(LocalDate.parse(date), ofDay.groupBy { it.practiceId }.values.map(::practiceOfDay))

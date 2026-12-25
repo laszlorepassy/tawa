@@ -43,11 +43,16 @@ import hu.repassylaszlo.tawa.practice.rowTextStyle
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-/** Changes how many malas a day had in all: today, unless another is chosen. Shows the total this would make. */
+/** Changes how many malas a day had in all: [initial], unless another is chosen. Shows the total this would make. */
 @Composable
-fun ChangeMalasDialog(mantra: MantraStats, onConfirm: (LocalDate, Int) -> Unit, onDismiss: () -> Unit) {
+fun ChangeMalasDialog(
+    mantra: MantraStats,
+    onConfirm: (LocalDate, Int) -> Unit,
+    onDismiss: () -> Unit,
+    initial: LocalDate = mantra.lastDay,
+) {
     // Stays the same day when midnight passes meanwhile.
-    var date by rememberSaveable { mutableStateOf(mantra.lastDay) }
+    var date by rememberSaveable { mutableStateOf(initial) }
     // `null` until the number of the day is changed.
     var changed by rememberSaveable { mutableStateOf<Int?>(null) }
     var choosing by rememberSaveable { mutableStateOf(false) }

@@ -14,7 +14,7 @@
     <string name="notification_action_no">No</string>
     <string name="notification_action_later">Later</string>
 
-    <string name="practice_list_add_practice">Add practice</string>
+    <string name="practice_list_add_practice">New practice</string>
     <string name="practice_list_archived">Archived practices</string>
     <string name="practice_list_empty_active">You have no practice yet.</string>
     <string name="practice_list_empty_archived">No archived practices.</string>
@@ -43,8 +43,8 @@
     <string name="practice_list_delete">Delete</string>
     <string name="practice_delete_dialog_title">Delete %1$s?</string>
     <plurals name="practice_delete_dialog_body">
-        <item quantity="one">%1$d recorded answer will be permanently deleted along with this practice. This cannot be undone.</item>
-        <item quantity="other">%1$d recorded answers will be permanently deleted along with this practice. This cannot be undone.</item>
+        <item quantity="one">%1$d record will be permanently deleted along with this practice. This cannot be undone.</item>
+        <item quantity="other">%1$d records will be permanently deleted along with this practice. This cannot be undone.</item>
     </plurals>
     <string name="practice_delete_dialog_confirm">Delete</string>
 
@@ -88,7 +88,7 @@
 
     <string name="practice_editor_slots_label">Reminder times</string>
     <string name="practice_editor_slot_add">Add time</string>
-    <string name="practice_editor_slot_length_title">Sitting length at %1$s</string>
+    <string name="practice_editor_slot_length_title">Length of the sitting at %1$s</string>
     <string name="practice_editor_slot_length_default">Same as the practice (%1$s)</string>
     <string name="practice_editor_slot_remove">Remove</string>
     <string name="practice_editor_slot_repeated">Two reminders have the same time. Change one of them to save.</string>
@@ -99,6 +99,8 @@
 
     <!-- A bar shown while the reminders are paused; a tap on it resumes them. -->
     <string name="today_paused">Paused · Resume</string>
+    <!-- The three dots of the reminders, for a screen reader. -->
+    <string name="today_more">Pause and sound</string>
     <string name="today_empty">No reminders for today. You can set times when editing a practice.</string>
     <!-- The templates in the editor of a new practice. -->
     <string name="presets_title">Practice templates</string>
@@ -121,7 +123,7 @@
     <!-- %1$s time -->
     <string name="presets_detail_count">Counted in malas, reminder at %1$s</string>
     <string name="presets_detail_untimed">Done or not, without a timer or reminders</string>
-    <string name="presets_detail_ngondro">Ngöndro, counted in malas, its reminder is off</string>
+    <string name="presets_detail_ngondro">Ngöndro, counted in malas, no reminder</string>
     <string name="today_previous_day">Previous day</string>
     <string name="today_next_day">Next day</string>
     <string name="today_back_to_today">Today</string>
@@ -191,7 +193,7 @@
     <string name="sync_title">Sync</string>
     <string name="sync_show_code">Connect another device</string>
     <string name="sync_show_code_supporting">Shows a code for it. What the devices have is put together; nothing is lost.</string>
-    <string name="sync_code_body">In Tawa on the other device open Settings. On a phone tap Scan a code; on a PC choose Enter a code, and paste the text below the picture. Give it to nobody else: whoever has it can read your records.</string>
+    <string name="sync_code_body">In Tawa on the other device open More › Sync. On a phone tap Scan a code; on a PC choose Enter a code, and paste the text below the picture. Give it to nobody else: whoever has it can read your records.</string>
     <string name="sync_code_keep_open">Keep this window open until the other device has connected. If you close it, the code stops working.</string>
     <string name="sync_code_image">QR code</string>
     <string name="sync_copy_code">Copy as text</string>
@@ -301,7 +303,7 @@
     <!-- Under the seconds counted down before the sitting begins. -->
     <string name="timer_stop">Stop</string>
     <string name="timer_close">Close</string>
-    <string name="practice_editor_timer_label">Meditation length</string>
+    <string name="practice_editor_timer_label">Length of the sitting</string>
     <string name="minutes_value">%1$d min</string>
     <string name="sitting_channel_name">Meditation in progress</string>
     <string name="timer_channel_name">End of meditation</string>
@@ -403,10 +405,13 @@
     <string name="stats_view_weeks">Weeks</string>
     <string name="stats_view_months">Months</string>
     <string name="stats_view_calendar">Calendar</string>
+    <!-- Every practice, on the Statistics screen -->
+    <string name="stats_all_practices">All</string>
     <!-- Above the chart of the days, weeks or months -->
     <string name="stats_chart_minutes">Minutes practised</string>
     <string name="stats_chart_malas">Malas</string>
-    <string name="stats_chart_empty">No measured time in the last period.</string>
+    <string name="stats_chart_times">Times done</string>
+    <string name="stats_chart_empty">Nothing recorded in this period.</string>
     <string name="stats_previous_month">Previous month</string>
     <string name="stats_next_month">Next month</string>
     <string name="stats_calendar_hint">Choose a marked day to see what you did.</string>

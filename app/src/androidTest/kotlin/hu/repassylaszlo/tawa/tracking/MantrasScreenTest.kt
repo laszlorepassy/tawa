@@ -68,7 +68,6 @@ class MantrasScreenTest {
                 isCounting -> MantraCounterScreen(
                     mantra = mantra,
                     onCount = { viewModel.count(mantra.practiceId) },
-                    onOpenDays = {},
                     onBack = { isCounting = false },
                 )
 

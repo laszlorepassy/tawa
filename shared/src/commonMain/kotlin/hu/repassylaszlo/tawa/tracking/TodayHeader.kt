@@ -114,7 +114,7 @@ fun TodayHeader(
 private fun TodayMoreButton(reminders: ReminderControls) {
     var isSheetOpen by rememberSaveable { mutableStateOf(false) }
     MoreButton(
-        listOf(MoreItem(stringResource(Str.practice_list_more_options)) { isSheetOpen = true }),
+        listOf(MoreItem(stringResource(Str.today_more)) { isSheetOpen = true }),
         modifier = Modifier.size(Dimens.CompactIconButton),
         iconSize = HEADER_ICON_SIZE,
     )

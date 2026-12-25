@@ -16,5 +16,5 @@ enum class MainScreen(val label: Str, val icon: ImageVector) {
     ;
 
     /** Opened from the page "More", and not from the navigation bar itself. */
-    val isUnderMore: Boolean get() = this >= STATISTICS
+    val isUnderMore: Boolean get() = this >= EXPORT
 }

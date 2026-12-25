@@ -22,6 +22,7 @@ import hu.repassylaszlo.tawa.practice.PracticeListRoute
 import hu.repassylaszlo.tawa.practice.PracticeListViewModel
 import hu.repassylaszlo.tawa.practice.PracticePageExits
 import hu.repassylaszlo.tawa.practice.PracticePageRoute
+import hu.repassylaszlo.tawa.practice.PracticeRemoval
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.reminding.SignalSettings
 import hu.repassylaszlo.tawa.reminding.SittingQuestion
@@ -127,7 +128,14 @@ private fun RouteContent(
 
         is TawaRoute.PracticeEditor -> PageWidth {
             val leave = { onRoute(route.from) }
-            PracticeEditorRoute(practiceId = route.practiceId, onDone = leave, onBack = leave)
+            PracticeEditorRoute(
+                practiceId = route.practiceId,
+                onDone = leave,
+                onBack = leave,
+                removal = { leaveForm ->
+                    route.practiceId?.let { PracticeRemoval(it, leaveForm, onGone = { onRoute(HOME) }) }
+                },
+            )
         }
     }
 }

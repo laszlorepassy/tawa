@@ -37,8 +37,8 @@
     <string name="practice_list_delete">Törlés</string>
     <string name="practice_delete_dialog_title">Törlöd ezt: %1$s?</string>
     <plurals name="practice_delete_dialog_body">
-        <item quantity="one">A gyakorlattal együtt %1$d rögzített válasz is végleg törlődik. Ez nem vonható vissza.</item>
-        <item quantity="other">A gyakorlattal együtt %1$d rögzített válasz is végleg törlődik. Ez nem vonható vissza.</item>
+        <item quantity="one">A gyakorlattal együtt %1$d bejegyzés is végleg törlődik. Ez nem vonható vissza.</item>
+        <item quantity="other">A gyakorlattal együtt %1$d bejegyzés is végleg törlődik. Ez nem vonható vissza.</item>
     </plurals>
     <string name="practice_delete_dialog_confirm">Törlés</string>
     <string name="practice_editor_title_create">Új gyakorlat</string>
@@ -81,6 +81,7 @@
     <string name="practice_editor_slot_enabled_label">Bekapcsolva</string>
     <string name="practice_editor_reminder_time_none">Nincs emlékeztető. A gyakorlat a Gyakorlatok között így is ott van.</string>
     <string name="today_paused">Szünetel · Folytatás</string>
+    <string name="today_more">Szüneteltetés és hang</string>
     <string name="today_empty">Mára nincs emlékeztető. Időpontot a gyakorlat szerkesztésénél adhatsz meg.</string>
     <string name="presets_title">Gyakorlatminták</string>
     <string name="preset_movement">Qigong, tai chi vagy jóga</string>
@@ -95,7 +96,7 @@
     <string name="presets_detail_timed_twice">%1$d perces ülések, emlékeztetők: %2$s és %3$s</string>
     <string name="presets_detail_count">Málában számolva, emlékeztető: %1$s</string>
     <string name="presets_detail_untimed">Megvolt vagy nem, időmérés és emlékeztető nélkül</string>
-    <string name="presets_detail_ngondro">Ngöndro, málában számolva, kikapcsolt emlékeztetővel</string>
+    <string name="presets_detail_ngondro">Ngöndro, málában számolva, emlékeztető nélkül</string>
     <string name="today_previous_day">Előző nap</string>
     <string name="today_next_day">Következő nap</string>
     <string name="today_back_to_today">Ma</string>
@@ -147,7 +148,7 @@
     <string name="sync_title">Szinkronizálás</string>
     <string name="sync_show_code">Másik eszköz csatlakoztatása</string>
     <string name="sync_show_code_supporting">Kódot mutat hozzá. Az eszközök adatai összeadódnak, semmi sem vész el.</string>
-    <string name="sync_code_body">A másik eszközön nyisd meg a Tawa beállításait. Telefonon koppints a Kód beolvasása sorra, számítógépen válaszd a Kód beírása sort, és illeszd be a kép alatti szöveget. Másnak ne add oda: akinél megvan, elolvashatja a bejegyzéseidet.</string>
+    <string name="sync_code_body">A másik eszközön nyisd meg a Tawában a Több › Szinkronizálás képernyőt. Telefonon koppints a Kód beolvasása sorra, számítógépen válaszd a Kód beírása sort, és illeszd be a kép alatti szöveget. Másnak ne add oda: akinél megvan, elolvashatja a bejegyzéseidet.</string>
     <string name="sync_code_keep_open">Hagyd nyitva ezt az ablakot, amíg a másik eszköz nem csatlakozik. Ha bezárod, a kód érvényét veszti.</string>
     <string name="sync_code_image">QR-kód</string>
     <string name="sync_copy_code">Másolás szövegként</string>
@@ -241,7 +242,7 @@
     <string name="timer_done">Letelt az idő</string>
     <string name="timer_stop">Leállítás</string>
     <string name="timer_close">Bezárás</string>
-    <string name="practice_editor_timer_label">A meditáció hossza</string>
+    <string name="practice_editor_timer_label">Az ülés hossza</string>
     <string name="minutes_value">%1$d perc</string>
     <string name="sitting_channel_name">Meditáció folyamatban</string>
     <string name="timer_channel_name">A meditáció vége</string>
@@ -334,9 +335,11 @@
     <string name="stats_view_weeks">Hetek</string>
     <string name="stats_view_months">Hónapok</string>
     <string name="stats_view_calendar">Naptár</string>
+    <string name="stats_all_practices">Mind</string>
     <string name="stats_chart_minutes">Gyakorolt percek</string>
     <string name="stats_chart_malas">Málák</string>
-    <string name="stats_chart_empty">Az utóbbi időszakban nincs mért idő.</string>
+    <string name="stats_chart_times">Alkalmak</string>
+    <string name="stats_chart_empty">Ebben az időszakban nincs bejegyzés.</string>
     <string name="stats_previous_month">Előző hónap</string>
     <string name="stats_next_month">Következő hónap</string>
     <string name="stats_calendar_hint">Válassz egy megjelölt napot, és itt látod, mi volt meg aznap.</string>

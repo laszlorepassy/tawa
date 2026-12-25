@@ -43,8 +43,8 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 ### Emlékeztetők és ülések
 
-- **Minden kéznél van.** A *Gyakorlatok*, az *Emlékeztetők* és a *Több* mindig látszik: a képernyő alján, széles ablakban a bal oldalon. A *Több* alatt van a statisztika, az exportálás, a szinkronizálás, a beállítások és a többi.
-- **Minden gyakorlatnak saját oldala van.** A *Gyakorlatok* sorolja fel őket, mindegyiket egy gombbal, amely elindítja az időmérőjét, hozzáad egy málát, vagy késznek jelöli. Az oldalán fent az időmérő vagy a málák vannak, alatta az utolsó 7 nap és az emlékeztetők időpontjai. A három pont mögött szerkesztheted, archiválhatod vagy törölheted.
+- **Minden kéznél van.** A *Gyakorlatok*, az *Emlékeztetők*, a *Statisztika* és a *Több* mindig látszik: a képernyő alján, széles ablakban a bal oldalon. A *Több* alatt van az exportálás, a szinkronizálás, a beállítások és a többi.
+- **Minden gyakorlatnak saját oldala van.** A *Gyakorlatok* sorolja fel őket, mindegyiket egy gombbal, amely elindítja az időmérőjét, hozzáad egy málát, vagy késznek jelöli. Az oldalán fent az időmérő vagy a málák vannak, alatta az utolsó 7 nap és az emlékeztetők időpontjai. A három pont a szerkesztését nyitja meg, ott archiválhatod vagy törölheted is.
 - **Helyben megválaszolható emlékeztetők.** Egy gyakorlatnak naponta több időpontja is lehet. Az értesítésen az *Igen* elindítja a visszaszámlálást, megkérdezi a málák számát, vagy egyszerűen feljegyzi, hogy megvolt; a *Nem* elengedi azt az időpontot, a *Később* pedig eltünteti az értesítést, és nyitva hagyja az időpontot.
 - **Időmérő az ülésekhez.** 1 és 180 perc között állítható, alapból 5 perc; a hátralévő időt egy lassan fogyó gyűrű mutatja. Minden gyakorlatnak megvan a maga hossza, és bármelyik emlékeztetőjénél ettől eltérőt is megadhatsz. Ülést bármikor indíthatsz a gyakorlat oldalán is: a számra koppintva állíthatod be a hosszát. Minden gyakorlat megjegyzi, milyen hosszt, hangokat és imákat állítottál be hozzá ott legutóbb. A végén a képernyő megmutatja, mi lett rögzítve, és megjegyzést is írhatsz hozzá.
 - **Hangtál** nyitja és zárja az ülést. Telefonon rezgés is lehet helyette, vagy a kettő együtt; a gyűrű alatti csengővel állítható be a gyakorlathoz. A kezdő és a záró hang külön választható, ötféle van: kis és nagy hangtál, gong, kolostori harang és tingsa; az ülés közbeni gong a kezdő hangot követi.
@@ -59,13 +59,13 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 ### Mantrák
 
 - **A mai málák a mantra oldalán**, a napi céllal, ha van, az összeggel (1 málá = 108 mantra) és az utolsó 7 nappal. A *+1 málá* egyet ad hozzá, a mellette lévő ceruzával a mai vagy bármelyik korábbi nap száma javítható.
-- **A számláló képernyő** (az oldalon a *Mantra számláló*) egyesével számolja a mantrákat, bárhová koppintasz; telefonon a hangerőgombokkal is, oda sem kell nézned. A *Napi málák* sorolja fel a napokat, és mindegyik javítható.
+- **A számláló képernyő** (az oldalon a *Mantra számláló*) egyesével számolja a mantrákat, bárhová koppintasz; telefonon a hangerőgombokkal is, oda sem kell nézned.
 - **Saját mantrák**, színnel és tetszés szerinti sorrendben (a *Gyakorlatok* három pontja), emlékeztetővel vagy anélkül. A máshol elkezdett számolást is folytathatod: írd be a *Korábbi málák* mezőbe a *Gyakorlat szerkesztése* képernyőn.
 - **Összesített cél,** ha vállaltál egy számot, például 100 000-et vagy 111 111-et egy ngöndróhoz: írd be ugyanitt az *Összes mantra* mezőbe. A mantra oldala ekkor azt is mutatja, ennyiből mennyi van meg; határidő és figyelmeztetés nincs.
 
 ### A bejegyzéseid
 
-- **Napi áttekintés.** Az elején oszlopgrafikon mutatja az utóbbi napok, hetek vagy hónapok perceit. Minden napnál látszik, melyik gyakorlatot végezted, mikor, hány percig vagy hány málát, vagy csak azt, hogy megvolt, és a megjegyzéseid is. Az ülés perceit utólag is beírhatod vagy javíthatod, a ceruzával. Ugyanez hetente és havonta összesítve is megnézhető, és naptár mutatja, mely napokon gyakoroltál.
+- **Napi áttekintés.** A *Statisztika* elején minden gyakorlatnak saját oszlopgrafikonja van: az utóbbi napok, hetek vagy hónapok percei, málái vagy alkalmai. Kiválaszthatod, mely gyakorlatokat mutassa. A mantrák grafikonja alatt a *Napi málák* sorolja fel a napokat, és mindegyik javítható. Minden napnál látszik, melyik gyakorlatot végezted, mikor, hány percig vagy hány málát, vagy csak azt, hogy megvolt, és a megjegyzéseid is. Az ülés perceit utólag is beírhatod vagy javíthatod, a ceruzával. Ugyanez hetente és havonta összesítve is megnézhető, és naptár mutatja, mely napokon gyakoroltál.
 - **Exportálás Markdownba.** Tetszőleges időszak táblázatokban, fájlba mentve vagy egy másik appnak átadva (*Több*, *Exportálás*).
 - **Biztonsági mentés és visszaállítás.** Mindent fájlba menthetsz, és onnan vissza is töltheted. Importálás előtt a Tawa magától elmenti a mostani adatokat, így azok később is visszahozhatók.
 - **Heti automatikus mentés** egy választott mappába, az utolsó öt megtartásával. Alapból ki van kapcsolva (*Beállítások*). Számítógépen akkor készül, amikor az app fut.

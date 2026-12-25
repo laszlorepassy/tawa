@@ -43,8 +43,8 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 ### Reminders and sittings
 
-- **Everything within reach.** *My practices*, *Reminders* and *More* are always in sight: at the bottom of the screen, or on the left in a wide window. Statistics, export, sync, the settings and the rest are under *More*.
-- **Every practice has its own page.** *My practices* lists them, each with a button that starts its timer, adds a mala or ticks it. Its page has the timer or the malas on top, and below them the last 7 days and the reminder times. The three dots edit, archive or delete it.
+- **Everything within reach.** *My practices*, *Reminders*, *Statistics* and *More* are always in sight: at the bottom of the screen, or on the left in a wide window. Export, sync, the settings and the rest are under *More*.
+- **Every practice has its own page.** *My practices* lists them, each with a button that starts its timer, adds a mala or ticks it. Its page has the timer or the malas on top, and below them the last 7 days and the reminder times. The three dots open its form, where it can also be archived or deleted.
 - **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, asks for the number of malas, or simply records that it was done; *No* lets that time go, and *Later* puts the notification away and leaves the time open.
 - **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. A sitting can also be started at any time from the practice's page: tap the number to set the length. Each practice remembers the length, the sounds and the prayers you last set for it there. When one ends, the screen says what was recorded, and you can write a note about it.
 - **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both. The bell under the ring sets it for that practice. The start and the end can each have their own of five sounds: a small or a large singing bowl, a gong, a temple bell or tingsha; the gong during the sitting sounds like the start.
@@ -59,13 +59,13 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 ### Mantras
 
 - **Today's malas on the page of the mantra**, with the daily goal if you have one, the total (1 mala = 108 mantras) and the last 7 days. *+1 mala* adds one, and the pencil next to it corrects the number, of today or of any earlier day.
-- **A counting screen** (*Mantra counter* on the page) counts single mantras with a tap anywhere, or on a phone with the volume buttons, without looking at it. Its *Daily malas* lists the days, each of which can be corrected.
+- **A counting screen** (*Mantra counter* on the page) counts single mantras with a tap anywhere, or on a phone with the volume buttons, without looking at it.
 - **Your own mantras**, with a colour and in an order you choose (the three dots in *My practices*), with or without a reminder. They can continue a count begun elsewhere: enter it as *Earlier malas* in *Edit practice*.
 - **A goal for all of them,** if you have set yourself a number, such as 100,000 or 111,111 for a Ngöndro: enter it there as *Mantras in all*. The page then also shows how many of them there are, without a deadline or a warning.
 
 ### Your records
 
-- **A daily record.** It begins with a bar chart of the minutes of the last days, weeks or months. Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes. The minutes of a sitting can be entered or corrected later, with the pencil. The same is added up by week and by month, and a calendar marks the days on which you practised.
+- **A daily record.** *Statistics* begins with a bar chart for each practice: its minutes, its malas or how many times it was done in the last days, weeks or months. You can choose which practices to see. *Daily malas* under the chart of a mantra lists its days, each of which can be corrected. Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes. The minutes of a sitting can be entered or corrected later, with the pencil. The same is added up by week and by month, and a calendar marks the days on which you practised.
 - **Markdown export.** Any range of days as tables, saved to a file or shared with another app (*More*, *Export*).
 - **Backup and restore.** Save everything to a file and load it again. Before an import Tawa saves the present data by itself, so it can be brought back later.
 - **Weekly backup** into a folder you choose, keeping the last five. Off by default (*Settings*). On a PC it is made while the app runs.

@@ -36,7 +36,6 @@ import hu.repassylaszlo.tawa.tracking.ExactAlarmNotice
 import hu.repassylaszlo.tawa.tracking.FinishedNoteDialog
 import hu.repassylaszlo.tawa.tracking.MantraCounterCard
 import hu.repassylaszlo.tawa.tracking.MantraCounterScreen
-import hu.repassylaszlo.tawa.tracking.MantraDaysScreen
 import hu.repassylaszlo.tawa.tracking.MantraStats
 import hu.repassylaszlo.tawa.tracking.MantraTodayCard
 import hu.repassylaszlo.tawa.tracking.MantrasViewModel
@@ -52,7 +51,7 @@ private const val DAYS_OF_WEEK = 7L
 class PracticePageExits(val onBack: () -> Unit, val onEdit: () -> Unit)
 
 /** What covers the page of a practice, or asks something over it. */
-private enum class PageLayer { COUNTER, DAYS, CHANGE_MALAS, DELETE }
+private enum class PageLayer { COUNTER, CHANGE_MALAS }
 
 /** The page of one practice: what is done with it on top, and under that what there has been of it. */
 @Suppress("LongParameterList")
@@ -78,8 +77,8 @@ fun PracticePageRoute(
     var layer by rememberSaveable(practiceId) { mutableStateOf<PageLayer?>(null) }
     val close = { layer = null }
     BackHandler(onBack = exits.onBack)
-    if (mantra != null && (layer == PageLayer.COUNTER || layer == PageLayer.DAYS)) {
-        MantraLayer(mantra, layer == PageLayer.DAYS, mantrasViewModel, onLayer = { layer = it })
+    if (layer == PageLayer.COUNTER && mantra != null) {
+        MantraCounterScreen(mantra, onCount = { mantrasViewModel.count(practiceId) }, onBack = close)
         return
     }
     if (layer == PageLayer.CHANGE_MALAS && mantra != null) {
@@ -88,13 +87,8 @@ fun PracticePageRoute(
             close()
         })
     }
-    if (layer == PageLayer.DELETE) {
-        DeleteDialog(practice, mantra, state.entryCounts[practiceId] ?: 0, close) { viewModel.delete(practiceId) }
-    }
     Scaffold(
-        topBar = {
-            PracticeTopBar(practice, exits, onLayer = { layer = it }) { viewModel.setArchived(practiceId, true) }
-        },
+        topBar = { PracticeTopBar(practice, exits) },
     ) { padding ->
         CardPage(Modifier.padding(padding)) {
             when (practice.practiceType) {
@@ -116,72 +110,12 @@ fun PracticePageRoute(
 }
 
 @Composable
-private fun DeleteDialog(
-    practice: Practice,
-    mantra: MantraStats?,
-    entries: Int,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-) = DeletePracticeDialog(
-    practiceName = practice.name,
-    body = mantra?.let { stringResource(Str.mantras_delete_body, malasText(it.total)) }
-        ?: pluralStringResource(Plural.practice_delete_dialog_body, entries, entries),
-    onConfirm = onConfirm,
-    onDismiss = onDismiss,
-)
-
-/** The counter of the mantra over the page, or its [days] over that. */
-@Composable
-private fun MantraLayer(
-    mantra: MantraStats,
-    days: Boolean,
-    viewModel: MantrasViewModel,
-    onLayer: (PageLayer?) -> Unit,
-) {
-    // The days are opened from the counter and from the page.
-    var fromCounter by rememberSaveable { mutableStateOf(false) }
-    val id = mantra.practiceId
-    if (days) {
-        MantraDaysScreen(
-            mantra = mantra,
-            onSetDay = { date, malas -> viewModel.setDay(id, date, malas) },
-            onBack = { onLayer(PageLayer.COUNTER.takeIf { fromCounter }) },
-        )
-    } else {
-        MantraCounterScreen(
-            mantra = mantra,
-            onCount = { viewModel.count(id) },
-            onOpenDays = {
-                fromCounter = true
-                onLayer(PageLayer.DAYS)
-            },
-            onBack = { onLayer(null) },
-        )
-    }
-}
-
-@Composable
-private fun PracticeTopBar(
-    practice: Practice,
-    exits: PracticePageExits,
-    onLayer: (PageLayer) -> Unit,
-    onArchive: () -> Unit,
-) = ScreenTopBar(
+private fun PracticeTopBar(practice: Practice, exits: PracticePageExits) = ScreenTopBar(
     title = { Text(practice.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
     navigationIcon = TawaIcons.ChevronStart,
     navigationLabel = stringResource(Str.action_back),
     onNavigate = exits.onBack,
-    actions = {
-        val days = MoreItem(stringResource(Str.mantras_days)) { onLayer(PageLayer.DAYS) }
-        MoreButton(
-            listOfNotNull(
-                MoreItem(stringResource(Str.practice_edit), onClick = exits.onEdit),
-                days.takeIf { practice.practiceType == PracticeType.COUNT },
-                MoreItem(stringResource(Str.practice_list_archive), onClick = onArchive),
-                MoreItem(stringResource(Str.practice_list_delete), isDestructive = true) { onLayer(PageLayer.DELETE) },
-            ),
-        )
-    },
+    actions = { MoreButton(listOf(MoreItem(stringResource(Str.practice_edit), onClick = exits.onEdit))) },
 )
 
 @Composable

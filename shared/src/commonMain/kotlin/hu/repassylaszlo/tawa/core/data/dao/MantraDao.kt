@@ -39,6 +39,13 @@ interface MantraDao {
     )
     fun observeDays(): Flow<List<MalaDay>>
 
+    /** All the malas of a practice, an archived one too. */
+    @Query(
+        "SELECT malaOffset + (SELECT COALESCE(SUM(value), 0) FROM entries " +
+            "WHERE practiceId = :practiceId AND status = 'COMPLETED') FROM practices WHERE id = :practiceId",
+    )
+    fun observeTotal(practiceId: Long): Flow<Int?>
+
     @Query("SELECT id, mantraOrder AS place FROM practices WHERE mantraOrder IS NOT NULL")
     fun observePlaces(): Flow<List<PracticePlace>>
 
