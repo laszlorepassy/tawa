@@ -58,7 +58,7 @@ fun SittingDone(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     onAddOvertime: (SittingOutcome, Int) -> Unit = { _, _ -> },
-    dedication: SittingWording? = null,
+    dedication: String? = null,
 ) {
     Column(
         modifier = modifier

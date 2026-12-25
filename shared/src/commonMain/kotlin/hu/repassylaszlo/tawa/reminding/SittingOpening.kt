@@ -26,7 +26,7 @@ import hu.repassylaszlo.tawa.core.ui.theme.Spacing
  */
 @Composable
 fun SittingOpening(
-    wording: SittingWording?,
+    wording: String?,
     onBegin: () -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,

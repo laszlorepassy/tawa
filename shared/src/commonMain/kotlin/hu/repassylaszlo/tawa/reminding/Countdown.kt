@@ -135,33 +135,20 @@ internal fun SittingName(name: String?) {
     )
 }
 
-/** The text a sitting begins or ends with, and the source of the traditional one. */
+/** The text a sitting begins or ends with. */
 @Composable
 internal fun SittingWordsText(
-    wording: SittingWording,
+    text: String,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.bodyLarge,
 ) {
-    Column(
+    Text(
+        text = text,
         modifier = modifier.widthIn(max = WORDS_WIDTH),
-        verticalArrangement = Arrangement.spacedBy(Spacing.lg),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = wording.text,
-            style = style,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-        )
-        if (!wording.isOwn) {
-            Text(
-                text = stringResource(Str.sitting_text_source),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
-    }
+        style = style,
+        color = MaterialTheme.colorScheme.onSurface,
+        textAlign = TextAlign.Center,
+    )
 }
 
 private fun millisUntil(endAt: Long): Long = (endAt - elapsedMillis()).coerceAtLeast(0L)

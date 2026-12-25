@@ -149,7 +149,6 @@ class ScreensTest {
             // The text can be read for as long as it takes: the time has not started.
             await(texts.get(Str.sitting_opening_default))
             waitUntil(timeoutMillis = SCREEN_WAIT) { !hasNavigation() }
-            onNodeWithText(texts.get(Str.sitting_text_source)).assertExists()
             onNodeWithText(texts.get(Str.timer_stop)).assertDoesNotExist()
             assertEquals(null, app.graph.sittingStore.running.value)
             picture("sitting-opening")

@@ -32,7 +32,6 @@ import hu.repassylaszlo.tawa.core.ui.theme.LightColors
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.reminding.Countdown
 import hu.repassylaszlo.tawa.reminding.SittingOpening
-import hu.repassylaszlo.tawa.reminding.SittingWording
 import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
@@ -117,11 +116,11 @@ class CountdownTest {
                 var begun = 0
                 setContent {
                     Shown(dark = false, fontScale) {
-                        SittingOpening(SittingWording(text), onBegin = { begun++ }, onCancel = {}, name = NAME)
+                        SittingOpening(text, onBegin = { begun++ }, onCancel = {}, name = NAME)
                     }
                 }
                 picture("opening-$width")
-                onNodeWithText(texts.get(Str.sitting_text_source)).performScrollTo().assertIsDisplayed()
+                onNodeWithText(text).performScrollTo().assertIsDisplayed()
                 val begin = onNodeWithText(texts.get(Str.timer_begin))
                 val bounds = begin.getBoundsInRoot()
                 assertTrue(bounds.bottom - bounds.top >= 16.dp && bounds.bottom <= height.dp, "$bounds")
@@ -129,15 +128,6 @@ class CountdownTest {
                 assertEquals(1, begun)
             }
         }
-    }
-
-    @Test
-    fun `the owner's own text has no source below it`() = runDesktopComposeUiTest(460, 780) {
-        setContent {
-            Shown(dark = false) { SittingOpening(SittingWording("Om", isOwn = true), onBegin = {}, onCancel = {}) }
-        }
-        onNodeWithText("Om").assertIsDisplayed()
-        onNodeWithText(texts.get(Str.sitting_text_source)).assertDoesNotExist()
     }
 
     /** Within the line of the ring, which is 176 dp wide on this screen. */

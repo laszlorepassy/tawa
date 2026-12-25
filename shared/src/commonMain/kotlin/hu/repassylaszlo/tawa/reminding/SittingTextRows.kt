@@ -6,7 +6,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -108,9 +107,6 @@ private fun WordingDialog(
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (typed.trim() == default) {
-                    Text(stringResource(Str.sitting_text_source), style = MaterialTheme.typography.bodySmall)
-                }
                 TextButton(onClick = { typed = default }, enabled = typed != default) {
                     Text(stringResource(Str.settings_text_restore))
                 }

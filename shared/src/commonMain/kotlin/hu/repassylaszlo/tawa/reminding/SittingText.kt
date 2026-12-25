@@ -17,11 +17,8 @@ enum class SittingText(val default: Str) {
 /** Whether a [SittingText] is shown; [own] is the owner's wording, `null` for the traditional one. */
 data class SittingTextChoice(val isShown: Boolean = false, val own: String? = null)
 
-/** One of the texts as it is shown; under the traditional one stands where it is from. */
-data class SittingWording(val text: String, val isOwn: Boolean = false)
-
 /** What a sitting begins and ends with; `null` is nothing. */
-data class SittingWords(val opening: SittingWording? = null, val dedication: SittingWording? = null)
+data class SittingWords(val opening: String? = null, val dedication: String? = null)
 
 @Composable
 fun Flow<Map<SittingText, SittingTextChoice>>.words(): SittingWords {
@@ -30,7 +27,5 @@ fun Flow<Map<SittingText, SittingTextChoice>>.words(): SittingWords {
 }
 
 @Composable
-private fun wording(choices: Map<SittingText, SittingTextChoice>, text: SittingText): SittingWording? =
-    choices[text]?.takeIf { it.isShown }?.let {
-        SittingWording(it.own ?: stringResource(text.default), isOwn = it.own != null)
-    }
+private fun wording(choices: Map<SittingText, SittingTextChoice>, text: SittingText): String? =
+    choices[text]?.takeIf { it.isShown }?.let { it.own ?: stringResource(text.default) }
