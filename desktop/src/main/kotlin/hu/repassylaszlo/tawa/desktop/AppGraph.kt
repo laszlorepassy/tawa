@@ -34,6 +34,7 @@ import hu.repassylaszlo.tawa.practice.PresetNames
 import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
+import hu.repassylaszlo.tawa.reminding.OpenPractice
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.reminding.SittingRecorder
 import hu.repassylaszlo.tawa.reminding.SittingSettingsStore
@@ -63,11 +64,11 @@ import hu.repassylaszlo.tawa.update.GitHubRelease
 import hu.repassylaszlo.tawa.update.LatestRelease
 import hu.repassylaszlo.tawa.update.UpdateViewModel
 import hu.repassylaszlo.tawa.update.Updates
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
 
 /** Everything the app is made of, one of each: what Hilt does on Android. */
 class AppGraph(
@@ -109,9 +110,10 @@ class AppGraph(
     internal val reminderSettings = ReminderSettingsStore(dataStore)
 
     internal val sittingStore = SittingStore(FileSittingDisk(folder))
-    private val recorder = SittingRecorder(
+    private val openPractice = OpenPractice(sittingStore, repository, database, timeProvider, texts)
+    internal val recorder = SittingRecorder(
         sittingStore, repository, database.entryDao(), database.reminderOccurrenceDao(), entryWriter,
-        WaitingReminders(sittingStore, daos.reminderOccurrenceDao, alarms, timeProvider),
+        WaitingReminders(sittingStore, daos.reminderOccurrenceDao, alarms, timeProvider), openPractice,
     )
     private val signals = DesktopSittingSignals(gong, scope, keepAwake) { settings.choices.value.sittingGong }
     internal val sittingSettings = SittingSettingsStore(dataStore)
@@ -167,7 +169,7 @@ class AppGraph(
         TodayViewModel::class.java to {
             TodayViewModel(
                 repository, database.entryDao(), database.reminderOccurrenceDao(), entryWriter, alarms, access,
-                reminderSettings, dates,
+                reminderSettings, dates, openPractice,
             )
         },
         PracticeListViewModel::class.java to {

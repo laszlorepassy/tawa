@@ -324,7 +324,7 @@ class ScreensTest {
             waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { malas() } == mapOf(yesterday.toString() to 4) }
 
             onNodeWithText("4 málá").performClick()
-            picture("mantra-counter")
+            click(texts.get(Str.mantras_counter))
             onNodeWithContentDescription(texts.get(Str.mantras_days)).performClick()
             waitForIdle()
             picture("mantra-days")
@@ -499,7 +499,7 @@ class ScreensTest {
                 onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
                 await(texts.get(Str.timer_begin))
 
-                click(texts.get(Str.timer_practice))
+                click(texts.get(Str.timer_practice_of, texts.get(Str.timer_open_practice)))
                 picture("timer-practice")
                 click("Tonglen")
                 click("5:00")

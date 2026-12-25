@@ -17,6 +17,10 @@ interface SyncDao {
     @Query("SELECT * FROM sync_items")
     suspend fun findItems(): List<SyncItemEntity>
 
+    /** What is known of one practice; [practice] is its shared name. */
+    @Query("SELECT * FROM sync_items WHERE kind = 'PRACTICE' AND practice = :practice")
+    suspend fun findPracticeItem(practice: String): SyncItemEntity?
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveItems(items: List<SyncItemEntity>)
 

@@ -58,18 +58,22 @@ data class SittingOutcome(
         practiceId == other.practiceId && date == other.date && slotId == other.slotId
 }
 
+/** The timed [practices] but the [OpenPractice], and what that is called; `null` before it is there. */
+data class FreePractices(val practices: List<Practice> = emptyList(), val openName: String? = null)
+
 /**
  * Records finished sittings. The end alarm, the open screen and the next app start may all report the same
  * end; [settle] runs one at a time and takes the sitting away, so it is recorded once.
  */
 @Singleton
-class SittingRecorder @Inject constructor(
+class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
     private val store: SittingStore,
     private val practiceRepository: PracticeRepository,
     private val entryDao: EntryDao,
     private val reminderOccurrenceDao: ReminderOccurrenceDao,
     private val entryWriter: EntryWriter,
     private val waitingReminders: WaitingReminders,
+    private val openPractice: OpenPractice,
 ) {
     private val mutex = Mutex()
     private val mutableOutcome = MutableStateFlow<SittingOutcome?>(null)
@@ -80,6 +84,12 @@ class SittingRecorder @Inject constructor(
     /** The practices a freely started sitting can belong to. */
     val timedPractices: Flow<List<Practice>> = practiceRepository.observeAll()
         .map { practices -> practices.filter { !it.archived && it.practiceType == PracticeType.TIMED } }
+
+    /** What can be chosen before a free sitting. */
+    val freePractices: Flow<FreePractices> = timedPractices.map { practices ->
+        val open = openPractice.find()
+        FreePractices(practices.filter { it.id != open?.id }, open?.name)
+    }
 
     fun forgetOutcome() {
         mutableOutcome.value = null
@@ -121,8 +131,8 @@ class SittingRecorder @Inject constructor(
 
     /**
      * Records the minutes of a stopped sitting, and the running one if it is over. One from the Timer screen goes
-     * to the practice chosen for it, or to the only timed one there is. With several, or none, it waits in
-     * [SittingStore.unassigned] for [assign], as does one whose practice was deleted meanwhile. The
+     * to the practice chosen for it, and an open one to the [OpenPractice]. One whose practice was deleted meanwhile
+     * waits in [SittingStore.unassigned] for [assign], as those of former versions without a practice may do. The
      * reminders that waited for the end come after it, as only then is it known which of them it answered. It is always
      * carried through: [SittingTimer.followToEnd], which calls it, is cut short when the sitting is taken away.
      */
@@ -156,6 +166,8 @@ class SittingRecorder @Inject constructor(
 
             chosen != null -> record(chosen, sitting)
 
+            sitting.isOpen -> record(openPractice.findOrAdd(), sitting)
+
             onlyPractice != null && sitting.name == null -> record(onlyPractice.id, sitting)
 
             else -> store.setUnassigned(store.unassigned.value + sitting)
@@ -182,7 +194,8 @@ class SittingRecorder @Inject constructor(
         }
         val row = rowOf(practice, date)
         val target = when (val started = sitting.slot) {
-            null -> nearestPendingSlot(row, sitting.startMinute)
+            // An open one without reminder times is always an extra: two devices must not both answer the same day.
+            null -> nearestPendingSlot(row, sitting.startMinute)?.takeUnless { sitting.isOpen && it.slotId == null }
             else -> row.slots.find { it.slotId == started.slotId }
         }
         val slotId = if (target == null) {

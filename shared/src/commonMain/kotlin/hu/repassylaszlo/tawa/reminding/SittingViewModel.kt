@@ -38,25 +38,32 @@ class SittingViewModel @Inject constructor(
     val openText: StateFlow<SittingText?> = store.openText
 
     private val mutableMinutes = MutableStateFlow(store.lastMinutes ?: DEFAULT_TIMER_MINUTES)
-    private val mutablePracticeId = MutableStateFlow<Long?>(null)
+    private val mutableChoice = MutableStateFlow(store.freeChoice)
 
     /** What the Timer screen offers for the next free sitting: the length of the last one, until another is chosen. */
     val minutes: StateFlow<Int> = mutableMinutes.asStateFlow()
-
-    /** The practice chosen for the free sittings; `null` when it is asked for after them. */
-    val practiceId: StateFlow<Long?> = mutablePracticeId.asStateFlow()
 
     /** `null` until they are read. */
     val timedPractices: StateFlow<List<Practice>?> =
         recorder.timedPractices.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
+    /** `null` until they are read. */
+    val freePractices: StateFlow<FreePractices?> =
+        recorder.freePractices.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** The practice of the free sittings, `null` for open ones: the last choice, or the only one there is. */
+    val practiceId: StateFlow<Long?> = combine(mutableChoice, freePractices) { choice, free ->
+        practiceOf(choice, free?.practices.orEmpty())?.id
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
     val sets: StateFlow<List<SittingSet>> = settings.sets.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     /** The name of the saved set the timer is now set to; `null` once anything differs. */
     val usedSet: Flow<String?> =
-        combine(sets, settings.setup, minutes, practiceId, timedPractices) { sets, setup, minutes, practiceId, all ->
+        combine(sets, settings.setup, minutes, practiceId, freePractices) { sets, setup, minutes, practiceId, free ->
             sets.find {
-                it.minutes == minutes && it.setup == setup && it.practiceAmong(all.orEmpty())?.id == practiceId
+                it.minutes == minutes && it.setup == setup &&
+                    it.practiceAmong(free?.practices.orEmpty())?.id == practiceId
             }?.name
         }
 
@@ -73,10 +80,12 @@ class SittingViewModel @Inject constructor(
         }
     }
 
-    /** With the length and the practice chosen on the Timer screen. */
-    fun startFree() = start {
-        val practice = practiceId.value?.let { practiceRepository.findById(it) }?.takeIf { !it.archived }
-        timer.start(SittingPlan(minutes.value, practice?.name, practiceId = practice?.id))
+    /** With the length and the practice chosen on the Timer screen; [openName] is shown until there is one for it. */
+    fun startFree(openName: String) = start {
+        val free = recorder.freePractices.first()
+        val practice = practiceOf(mutableChoice.value, free.practices)
+        val name = practice?.name ?: free.openName ?: openName
+        timer.start(SittingPlan(minutes.value, name, practiceId = practice?.id, isOpen = practice == null))
     }
 
     fun choose(minutes: Int) {
@@ -84,12 +93,13 @@ class SittingViewModel @Inject constructor(
     }
 
     fun choosePractice(practiceId: Long?) {
-        mutablePracticeId.value = practiceId
+        store.freeChoice = FreeChoice(practiceId)
+        mutableChoice.value = store.freeChoice
     }
 
     /** The timer as it is now set. */
     fun saveSet(name: String) {
-        val practice = timedPractices.value?.find { it.id == practiceId.value }
+        val practice = freePractices.value?.practices?.find { it.id == practiceId.value }
         val length = minutes.value
         viewModelScope.launch {
             settings.saveSet(SittingSet(name, length, practice?.id, practice?.name, settings.setup.first()))
@@ -99,7 +109,7 @@ class SittingViewModel @Inject constructor(
     /** Sets the timer as it was saved; its settings hold for the reminders' sittings too, as if set by hand. */
     fun use(set: SittingSet) {
         mutableMinutes.value = set.minutes
-        mutablePracticeId.value = set.practiceAmong(timedPractices.value.orEmpty())?.id
+        choosePractice(set.practiceAmong(freePractices.value?.practices.orEmpty())?.id)
         viewModelScope.launch { settings.use(set.setup) }
     }
 
@@ -123,6 +133,13 @@ class SittingViewModel @Inject constructor(
     /** `null` for "don't record". */
     fun assign(practiceId: Long?) {
         viewModelScope.launch { recorder.assign(practiceId) }
+    }
+
+    /** `null` is an open sitting. Without a choice that still holds, it is the only practice there is. */
+    private fun practiceOf(choice: FreeChoice?, practices: List<Practice>): Practice? {
+        val chosen = practices.find { it.id == choice?.practiceId }
+        val isOpen = choice != null && choice.practiceId == null
+        return chosen ?: practices.singleOrNull()?.takeIf { !isOpen }
     }
 
     /** A running sitting is never replaced from here: it has to be stopped first. */

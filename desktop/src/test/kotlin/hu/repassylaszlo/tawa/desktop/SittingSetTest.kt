@@ -27,14 +27,15 @@ class SittingSetTest {
     fun `the timer is saved under a name, and set again with one tap`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
-                // With one practice there is nothing to choose.
                 runBlocking { listOf("Shiné", "Tonglen").forEach { app.addPractice(it) } }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
                 await("Tonglen")
                 open(MainScreen.TIMER)
-                click(texts.get(Str.timer_practice))
+                val open = texts.get(Str.timer_practice_of, texts.get(Str.timer_open_practice))
+                val tonglen = texts.get(Str.timer_practice_of, "Tonglen")
+                click(open)
                 click("Tonglen")
 
                 // The strip is there before anything is saved.
@@ -47,11 +48,11 @@ class SittingSetTest {
                 click(texts.get(Str.mala_count_save))
                 await("Este")
                 runBlocking { app.graph.sittingSettings.setIntervalGong(IntervalGong.HALFWAY) }
-                click("Tonglen")
-                click(texts.get(Str.timer_practice_later))
-                await(texts.get(Str.timer_practice))
+                click(tonglen)
+                click(texts.get(Str.timer_open_practice))
+                await(open)
                 click("Este")
-                await("Tonglen")
+                await(tonglen)
                 waitUntil(timeoutMillis = SCREEN_WAIT) {
                     runBlocking { app.graph.sittingSettings.intervalGong.first() } == IntervalGong.OFF
                 }

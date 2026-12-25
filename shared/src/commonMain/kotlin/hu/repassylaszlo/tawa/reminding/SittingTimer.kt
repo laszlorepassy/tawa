@@ -49,6 +49,7 @@ class SittingTimer @Inject constructor(
             recorded = plan.recorded,
             marks = sittingMarks(startAt, plan.minutes, interval),
             practiceId = plan.practiceId,
+            isOpen = plan.isOpen,
         )
         store.running.value?.let(::keepMinutes)
         store.setOpenText(SittingText.OPENING.takeIf { settings.texts.first()[it]?.isShown == true })

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -33,16 +34,29 @@ import hu.repassylaszlo.tawa.domain.model.Practice
 
 private val PICKER_ICON = 20.dp
 
-/** What the next free sitting will be: its length and, if already chosen, which of the timed [practices]. */
+private val BUTTON_MAX_WIDTH = 400.dp
+
+/**
+ * What the next free sitting will be: its length and which of the timed [practices], `null` for an open one. That is
+ * called [openName] once it has a practice of its own.
+ */
 data class TimerChoice(
     val minutes: Int = DEFAULT_TIMER_MINUTES,
     val practiceId: Long? = null,
     val practices: List<Practice> = emptyList(),
-)
+    val openName: String? = null,
+) {
+    @Composable
+    internal fun openName(): String = openName ?: stringResource(Str.timer_open_practice)
+
+    /** What the next sitting is called. */
+    @Composable
+    internal fun name(): String = practices.find { it.id == practiceId }?.name ?: openName()
+}
 
 /**
  * The Timer screen before a sitting: the [saved] sets, the practice, the length in the ring, and the button that begins
- * it. [notices] come above them.
+ * it. [notices] come above them all.
  */
 @Composable
 internal fun TimerSetup(
@@ -67,26 +81,24 @@ internal fun TimerSetup(
             Modifier.sizeIn(maxWidth = RING_SIZE).aspectRatio(1f),
             onChoose = { choosingLength = true },
         )
-        PrimaryPillButton(stringResource(Str.timer_begin), onClick = actions.onStart)
+        PrimaryPillButton(
+            stringResource(Str.timer_begin),
+            modifier = Modifier.widthIn(max = BUTTON_MAX_WIDTH),
+            onClick = actions.onStart,
+        )
     }
     if (choosingLength) {
         TimerLengthSheet(choice.minutes, actions.onMinutes, onClose = { choosingLength = false })
     }
 }
 
-/** With one timed practice there is nothing to choose: every free sitting is that. */
+/** "Practice: Shiné", which opens the list of the timed practices, with the open one last. */
 @Composable
 private fun PracticePicker(choice: TimerChoice, onPractice: (Long?) -> Unit) {
-    val practices = choice.practices
-    if (practices.size < 2) {
-        SittingName(practices.firstOrNull()?.name)
-        return
-    }
     var choosing by rememberSaveable { mutableStateOf(false) }
-    val chosen = practices.find { it.id == choice.practiceId }
     TextButton(onClick = { choosing = true }) {
         Text(
-            chosen?.name ?: stringResource(Str.timer_practice),
+            stringResource(Str.timer_practice_of, choice.name()),
             modifier = Modifier.weight(1f, fill = false),
             style = MaterialTheme.typography.titleMedium,
             maxLines = 1,
@@ -101,8 +113,8 @@ private fun PracticePicker(choice: TimerChoice, onPractice: (Long?) -> Unit) {
     if (choosing) {
         SingleChoiceDialog(
             title = stringResource(Str.timer_practice),
-            options = listOf(null to stringResource(Str.timer_practice_later)) + practices.map { it.id to it.name },
-            selected = chosen?.id,
+            options = choice.practices.map { it.id to it.name } + (null to choice.openName()),
+            selected = choice.practiceId,
             onSelect = {
                 choosing = false
                 onPractice(it)

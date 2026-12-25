@@ -39,8 +39,10 @@ fun TimerRoute(
     val practices by viewModel.timedPractices.collectAsState()
     val minutes by viewModel.minutes.collectAsState()
     val practiceId by viewModel.practiceId.collectAsState()
+    val free by viewModel.freePractices.collectAsState()
+    val openName = stringResource(Str.timer_open_practice)
     val actions = TimerActions(
-        onStart = viewModel::startFree,
+        onStart = { viewModel.startFree(openName) },
         onMinutes = viewModel::choose,
         onPractice = viewModel::choosePractice,
         onStop = {
@@ -58,7 +60,7 @@ fun TimerRoute(
         },
         onOpenSettings = onOpenSettings,
     )
-    val choice = TimerChoice(minutes, practiceId, practices.orEmpty())
+    val choice = TimerChoice(minutes, practiceId, free?.practices.orEmpty(), free?.openName)
     val reading = SittingReading(viewModel.texts.words(), openText, viewModel::open)
     val sets by viewModel.sets.collectAsState()
     val usedSet by viewModel.usedSet.collectAsState(null)

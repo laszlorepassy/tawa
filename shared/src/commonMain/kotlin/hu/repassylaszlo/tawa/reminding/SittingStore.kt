@@ -18,6 +18,8 @@ private const val KEY_UNASSIGNED = "unassigned"
 private const val KEY_INTERRUPTED = "interrupted"
 private const val KEY_LAST_MINUTES = "lastMinutes"
 private const val KEY_WAITING_REMINDERS = "waitingReminders"
+private const val KEY_OPEN_PRACTICE = "openPractice"
+private const val KEY_FREE_CHOICE = "freeChoice"
 private const val MILLIS_PER_MINUTE = 60_000L
 
 /** What an earlier version kept of a sitting and this one does not know is left out. */
@@ -44,6 +46,7 @@ data class SittingPlan(
     val recorded: Boolean = false,
     val date: String? = null,
     val practiceId: Long? = null,
+    val isOpen: Boolean = false,
 )
 
 /** One countdown. [date] is the day it is recorded on, [startMinute] when it began. */
@@ -64,8 +67,10 @@ data class Sitting(
     val interrupted: Boolean = false,
     /** When it is signalled before its end, on the clock of [endAt]; see [sittingMarks]. */
     val marks: List<Long> = emptyList(),
-    /** The practice chosen before a free sitting; `null` when it is still to be asked for. */
+    /** The practice chosen before a free sitting. */
     val practiceId: Long? = null,
+    /** A free sitting without one, which goes to the [OpenPractice]. */
+    val isOpen: Boolean = false,
 ) {
     val isOver: Boolean get() = endAt <= elapsedMillis()
 
@@ -76,6 +81,9 @@ data class Sitting(
         return if (sat < 1) null else copy(minutes = sat, interrupted = true)
     }
 }
+
+/** The practice of the free sittings; with `null` they are open ones. */
+data class FreeChoice(val practiceId: Long?)
 
 /** Where [SittingStore] keeps its texts. */
 interface SittingDisk {
@@ -115,6 +123,21 @@ class SittingStore @Inject constructor(private val disk: SittingDisk) {
     /** The length of the sitting that was started last; `null` before the first one. */
     var lastMinutes: Int? = disk.read(KEY_LAST_MINUTES)?.toIntOrNull()
         private set
+
+    /** The row of the [OpenPractice], once it was found or added. */
+    var openPracticeId: Long? = disk.read(KEY_OPEN_PRACTICE)?.toLongOrNull()
+        set(value) {
+            if (value == field) return
+            disk.write(KEY_OPEN_PRACTICE, value?.toString())
+            field = value
+        }
+
+    /** What was last chosen for the free sittings; `null` if nothing ever was. */
+    var freeChoice: FreeChoice? = disk.read(KEY_FREE_CHOICE)?.let { FreeChoice(it.toLongOrNull()) }
+        set(value) {
+            disk.write(KEY_FREE_CHOICE, value?.let { it.practiceId?.toString() ?: "open" })
+            field = value
+        }
 
     fun setRunning(sitting: Sitting?) {
         if (sitting != null) {

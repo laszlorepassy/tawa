@@ -310,7 +310,8 @@
     <string name="timer_length_field">Perc</string>
     <string name="hours_value">%1$d óra</string>
     <string name="timer_practice">Gyakorlás</string>
-    <string name="timer_practice_later">Majd a végén választok</string>
+    <string name="timer_practice_of">Gyakorlás: %1$s</string>
+    <string name="timer_open_practice">Szabad gyakorlás</string>
     <string name="sitting_set_save">Összeállítás mentése</string>
     <string name="sitting_set_name">Név</string>
     <string name="sitting_set_supporting">A hosszt, a gyakorlást, a hangokat és a szövegeket őrzi meg.</string>

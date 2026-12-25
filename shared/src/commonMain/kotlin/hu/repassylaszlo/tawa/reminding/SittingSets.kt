@@ -59,9 +59,8 @@ internal fun SittingSetStrip(choice: TimerChoice, saved: SavedSets) {
         }
     }
     if (isSaving) {
-        val practice = choice.practices.find { it.id == choice.practiceId }?.name
         val length = stringResource(Str.minutes_value, choice.minutes)
-        SaveSetDialog(saved, listOfNotNull(practice, length).joinToString(", "), onClose = { isSaving = false })
+        SaveSetDialog(saved, "${choice.name()}, $length", onClose = { isSaving = false })
     }
     if (isDeleting) DeleteSetDialog(saved, onClose = { isDeleting = false })
 }

@@ -11,11 +11,9 @@ import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
+import hu.repassylaszlo.tawa.reminding.OpenPractice
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
-import java.time.Instant
-import java.time.LocalDate
-import javax.inject.Inject
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -27,6 +25,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.LocalDate
+import javax.inject.Inject
 
 private const val MINUTE_MS = 60_000L
 
@@ -47,6 +48,7 @@ class TodayViewModel @Inject constructor(
     private val notificationAccess: NotificationAccess,
     private val reminderSettingsStore: ReminderSettingsStore,
     private val currentDateSource: CurrentDateSource,
+    private val openPractice: OpenPractice? = null,
 ) : ViewModel() {
     private data class TodayDate(val clock: LocalDate, val navigated: LocalDate? = null) {
         val viewed: LocalDate get() = navigated ?: clock
@@ -91,8 +93,11 @@ class TodayViewModel @Inject constructor(
         ) { practices, entriesToday, unresolved, expanded, banners ->
             val snapshot = TodaySnapshot(entriesToday, unresolved, view.date)
             val active = practices.filterNot { it.archived }
-            val rows = active.map { practice ->
+            val open = openPractice?.find()?.id
+            val rows = active.mapNotNull { practice ->
                 val slots = practiceRepository.findSlotsFor(practice.id)
+                // Without a reminder time an open sitting is nothing to be asked about every day.
+                if (practice.id == open && slots.isEmpty()) return@mapNotNull null
                 buildTodayPracticeRow(practice, slots, snapshot)
             }
             val sections = groupTodayRows(rows, view.date, currentDateSource.zone(), banners.now)
@@ -103,7 +108,7 @@ class TodayViewModel @Inject constructor(
                 date = view.date,
                 isPastDay = view.isPastDay,
                 minuteNow = minuteReached(view.date, banners.now, currentDateSource.zone()),
-                hasNoPractice = active.isEmpty(),
+                hasNoPractice = rows.isEmpty(),
                 canScheduleExactAlarms = banners.canScheduleExactAlarms,
                 notificationPermission = banners.notificationPermission,
             )
