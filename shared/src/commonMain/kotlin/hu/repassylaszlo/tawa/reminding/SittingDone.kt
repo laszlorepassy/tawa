@@ -50,7 +50,7 @@ private val MARK_SIZE = 72.dp
 /**
  * What is left on the screen of a sitting that has ended: that it is recorded, the [dedication] if any, and room
  * for a note about it. One that was stopped can still be counted, with [onCount]. The note is kept as it is typed, so
- * no way of leaving the screen loses it.
+ * no way of leaving the screen loses it. One on the free timer has only its length and the [dedication].
  */
 @Suppress("LongParameterList")
 @Composable
@@ -88,7 +88,7 @@ fun SittingDone(
         }
         val length = stringResource(Str.minutes_value, outcome.minutes)
         Text(
-            text = stringResource(Str.timer_recorded_for, "${outcome.name}, $length"),
+            text = if (outcome.isFree) length else stringResource(Str.timer_recorded_for, "${outcome.name}, $length"),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
@@ -97,8 +97,10 @@ fun SittingDone(
         dedication?.let { SittingWordsText(it) }
         outcome.overtimeSince?.let { since -> key(since) { Overtime(since) { onAddOvertime(outcome, it) } } }
         // Another sitting begins with its own note; one that is counted in goes on with what is typed.
-        key(outcome.practiceId, outcome.date, outcome.countedFrom ?: outcome.slotId) {
-            NoteField(outcome.note.orEmpty()) { onNote(outcome, it) }
+        if (!outcome.isFree) {
+            key(outcome.practiceId, outcome.date, outcome.countedFrom ?: outcome.slotId) {
+                NoteField(outcome.note.orEmpty()) { onNote(outcome, it) }
+            }
         }
         PrimaryPillButton(stringResource(Str.timer_close), onClick = onClose)
     }

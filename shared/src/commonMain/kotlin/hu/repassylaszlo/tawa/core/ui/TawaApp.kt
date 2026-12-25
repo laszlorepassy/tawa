@@ -24,6 +24,7 @@ import hu.repassylaszlo.tawa.practice.PracticeListViewModel
 import hu.repassylaszlo.tawa.practice.PracticePageExits
 import hu.repassylaszlo.tawa.practice.PracticePageRoute
 import hu.repassylaszlo.tawa.practice.PracticeRemoval
+import hu.repassylaszlo.tawa.reminding.FreeTimerPage
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.reminding.SignalSettings
 import hu.repassylaszlo.tawa.reminding.SittingQuestion
@@ -60,6 +61,9 @@ private sealed interface TawaRoute : java.io.Serializable {
     data object JoinSync : TawaRoute
 
     data class Practice(val practiceId: Long) : TawaRoute
+
+    /** The timer that belongs to no practice. */
+    data object FreeTimer : TawaRoute
 
     /** A new practice without an id. It returns to [from]. With [addsReminder] it opens at a new reminder time. */
     data class PracticeEditor(
@@ -153,6 +157,10 @@ private fun RouteContent(
             PracticePageRoute(route.practiceId, sittings, settings.signal, exits)
         }
 
+        is TawaRoute.FreeTimer -> NavigationAndNotice(MainScreen.PRACTICES, updates, onRoute) {
+            FreeTimerPage(sittings, settings.signal, onBack = { onRoute(HOME) })
+        }
+
         is TawaRoute.PracticeEditor -> PageWidth { EditorPage(route, onRoute) }
     }
 }
@@ -231,6 +239,7 @@ private fun MainRoute(
             sittings,
             onOpen = { onRoute(TawaRoute.Practice(it)) },
             onCreate = { onRoute(TawaRoute.PracticeEditor(practiceId = null)) },
+            onOpenFree = { onRoute(TawaRoute.FreeTimer) },
         )
 
         MainScreen.REMINDERS -> TodayRoute(

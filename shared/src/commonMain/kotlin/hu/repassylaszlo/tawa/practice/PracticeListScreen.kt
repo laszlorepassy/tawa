@@ -29,6 +29,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
@@ -63,6 +65,8 @@ private val DOT_TEXT_GAP = 14.dp
 /** A one-line row is still a comfortable 64dp target, as on the Reminders screen. */
 private val ROW_MIN_HEIGHT = 64.dp
 
+private const val FREE_TIMER_ALPHA = 0.75f
+
 /** The screen the app opens on. */
 @Suppress("LongParameterList")
 @Composable
@@ -70,6 +74,7 @@ fun PracticeListRoute(
     sittings: SittingViewModel,
     onOpen: (Long) -> Unit,
     onCreate: () -> Unit,
+    onOpenFree: () -> Unit,
     viewModel: PracticeListViewModel = tawaViewModel(),
     today: PracticesTodayViewModel = tawaViewModel(),
     mantras: MantrasViewModel = tawaViewModel(),
@@ -89,6 +94,7 @@ fun PracticeListRoute(
         actions = PracticeListActions(
             onOpen = onOpen,
             onCreate = onCreate,
+            onOpenFree = onOpenFree,
             onArrange = viewModel::arrange,
             onToggleShowArchived = viewModel::toggleShowArchived,
             onRestore = { viewModel.setArchived(it, false) },
@@ -101,6 +107,8 @@ fun PracticeListRoute(
 data class PracticeListActions(
     val onOpen: (Long) -> Unit = {},
     val onCreate: () -> Unit = {},
+    /** The free timer, which is no practice. */
+    val onOpenFree: () -> Unit = {},
     /** Gets the ids in their new order. */
     val onArrange: (List<Long>) -> Unit = {},
     val onToggleShowArchived: () -> Unit = {},
@@ -173,11 +181,26 @@ private fun ActivePractices(practices: List<Practice>, actions: PracticeListActi
             }
         }
         items(practices, key = { it.id }) { practice ->
-            PracticeRow(practice, practiceInfo(practice, doing), Modifier.clickable { actions.onOpen(practice.id) }) {
+            PracticeRow(
+                practice.name,
+                practice.colorArgb,
+                practiceInfo(practice, doing),
+                Modifier.clickable { actions.onOpen(practice.id) },
+            ) {
                 PracticeAction(practice, doing, onOpen = { actions.onOpen(practice.id) })
             }
         }
+        item { FreeTimerRow(actions.onOpenFree) }
     }
+
+/** Always the last one. It looks like a practice, only fainter, as it is none: just a timer. */
+@Composable
+private fun FreeTimerRow(onOpen: () -> Unit) = PracticeRow(
+    name = stringResource(Str.timer_open_practice),
+    colorArgb = MaterialTheme.colorScheme.outline.toArgb(),
+    info = stringResource(Str.free_timer_supporting),
+    modifier = Modifier.clickable(onClick = onOpen).alpha(FREE_TIMER_ALPHA),
+)
 
 /** The length of a sitting, today's malas, or whether it is done today. */
 @Composable
@@ -216,19 +239,20 @@ private fun PracticeAction(practice: Practice, doing: PracticeDoing, onOpen: () 
 
 @Composable
 private fun PracticeRow(
-    practice: Practice,
+    name: String,
+    colorArgb: Int,
     info: String?,
     modifier: Modifier = Modifier,
-    trailing: @Composable () -> Unit,
+    trailing: @Composable () -> Unit = {},
 ) = Row(
     modifier = modifier.fillMaxWidth().heightIn(min = ROW_MIN_HEIGHT).padding(start = ROW_INSET, end = Spacing.md),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    PracticeDot(practice.colorArgb)
+    PracticeDot(colorArgb)
     Spacer(Modifier.width(DOT_TEXT_GAP))
     Column(modifier = Modifier.weight(1f).padding(vertical = Spacing.sm).padding(end = Spacing.sm)) {
         Text(
-            practice.name,
+            name,
             style = MaterialTheme.typography.bodyLarge,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -270,7 +294,7 @@ private fun ArchivedPractices(state: PracticeListUiState, actions: PracticeListA
         LazyColumn(Modifier.padding(padding).fillMaxSize()) {
             if (state.items.isEmpty()) item { EmptyText(Str.practice_list_empty_archived) }
             items(state.items.map { it.practice }, key = { it.id }) { practice ->
-                PracticeRow(practice, info = null) {
+                PracticeRow(practice.name, practice.colorArgb, info = null) {
                     MoreButton(
                         listOf(
                             MoreItem(stringResource(Str.practice_list_unarchive)) { actions.onRestore(practice.id) },

@@ -59,6 +59,9 @@ class SittingViewModel @Inject constructor(
         slotSittings.plan(practiceId)?.let { timer.start(it) }
     }
 
+    /** One on the free timer, shown as [name]. */
+    fun startFree(name: String) = start { timer.start(slotSittings.planFree(name)) }
+
     /** The length of the next sittings of [practice]. */
     fun choose(practice: Practice, minutes: Int) {
         viewModelScope.launch { slotSittings.setLength(practice.id, minutes) }

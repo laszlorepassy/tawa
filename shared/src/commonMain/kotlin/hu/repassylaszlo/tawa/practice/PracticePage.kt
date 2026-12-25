@@ -37,6 +37,7 @@ import hu.repassylaszlo.tawa.domain.model.ReminderSlot
 import hu.repassylaszlo.tawa.reminding.SignalSettings
 import hu.repassylaszlo.tawa.reminding.SittingViewModel
 import hu.repassylaszlo.tawa.reminding.TimerSetupCard
+import hu.repassylaszlo.tawa.reminding.setupKey
 import hu.repassylaszlo.tawa.tracking.ChangeMalasDialog
 import hu.repassylaszlo.tawa.tracking.ExactAlarmNotice
 import hu.repassylaszlo.tawa.tracking.FinishedNoteDialog
@@ -148,7 +149,7 @@ private fun PracticeTopBar(practice: Practice, exits: PracticePageExits) = Scree
 private fun TimedCards(practice: Practice, sittings: SittingViewModel, signal: SignalSettings) {
     ExactAlarmNotice()
     TimerSetupCard(
-        practice = practice,
+        setupKey = practice.setupKey,
         minutes = practice.timerMinutes,
         signal = signal,
         onMinutes = { sittings.choose(practice, it) },

@@ -46,6 +46,7 @@ data class SittingPlan(
     val practiceId: Long? = null,
     /** `null` for the general one. */
     val setup: SittingSetup? = null,
+    val isFree: Boolean = false,
 )
 
 /** One countdown. [date] is the day it is recorded on, [startMinute] when it began. */
@@ -72,11 +73,14 @@ data class Sitting(
     val isOpen: Boolean = false,
     /** As it was at the start; `null` from an earlier version. */
     val setup: SittingSetup? = null,
+    /** On the free timer: it belongs to no practice, and is recorded nowhere. */
+    val isFree: Boolean = false,
 ) {
     val isOver: Boolean get() = endAt <= elapsedMillis()
 
-    /** This sitting as stopped now, with its whole minutes so far; `null` under one minute, which is not recorded. */
+    /** This sitting as stopped now, with its whole minutes so far; `null` if it is not recorded: a free one, or under a minute. */
     fun interruptedNow(): Sitting? {
+        if (isFree) return null
         val left = endAt - elapsedMillis()
         val sat = ((minutes * MILLIS_PER_MINUTE - left) / MILLIS_PER_MINUTE).toInt()
         return if (sat < 1) null else copy(minutes = sat, interrupted = true)

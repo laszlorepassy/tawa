@@ -13,18 +13,17 @@ import hu.repassylaszlo.tawa.core.ui.component.PageCard
 import hu.repassylaszlo.tawa.core.ui.component.PrimaryPillButton
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
-import hu.repassylaszlo.tawa.domain.model.Practice
 
 /** Smaller than that of the countdown, to leave room for the rest of the page. */
 private val RING_WIDTH = 220.dp
 
 /**
- * The next sitting of [practice], which will be [minutes] long: its length in the ring, the icons of its settings, and
+ * The next sitting, set up at [setupKey], which will be [minutes] long: its length in the ring, the icons of its settings, and
  * the button that begins it.
  */
 @Composable
 fun TimerSetupCard(
-    practice: Practice,
+    setupKey: String,
     minutes: Int,
     signal: SignalSettings,
     onMinutes: (Int) -> Unit,
@@ -38,7 +37,7 @@ fun TimerSetupCard(
             Modifier.sizeIn(maxWidth = RING_WIDTH).aspectRatio(1f),
             onChoose = { choosingLength = true },
         )
-        TimerQuickSettings(practice.setupKey, signal)
+        TimerQuickSettings(setupKey, signal)
         PrimaryPillButton(stringResource(Str.timer_begin), onClick = onBegin)
     }
     if (choosingLength) TimerLengthSheet(minutes, onMinutes, onClose = { choosingLength = false })

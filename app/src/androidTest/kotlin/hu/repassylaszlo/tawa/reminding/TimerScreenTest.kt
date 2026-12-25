@@ -37,7 +37,9 @@ class TimerScreenTest {
         var starts = 0
         val practice = PracticePreset.TAWA.practice.toPractice("TAWA", Instant.EPOCH)
         composeTestRule.setContent {
-            TimerSetupCard(practice, minutes = 20, SignalSettings({ null }, {}), onMinutes = {}, onBegin = { starts++ })
+            TimerSetupCard(
+                practice.setupKey, minutes = 20, SignalSettings({ null }, {}), onMinutes = {}, onBegin = { starts++ },
+            )
         }
 
         composeTestRule.onNodeWithText("20:00").assertIsDisplayed()

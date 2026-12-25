@@ -45,6 +45,7 @@ import hu.repassylaszlo.tawa.reminding.Sitting
 import hu.repassylaszlo.tawa.reminding.TimerActions
 import hu.repassylaszlo.tawa.reminding.TimerScreen
 import hu.repassylaszlo.tawa.reminding.TimerSetupCard
+import hu.repassylaszlo.tawa.reminding.setupKey
 import hu.repassylaszlo.tawa.tracking.ChangeMalasDialog
 import hu.repassylaszlo.tawa.tracking.DoneSitting
 import hu.repassylaszlo.tawa.tracking.MantraCounterCard
@@ -150,7 +151,7 @@ internal object SampleScreens {
     fun Timer() = InNavigation(MainScreen.PRACTICES) {
         CardPage {
             TimerSetupCard(
-                practice = PracticePreset.TAWA.practice.toPractice("Gompa", Instant.EPOCH),
+                setupKey = PracticePreset.TAWA.practice.toPractice("Gompa", Instant.EPOCH).setupKey,
                 minutes = 5,
                 signal = SignalSettings({ stringResource(R.string.settings_on) }, {}),
                 onMinutes = {},

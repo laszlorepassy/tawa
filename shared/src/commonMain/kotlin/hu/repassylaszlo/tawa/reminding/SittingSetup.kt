@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.reminding
 
+import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.Practice
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -9,6 +10,9 @@ import kotlinx.serialization.json.Json
 
 /** Where an earlier version kept the setup of the open sittings; see [OpenPractice.adoptSetup]. */
 const val OPEN_SETUP_KEY = "open"
+
+/** Where the setup of the free timer is kept, its length too. */
+const val FREE_SETUP_KEY = "free"
 
 /** Where the setup of this practice is kept. Unlike its id, it is the same after a backup is restored. */
 val Practice.setupKey: String get() = createdAt.toString()
@@ -44,7 +48,7 @@ data class SittingSetup(
  */
 @Serializable
 data class SetupChoices(
-    /** Only from an earlier version: by now the practice itself has it, see [SlotSittings]. */
+    /** That of the free timer; for a practice only from an earlier version, by now it has it itself: [SlotSittings]. */
     val minutes: Int? = null,
     /** The length the practice itself had when [minutes] was chosen. */
     val practiceMinutes: Int? = null,
@@ -95,6 +99,9 @@ data class SittingSetups(
 ) {
     /** `null` is the general one. */
     fun of(key: String?): SittingSetup = own[key.orEmpty()]?.over(general) ?: general
+
+    /** The length of the next sitting on the free timer, the last one that was chosen. */
+    val freeMinutes: Int get() = own[FREE_SETUP_KEY]?.minutes?.takeIf { it > 0 } ?: DEFAULT_TIMER_MINUTES
 
     /** The length an earlier version kept for [practice] here; `null` if that of the practice was changed since then. */
     fun chosenLength(practice: Practice): Int? = own[practice.setupKey]

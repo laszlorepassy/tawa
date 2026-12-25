@@ -33,6 +33,12 @@ class SlotSittings @Inject constructor(
         )
     }
 
+    /** One on the free timer, shown as [name]. */
+    suspend fun planFree(name: String): SittingPlan {
+        val setups = settings.setups.first()
+        return SittingPlan(setups.freeMinutes, name, setup = setups.of(FREE_SETUP_KEY), isFree = true)
+    }
+
     /** The length of the next sittings of the practice. */
     suspend fun setLength(practiceId: Long, minutes: Int) = practiceRepository.setTimerMinutes(practiceId, minutes)
 

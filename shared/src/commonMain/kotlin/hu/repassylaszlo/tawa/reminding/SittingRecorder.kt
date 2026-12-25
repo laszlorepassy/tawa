@@ -37,6 +37,9 @@ fun nearestPendingSlot(row: TodayPracticeRow, startMinute: Int): TodaySlot? = ro
     .sortedBy { it.minuteOfDay }
     .minByOrNull { abs((it.minuteOfDay ?: startMinute) - startMinute) }
 
+/** The id of no practice. */
+private const val NO_PRACTICE = 0L
+
 /**
  * What the last sitting was recorded as. [slotId] is that of its entry: negative for one beyond the reminder times,
  * [NO_SLOT] for a practice without any.
@@ -55,6 +58,8 @@ data class SittingOutcome(
     val setup: SittingSetup? = null,
     /** The [slotId] it had as a stopped one, before it was counted in. */
     val countedFrom: Long? = null,
+    /** On the free timer: nothing was recorded, and there is no practice or entry to change. */
+    val isFree: Boolean = false,
 ) {
     fun isSameEntry(other: SittingOutcome): Boolean =
         practiceId == other.practiceId && date == other.date && slotId == other.slotId
@@ -176,6 +181,13 @@ class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
     }
 
     private suspend fun place(sitting: Sitting) {
+        if (sitting.isFree) {
+            mutableOutcome.value = SittingOutcome(
+                NO_PRACTICE, sitting.name.orEmpty(), sitting.date, NO_SLOT, sitting.minutes,
+                setup = sitting.setup, isFree = true,
+            )
+            return
+        }
         val slot = sitting.slot?.takeIf { practiceRepository.findById(it.practiceId) != null }
         val chosen = sitting.practiceId?.takeIf { practiceRepository.findById(it) != null }
         val formerOpen = if (sitting.isOpen) openPractice.find()?.id else null

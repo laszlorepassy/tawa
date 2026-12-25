@@ -76,9 +76,9 @@ internal fun DesktopComposeUiTest.picture(name: String) {
 internal fun DesktopComposeUiTest.finishOnboarding() {
     val name = texts.get(Str.practice_editor_name_label)
     val start = texts.get(Str.start_title)
-    val add = "+ ${texts.get(Str.practice_list_add_practice)}"
+    val list = texts.get(Str.free_timer_supporting)
     waitUntil(timeoutMillis = SCREEN_WAIT) {
-        !isGone(name) || !isGone(start) || !isGone(add) && isGone(texts.get(Str.practice_list_empty_active))
+        !isGone(name) || !isGone(start) || !isGone(list) && isGone(texts.get(Str.practice_list_empty_active))
     }
     if (!isGone(name) || !isGone(start)) onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
     awaitScreen(MainScreen.PRACTICES)
@@ -88,7 +88,7 @@ internal fun DesktopComposeUiTest.finishOnboarding() {
 internal fun DesktopComposeUiTest.openPractice(practice: String) {
     open(MainScreen.PRACTICES)
     click(practice)
-    waitUntil(timeoutMillis = SCREEN_WAIT) { isGone("+ ${texts.get(Str.practice_list_add_practice)}") }
+    waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.free_timer_supporting)) }
 }
 
 /** One of the things under the three dots. */
