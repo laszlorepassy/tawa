@@ -43,10 +43,11 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 ### Reminders and sittings
 
-- **Everything within reach.** *Reminders*, *Timer*, *Mantras* and *More* are always in sight: at the bottom of the screen, or on the left in a wide window. Statistics, export, sync, the settings and the rest are under *More*.
+- **Everything within reach.** *My practices*, *Reminders* and *More* are always in sight: at the bottom of the screen, or on the left in a wide window. Statistics, export, sync, the settings and the rest are under *More*.
+- **Every practice has its own page.** *My practices* lists them, each with a button that starts its timer, adds a mala or ticks it. Its page has the timer or the malas on top, and below them the last 7 days and the reminder times. The three dots edit, archive or delete it.
 - **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, asks for the number of malas, or simply records that it was done; *No* lets that time go, and *Later* puts the notification away and leaves the time open.
-- **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. A sitting can also be started at any time in *Timer*: tap the number to set the length, and choose the practice above it, or leave *Open practice* there. Each practice remembers the length, the sounds and the prayers you last set for it here, *Open practice* too. When one ends, the screen says what was recorded, and you can write a note about it.
-- **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both. The bell under the ring sets it for the chosen practice. The start and the end can each have their own of five sounds: a small or a large singing bowl, a gong, a temple bell or tingsha; the gong during the sitting sounds like the start.
+- **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has its length, and any of its reminders can have another. A sitting can also be started at any time from the practice's page: tap the number to set the length. Each practice remembers the length, the sounds and the prayers you last set for it there. When one ends, the screen says what was recorded, and you can write a note about it.
+- **A singing bowl** opens and closes the sitting. On a phone it can be a vibration instead, or both. The bell under the ring sets it for that practice. The start and the end can each have their own of five sounds: a small or a large singing bowl, a gong, a temple bell or tingsha; the gong during the sitting sounds like the start.
 - **A gong during the sitting.** Optional and off by default (also behind the bell). It can sound halfway, or every 5 to 60 minutes, with the phone locked too.
 - **An opening prayer, and dedication of merit.** Both are optional and off by default (the book under the ring). The opening prayer is there from the moment you tap *Begin*, while the time already runs; it can stay open to the end, or be folded away and opened again. In the last minute the dedication can be opened in the same way, and it is on the screen of the ended sitting too. Each starts out with a traditional prayer, which you can replace with your own text; where the two come from is in *About*.
 - **A few words about what you did.** After ticking a practice you can write down what it was; or skip it. *Yes* on a notification does not ask.
@@ -57,10 +58,10 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 ### Mantras
 
-- **Every collection on a coloured card**, with its total (1 mala = 108 mantras), today and the last 7 days. *+1 mala* adds one; *Change malas* in the card's menu corrects today or an earlier day.
-- **A counting screen** (*Mantra counter* on the card) counts single mantras with a tap anywhere, or on a phone with the volume buttons, without looking at it. Its *Daily malas* lists the days, each of which can be corrected.
-- **Your own mantras**, with a colour and in an order you choose (the three dots in *Mantras*), with or without a reminder. They can continue a count begun elsewhere: enter it as *Earlier malas* in *Mantra settings*.
-- **A goal for all of them,** if you have set yourself a number, such as 100,000 or 111,111 for a Ngöndro: enter it there as *Mantras in all*. The card then also shows how many of them there are, without a deadline or a warning.
+- **Today's malas on the page of the mantra**, with the daily goal if you have one, the total (1 mala = 108 mantras) and the last 7 days. *+1 mala* adds one, and the pencil next to it corrects the number; *Change malas* under the three dots does so for an earlier day.
+- **A counting screen** (*Mantra counter* on the page) counts single mantras with a tap anywhere, or on a phone with the volume buttons, without looking at it. Its *Daily malas* lists the days, each of which can be corrected.
+- **Your own mantras**, with a colour and in an order you choose (the three dots in *My practices*), with or without a reminder. They can continue a count begun elsewhere: enter it as *Earlier malas* in *Edit practice*.
+- **A goal for all of them,** if you have set yourself a number, such as 100,000 or 111,111 for a Ngöndro: enter it there as *Mantras in all*. The page then also shows how many of them there are, without a deadline or a warning.
 
 ### Your records
 
@@ -103,7 +104,7 @@ For a new version, quit Tawa, put the new file in the place of the old one, allo
 The app for PCs has the same screens. It keeps its own records, and can sync them with other devices. Without that, *Export data* (*More*, *Export*) and *Import data* (*Settings*) carry everything over in a file, in either direction.
 
 - It waits as an icon next to the clock, also after its window is closed. Clicking the icon opens it; the menu of the icon pauses the reminders or quits. Reminders only come while it runs, so *Settings* can start it with Windows, or at login on Linux.
-- A reminder pops up in the bottom right corner with a chime and with *Yes*, *No* and *Later*. *Later* leaves it open on the *Reminders* screen. The three dots there turn the sound off, or pause the reminders; while they are paused, a bar at the top of the screen resumes them.
+- A reminder pops up in the bottom right corner with a chime and with *Yes*, *No* and *Later*. *Later* leaves it open in *Reminders*. The three dots there turn the sound off, or pause the reminders; while they are paused, a bar at the top of the screen resumes them.
 - While something is shown full screen, on the projector for example, nothing pops up or chimes. Of the reminders missed then, or while the PC was asleep, only the latest comes.
 - There is no vibration or Do Not Disturb. A sitting ends if you quit the app; closing the window does not matter.
 
@@ -123,9 +124,9 @@ Any mix of phones and PCs can share their records. On one of them choose *More*,
 - Malas said on different devices add up: each device has its own count for a day, and the day is their sum. Only whole malas are synced; the mantras of an unfinished one stay on the device where you count them, until they fill it. Where the same thing was changed on several, the latest change stays, by the clocks of the devices. What you delete on one is deleted on all.
 - A reminder time has one answer a day. If you answered it on two devices before they met, the later answer stays.
 - A practice made from a template, or one with the same name and type, that several devices had when they were connected becomes one, with the reminder times of all. A template's times that you changed replace the original ones.
-- If the devices had different earlier counts for the same mantras (*Earlier malas* in *Mantra settings*), the largest one stays; they are not added.
+- If the devices had different earlier counts for the same mantras (*Earlier malas* in *Edit practice*), the largest one stays; they are not added.
 - All devices need a Tawa from 2026-12-25 or later, or all an earlier one. Otherwise they say that the other has another version, and wait without losing anything until it is updated.
-- The goal for all the mantras is synced too. The sounds of the sitting, the gong during it, the texts at its start and end, the saved setups of the timer, and the folder of the weekly backup are set on each device separately. A backup has the settings in it too, but not that folder, nor what belongs to the device, such as the connection with the others.
+- The goal for all the mantras is synced too. The sounds of the sitting, the gong during it, the texts at its start and end, what each practice remembers of them, and the folder of the weekly backup are set on each device separately. A backup has the settings in it too, but not that folder, nor what belongs to the device, such as the connection with the others.
 - Reminders come on every device. One answered on one goes from the screen of the others only while they are connected.
 
 </details>
@@ -167,7 +168,7 @@ Any mix of phones and PCs can share their records. On one of them choose *More*,
 ## Good to know
 
 - The signals at the start, during and at the end of a sitting follow the phone's alarm volume and alarm vibration, not the notification settings.
-- A sitting started in *Timer* is recorded for the nearest open reminder time, or as an extra sitting. That is for the practice chosen above the ring. The sittings of *Open practice* go to a practice of that name, which the app adds after the first of them; you can rename or archive it like any other. It appears among the reminders only if you give it times.
+- A sitting started on the practice's page is recorded for the nearest open reminder time, or as an extra sitting. A practice appears in *Reminders* only if it has reminder times.
 - A sitting stopped early keeps its whole minutes in the record, but does not count towards the goal. If you had already answered *Yes* on the notification, that time stays done.
 - A *Yes* given without the timer has no known length, so no minutes are shown for it until you enter them.
 - A backup that has a practice without a timer can only be restored in a Tawa from 2026-12-25 or later; an earlier one refuses the file and changes nothing.
