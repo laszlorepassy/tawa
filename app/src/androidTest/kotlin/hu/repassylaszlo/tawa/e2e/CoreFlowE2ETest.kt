@@ -233,7 +233,7 @@ class CoreFlowE2ETest {
     private fun openEditorFromStart() {
         val start = compose.onAllNodesWithText(string(R.string.start_title))
         if (start.fetchSemanticsNodes().isEmpty()) return
-        compose.onNodeWithText(string(R.string.practice_list_add_practice)).performClick()
+        compose.onNodeWithText("+ ${string(R.string.practice_list_add_practice)}").performClick()
     }
 
     private fun fillInTheEditor(name: String) {

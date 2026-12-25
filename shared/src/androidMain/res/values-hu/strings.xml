@@ -88,10 +88,9 @@
     <string name="today_empty">Mára nincs emlékeztető.</string>
     <string name="today_add_reminder">Emlékeztető hozzáadása</string>
     <string name="today_choose_practice">Melyik gyakorlathoz?</string>
-    <string name="start_title">Hogyan kezded?</string>
-    <string name="start_create_supporting">Vedd fel, amit gyakorolsz: időmérős ülést, mantrát, vagy bármit, amit csak megjelölsz.</string>
-    <string name="start_join">Már használom a Tawát egy másik eszközön</string>
-    <string name="start_join_supporting">A gyakorlataid a másik eszközön kapott kóddal jönnek át. A Tawának mindkét eszközön futnia kell.</string>
+    <string name="start_title">Először is vedd fel a gyakorlataidat!</string>
+    <string name="start_join">Összekapcsolás</string>
+    <string name="start_join_supporting">Több eszközön is használnád a Tawát? Összekapcsolhatod őket, és az adataid szinkronban maradnak, amikor az alkalmazás mindkét eszközön fut.</string>
     <string name="presets_title">Gyakorlatminták</string>
     <string name="preset_movement">Qigong, tai chi vagy jóga</string>
     <string name="preset_avalokiteshvara">Avalokitésvara-mantra</string>

@@ -108,10 +108,9 @@
     <string name="today_add_reminder">Add a reminder</string>
     <string name="today_choose_practice">For which practice?</string>
     <!-- The first screen, while there is no practice -->
-    <string name="start_title">How would you like to begin?</string>
-    <string name="start_create_supporting">Add what you practise: a timed sitting, a mantra, or anything that you only mark as done.</string>
-    <string name="start_join">I already use Tawa on another device</string>
-    <string name="start_join_supporting">Your practices come over with a code from the other device. Tawa must be running on both devices.</string>
+    <string name="start_title">First, add your practices!</string>
+    <string name="start_join">Connect</string>
+    <string name="start_join_supporting">Would you like to use Tawa on more than one device? You can connect them, and your data stays in sync while the app is running on both.</string>
     <!-- The templates in the editor of a new practice. -->
     <string name="presets_title">Practice templates</string>
     <!-- The templates' names: TAWA and Zazen are names in every language. A practice made from a template keeps the
