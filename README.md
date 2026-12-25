@@ -23,7 +23,7 @@
 
 - **Android** 12 or newer: [**tawa-2026-12-25.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-25.apk). Open it on the phone and allow the installation.
 - **Windows** 11: [**Tawa-setup-2026-12-25.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-25.exe). Run it; if Windows warns, choose *More info*, then *Run anyway*.
-- **Linux**, 64-bit Intel or AMD: [**Tawa-2026-12-25-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-25-x86_64.AppImage). Allow it to run as a program, then double-click it.
+- **Linux**, 64-bit Intel or AMD: [**Tawa-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). Allow it to run as a program, then double-click it.
 
 These links give the latest version. The date in the file name is the version; the Linux file always has the same name. The steps in detail are under [Install](#install).
 
@@ -89,10 +89,10 @@ Download [Tawa-setup-2026-12-25.exe](https://github.com/laszlorepassy/tawa/relea
 
 ### Linux
 
-Download [Tawa-2026-12-25-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-25-x86_64.AppImage). It is a single file that has everything in it and needs no installation. It runs on any desktop Linux of recent years on a 64-bit Intel or AMD processor.
+Download [Tawa-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). It is a single file that has everything in it and needs no installation. It runs on any desktop Linux of recent years on a 64-bit Intel or AMD processor.
 
 1. Put it where it can stay, for example in a folder `Applications` in your home folder.
-2. Allow it to run: in the properties of the file, or with `chmod +x Tawa-2026-12-25-x86_64.AppImage`.
+2. Allow it to run: in the properties of the file, or with `chmod +x Tawa-x86_64.AppImage`.
 3. Double-click it.
 
 For a new version, quit Tawa, put the new file in the place of the old one, allow it to run and start it. The file always has the same name, so an icon you made for it goes on working; if your browser saves the new one under another name, such as `Tawa-x86_64(1).AppImage`, rename it. Your data stays: it is in `~/.local/share/tawa`. To remove Tawa, turn off *Start at login* in *Settings*, quit it, and delete the file and that folder. If the file does not start for lack of FUSE, as in some containers, start it with `--appimage-extract-and-run`.

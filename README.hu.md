@@ -23,7 +23,7 @@
 
 - **Android** 12 vagy újabb: [**tawa-2026-12-25.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-25.apk). Nyisd meg a telefonon, és engedélyezd a telepítést.
 - **Windows** 11: [**Tawa-setup-2026-12-25.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-25.exe). Futtasd; ha a Windows figyelmeztet, válaszd a *További információ*, majd a *Futtatás mindenképpen* lehetőséget.
-- **Linux**, 64 bites Intel vagy AMD: [**Tawa-2026-12-25-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-25-x86_64.AppImage). Engedélyezd, hogy programként fusson, majd kattints rá duplán.
+- **Linux**, 64 bites Intel vagy AMD: [**Tawa-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). Engedélyezd, hogy programként fusson, majd kattints rá duplán.
 
 Ezek a linkek a legújabb változatot adják. A fájlnévben lévő dátum a verzió; a linuxos fájl neve mindig ugyanaz. A részletes lépések a [Telepítés](#telepítés) részben vannak.
 
@@ -89,10 +89,10 @@ Töltsd le és futtasd a [Tawa-setup-2026-12-25.exe](https://github.com/laszlore
 
 ### Linux
 
-Töltsd le a [Tawa-2026-12-25-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-2026-12-25-x86_64.AppImage) fájlt. Egyetlen fájl, minden benne van, telepíteni nem kell. Az utóbbi évek bármelyik asztali Linuxán fut, 64 bites Intel vagy AMD processzoron.
+Töltsd le a [Tawa-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage) fájlt. Egyetlen fájl, minden benne van, telepíteni nem kell. Az utóbbi évek bármelyik asztali Linuxán fut, 64 bites Intel vagy AMD processzoron.
 
 1. Tedd olyan helyre, ahol maradhat, például a saját mappádon belül egy `Applications` mappába.
-2. Engedélyezd a futtatását: a fájl tulajdonságainál vagy a `chmod +x Tawa-2026-12-25-x86_64.AppImage` paranccsal.
+2. Engedélyezd a futtatását: a fájl tulajdonságainál vagy a `chmod +x Tawa-x86_64.AppImage` paranccsal.
 3. Kattints rá duplán.
 
 Új változatnál lépj ki a Tawából, tedd az új fájlt a régi helyére, engedélyezd a futtatását, és indítsd el. A fájl neve mindig ugyanaz, így a hozzá készített ikon tovább működik; ha a böngésző más néven menti az újat, például `Tawa-x86_64(1).AppImage`, nevezd át. Az adataid megmaradnak: a `~/.local/share/tawa` mappában vannak. A Tawa eltávolításához kapcsold ki az *Indítás bejelentkezéskor* kapcsolót a *Beállítások* képernyőn, lépj ki, majd töröld a fájlt és ezt a mappát. Ha a fájl a FUSE hiánya miatt nem indul el, például egyes konténerekben, indítsd az `--appimage-extract-and-run` kapcsolóval.
