@@ -24,7 +24,6 @@ import hu.repassylaszlo.tawa.practice.DefaultPractice
 import hu.repassylaszlo.tawa.practice.PracticeEditorRoute
 import hu.repassylaszlo.tawa.practice.PracticeListRoute
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
-import hu.repassylaszlo.tawa.reminding.SettingsLinks
 import hu.repassylaszlo.tawa.reminding.SittingQuestion
 import hu.repassylaszlo.tawa.reminding.SittingViewModel
 import hu.repassylaszlo.tawa.reminding.TimerRoute
@@ -69,7 +68,7 @@ private sealed interface TawaRoute : java.io.Serializable {
  * [reminders], `null` where there are none; and the row that scans the code of another device, where there is a camera.
  */
 class AppSettings(
-    val screen: @Composable (SettingsLinks) -> Unit,
+    val screen: @Composable (onOpenSittings: () -> Unit) -> Unit,
     val sittings: @Composable () -> Unit,
     val reminders: (@Composable () -> Unit)? = null,
     val scanSyncCode: @Composable (onCode: (String) -> Unit) -> Unit = {},
@@ -214,12 +213,7 @@ private fun MainRoute(
 
         MainScreen.SYNC -> SyncScreen(settings.scanSyncCode)
 
-        MainScreen.SETTINGS -> settings.screen(
-            SettingsLinks(
-                onOpenSittings = { onNavigate(TawaRoute.SittingSettings(from = screen)) },
-                onOpenExport = { onNavigate(TawaRoute.Main(MainScreen.EXPORT)) },
-            ),
-        )
+        MainScreen.SETTINGS -> settings.screen { onNavigate(TawaRoute.SittingSettings(from = screen)) }
 
         MainScreen.ABOUT -> AboutScreen()
 

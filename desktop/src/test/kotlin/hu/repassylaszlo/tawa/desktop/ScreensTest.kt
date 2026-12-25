@@ -463,8 +463,7 @@ class ScreensTest {
                 waitForIdle()
                 onNode(hasScrollToNodeAction()).performScrollToNode(hasText(texts.get(Str.auto_backup_title)))
                 picture("settings-data")
-                click(texts.get(Str.export_title))
-                await(texts.get(Str.portability_export_action))
+                onNodeWithText(texts.get(Str.export_title)).assertDoesNotExist()
 
                 open(MainScreen.MANTRAS)
                 onNodeWithContentDescription(texts.get(Str.practice_list_more_options)).performClick()

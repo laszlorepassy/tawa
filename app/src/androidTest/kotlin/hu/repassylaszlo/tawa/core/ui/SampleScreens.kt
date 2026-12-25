@@ -37,7 +37,6 @@ import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PracticeTemplatesDialog
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
-import hu.repassylaszlo.tawa.reminding.SettingsLinks
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.reminding.Sitting
 import hu.repassylaszlo.tawa.reminding.TimerActions
@@ -238,7 +237,7 @@ internal object SampleScreens {
     @Composable
     fun Settings(language: AppLanguage) = InNavigation(MainScreen.SETTINGS) {
         SettingsScreen(
-            links = SettingsLinks(onOpenSittings = {}, onOpenExport = {}),
+            onOpenSittings = {},
             general = {
                 Column {
                     GeneralSectionContent(language, onSelectLanguage = {})
@@ -248,7 +247,6 @@ internal object SampleScreens {
             data = {
                 DataPortabilitySectionContent(
                     result = PortabilityResult.Idle,
-                    onOpenExport = {},
                     onImport = {},
                     onUndoImport = {},
                     onDismissResult = {},

@@ -14,7 +14,6 @@ import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
 import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
-import hu.repassylaszlo.tawa.reminding.SettingsLinks
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.reminding.SittingSettingsContent
 import hu.repassylaszlo.tawa.reminding.SittingSoundRows
@@ -26,11 +25,11 @@ fun WindowsSettingsScreen(
     settings: DesktopSettings,
     autostart: Autostart,
     onQuit: (() -> Unit)?,
-    links: SettingsLinks,
+    onOpenSittings: () -> Unit,
 ) {
     val choices by settings.choices.collectAsState()
     SettingsScreen(
-        links = links,
+        onOpenSittings = onOpenSittings,
         general = {
             Column {
                 GeneralSectionContent(choices.language, settings::setLanguage)

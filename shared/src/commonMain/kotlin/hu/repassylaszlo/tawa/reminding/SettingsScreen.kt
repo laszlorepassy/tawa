@@ -14,9 +14,9 @@ import hu.repassylaszlo.tawa.portability.DataPortabilitySection
 /** The Settings screen. The sections are slots, because they are not all the same on Windows. */
 @Composable
 fun SettingsScreen(
-    links: SettingsLinks,
+    onOpenSittings: () -> Unit,
     general: @Composable () -> Unit,
-    data: @Composable () -> Unit = { DataPortabilitySection(links.onOpenExport) },
+    data: @Composable () -> Unit = { DataPortabilitySection() },
 ) {
     Scaffold(
         topBar = {
@@ -25,7 +25,7 @@ fun SettingsScreen(
     ) { padding ->
         LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
             item { general() }
-            item { SittingSettingsRow(links.onOpenSittings) }
+            item { SittingSettingsRow(onOpenSittings) }
             item { data() }
         }
     }

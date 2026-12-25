@@ -29,7 +29,7 @@ import java.time.LocalDate
 internal const val BACKUP_JSON_MIME_TYPE = "application/json"
 
 @Composable
-fun DataPortabilitySection(onOpenExport: () -> Unit, viewModel: DataPortabilityViewModel = tawaViewModel()) {
+fun DataPortabilitySection(viewModel: DataPortabilityViewModel = tawaViewModel()) {
     var pendingImport by remember { mutableStateOf<PickedFile?>(null) }
     var restores by rememberSaveable { mutableStateOf(false) }
     val result by viewModel.result.collectAsState()
@@ -39,7 +39,6 @@ fun DataPortabilitySection(onOpenExport: () -> Unit, viewModel: DataPortabilityV
 
     DataPortabilitySectionContent(
         result = result.takeUnless { it.isOfExport } ?: PortabilityResult.Idle,
-        onOpenExport = onOpenExport,
         onImport = pickImport,
         onUndoImport = viewModel::undoImport,
         onDismissResult = viewModel::dismissResult,
@@ -83,14 +82,13 @@ private fun RestoreRow(savedOn: LocalDate, onClick: () -> Unit) {
 }
 
 /**
- * Presentational half of [DataPortabilitySection]: the way to the exports, the import, the rows in [more], and how
- * the last import ended.
+ * Presentational half of [DataPortabilitySection]: the import, the rows in [more], and how the last import
+ * ended.
  */
 @Suppress("LongParameterList")
 @Composable
 fun DataPortabilitySectionContent(
     result: PortabilityResult,
-    onOpenExport: () -> Unit,
     onImport: () -> Unit,
     onUndoImport: () -> Unit,
     onDismissResult: () -> Unit,
@@ -98,8 +96,6 @@ fun DataPortabilitySectionContent(
 ) {
     Column {
         SectionHeader(stringResource(Str.portability_section_title))
-        SettingsNavigationRow(title = stringResource(Str.export_title), onClick = onOpenExport)
-        SettingsRowDivider()
         SettingsNavigationRow(title = stringResource(Str.portability_import_action), onClick = onImport)
         SettingsRowDivider()
         more()
