@@ -75,11 +75,11 @@ data class Sitting(
 ) {
     val isOver: Boolean get() = endAt <= elapsedMillis()
 
-    /** This sitting as stopped now, with its whole minutes so far; `null` under one minute. */
-    fun interruptedNow(): Sitting? {
+    /** This sitting as stopped now, with its whole minutes so far; under one minute it counts as one. */
+    fun interruptedNow(): Sitting {
         val left = endAt - elapsedMillis()
         val sat = ((minutes * MILLIS_PER_MINUTE - left) / MILLIS_PER_MINUTE).toInt()
-        return if (sat < 1) null else copy(minutes = sat, interrupted = true)
+        return copy(minutes = sat.coerceAtLeast(1), interrupted = true)
     }
 }
 

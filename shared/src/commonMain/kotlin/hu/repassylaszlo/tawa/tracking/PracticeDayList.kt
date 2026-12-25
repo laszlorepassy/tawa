@@ -111,7 +111,7 @@ fun PracticeLine(
 @Composable
 private fun DoneText(practice: PracticeOfDay) {
     Text(practice.name, style = MaterialTheme.typography.bodyLarge)
-    Text(amountText(practice), style = MaterialTheme.typography.bodyMedium)
+    amountText(practice)?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
     sittingsText(practice, rememberTimeOfDayFormat())?.let {
         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -144,16 +144,17 @@ fun DayMinutesDialog(
     )
 }
 
-/** "3 sittings · 25 min", with the minutes that are known, "5 malas", or "2 times" of what is only done or not. */
+/** "3 sittings · 25 min", with the minutes that are known, "5 malas", or "2 times"; `null` for what was done once. */
 @Composable
-fun amountText(practice: PracticeOfDay): String = when {
+fun amountText(practice: PracticeOfDay): String? = when {
     practice.type == PracticeType.TIMED -> listOfNotNull(
         practice.completed.takeIf { it > 0 }?.let { pluralStringResource(Plural.markdown_sittings, it, it) },
         practice.minutes?.let { stringResource(Str.minutes_value, it) },
     ).joinToString(SEPARATOR)
     practice.type == PracticeType.UNTIMED -> when (practice.completed) {
         0 -> stringResource(Str.stats_interrupted)
-        1 -> stringResource(Str.stats_done)
+        // It is listed because it was done.
+        1 -> null
         else -> pluralStringResource(Plural.markdown_times, practice.completed, practice.completed)
     }
     practice.malas > 0 -> pluralStringResource(Plural.markdown_malas, practice.malas, practice.malas)

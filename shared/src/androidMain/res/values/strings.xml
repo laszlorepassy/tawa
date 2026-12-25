@@ -58,7 +58,6 @@
     <string name="practice_editor_name_label">Name</string>
     <string name="practice_editor_name_error">A name is required</string>
     <string name="practice_editor_notes_label">Description</string>
-    <string name="practice_editor_notes_placeholder">For example, after lunch</string>
     <string name="practice_editor_color_label">Colour</string>
 
     <!-- The names of the palette's colours, for screen readers. -->

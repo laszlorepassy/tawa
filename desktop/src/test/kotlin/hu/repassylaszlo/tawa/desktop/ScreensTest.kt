@@ -304,7 +304,7 @@ class ScreensTest {
                 assertEquals(emptyList(), app.shown)
                 assertEquals(null, app.graph.sittingStore.running.value)
                 open(MainScreen.STATISTICS)
-                await(texts.get(Str.stats_done))
+                await("Taichi")
                 picture("untimed-statistics")
             }
         }

@@ -19,7 +19,10 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 
-/** After a "Yes": what was practised, in a line, if the owner wants to add it. */
+/** How tall every field for a note is while it is empty. */
+internal const val NOTE_MIN_LINES = 3
+
+/** After a "Yes": what was practised, if the owner wants to add it. */
 @Composable
 fun PracticeNoteDialog(practiceName: String, initial: String?, onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(initial.orEmpty()) }
@@ -47,7 +50,7 @@ internal fun PracticeNoteField(text: String, onText: (String) -> Unit, onDone: (
         value = text,
         onValueChange = onText,
         label = { Text(stringResource(Str.practice_note_title)) },
-        singleLine = true,
+        minLines = NOTE_MIN_LINES,
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.Sentences,
             imeAction = ImeAction.Done,

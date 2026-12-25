@@ -37,6 +37,7 @@ import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.tracking.NOTE_MIN_LINES
 import kotlinx.coroutines.delay
 
 private const val TYPING_PAUSE_MILLIS = 500L
@@ -155,7 +156,7 @@ private fun NoteField(kept: String, onNote: (String) -> Unit) {
         value = text,
         onValueChange = { text = it },
         label = { Text(stringResource(Str.sitting_note)) },
-        minLines = 2,
+        minLines = NOTE_MIN_LINES,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
         modifier = Modifier.fillMaxWidth(),
     )

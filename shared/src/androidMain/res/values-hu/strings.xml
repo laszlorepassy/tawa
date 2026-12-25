@@ -51,7 +51,6 @@
     <string name="practice_editor_name_label">Név</string>
     <string name="practice_editor_name_error">Adj meg egy nevet</string>
     <string name="practice_editor_notes_label">Leírás</string>
-    <string name="practice_editor_notes_placeholder">Például ebéd után</string>
     <string name="practice_editor_color_label">Szín</string>
     <string name="practice_color_sage">Zsályazöld</string>
     <string name="practice_color_blue">Kék</string>

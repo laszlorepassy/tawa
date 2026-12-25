@@ -150,6 +150,9 @@ private fun PracticeEditorForm(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = Spacing.lg, vertical = Spacing.sm),
     ) {
+        if (state.practiceId == null) {
+            PracticeTemplates(onChoose = actions.onTemplate, modifier = Modifier.padding(bottom = Spacing.md))
+        }
         // Holds which field had focus last, so a rotation gives it back.
         val focusedFieldId = rememberSaveable { mutableStateOf<String?>(null) }
         EditorNameField(
@@ -163,16 +166,12 @@ private fun PracticeEditorForm(
         OutlinedTextField(
             value = state.notes,
             onValueChange = actions.onNotesChange,
-            placeholder = { Text(stringResource(Str.practice_editor_notes_placeholder)) },
             minLines = DESCRIPTION_MIN_LINES,
             modifier = Modifier
                 .fillMaxWidth()
                 .fieldLabel(descriptionLabel)
                 .then(focusRestoring(FIELD_NOTES, focusedFieldId)),
         )
-        if (state.practiceId == null) {
-            PracticeTemplates(onChoose = actions.onTemplate, modifier = Modifier.padding(top = Spacing.xl))
-        }
         PracticeSection(state = state, onPracticeChange = actions.onPracticeChange)
         PracticeColorPicker(selected = state.colorArgb, onColorChange = actions.onColorChange)
         ReminderSlotsSection(slots = state.slots, onSlotAction = onSlotAction)
@@ -225,7 +224,7 @@ private const val FIELD_NAME = "name"
 private const val FIELD_NOTES = "notes"
 
 /** One line that grows while typing, up to `maxLines`. */
-private const val DESCRIPTION_MIN_LINES = 3
+private const val DESCRIPTION_MIN_LINES = 2
 
 @Composable
 private fun focusRestoring(fieldId: String, focusedFieldId: MutableState<String?>): Modifier {

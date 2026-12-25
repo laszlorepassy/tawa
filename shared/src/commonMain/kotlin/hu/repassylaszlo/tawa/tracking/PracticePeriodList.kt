@@ -46,5 +46,5 @@ private fun totalText(practice: PracticeOfDay): String =
     if (practice.type == PracticeType.UNTIMED && practice.completed > 0) {
         pluralStringResource(Plural.markdown_times, practice.completed, practice.completed)
     } else {
-        amountText(practice)
+        amountText(practice).orEmpty()
     }

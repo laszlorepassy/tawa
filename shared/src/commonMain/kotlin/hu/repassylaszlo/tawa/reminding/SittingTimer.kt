@@ -138,7 +138,7 @@ class SittingTimer @Inject constructor(
     }
 
     private fun keepMinutes(running: Sitting) {
-        store.setInterrupted(running.interruptedNow() ?: return)
+        store.setInterrupted(running.interruptedNow())
         recorder.settleSoon()
     }
 }

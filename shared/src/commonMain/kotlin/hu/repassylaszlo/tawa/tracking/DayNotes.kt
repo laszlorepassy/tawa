@@ -39,6 +39,7 @@ fun DayNoteFields(notes: DayNotes) = Column(verticalArrangement = Arrangement.sp
             value = notes.typed[index],
             onValueChange = { notes.typed[index] = it },
             label = { Text(if (name == null) note else "$note ($name)") },
+            minLines = NOTE_MIN_LINES,
             modifier = Modifier.fillMaxWidth(),
         )
     }
