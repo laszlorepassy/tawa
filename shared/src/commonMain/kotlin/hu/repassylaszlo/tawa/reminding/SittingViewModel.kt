@@ -5,15 +5,17 @@ import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.domain.model.DEFAULT_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.practice.PracticeRepository
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 /**
  * The sitting as the app's screens see it. Scoped to the Activity, so changing the screen does not touch it; the
@@ -25,7 +27,7 @@ class SittingViewModel @Inject constructor(
     private val timer: SittingTimer,
     private val recorder: SittingRecorder,
     private val practiceRepository: PracticeRepository,
-    settings: SittingSettingsStore,
+    private val settings: SittingSettingsStore,
 ) : ViewModel() {
     val running: StateFlow<Sitting?> = store.running
     val unassigned: StateFlow<List<Sitting>> = store.unassigned
@@ -47,6 +49,16 @@ class SittingViewModel @Inject constructor(
     /** `null` until they are read. */
     val timedPractices: StateFlow<List<Practice>?> =
         recorder.timedPractices.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val sets: StateFlow<List<SittingSet>> = settings.sets.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** The name of the saved set the timer is now set to; `null` once anything differs. */
+    val usedSet: Flow<String?> =
+        combine(sets, settings.setup, minutes, practiceId, timedPractices) { sets, setup, minutes, practiceId, all ->
+            sets.find {
+                it.minutes == minutes && it.setup == setup && it.practiceAmong(all.orEmpty())?.id == practiceId
+            }?.name
+        }
 
     init {
         viewModelScope.launch { timer.followToEnd() }
@@ -73,6 +85,26 @@ class SittingViewModel @Inject constructor(
 
     fun choosePractice(practiceId: Long?) {
         mutablePracticeId.value = practiceId
+    }
+
+    /** The timer as it is now set. */
+    fun saveSet(name: String) {
+        val practice = timedPractices.value?.find { it.id == practiceId.value }
+        val length = minutes.value
+        viewModelScope.launch {
+            settings.saveSet(SittingSet(name, length, practice?.id, practice?.name, settings.setup.first()))
+        }
+    }
+
+    /** Sets the timer as it was saved; its settings hold for the reminders' sittings too, as if set by hand. */
+    fun use(set: SittingSet) {
+        mutableMinutes.value = set.minutes
+        mutablePracticeId.value = set.practiceAmong(timedPractices.value.orEmpty())?.id
+        viewModelScope.launch { settings.use(set.setup) }
+    }
+
+    fun deleteSet(name: String) {
+        viewModelScope.launch { settings.deleteSet(name) }
     }
 
     /** `null` closes the open text. */

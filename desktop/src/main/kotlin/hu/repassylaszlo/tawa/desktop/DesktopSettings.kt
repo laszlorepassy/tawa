@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
 import hu.repassylaszlo.tawa.portability.SettingKeys
+import hu.repassylaszlo.tawa.reminding.SittingSettingsStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -54,7 +55,7 @@ class DesktopSettings(private val dataStore: DataStore<Preferences>, private val
         private val LANGUAGE = stringPreferencesKey("windows_language")
         private val THEME = stringPreferencesKey("windows_theme")
         private val REMINDER_GONG = booleanPreferencesKey("windows_reminder_gong")
-        private val SITTING_GONG = booleanPreferencesKey("windows_sitting_gong")
+        private val SITTING_GONG = SittingSettingsStore.PC_SOUND_KEY
         private val PAUSED = booleanPreferencesKey("windows_reminders_paused")
 
         /** For the backups. Not the pause: an old backup must not silence the reminders. */

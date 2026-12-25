@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import kotlinx.coroutines.flow.Flow
+import kotlinx.serialization.Serializable
 
 /** The texts a sitting can begin and end with, each with the traditional one, in the language of the app. */
 enum class SittingText(val default: Str) {
@@ -17,6 +18,7 @@ enum class SittingText(val default: Str) {
 }
 
 /** Whether a [SittingText] is shown; [own] is the owner's wording, `null` for the traditional one. */
+@Serializable
 data class SittingTextChoice(val isShown: Boolean = false, val own: String? = null)
 
 /** What a sitting begins and ends with; `null` is nothing. */

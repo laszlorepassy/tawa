@@ -2,17 +2,18 @@ package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.core.data.inTransaction
 import hu.repassylaszlo.tawa.reminding.IntervalGong
+import hu.repassylaszlo.tawa.reminding.SittingSet
 import hu.repassylaszlo.tawa.reminding.SittingText
 import hu.repassylaszlo.tawa.reminding.SittingTextChoice
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import org.junit.Rule
-import org.junit.rules.TemporaryFolder
 
 class BackupTest {
     @get:Rule
@@ -64,6 +65,7 @@ class BackupTest {
         val json = TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
             app.graph.sittingSettings.setOwnText(SittingText.OPENING, "Om")
             app.graph.sittingSettings.setTextShown(SittingText.OPENING, true)
+            app.graph.sittingSettings.saveSet(SittingSet("Morning", 20))
             app.graph.settings.setTheme(ThemeChoice.DARK)
             app.graph.settings.setSittingGong(false)
             app.graph.settings.setPaused(true)
@@ -78,6 +80,7 @@ class BackupTest {
 
             assertEquals(SittingTextChoice(true, "Om"), app.graph.sittingSettings.texts.first()[SittingText.OPENING])
             assertEquals(IntervalGong.OFF, app.graph.sittingSettings.intervalGong.first())
+            assertEquals(listOf(SittingSet("Morning", 20)), app.graph.sittingSettings.sets.first())
             val choices = app.graph.settings.choices.first { it.theme == ThemeChoice.DARK }
             assertEquals(false to false, choices.sittingGong to choices.paused)
         }

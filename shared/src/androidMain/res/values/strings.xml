@@ -380,6 +380,11 @@
     <string name="hours_value">%1$d h</string>
     <string name="timer_practice">Practice</string>
     <string name="timer_practice_later">I\'ll choose at the end</string>
+    <string name="sitting_set_save">Save this setup</string>
+    <string name="sitting_set_name">Name</string>
+    <string name="sitting_set_supporting">Keeps the length, the practice, the sounds and the texts.</string>
+    <string name="sitting_set_replaces">Replaces the saved setup of this name.</string>
+    <string name="sitting_set_delete">Delete a saved setup</string>
     <string name="today_start_a11y">Start the countdown for %1$s</string>
     <string name="timer_recorded_for">Recorded for %1$s</string>
     <string name="sitting_done">Sitting complete</string>

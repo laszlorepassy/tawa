@@ -314,6 +314,11 @@
     <string name="hours_value">%1$d óra</string>
     <string name="timer_practice">Gyakorlás</string>
     <string name="timer_practice_later">Majd a végén választok</string>
+    <string name="sitting_set_save">Összeállítás mentése</string>
+    <string name="sitting_set_name">Név</string>
+    <string name="sitting_set_supporting">A hosszt, a gyakorlást, a hangokat és a szövegeket őrzi meg.</string>
+    <string name="sitting_set_replaces">Az ilyen nevű mentett összeállítás helyére kerül.</string>
+    <string name="sitting_set_delete">Összeállítás törlése</string>
     <string name="today_start_a11y">Visszaszámlálás indítása: %1$s</string>
     <string name="timer_recorded_for">Rögzítve: %1$s</string>
     <string name="about_cookie">🍪 Hívj meg egy sütire!</string>

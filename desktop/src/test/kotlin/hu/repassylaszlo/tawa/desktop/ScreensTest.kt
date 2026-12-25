@@ -488,7 +488,9 @@ class ScreensTest {
                 finishOnboarding()
                 await("Tonglen")
                 open(MainScreen.TIMER)
-                onNodeWithContentDescription(texts.get(Str.sitting_settings)).performClick()
+                val dots = onNodeWithContentDescription(texts.get(Str.practice_list_more_options))
+                dots.performClick()
+                click(texts.get(Str.sitting_settings))
                 await(texts.get(Str.sitting_settings_applies))
                 onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
                 await(texts.get(Str.timer_begin))
@@ -512,6 +514,32 @@ class ScreensTest {
                 await("42:00")
                 waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.timer_length)) }
                 picture("timer-chosen")
+
+                // Saved, changed, and brought back with one tap.
+                dots.performClick()
+                click(texts.get(Str.sitting_set_save))
+                await(texts.get(Str.sitting_set_supporting))
+                onNode(hasSetTextAction()).performTextReplacement("Este")
+                picture("timer-set-save")
+                click(texts.get(Str.mala_count_save))
+                await("Este")
+                runBlocking { app.graph.sittingSettings.setIntervalGong(IntervalGong.HALFWAY) }
+                click("Tonglen")
+                click(texts.get(Str.timer_practice_later))
+                await(texts.get(Str.timer_practice))
+                click("Este")
+                await("Tonglen")
+                waitUntil(timeoutMillis = SCREEN_WAIT) {
+                    runBlocking { app.graph.sittingSettings.intervalGong.first() } == IntervalGong.OFF
+                }
+                picture("timer-set")
+                dots.performClick()
+                click(texts.get(Str.sitting_set_delete))
+                waitForIdle()
+                picture("timer-set-delete")
+                onAllNodes(hasText("Este")).onLast().performClick()
+                click(texts.get(Str.practice_list_delete))
+                waitUntil(timeoutMillis = SCREEN_WAIT) { isGone("Este") }
 
                 click(texts.get(Str.timer_begin))
                 await(texts.get(Str.timer_stop))

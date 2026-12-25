@@ -12,6 +12,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -59,7 +62,10 @@ fun TimerRoute(
     )
     val choice = TimerChoice(minutes, practiceId, practices.orEmpty())
     val reading = SittingReading(viewModel.texts.words(), openText, viewModel::open)
-    TimerScreen(running, outcome, actions, choice, reading) {
+    val sets by viewModel.sets.collectAsState()
+    val usedSet by viewModel.usedSet.collectAsState(null)
+    val saved = SavedSets(sets, usedSet, viewModel::use, viewModel::saveSet, viewModel::deleteSet)
+    TimerScreen(running, outcome, actions, choice, reading, saved) {
         ExactAlarmNotice()
         if (practices?.isEmpty() == true) {
             unassigned.firstOrNull()?.let { WaitingSitting(it.minutes, onDrop = { viewModel.assign(null) }) }
@@ -102,6 +108,7 @@ fun TimerScreen(
     actions: TimerActions,
     choice: TimerChoice = TimerChoice(),
     reading: SittingReading = SittingReading(),
+    saved: SavedSets = SavedSets(),
     notices: @Composable () -> Unit = {},
 ) {
     val isIdle = running == null && outcome == null
@@ -109,9 +116,7 @@ fun TimerScreen(
         topBar = {
             MenuTopBar(stringResource(Str.menu_timer)) {
                 // What is changed during a sitting would only count for the next one.
-                if (isIdle) {
-                    MoreButton(listOf(MoreItem(stringResource(Str.sitting_settings), onClick = actions.onOpenSettings)))
-                }
+                if (isIdle) TimerMenu(choice, saved, actions.onOpenSettings)
             }
         },
     ) { padding ->
@@ -122,9 +127,28 @@ fun TimerScreen(
         } else if (outcome != null) {
             SittingDone(outcome, actions.onNote, actions.onClose, modifier, actions.onAddOvertime, reading.words.dedication)
         } else {
-            TimerSetup(choice, actions, modifier, notices)
+            TimerSetup(choice, actions, modifier, saved, notices)
         }
     }
+}
+
+@Composable
+private fun TimerMenu(choice: TimerChoice, saved: SavedSets, onOpenSettings: () -> Unit) {
+    var isSaving by rememberSaveable { mutableStateOf(false) }
+    var isDeleting by rememberSaveable { mutableStateOf(false) }
+    MoreButton(
+        listOfNotNull(
+            MoreItem(stringResource(Str.sitting_settings), onClick = onOpenSettings),
+            MoreItem(stringResource(Str.sitting_set_save)) { isSaving = true },
+            MoreItem(stringResource(Str.sitting_set_delete)) { isDeleting = true }.takeIf { saved.sets.isNotEmpty() },
+        ),
+    )
+    if (isSaving) {
+        val practice = choice.practices.find { it.id == choice.practiceId }?.name
+        val length = stringResource(Str.minutes_value, choice.minutes)
+        SaveSetDialog(saved, listOfNotNull(practice, length).joinToString(", "), onClose = { isSaving = false })
+    }
+    if (isDeleting) DeleteSetDialog(saved, onClose = { isDeleting = false })
 }
 
 /**
