@@ -2,6 +2,7 @@ package hu.repassylaszlo.tawa.reminding
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
@@ -16,7 +17,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import hu.repassylaszlo.tawa.core.ui.component.HintedIconButton
 import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
+import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
@@ -32,11 +35,15 @@ data class SavedSets(
     val onDelete: (String) -> Unit = {},
 )
 
-/** One tap sets the timer to one of the [saved] sets. */
+/** The one place of the [saved] sets: a tap on a name sets the timer to it, and the icons save and delete. */
 @Composable
-internal fun SittingSetChips(saved: SavedSets) {
-    if (saved.sets.isEmpty()) return
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally)) {
+internal fun SittingSetStrip(choice: TimerChoice, saved: SavedSets) {
+    var isSaving by rememberSaveable { mutableStateOf(false) }
+    var isDeleting by rememberSaveable { mutableStateOf(false) }
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm, Alignment.CenterHorizontally),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         saved.sets.forEach { set ->
             FilterChip(
                 selected = set.name == saved.used,
@@ -44,7 +51,19 @@ internal fun SittingSetChips(saved: SavedSets) {
                 label = { Text(set.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             )
         }
+        Row {
+            HintedIconButton(TawaIcons.Save, stringResource(Str.sitting_set_save)) { isSaving = true }
+            if (saved.sets.isNotEmpty()) {
+                HintedIconButton(TawaIcons.Bin, stringResource(Str.sitting_set_delete)) { isDeleting = true }
+            }
+        }
     }
+    if (isSaving) {
+        val practice = choice.practices.find { it.id == choice.practiceId }?.name
+        val length = stringResource(Str.minutes_value, choice.minutes)
+        SaveSetDialog(saved, listOfNotNull(practice, length).joinToString(", "), onClose = { isSaving = false })
+    }
+    if (isDeleting) DeleteSetDialog(saved, onClose = { isDeleting = false })
 }
 
 /** Asks for the name of a new set, offering [suggested]. */
@@ -81,10 +100,10 @@ internal fun SaveSetDialog(saved: SavedSets, suggested: String, onClose: () -> U
     )
 }
 
-/** Asks which set to delete, and then whether to delete it indeed. */
+/** Asks whether to delete the set in use; with none in use, first which one. */
 @Composable
 internal fun DeleteSetDialog(saved: SavedSets, onClose: () -> Unit) {
-    var chosen by rememberSaveable { mutableStateOf<String?>(null) }
+    var chosen by rememberSaveable { mutableStateOf(saved.used) }
     val name = chosen
     if (name == null) {
         SingleChoiceDialog(

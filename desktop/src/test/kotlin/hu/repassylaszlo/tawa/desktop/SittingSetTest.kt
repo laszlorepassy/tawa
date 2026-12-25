@@ -2,8 +2,6 @@ package hu.repassylaszlo.tawa.desktop
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
@@ -39,9 +37,10 @@ class SittingSetTest {
                 click(texts.get(Str.timer_practice))
                 click("Tonglen")
 
-                val dots = onNodeWithContentDescription(texts.get(Str.practice_list_more_options))
-                dots.performClick()
-                click(texts.get(Str.sitting_set_save))
+                // The strip is there before anything is saved.
+                onNodeWithContentDescription(texts.get(Str.sitting_set_delete)).assertDoesNotExist()
+                picture("timer-set-none")
+                onNodeWithContentDescription(texts.get(Str.sitting_set_save)).performClick()
                 await(texts.get(Str.sitting_set_supporting))
                 onNode(hasSetTextAction()).performTextReplacement("Este")
                 picture("timer-set-save")
@@ -57,11 +56,10 @@ class SittingSetTest {
                     runBlocking { app.graph.sittingSettings.intervalGong.first() } == IntervalGong.OFF
                 }
                 picture("timer-set")
-                dots.performClick()
-                click(texts.get(Str.sitting_set_delete))
-                waitForIdle()
+                // The one in use is the one to delete.
+                onNodeWithContentDescription(texts.get(Str.sitting_set_delete)).performClick()
+                await(texts.get(Str.practice_delete_dialog_title, "Este"))
                 picture("timer-set-delete")
-                onAllNodes(hasText("Este")).onLast().performClick()
                 click(texts.get(Str.practice_list_delete))
                 waitUntil(timeoutMillis = SCREEN_WAIT) { isGone("Este") }
             }

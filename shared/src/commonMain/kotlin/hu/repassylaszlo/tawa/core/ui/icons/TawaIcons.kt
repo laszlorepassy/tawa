@@ -90,6 +90,16 @@ object TawaIcons {
     /** Closing a screen. */
     val Close: ImageVector by lazy { strokeIcon("Close", STROKE_MEDIUM, "M7 7l10 10M17 7L7 17") }
 
+    /** Keep this: a floppy disk. */
+    val Save: ImageVector by lazy {
+        strokeIcon("Save", STROKE_REGULAR, "M5 5h11l3 3v11H5zM8.5 5v4h6V5M8.5 19v-5.5h7V19")
+    }
+
+    /** Delete this: a dustbin. */
+    val Bin: ImageVector by lazy {
+        strokeIcon("Bin", STROKE_REGULAR, "M5 7h14M9.5 7V4.5h5V7M7 7l.8 12.5h8.4L17 7M10.5 10.5v5.5M13.5 10.5v5.5")
+    }
+
     /** A pencil: change this. */
     val Pencil: ImageVector by lazy { strokeIcon("Pencil", STROKE_REGULAR, "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3") }
 

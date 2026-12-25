@@ -59,7 +59,7 @@ internal fun TimerSetup(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         notices()
-        SittingSetChips(saved)
+        SittingSetStrip(choice, saved)
         PracticePicker(choice, actions.onPractice)
         CountdownRing(
             1f,
