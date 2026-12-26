@@ -13,6 +13,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -42,6 +44,7 @@ import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.KeepScreenOn
 import hu.repassylaszlo.tawa.core.ui.platform.VolumeButtons
+import hu.repassylaszlo.tawa.core.ui.platform.hasVolumeButtons
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
@@ -52,17 +55,20 @@ private val RING_SIZE = 240.dp
 private val RING_STROKE = 14.dp
 private const val TRACK_ALPHA = 0.18f
 
+/** How to count: shown while [isOpen], and [onToggle] opens or closes it. */
+class CounterHelp(val isOpen: Boolean = false, val onToggle: () -> Unit = {})
+
 /**
  * One mantra on the whole screen: a tap anywhere counts one, and the ring fills with the mala. The volume buttons of a
- * phone count too, without looking at it; for that the screen stays on. [onDismissHint] puts away the line about them;
- * without it the line is not shown. [dailyGoal] is in malas, as [malaGoal].
+ * phone count too, without looking at it; for that the screen stays on. [help] says how to count. [dailyGoal] is in
+ * malas, as [malaGoal].
  */
 @Composable
 fun MantraCounterScreen(
     mantra: MantraStats,
     onCount: () -> Unit,
     onBack: () -> Unit,
-    onDismissHint: (() -> Unit)? = null,
+    help: CounterHelp = CounterHelp(),
     dailyGoal: Int? = null,
 ) {
     BackHandler(onBack = onBack)
@@ -82,6 +88,11 @@ fun MantraCounterScreen(
                 navigationLabel = stringResource(Str.action_back),
                 onNavigate = onBack,
                 containerColor = Color.Transparent,
+                actions = {
+                    IconButton(onClick = help.onToggle) {
+                        Icon(TawaIcons.Help, stringResource(Str.mantras_counter_help))
+                    }
+                },
             )
         },
     ) { padding ->
@@ -102,19 +113,20 @@ fun MantraCounterScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            onDismissHint?.let { VolumeButtonsHint(it) }
+            if (help.isOpen) HelpText(onClose = help.onToggle)
             RingAndTotals(mantra, dailyGoal)
         }
     }
 }
 
 @Composable
-private fun VolumeButtonsHint(onDismiss: () -> Unit) = Row(
+private fun HelpText(onClose: () -> Unit) = Row(
     Modifier.padding(bottom = Spacing.lg),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    Text(stringResource(Str.mantras_counter_hint), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-    TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current)) {
+    val text = if (hasVolumeButtons) Str.mantras_counter_hint else Str.mantras_counter_hint_tap
+    Text(stringResource(text), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+    TextButton(onClick = onClose, colors = ButtonDefaults.textButtonColors(contentColor = LocalContentColor.current)) {
         Text(stringResource(Str.action_dismiss))
     }
 }

@@ -45,10 +45,6 @@ class TodayPastDayComposeTest {
 
     private fun text(resId: Int) = ApplicationProvider.getApplicationContext<Context>().getString(resId)
 
-    private fun changeDescription(practiceName: String, answeredStatusText: String) =
-        ApplicationProvider.getApplicationContext<Context>()
-            .getString(R.string.today_slot_change_a11y, practiceName, answeredStatusText)
-
     private suspend fun writePastEntry(practiceId: Long, slotId: Long, date: String, status: EntryStatus) {
         fixture.database.entryDao().upsert(
             EntryEntity(
@@ -85,9 +81,8 @@ class TodayPastDayComposeTest {
         }
 
         composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_declined)).assertExists()
-        composeTestRule.onNodeWithContentDescription(
-            changeDescription(PRACTICE_NAME, text(R.string.today_slot_declined)),
-        ).performClick()
+        // The page of a practice is only for today, so here a tap is for the answer.
+        composeTestRule.onNode(rowOf(PRACTICE_NAME)).performClick()
         // "Not answered" is for today only: a past day has no pending reminder to go back to.
         composeTestRule.onNodeWithText(text(R.string.today_slot_skipped)).assertExists()
         composeTestRule.onNodeWithText(text(R.string.today_answer_not_answered)).assertDoesNotExist()

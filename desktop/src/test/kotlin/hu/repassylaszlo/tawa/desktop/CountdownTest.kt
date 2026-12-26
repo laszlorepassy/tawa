@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.platform.LocalDensity
@@ -20,8 +21,11 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.runDesktopComposeUiTest
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.time.elapsedMillis
@@ -42,6 +46,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 private const val MINUTE = 60_000L
@@ -132,14 +137,75 @@ class CountdownTest {
         }
     }
 
+    /** What the user has opened, in a sitting of five minutes with [left] to go. */
+    private fun reading(
+        left: () -> Long,
+        words: SittingWords =
+            SittingWords(texts.get(Str.sitting_opening_default), texts.get(Str.sitting_dedication_default)),
+        test: DesktopComposeUiTest.(() -> SittingText?, (SittingText?) -> Unit) -> Unit,
+    ) =
+        runDesktopComposeUiTest(width = 460, height = 780) {
+            var open by mutableStateOf<SittingText?>(null)
+            val endAt = elapsedMillis() + left()
+            setContent {
+                Shown(dark = false) {
+                    Countdown(endAt, 5, {}, name = NAME, reading = SittingReading(words, open) { open = it })
+                }
+            }
+            waitForIdle()
+            test({ open }, { open = it })
+        }
+
     @Test
-    fun `the dedication can be opened in the last minute of a longer sitting`() {
-        fun at(left: Long, minutes: Int) =
-            SittingReading(SittingWords("Om", "For all")).textsAt(left, minutes).map { it.first }
-        assertEquals(listOf(SittingText.OPENING), at(MINUTE + 1, minutes = 5))
-        assertEquals(listOf(SittingText.OPENING, SittingText.DEDICATION), at(MINUTE, minutes = 5))
-        assertEquals(listOf(SittingText.OPENING), at(MINUTE / 2, minutes = 1))
-        assertEquals(emptyList(), SittingReading().textsAt(MINUTE, minutes = 5))
+    fun `the dedication opens by itself once, in the last minute`() {
+        reading({ 3 * MINUTE }) { open, _ -> assertEquals(null, open()) }
+        reading({ MINUTE / 2 }) { open, _ ->
+            assertEquals(SittingText.DEDICATION, open())
+            onNodeWithText(texts.get(Str.sitting_dedication)).performClick()
+            waitForIdle()
+            assertEquals(null, open())
+        }
+    }
+
+    @Test
+    fun `an open text closes when a finger or the wheel goes on past its end`() =
+        reading({ 3 * MINUTE }, SittingWords("Om", List(60) { "Line $it" }.joinToString("\n"))) { open, set ->
+            set(SittingText.OPENING)
+            waitForIdle()
+            val text = onNodeWithText("Om")
+            text.performTouchInput { swipe(center, center - Offset(0f, 30f)) }
+            waitForIdle()
+            assertEquals(SittingText.OPENING, open())
+            text.performTouchInput { swipe(center, center - Offset(0f, 120f)) }
+            waitForIdle()
+            assertEquals(null, open())
+
+            // A long one has to be scrolled to its end first.
+            set(SittingText.DEDICATION)
+            waitForIdle()
+            val long = onNodeWithText("Line 0", substring = true)
+            long.performMouseInput {
+                moveTo(Offset(center.x, 50f))
+                repeat(3) { scroll(1f) }
+            }
+            waitForIdle()
+            assertEquals(SittingText.DEDICATION, open())
+            long.performMouseInput { repeat(60) { scroll(1f) } }
+            waitForIdle()
+            long.performMouseInput { repeat(3) { scroll(1f) } }
+            waitForIdle()
+            assertEquals(null, open())
+        }
+
+    @Test
+    fun `the dedication is due in the last minute of a longer sitting`() {
+        val both = SittingReading(SittingWords("Om", "For all"))
+        assertEquals(listOf(SittingText.OPENING, SittingText.DEDICATION), both.texts.map { it.first })
+        assertFalse(both.isDedicationDue(MINUTE + 1, minutes = 5))
+        assertTrue(both.isDedicationDue(MINUTE, minutes = 5))
+        assertFalse(both.isDedicationDue(MINUTE / 2, minutes = 1))
+        assertFalse(SittingReading(SittingWords("Om", null)).isDedicationDue(MINUTE, minutes = 5))
+        assertEquals(emptyList(), SittingReading().texts)
     }
 
     /** Within the line of the ring, which is 176 dp wide on this screen. */

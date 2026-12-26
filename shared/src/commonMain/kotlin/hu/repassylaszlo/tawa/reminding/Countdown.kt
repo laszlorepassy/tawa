@@ -20,7 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,7 +77,8 @@ fun countdownText(minutes: Int): String = countdownText(minutes * SECONDS_PER_MI
 /**
  * The time left until [endAt] (on the `elapsedRealtime` clock) in a ring that empties over the [minutes] of the
  * sitting, the texts of [reading], and the button that leaves it: Stop while it runs, Close after. An open text takes
- * the room of the ring, which gets small. On a low, wide screen the ring is beside the others.
+ * the room of the ring, which gets small. The dedication opens by itself in the last minute. On a low, wide screen the
+ * ring is beside the others.
  */
 @Suppress("LongParameterList")
 @Composable
@@ -94,7 +97,16 @@ fun Countdown(
             left = millisUntil(endAt)
         }
     }
-    val texts = reading.textsAt(left, minutes)
+    var isDedicationShown by rememberSaveable(endAt) { mutableStateOf(false) }
+    val isDedicationDue = reading.isDedicationDue(left, minutes)
+    LaunchedEffect(isDedicationDue) {
+        // Once: closed by hand, it stays closed.
+        if (isDedicationDue && !isDedicationShown) {
+            isDedicationShown = true
+            reading.onOpen(SittingText.DEDICATION)
+        }
+    }
+    val texts = reading.texts
     val open = reading.open?.takeIf { text -> texts.any { it.first == text } }
     val ring: @Composable (Modifier) -> Unit = { size ->
         val time = if (left > 0) countdownText(left) else stringResource(Str.timer_done)

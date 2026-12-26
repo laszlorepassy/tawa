@@ -97,10 +97,8 @@ class TodayViewModel @Inject constructor(
                 practiceRepository.findSlotsFor(practice.id).takeIf { slots -> slots.any { it.enabled } }
                     ?.let { buildTodayPracticeRow(practice, it, snapshot) }
             }
-            val sections = groupTodayRows(rows, view.date, currentDateSource.zone(), banners.now)
             TodayUiState(
-                rows = rows,
-                sections = sections,
+                rows = orderTodayRows(rows, view.date, currentDateSource.zone(), banners.now),
                 expandedPracticeIds = expanded,
                 date = view.date,
                 isPastDay = view.isPastDay,
@@ -227,8 +225,8 @@ private fun noteOrNull(typed: String): String? = typed.trim().ifEmpty { null }
 private val PLACEHOLDER_DATE: LocalDate = LocalDate.ofEpochDay(0)
 
 data class TodayUiState(
+    /** In the order of [orderTodayRows]. */
     val rows: List<TodayPracticeRow> = emptyList(),
-    val sections: List<TodaySection> = emptyList(),
     val expandedPracticeIds: Set<Long> = emptySet(),
     val date: LocalDate = PLACEHOLDER_DATE,
     val isPastDay: Boolean = false,

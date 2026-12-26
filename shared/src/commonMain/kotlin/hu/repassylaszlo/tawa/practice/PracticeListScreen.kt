@@ -2,8 +2,8 @@
 
 package hu.repassylaszlo.tawa.practice
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,21 +37,20 @@ import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
 import hu.repassylaszlo.tawa.core.ui.component.MoreButton
 import hu.repassylaszlo.tawa.core.ui.component.MoreItem
 import hu.repassylaszlo.tawa.core.ui.component.PracticeDot
-import hu.repassylaszlo.tawa.core.ui.component.RoundIconButton
-import hu.repassylaszlo.tawa.core.ui.component.RoundTextButton
+import hu.repassylaszlo.tawa.core.ui.component.PracticeRowGap
 import hu.repassylaszlo.tawa.core.ui.component.ScreenTopBar
+import hu.repassylaszlo.tawa.core.ui.component.practiceRow
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import hu.repassylaszlo.tawa.reminding.SittingViewModel
+import hu.repassylaszlo.tawa.tracking.AnsweredStatusRow
 import hu.repassylaszlo.tawa.tracking.Detail
-import hu.repassylaszlo.tawa.tracking.FinishedNoteDialog
-import hu.repassylaszlo.tawa.tracking.MantrasViewModel
 import hu.repassylaszlo.tawa.tracking.PracticesTodayViewModel
 import hu.repassylaszlo.tawa.tracking.TodayPracticeRow
 import hu.repassylaszlo.tawa.tracking.malaGoal
@@ -69,26 +68,17 @@ private val ROW_MIN_HEIGHT = 64.dp
 @Suppress("LongParameterList")
 @Composable
 fun PracticeListRoute(
-    sittings: SittingViewModel,
     onOpen: (Long) -> Unit,
     onCreate: () -> Unit,
     onOpenFree: () -> Unit,
     viewModel: PracticeListViewModel = tawaViewModel(),
     today: PracticesTodayViewModel = tawaViewModel(),
-    mantras: MantrasViewModel = tawaViewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
     val rows by today.rows.collectAsState()
-    FinishedNoteDialog(today)
-    val doing = PracticeDoing(
-        rows = rows,
-        onStart = sittings::start,
-        onAddMala = mantras::addMala,
-        onFinish = today::finish,
-    )
     PracticeListScreen(
         state = state,
-        doing = doing,
+        rows = rows,
         actions = PracticeListActions(
             onOpen = onOpen,
             onCreate = onCreate,
@@ -115,19 +105,12 @@ data class PracticeListActions(
     val onDelete: (Long) -> Unit = {},
 )
 
-/** What the rows can do with one tap, and what they say of today. [rows] are by practice id. */
-data class PracticeDoing(
-    val rows: Map<Long, TodayPracticeRow> = emptyMap(),
-    val onStart: (Long) -> Unit = {},
-    val onAddMala: (Long) -> Unit = {},
-    val onFinish: (TodayPracticeRow) -> Unit = {},
-)
-
+/** [rows] say what is done today, by practice id. */
 @Composable
 fun PracticeListScreen(
     state: PracticeListUiState,
     actions: PracticeListActions,
-    doing: PracticeDoing = PracticeDoing(),
+    rows: Map<Long, TodayPracticeRow> = emptyMap(),
 ) {
     if (state.showArchived) {
         ArchivedPractices(state, actions)
@@ -161,15 +144,19 @@ fun PracticeListScreen(
             if (isOrdering) {
                 PracticeOrderList(practices, actions.onArrange)
             } else if (state.isLoaded) {
-                ActivePractices(practices, actions, doing)
+                ActivePractices(practices, actions, rows)
             }
         }
     }
 }
 
 @Composable
-private fun ActivePractices(practices: List<Practice>, actions: PracticeListActions, doing: PracticeDoing) =
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+private fun ActivePractices(
+    practices: List<Practice>,
+    actions: PracticeListActions,
+    rows: Map<Long, TodayPracticeRow>,
+) {
+    LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(PracticeRowGap)) {
         if (practices.isEmpty()) {
             item {
                 EmptyText(Str.practice_list_empty_active)
@@ -179,65 +166,40 @@ private fun ActivePractices(practices: List<Practice>, actions: PracticeListActi
             }
         }
         items(practices, key = { it.id }) { practice ->
+            val row = rows[practice.id]
+            val isDone = row?.goalMet == true
             PracticeRow(
                 practice.name,
                 practice.colorArgb,
-                practiceInfo(practice, doing),
-                Modifier.clickable { actions.onOpen(practice.id) },
+                practiceInfo(practice, row),
+                Modifier.practiceRow(isDone).clickable { actions.onOpen(practice.id) },
             ) {
-                PracticeAction(practice, doing, onOpen = { actions.onOpen(practice.id) })
+                if (isDone) {
+                    Box(Modifier.padding(end = ROW_INSET - Spacing.md)) { AnsweredStatusRow(EntryStatus.COMPLETED) }
+                }
             }
         }
         item { FreeTimerRow(actions.onOpenFree) }
     }
+}
 
-/**
- * Always the last one. It looks like a practice, only on a ground of its own, as it is none: just a timer. Its button
- * opens the timer like the row does, for a sitting to be set up before it begins.
- */
+/** Always the last one. It looks like a practice but is none, just a timer: it has no goal, so it is never done. */
 @Composable
 private fun FreeTimerRow(onOpen: () -> Unit) = PracticeRow(
     name = stringResource(Str.timer_open_practice),
     colorArgb = MaterialTheme.colorScheme.outline.toArgb(),
     info = stringResource(Str.free_timer_supporting),
-    modifier = Modifier.background(MaterialTheme.colorScheme.surfaceContainer).clickable(onClick = onOpen),
-) {
-    RoundIconButton(TawaIcons.Play, stringResource(Str.free_timer_open_a11y), onClick = onOpen)
-}
+    modifier = Modifier.practiceRow(isDone = false).clickable(onClick = onOpen),
+)
 
 /** The length of a sitting, today's malas, or whether it is done today. */
 @Composable
-private fun practiceInfo(practice: Practice, doing: PracticeDoing): String {
-    val row = doing.rows[practice.id]
-    return when (practice.practiceType) {
-        PracticeType.TIMED ->
-            stringResource(Str.practice_list_timed, practice.timerMinutes, row?.done ?: 0, practice.dailyGoal)
+private fun practiceInfo(practice: Practice, row: TodayPracticeRow?): String = when (practice.practiceType) {
+    PracticeType.TIMED ->
+        stringResource(Str.practice_list_timed, practice.timerMinutes, row?.done ?: 0, practice.dailyGoal)
 
-        PracticeType.COUNT -> malasOfGoalText(row?.done ?: 0, practice.malaGoal)
-        PracticeType.UNTIMED -> doneTodayText(row)
-    }
-}
-
-/**
- * What is done most often with the practice: its sitting begins, it gets a mala, or it is done. When all of it is done
- * today the tick only opens its page, where that can be taken back.
- */
-@Composable
-private fun PracticeAction(practice: Practice, doing: PracticeDoing, onOpen: () -> Unit) = when (practice.practiceType) {
-    PracticeType.TIMED -> RoundIconButton(TawaIcons.Play, stringResource(Str.today_start_a11y, practice.name)) {
-        doing.onStart(practice.id)
-    }
-
-    PracticeType.COUNT -> RoundTextButton("+1", stringResource(Str.mantras_add_one_a11y, practice.name)) {
-        doing.onAddMala(practice.id)
-    }
-
-    PracticeType.UNTIMED -> doing.rows[practice.id]?.let { row ->
-        val label = if (row.settled) Str.practice_done_a11y else Str.practice_finish_a11y
-        RoundIconButton(TawaIcons.Check, stringResource(label, practice.name), isOn = row.settled) {
-            if (row.settled) onOpen() else doing.onFinish(row)
-        }
-    } ?: Unit
+    PracticeType.COUNT -> malasOfGoalText(row?.done ?: 0, practice.malaGoal)
+    PracticeType.UNTIMED -> doneTodayText(row)
 }
 
 @Composable

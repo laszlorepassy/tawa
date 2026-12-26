@@ -50,14 +50,12 @@ class OpeningTest {
                     waitUntil(timeoutMillis = SCREEN_WAIT) { app.graph.sittingStore.running.value == null }
                     awaitScreen(MainScreen.PRACTICES)
                 }
-                val play = hasContentDescription(texts.get(Str.today_start_a11y, "Meditáció"))
-                sit { onNode(play).performClick() }
-                onNode(play).assertExists()
                 openPractice("Meditáció")
                 sit { click(texts.get(Str.timer_begin)) }
                 await(texts.get(Str.timer_begin))
                 onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
-                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(play).fetchSemanticsNodes().isNotEmpty() }
+                await(texts.get(Str.free_timer_supporting))
+                awaitScreen(MainScreen.PRACTICES)
             }
         }
 

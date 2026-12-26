@@ -53,15 +53,16 @@ class TodayComposeTest {
         composeTestRule.setContent { TodayRoute(viewModel = viewModel) }
 
         composeTestRule.onNodeWithContentDescription(text(R.string.today_expand)).assertExists()
-        composeTestRule.onAllNodes(isAnswerYesButton()).assertCountEquals(0)
+        composeTestRule.onAllNodes(anyTimeOf("Stretch")).assertCountEquals(0)
 
         composeTestRule.onNodeWithContentDescription(text(R.string.today_expand)).performClick()
-        composeTestRule.onAllNodes(isAnswerYesButton())[0].performClick()
+        composeTestRule.onAllNodes(anyTimeOf("Stretch"))[0].performClick()
+        composeTestRule.chooseAnswer(R.string.today_answer_yes)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.COMPLETED)
         composeTestRule.onNodeWithContentDescription(text(R.string.today_collapse)).performClick()
 
         composeTestRule.onNodeWithContentDescription(text(R.string.today_expand)).assertExists()
-        composeTestRule.onAllNodes(isAnswerYesButton()).assertCountEquals(0)
+        composeTestRule.onAllNodes(anyTimeOf("Stretch")).assertCountEquals(0)
         composeTestRule.onNodeWithContentDescription(text(R.string.today_status_partial), substring = true).assertExists()
     }
 }

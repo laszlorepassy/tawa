@@ -6,7 +6,6 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -47,17 +46,13 @@ class TodayAnsweredSlotComposeTest {
 
     private fun text(resId: Int) = ApplicationProvider.getApplicationContext<Context>().getString(resId)
 
-    private fun changeDescription(practiceName: String, answeredStatusText: String) =
-        ApplicationProvider.getApplicationContext<Context>()
-            .getString(R.string.today_slot_change_a11y, practiceName, answeredStatusText)
-
     private suspend fun seedThreeSlotPractice(name: String = "Stretch"): Long {
         val slots = listOf(
             ReminderSlot(id = 0, practiceId = 0, minuteOfDay = MORNING_MINUTE, enabled = true),
             ReminderSlot(id = 0, practiceId = 0, minuteOfDay = MIDDAY_MINUTE, enabled = true),
             ReminderSlot(id = 0, practiceId = 0, minuteOfDay = EVENING_MINUTE, enabled = true),
         )
-        val practiceId = fixture.practiceRepository.create(newPractice(name), slots)
+        val practiceId = fixture.practiceRepository.create(newPractice(name).copy(dailyGoal = 3), slots)
         viewModel.awaitOneRowWithSlots(3)
         return practiceId
     }
@@ -67,67 +62,75 @@ class TodayAnsweredSlotComposeTest {
         composeTestRule.onNodeWithContentDescription(text(R.string.today_expand)).performClick()
     }
 
-    @Test
-    fun answeringEachSlotCollapsesItLeavesSiblingsUntouchedAndReopeningReAnswersOnlyThatSlot(): Unit = runBlocking {
-        seedThreeSlotPractice()
-        expandRow()
+    private fun answerTime(time: String, from: Int, to: Int) {
+        composeTestRule.onNode(timeOf("Stretch", time, from)).performClick()
+        composeTestRule.chooseAnswer(to)
+    }
 
-        assertEquals(3, composeTestRule.onAllNodes(isAnswerYesButton()).fetchSemanticsNodes().size)
-
-        composeTestRule.onAllNodes(isAnswerYesButton())[0].performClick()
-        viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.COMPLETED)
-        composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_completed)).assertExists()
-        assertEquals(2, composeTestRule.onAllNodes(isAnswerYesButton()).fetchSemanticsNodes().size)
-
-        composeTestRule.onAllNodes(isAnswerNoButton())[0].performClick()
-        viewModel.awaitSlotStatus(slotIndex = 1, status = EntryStatus.MISSED)
-        composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_declined)).assertExists()
-        composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_completed)).assertExists()
-
-        composeTestRule.onAllNodes(isAnswerYesButton())[0].performClick()
-        viewModel.awaitSlotStatus(slotIndex = 2, status = EntryStatus.COMPLETED)
-        composeTestRule.onAllNodes(isAnswerYesButton()).assertCountEquals(0)
-        composeTestRule.onAllNodes(isAnswerNoButton()).assertCountEquals(0)
-        assertEquals(2, composeTestRule.onAllNodesWithContentDescription(text(R.string.today_slot_completed)).fetchSemanticsNodes().size)
-
-        // Only the first time is reopened; the others keep their answer.
-        val morning = expectedTimeOnDevice(inTwentyFourHour = "08:00", inTwelveHour = "8:00 AM")
-        composeTestRule.onNodeWithContentDescription(
-            changeDescription("Stretch", "$morning ${text(R.string.today_slot_completed)}"),
-        ).performClick()
-        composeTestRule.onNodeWithText(text(R.string.today_answer_no)).performClick()
-        viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.MISSED)
-
-        assertEquals(2, composeTestRule.onAllNodesWithContentDescription(text(R.string.today_slot_declined)).fetchSemanticsNodes().size)
-        composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_completed)).assertExists()
-        composeTestRule.onAllNodes(isAnswerYesButton()).assertCountEquals(0)
-        composeTestRule.onAllNodes(isAnswerNoButton()).assertCountEquals(0)
+    private fun assertMarks(completed: Int, declined: Int) {
+        composeTestRule.onAllNodesWithContentDescription(text(R.string.today_slot_completed)).assertCountEquals(completed)
+        composeTestRule.onAllNodesWithContentDescription(text(R.string.today_slot_declined)).assertCountEquals(declined)
     }
 
     @Test
-    fun aPracticeWithOneReminderTimeReopensAndRecollapsesIt(): Unit = runBlocking {
+    fun answeringEachTimeLeavesItsSiblingsUntouchedAndAnAnswerCanBeChanged(): Unit = runBlocking {
+        val morning = expectedTimeOnDevice(inTwentyFourHour = "08:00", inTwelveHour = "8:00 AM")
+        val midday = expectedTimeOnDevice(inTwentyFourHour = "12:00", inTwelveHour = "12:00 PM")
+        val evening = expectedTimeOnDevice(inTwentyFourHour = "20:00", inTwelveHour = "8:00 PM")
+        seedThreeSlotPractice()
+        expandRow()
+        composeTestRule.onAllNodes(anyTimeOf("Stretch")).assertCountEquals(3)
+        assertMarks(completed = 0, declined = 0)
+
+        answerTime(morning, from = R.string.today_slot_pending, to = R.string.today_answer_yes)
+        viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.COMPLETED)
+        assertMarks(completed = 1, declined = 0)
+
+        answerTime(midday, from = R.string.today_slot_pending, to = R.string.today_answer_no)
+        viewModel.awaitSlotStatus(slotIndex = 1, status = EntryStatus.MISSED)
+        assertMarks(completed = 1, declined = 1)
+
+        answerTime(evening, from = R.string.today_slot_pending, to = R.string.today_answer_yes)
+        viewModel.awaitSlotStatus(slotIndex = 2, status = EntryStatus.COMPLETED)
+        assertMarks(completed = 2, declined = 1)
+
+        // Only the first time is changed; the others keep their answer.
+        answerTime(morning, from = R.string.today_slot_completed, to = R.string.today_answer_no)
+        viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.MISSED)
+        assertMarks(completed = 1, declined = 2)
+    }
+
+    @Test
+    fun aLongPressChangesTheAnswerOfAPracticeWithOneReminderTime(): Unit = runBlocking {
         val morning = ReminderSlot(id = 0, practiceId = 0, minuteOfDay = MORNING_MINUTE, enabled = true)
         fixture.practiceRepository.create(newPractice("Read"), listOf(morning))
         viewModel.awaitOneRowWithSlots(1)
 
         composeTestRule.setContent { TodayRoute(viewModel = viewModel) }
-        composeTestRule.onNode(isAnswerYesButton()).performClick()
+        assertMarks(completed = 0, declined = 0)
+        composeTestRule.answerByHand("Read", R.string.today_answer_yes)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.COMPLETED)
-        composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_completed)).assertExists()
-        composeTestRule.onAllNodes(isAnswerYesButton()).assertCountEquals(0)
+        assertMarks(completed = 1, declined = 0)
 
-        composeTestRule.onNodeWithContentDescription(
-            changeDescription("Read", text(R.string.today_slot_completed)),
-        ).performClick()
-        composeTestRule.onNodeWithText(text(R.string.today_answer_no)).assertExists()
-
-        composeTestRule.onNodeWithText(text(R.string.today_slot_skipped)).performClick()
+        composeTestRule.answerByHand("Read", R.string.today_slot_skipped)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.SKIPPED)
         composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_skipped)).assertExists()
         composeTestRule.onAllNodesWithText(text(R.string.today_answer_no)).assertCountEquals(0)
-        composeTestRule.onAllNodes(isAnswerNoButton()).assertCountEquals(0)
-        composeTestRule.onNodeWithContentDescription(
-            changeDescription("Read", text(R.string.today_slot_skipped)),
-        ).assertExists()
+        assertMarks(completed = 0, declined = 0)
+    }
+
+    @Test
+    fun aTapOpensThePracticeAndAnswersNothing(): Unit = runBlocking {
+        val morning = ReminderSlot(id = 0, practiceId = 0, minuteOfDay = MORNING_MINUTE, enabled = true)
+        val id = fixture.practiceRepository.create(newPractice("Read"), listOf(morning))
+        viewModel.awaitOneRowWithSlots(1)
+        val opened = mutableListOf<Long>()
+
+        composeTestRule.setContent { TodayRoute(onOpenPractice = { opened += it }, viewModel = viewModel) }
+        composeTestRule.onNode(rowOf("Read")).performClick()
+
+        composeTestRule.runOnIdle { assertEquals(listOf(id), opened) }
+        composeTestRule.onAllNodesWithText(text(R.string.today_answer_yes)).assertCountEquals(0)
+        assertEquals(EntryStatus.UNKNOWN, viewModel.uiState.value.rows.single().slots.single().status)
     }
 }

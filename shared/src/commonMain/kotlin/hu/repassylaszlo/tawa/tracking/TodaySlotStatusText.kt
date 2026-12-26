@@ -22,7 +22,7 @@ fun dayStatusLabel(status: DayStatus) = when (status) {
     DayStatus.PENDING -> Str.today_status_pending
 }
 
-/** What a tap on an answered time does; [time] is given where the practice has several. */
+/** What a tap on a reminder time does; [time] is given where the practice has several. */
 @Composable
 fun answeredRowDescription(practiceName: String, slot: TodaySlot, time: String?): String {
     val statusWord = stringResource(slotStatusLabel(slot.status))

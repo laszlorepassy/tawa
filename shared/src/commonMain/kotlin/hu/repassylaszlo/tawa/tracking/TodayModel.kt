@@ -112,17 +112,13 @@ private fun toTodaySlot(
     )
 }
 
-enum class TodaySectionKind { NOW, LATER, DONE }
-
-/** Some [rows] under one header; never empty. */
-data class TodaySection(val kind: TodaySectionKind, val rows: List<TodayPracticeRow>)
-
-fun groupTodayRows(
+/** What waits for an answer now comes first, then what does so later today, and last what is settled. */
+fun orderTodayRows(
     rows: List<TodayPracticeRow>,
     today: LocalDate,
     zone: ZoneId,
     now: Instant,
-): List<TodaySection> {
+): List<TodayPracticeRow> {
     val placements = rows.map { row -> row to row.placement(today, zone, now) }
     val nowRows = placements.mapNotNull { (row, p) -> (p as? RowPlacement.Now)?.let { row to it.minuteOfDay } }
         .sortedWith(compareBy(nullsFirst<Int>()) { (_, minute) -> minute })
@@ -133,15 +129,8 @@ fun groupTodayRows(
     val doneRows = placements.mapNotNull { (row, p) -> (p as? RowPlacement.Done)?.let { row to it.minuteOfDay } }
         .sortedWith(compareBy(nullsFirst<Int>()) { (_, minute) -> minute })
         .map { (row, _) -> row }
-    return listOfNotNull(
-        section(TodaySectionKind.NOW, nowRows),
-        section(TodaySectionKind.LATER, laterRows),
-        section(TodaySectionKind.DONE, doneRows),
-    )
+    return nowRows + laterRows + doneRows
 }
-
-private fun section(kind: TodaySectionKind, rows: List<TodayPracticeRow>): TodaySection? =
-    TodaySection(kind, rows).takeIf { rows.isNotEmpty() }
 
 /** Now and Done start with what has no time; Later always has one. */
 private sealed interface RowPlacement {

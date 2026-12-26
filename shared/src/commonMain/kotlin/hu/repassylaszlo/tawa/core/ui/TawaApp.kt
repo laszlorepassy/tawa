@@ -60,7 +60,8 @@ private sealed interface TawaRoute : java.io.Serializable {
     /** The sync page, with the field for the code of the other device already open. */
     data object JoinSync : TawaRoute
 
-    data class Practice(val practiceId: Long) : TawaRoute
+    /** The page of a practice. It returns to [from], the list it was opened from. */
+    data class Practice(val practiceId: Long, val from: TawaRoute = HOME) : TawaRoute
 
     /** The timer that belongs to no practice. */
     data object FreeTimer : TawaRoute
@@ -127,7 +128,7 @@ private fun RouteContent(
 ) {
     when (route) {
         is TawaRoute.Main -> NavigationAndNotice(route.screen, updates, onRoute) {
-            MainRoute(route.screen, sittings, settings, onRoute)
+            MainRoute(route.screen, settings, onRoute)
         }
 
         is TawaRoute.More -> NavigationAndNotice(null, updates, onRoute) {
@@ -156,7 +157,7 @@ private fun RouteContent(
 
         is TawaRoute.Practice -> NavigationAndNotice(MainScreen.PRACTICES, updates, onRoute) {
             val exits = PracticePageExits(
-                onBack = { onRoute(HOME) },
+                onBack = { onRoute(route.from) },
                 onEdit = { onRoute(TawaRoute.PracticeEditor(route.practiceId, from = route)) },
             )
             PracticePageRoute(route.practiceId, sittings, settings.signal, exits)
@@ -236,13 +237,11 @@ private fun isInSitting(sittings: SittingViewModel): Boolean {
 @Composable
 private fun MainRoute(
     screen: MainScreen,
-    sittings: SittingViewModel,
     settings: AppSettings,
     onRoute: (TawaRoute) -> Unit,
 ) {
     when (screen) {
         MainScreen.PRACTICES -> PracticeListRoute(
-            sittings,
             onOpen = { onRoute(TawaRoute.Practice(it)) },
             onCreate = { onRoute(TawaRoute.PracticeEditor(practiceId = null)) },
             onOpenFree = { onRoute(TawaRoute.FreeTimer) },
@@ -250,8 +249,7 @@ private fun MainRoute(
 
         MainScreen.REMINDERS -> TodayRoute(
             reminders = settings.reminders,
-            onStartSitting = { row, slot -> sittings.startSlot(row.practiceId, slot.slotId) },
-            onOpenPractice = { onRoute(TawaRoute.Practice(it)) },
+            onOpenPractice = { onRoute(TawaRoute.Practice(it, from = TODAY)) },
             onAddReminder = { onRoute(TawaRoute.PracticeEditor(it, from = TODAY, addsReminder = true)) },
         )
 

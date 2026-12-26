@@ -40,8 +40,6 @@
     <string name="practice_done">done</string>
     <string name="practice_not_done">not yet done</string>
     <string name="practice_finish">Done</string>
-    <string name="practice_finish_a11y">Done: %1$s</string>
-    <string name="practice_done_a11y">%1$s is done today, open its page</string>
     <string name="practice_week">Last 7 days</string>
     <string name="practice_no_reminder">none</string>
     <string name="mantras_malas_of_goal">%1$d / %2$d malas</string>
@@ -67,10 +65,7 @@
     <string name="count_total_of_goal">%1$s of %2$s done.</string>
     <string name="count_total_goal">All %1$s done.</string>
     <string name="count_total_over_goal">%1$s done, the goal is %2$s.</string>
-    <string name="mantras_type_a11y">Type the malas: %1$s</string>
-    <string name="mantras_add_one_a11y">+1 mala: %1$s</string>
     <!-- %1$s a whole sentence, "45 of 108 done." -->
-    <string name="mantras_counter_info">Each tap counts one. %1$s</string>
     <string name="practice_list_delete">Delete</string>
     <string name="practice_delete_dialog_title">Delete %1$s?</string>
     <plurals name="practice_delete_dialog_body">
@@ -172,19 +167,11 @@
     <string name="today_status_partial">In progress</string>
     <string name="today_status_all_skipped">Skipped</string>
     <string name="today_status_pending">Pending</string>
-    <string name="today_section_now">Due</string>
     <!-- Instead of the one above on an earlier day -->
-    <string name="today_section_unanswered">No answer</string>
-    <string name="today_section_later">Later</string>
     <!-- Practices with nothing left to answer: an answer may also be a "No", and with the goal met none is needed. -->
-    <string name="today_section_done">Closed</string>
     <string name="today_expand">Show times</string>
     <string name="today_collapse">Hide times</string>
     <!-- Practices with nothing left to answer (as "Answered" above) out of all of the day. -->
-    <plurals name="today_progress">
-        <item quantity="one">%1$d of %2$d practice answered</item>
-        <item quantity="other">%1$d of %2$d practices answered</item>
-    </plurals>
     <!-- Below a practice's name: what was done today, which may be more than its daily goal. -->
     <string name="today_goal_progress">%1$d done · goal: %2$d</string>
     <string name="today_goal_progress_malas">Malas: %1$d · goal: %2$d</string>
@@ -212,8 +199,6 @@
     <string name="today_answer_yes">Yes</string>
     <string name="today_answer_no">No</string>
     <!-- For screen readers, which would otherwise read the same "Yes" for every practice. -->
-    <string name="today_answer_yes_a11y">Answer yes for %1$s</string>
-    <string name="today_answer_no_a11y">Answer no for %1$s</string>
     <!-- In the dialog that changes an answer: takes the answer back. -->
     <string name="today_answer_not_answered">Not answered</string>
 
@@ -396,7 +381,7 @@
     <!-- The traditional verse of refuge and bodhicitta. -->
     <string name="sitting_opening_default">Chuku kundu zong bo gompa yi\nDorje Sempa Garab Dorje dang\nShere Singhi bardu shinlap de\nDe dang mab zong tata tu sum chi\nDzogchen ju pe lama la solwa deb\nUrgen pemma juney la solwa deb\n\nDorje Chang che Tilo, Naro, dang\nMarpa, Mila, Gompo ta tsa pa\nNa pupa dang palden drukpa sok\nKargyu lama nam la solwa deb.\n\n(here, you can pray to the lineages that you have a personal connection to)\n\nFour Words\nby Zigar Khenpo Chuchong of Garab Dorje\n\nPal con du zong dang yer me pa\nGon Garab Dorje zhin tragpa\nJi te dang nyi su me pa yi\nPa lama nom che tenter chong.\n\nFrom the awakened mind of Kuntuzangpo, the dharmakaya,\nthrough Dorje Sempa and Garab Dorje,\nthe blessing has flowed down to Shri Singha.\nOf the past, the future and the present, all three times:\nto the lamas of the Dzogchen lineage I pray.\nTo Pema Jungne of Orgyen I pray.\n\nGreat Dorje Chang, Tilopa and Naropa,\nMarpa, Milarepa, Gampopa and Phagmo Drupa,\nNaphupa, the glorious Drukpas and all the others:\nto the lamas of the Kargyu lineage I pray.\n\n(Here you can pray to the lineages you have a personal connection to.)\n\nFour Lines to Garab Dorje\nby Zigar Khenpo Chuchong\n\nInseparable from glorious Kuntuzangpo\nis the protector renowned as Garab Dorje.\nGlorious lamas, not two with that lord,\nwatch over us always!</string>
     <string name="settings_dedication">Dedication of merit at the end</string>
-    <string name="settings_dedication_supporting">Can be opened in the last minute, and is on the screen of the ended sitting.</string>
+    <string name="settings_dedication_supporting">Opens by itself in the last minute, and is on the screen of the ended sitting.</string>
     <string name="settings_dedication_text">Text of the dedication</string>
     <string name="sitting_dedication_default">Geywa dee yee\nNur du da\nCheyche sala\nGo par shog\n\nThrough this merit, may I swiftly attain enlightenment,\nand establish all beings in that very same state.</string>
     <string name="settings_text_restore">Original text</string>
@@ -426,7 +411,7 @@
     <string name="about_cookie">Buy me a cookie</string>
     <string name="timer_begin">Begin</string>
     <string name="sitting_opening">Opening prayer</string>
-    <string name="sitting_dedication">Dedication of merit</string>
+    <string name="sitting_dedication">Closing prayer</string>
     <string name="timer_length">Length of the sitting</string>
     <string name="timer_length_done">Done</string>
     <string name="timer_length_field">Minutes</string>
@@ -435,9 +420,7 @@
     <!-- The timer that is no practice; earlier versions recorded such sittings to a practice of this name -->
     <string name="timer_open_practice">Open practice</string>
     <string name="free_timer_supporting">Simple timer</string>
-    <string name="free_timer_open_a11y">Set the simple timer</string>
     <string name="free_timer_unrecorded">A simple timer: what you sit here is not recorded.</string>
-    <string name="today_start_a11y">Start the countdown for %1$s</string>
     <string name="timer_recorded_for">Recorded for %1$s</string>
     <string name="sitting_done">Sitting complete</string>
     <string name="sitting_stopped">Stopped early</string>
@@ -497,8 +480,12 @@
     <string name="mantras_new_total">New total: %1$s</string>
     <string name="mantras_undo">Undo</string>
     <string name="mantras_add_one">+1 mala</string>
-    <string name="mantras_counter">Counter</string>
-    <string name="mantras_counter_hint">You can count with the volume buttons too; a vibration tells when the mala is full.</string>
+    <string name="mantras_counter">Mantra counter</string>
+    <string name="mantras_counter_hint">Each tap counts one. You can count with the volume buttons too; a vibration tells when the mala is full.</string>
+    <string name="mantras_counter_hint_tap">Each tap or click counts one.</string>
+    <string name="mantras_counter_help">How to count</string>
+    <string name="today_open_practice">Open the practice</string>
+    <string name="today_answer_by_hand">Answer or change the answer</string>
     <string name="mantras_count_one">Count one</string>
     <string name="mantras_days">Daily malas</string>
     <string name="practice_order">Change order</string>

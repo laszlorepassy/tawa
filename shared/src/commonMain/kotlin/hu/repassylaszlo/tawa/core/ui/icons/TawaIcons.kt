@@ -81,6 +81,15 @@ object TawaIcons {
         strokeIcon("Info", STROKE_REGULAR, "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v5.5M12 7.5h.01")
     }
 
+    /** How to use the screen. */
+    val Help: ImageVector by lazy {
+        strokeIcon(
+            "Help",
+            STROKE_REGULAR,
+            "M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.6 2.25c-.7.35-1.1.9-1.1 1.75M12 16.5h.01",
+        )
+    }
+
     /** Starts the countdown of a reminder time. */
     val Play: ImageVector by lazy { strokeIcon("Play", STROKE_MEDIUM, "M8 6l10 6-10 6z") }
 

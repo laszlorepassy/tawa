@@ -11,7 +11,7 @@ enum class SittingText(val default: Str) {
     /** Open as the sitting begins, while its time runs. */
     OPENING(Str.sitting_opening_default),
 
-    /** To be opened in the last minute, and on the screen of the ended sitting. */
+    /** Opens by itself in the last minute, and is on the screen of the ended sitting. */
     DEDICATION(Str.sitting_dedication_default),
 }
 

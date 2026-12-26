@@ -3,6 +3,7 @@ package hu.repassylaszlo.tawa.tracking
 import android.content.Context
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.WindowSize
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -19,7 +20,6 @@ import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
 import hu.repassylaszlo.tawa.practice.newPractice
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -30,7 +30,6 @@ private const val SW_600DP_WIDTH = 600
 private const val SW_600DP_HEIGHT = 1_000
 private const val MORNING_MINUTE = 8 * 60
 private const val EVENING_MINUTE = 20 * 60
-private const val ANSWER_BUTTON_COUNT_PER_PRACTICE = 2
 
 @RunWith(AndroidJUnit4::class)
 class TodayAdaptiveComposeTest {
@@ -52,7 +51,7 @@ class TodayAdaptiveComposeTest {
     private fun text(resId: Int) = ApplicationProvider.getApplicationContext<Context>().getString(resId)
 
     @Test
-    fun todayScreenRendersAMultiSlotPracticeWithoutClippingAtSw600dp() = runBlocking {
+    fun todayScreenRendersAMultiSlotPracticeWithoutClippingAtSw600dp() = runBlocking<Unit> {
         val slots = listOf(
             ReminderSlot(id = 0, practiceId = 0, minuteOfDay = MORNING_MINUTE, enabled = true),
             ReminderSlot(id = 0, practiceId = 0, minuteOfDay = EVENING_MINUTE, enabled = true),
@@ -84,7 +83,6 @@ class TodayAdaptiveComposeTest {
         val eveningBounds = eveningNode.fetchSemanticsNode().boundsInRoot
         assertTrue("slot rows must not overlap vertically", morningBounds.bottom <= eveningBounds.top)
 
-        val answerButtons = composeTestRule.onAllNodes(isAnswerYesButton()).fetchSemanticsNodes()
-        assertEquals(ANSWER_BUTTON_COUNT_PER_PRACTICE, answerButtons.size)
+        composeTestRule.onAllNodes(anyTimeOf("Stretch")).assertCountEquals(2)
     }
 }

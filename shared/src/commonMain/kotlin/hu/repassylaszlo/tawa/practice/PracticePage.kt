@@ -24,7 +24,6 @@ import hu.repassylaszlo.tawa.core.ui.component.MoreItem
 import hu.repassylaszlo.tawa.core.ui.component.ScreenTopBar
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
-import hu.repassylaszlo.tawa.core.ui.platform.hasVolumeButtons
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.rememberTimeOfDayFormat
 import hu.repassylaszlo.tawa.core.ui.text.Plural
@@ -40,6 +39,7 @@ import hu.repassylaszlo.tawa.reminding.SittingViewModel
 import hu.repassylaszlo.tawa.reminding.TimerSetupCard
 import hu.repassylaszlo.tawa.reminding.setupKey
 import hu.repassylaszlo.tawa.tracking.ChangeMalasDialog
+import hu.repassylaszlo.tawa.tracking.CounterHelp
 import hu.repassylaszlo.tawa.tracking.ExactAlarmNotice
 import hu.repassylaszlo.tawa.tracking.FinishedNoteDialog
 import hu.repassylaszlo.tawa.tracking.MalaRecordsCard
@@ -118,7 +118,7 @@ fun PracticePageRoute(
     }
 }
 
-/** The counter, the first time with a line about the volume buttons where there are any. */
+/** The counter, the first time with its help open. */
 @Composable
 private fun CounterLayer(
     mantra: MantraStats,
@@ -128,8 +128,13 @@ private fun CounterLayer(
     gate: FirstRunGateViewModel = tawaViewModel(),
 ) {
     val hintSeen by gate.counterHintSeen.collectAsState()
-    val onDismissHint = gate::hideCounterHint.takeIf { hasVolumeButtons && !hintSeen }
-    MantraCounterScreen(mantra, onCount, onBack, onDismissHint, dailyGoal)
+    var isAsked by rememberSaveable { mutableStateOf(false) }
+    val isOpen = isAsked || !hintSeen
+    val help = CounterHelp(isOpen, onToggle = {
+        isAsked = !isOpen
+        if (isOpen) gate.hideCounterHint()
+    })
+    MantraCounterScreen(mantra, onCount, onBack, help, dailyGoal)
 }
 
 @Composable
@@ -179,8 +184,8 @@ private fun practiceFacts(practice: Practice, mantra: MantraStats?, slots: List<
                 add(stringResource(Str.practice_week) to weekText(practice.id))
             }
         } else {
-            add(null to malasTodaySentence(mantra.today, practice.malaGoal))
-            add(null to countTotalSentence(mantra.mantras, mantra.mantraGoal))
+            val today = malasTodaySentence(mantra.today, practice.malaGoal)
+            add(null to "$today ${countTotalSentence(mantra.mantras, mantra.mantraGoal)}")
         }
         val timeFormat = rememberTimeOfDayFormat()
         val times = slots.enabledTimes().sorted().joinToString(transform = timeFormat::format)

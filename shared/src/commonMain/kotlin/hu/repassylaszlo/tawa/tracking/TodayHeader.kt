@@ -35,16 +35,15 @@ import androidx.compose.ui.unit.sp
 import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.MoreButton
 import hu.repassylaszlo.tawa.core.ui.component.MoreItem
-import hu.repassylaszlo.tawa.core.ui.component.ProgressLine
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
-import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
-import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Dimens
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** The three dots, inside their 44dp button. */
 private val HEADER_ICON_SIZE = 22.dp
@@ -60,15 +59,11 @@ data class TodayHeaderActions(
     val onToday: () -> Unit,
 )
 
-/**
- * Today's header: the title and the three dots, then the day and the way to the others, the count of settled
- * practices and its bar.
- */
+/** Today's header: the title and the three dots, then the day and the way to the others. */
 @Composable
 fun TodayHeader(
     date: LocalDate,
     isPastDay: Boolean,
-    progress: TodayProgress,
     actions: TodayHeaderActions,
     reminders: ReminderControls? = null,
     onAddReminder: () -> Unit = {},
@@ -96,17 +91,6 @@ fun TodayHeader(
         }
         reminders?.let { PausedBar(it) }
         DayNavigation(date, isPastDay, actions)
-        if (progress.total > 0) {
-            Text(
-                pluralStringResource(Plural.today_progress, progress.total, progress.answered, progress.total),
-                modifier = Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.sm),
-                style = MaterialTheme.typography.bodyMedium.copy(fontFeatureSettings = "tnum"),
-            )
-            ProgressLine(
-                fraction = progress.fraction,
-                modifier = Modifier.padding(start = Spacing.lg, end = Spacing.lg, top = Spacing.xs),
-            )
-        }
     }
 }
 
@@ -125,12 +109,21 @@ private fun TodayMoreButton(reminders: ReminderControls, onAddReminder: () -> Un
     if (isSheetOpen) ReminderSheet(reminders) { isSheetOpen = false }
 }
 
+/**
+ * [date] as [formatter] writes it. Hungarian writes the short name of a day small and with a full stop,
+ * "dec. 26., szo.", but its locale data has "Szo".
+ */
+internal fun dayLabel(date: LocalDate, formatter: DateTimeFormatter, locale: Locale): String {
+    val label = formatter.format(date)
+    return if (locale.language == "hu") label.lowercase(locale).trimEnd('.') + "." else label
+}
+
 /** The day in the middle, between its arrows, which stay at the two edges whatever is between them. */
 @Composable
 private fun DayNavigation(date: LocalDate, isPastDay: Boolean, actions: TodayHeaderActions) {
     val locale = appLocale()
     val formatter = remember(locale) {
-        localizedDateFormat("EEEEdMMMM", locale)
+        localizedDateFormat("EEEdMMM", locale)
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.xs)) {
         DayChevron(TawaIcons.ChevronStart, stringResource(Str.today_previous_day), actions.onPreviousDay)
@@ -145,10 +138,11 @@ private fun DayNavigation(date: LocalDate, isPastDay: Boolean, actions: TodayHea
             },
         ) {
             Text(
-                formatter.format(date).replaceFirstChar { it.titlecase(locale) },
+                dayLabel(date, formatter, locale),
                 modifier = Modifier.heightIn(min = Dimens.CompactIconButton).wrapContentHeight(),
                 style = MaterialTheme.typography.bodyLarge.copy(fontSize = DATE_FONT_SIZE),
                 textAlign = TextAlign.Center,
+                maxLines = 1,
             )
         }
         // Today has none after it, but the place of its arrow is kept.

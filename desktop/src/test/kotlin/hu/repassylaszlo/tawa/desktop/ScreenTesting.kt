@@ -11,15 +11,18 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.Str
@@ -87,6 +90,18 @@ internal fun DesktopComposeUiTest.finishOnboarding() {
 }
 
 /** The page of [practice], from the list. */
+/** Waits for [sentence] within a longer text: the two totals of a mantra are in one paragraph. */
+internal fun DesktopComposeUiTest.awaitPart(sentence: String) = waitUntil(timeoutMillis = SCREEN_WAIT) {
+    onAllNodes(hasText(sentence, substring = true)).fetchSemanticsNodes().isNotEmpty()
+}
+
+/** Answers for [practice] in the dialog that a long press on its row in Reminders opens. */
+internal fun DesktopComposeUiTest.answerByHand(practice: String, answer: Str) {
+    await(practice)
+    onNode(hasText(practice) and hasClickAction()).performTouchInput { longClick() }
+    click(texts.get(answer))
+}
+
 internal fun DesktopComposeUiTest.openPractice(practice: String) {
     open(MainScreen.PRACTICES)
     click(practice)

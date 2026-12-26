@@ -63,9 +63,9 @@ import hu.repassylaszlo.tawa.tracking.TodayScreen
 import hu.repassylaszlo.tawa.tracking.TodaySlot
 import hu.repassylaszlo.tawa.tracking.TodayUiState
 import hu.repassylaszlo.tawa.tracking.countTotalSentence
-import hu.repassylaszlo.tawa.tracking.groupTodayRows
 import hu.repassylaszlo.tawa.tracking.malasTodaySentence
 import hu.repassylaszlo.tawa.tracking.minuteReached
+import hu.repassylaszlo.tawa.tracking.orderTodayRows
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
 import java.time.Instant
 import java.time.LocalDate
@@ -104,8 +104,7 @@ internal object SampleScreens {
         InNavigation(MainScreen.REMINDERS) {
             TodayScreen(
                 state = TodayUiState(
-                    rows = rows,
-                    sections = groupTodayRows(rows, today, zone, now),
+                    rows = orderTodayRows(rows, today, zone, now),
                     expandedPracticeIds = setOf(1),
                     date = today,
                     minuteNow = minuteReached(today, now, zone),
@@ -118,7 +117,6 @@ internal object SampleScreens {
                 ),
                 onToggleExpanded = {},
                 onAnswer = { _, _, _ -> },
-                onStartSitting = { _, _ -> },
             )
         }
     }
@@ -232,8 +230,7 @@ internal object SampleScreens {
             MantraCounterCard(mantra) {}
             FactsCard(
                 listOf(
-                    null to malasTodaySentence(mantra.today, 3),
-                    null to countTotalSentence(mantra.mantras, 600_000),
+                    null to "${malasTodaySentence(mantra.today, 3)} ${countTotalSentence(mantra.mantras, 600_000)}",
                     stringResource(R.string.menu_reminders) to stringResource(R.string.practice_no_reminder),
                 ),
             )
@@ -352,6 +349,12 @@ internal object SampleScreens {
                 isLoaded = true,
             ),
             actions = PracticeListActions(),
+            rows = mapOf(
+                2L to row(
+                    2, PracticePreset.AVALOKITESHVARA, DayStatus.ALL_COMPLETED, DailyGoal(type = PracticeType.COUNT),
+                    done = 1, slots = listOf(slot(1, 7, 0, true)),
+                ),
+            ),
         )
     }
 

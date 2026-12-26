@@ -1,7 +1,6 @@
 package hu.repassylaszlo.tawa.tracking
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -57,13 +56,7 @@ fun MantraCounterCard(mantra: MantraStats, onOpen: () -> Unit) = Surface(
         horizontalArrangement = Arrangement.spacedBy(Spacing.md),
     ) {
         Icon(TawaIcons.Beads, contentDescription = null)
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(Str.mantras_counter), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(Str.mantras_counter_info, looseSentence(mantra)),
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        }
+        Text(stringResource(Str.mantras_counter), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
         Icon(TawaIcons.ChevronEnd, contentDescription = null)
     }
 }

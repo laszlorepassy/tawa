@@ -37,11 +37,6 @@ private fun row(id: Long, vararg slots: TodaySlot, goal: DailyGoal = DailyGoal()
 
 class TodayProgressTest {
     @Test
-    fun `no practices reads zero of zero`() {
-        assertEquals(TodayProgress(answered = 0, total = 0), todayProgress(emptyList()))
-    }
-
-    @Test
     fun `a practice is settled once its goal is met or every slot is answered`() {
         val rows = listOf(
             row(1, slot(480, EntryStatus.COMPLETED)),
@@ -51,13 +46,7 @@ class TodayProgressTest {
             row(5, slot(1140)),
         )
 
-        assertEquals(TodayProgress(answered = 3, total = 5), todayProgress(rows))
-    }
-
-    @Test
-    fun `the fraction is answered over total and zero when nothing is shown`() {
-        assertEquals(0.4f, TodayProgress(answered = 2, total = 5).fraction)
-        assertEquals(0f, TodayProgress(answered = 0, total = 0).fraction)
+        assertEquals(listOf(1L, 3L, 4L), rows.filter { it.settled }.map { it.practiceId })
     }
 
     @Test

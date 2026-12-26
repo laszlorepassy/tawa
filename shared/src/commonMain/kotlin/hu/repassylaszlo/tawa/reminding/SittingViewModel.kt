@@ -49,11 +49,6 @@ class SittingViewModel @Inject constructor(
         return settings.words(sitting, ended)
     }
 
-    /** The countdown of one reminder time. */
-    fun startSlot(practiceId: Long, slotId: Long?) = start {
-        slotSittings.plan(SittingSlot(practiceId, slotId))?.let { timer.start(it) }
-    }
-
     /** A sitting of the practice, not at one of its reminder times. */
     fun start(practiceId: Long) = start {
         slotSittings.plan(practiceId)?.let { timer.start(it) }

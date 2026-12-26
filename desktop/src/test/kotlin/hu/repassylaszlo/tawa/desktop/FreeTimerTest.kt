@@ -81,10 +81,9 @@ class FreeTimerTest {
                 dark = true
                 picture("free-timer-list-dark")
                 dark = false
-                onNodeWithContentDescription(texts.get(Str.free_timer_open_a11y)).performClick()
+                openFreeTimer()
                 await(texts.get(Str.timer_begin))
                 assertNull(app.graph.sittingStore.running.value)
-                openFreeTimer()
                 await("5:00")
                 click("5:00")
                 click("20")

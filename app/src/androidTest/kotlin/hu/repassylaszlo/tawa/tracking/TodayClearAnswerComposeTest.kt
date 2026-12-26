@@ -2,9 +2,11 @@ package hu.repassylaszlo.tawa.tracking
 
 import android.content.Context
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
@@ -40,23 +42,17 @@ class TodayClearAnswerComposeTest {
 
     private fun text(resId: Int) = ApplicationProvider.getApplicationContext<Context>().getString(resId)
 
-    private fun changeDescription(practiceName: String, answeredStatusText: String) =
-        ApplicationProvider.getApplicationContext<Context>()
-            .getString(R.string.today_slot_change_a11y, practiceName, answeredStatusText)
-
     @Test
     fun theChangeDialogOffersNotAnsweredOnTodayAndClearingReturnsTheSlotToPending(): Unit = runBlocking {
         fixture.seedPracticeWithEnabledSlot(name = PRACTICE_NAME, minuteOfDay = MORNING_MINUTE)
         viewModel.awaitRows(1)
 
         composeTestRule.setContent { TodayRoute(viewModel = viewModel) }
-        composeTestRule.onNode(isAnswerYesButton()).performClick()
+        composeTestRule.answerByHand(PRACTICE_NAME, R.string.today_answer_yes)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.COMPLETED)
         composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_completed)).assertExists()
 
-        composeTestRule.onNodeWithContentDescription(
-            changeDescription(PRACTICE_NAME, text(R.string.today_slot_completed)),
-        ).performClick()
+        composeTestRule.onNode(rowOf(PRACTICE_NAME)).performTouchInput { longClick() }
         composeTestRule.onNodeWithText(text(R.string.today_answer_yes)).assertExists()
         composeTestRule.onNodeWithText(text(R.string.today_answer_no)).assertExists()
         composeTestRule.onNodeWithText(text(R.string.today_slot_skipped)).assertExists()
@@ -64,10 +60,8 @@ class TodayClearAnswerComposeTest {
 
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.UNKNOWN)
         composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_completed)).assertDoesNotExist()
-        composeTestRule.onNode(isAnswerYesButton()).assertExists()
-        composeTestRule.onNode(isAnswerNoButton()).assertExists()
 
-        composeTestRule.onNode(isAnswerNoButton()).performClick()
+        composeTestRule.answerByHand(PRACTICE_NAME, R.string.today_answer_no)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.MISSED)
         composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_declined)).assertExists()
 

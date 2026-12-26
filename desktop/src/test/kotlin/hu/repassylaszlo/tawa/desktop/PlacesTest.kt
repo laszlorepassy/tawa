@@ -79,7 +79,7 @@ class PlacesTest {
 
     private fun cardsInOrder(width: Int) = inWindow(width) {
         openPractice(MANTRA)
-        await(texts.get(Str.mantra_today_none))
+        awaitPart(texts.get(Str.mantra_today_none))
         picture("page-mantra-$width")
         val add = bounds(texts.get(Str.mantras_add_one))
         val type = onNodeWithContentDescription(texts.get(Str.mantras_change)).fetchSemanticsNode()
@@ -90,7 +90,18 @@ class PlacesTest {
         assertTrue(counter.top > add.bottom && bounds(texts.get(Str.count_total_none)).top > counter.bottom)
         click(texts.get(Str.mantras_counter))
         waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.mantras_counter)) }
+        // The help is open the first time, and after that only when it is asked for.
+        val hint = texts.get(Str.mantras_counter_hint_tap)
+        await(hint)
+        picture("counter-help-$width")
+        click(texts.get(Str.action_dismiss))
+        waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(hint) }
         picture("counter-$width")
+        val help = onNodeWithContentDescription(texts.get(Str.mantras_counter_help))
+        help.performClick()
+        await(hint)
+        help.performClick()
+        waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(hint) }
     }
 
     @Test
@@ -106,19 +117,22 @@ class PlacesTest {
     fun `the malas of today are added, typed and lowered`() = inWindow(USUAL, dark = true) { app ->
         val id = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single().id
         fun malas() = runBlocking { app.entries(id) }.sumOf { it.value ?: 0 }
-        onNodeWithContentDescription(texts.get(Str.mantras_add_one_a11y, MANTRA)).performClick()
-        await("1 málá")
+        openPractice(MANTRA)
+        click(texts.get(Str.mantras_add_one))
+        awaitPart(texts.get(Str.mantra_today, "1 málá"))
+        open(MainScreen.PRACTICES)
         picture("practices-dark")
         openPractice(MANTRA)
         click(texts.get(Str.mantras_add_one))
-        await(texts.get(Str.mantra_today, "2 málá"))
+        awaitPart(texts.get(Str.mantra_today, "2 málá"))
         picture("page-mantra-dark")
         for (number in listOf(12, 5, 0)) {
             onNodeWithContentDescription(texts.get(Str.mantras_change)).performClick()
             onNode(hasSetTextAction()).performTextReplacement("$number")
             if (number == 5) picture("type-malas-dark")
             click(texts.get(Str.mala_count_save))
-            await(if (number == 0) texts.get(Str.mantra_today_none) else texts.get(Str.mantra_today, "$number málá"))
+            val none = texts.get(Str.mantra_today_none)
+            awaitPart(if (number == 0) none else texts.get(Str.mantra_today, "$number málá"))
             waitUntil(timeoutMillis = SCREEN_WAIT) { malas() == number }
         }
         click(texts.get(Str.mantras_counter))

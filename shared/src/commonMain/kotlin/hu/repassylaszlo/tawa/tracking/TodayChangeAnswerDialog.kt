@@ -18,7 +18,7 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 
-/** Changes the answer of a reminder time; [onChangeMinutes] is `null` where there is no length to change. */
+/** Answers a reminder time or changes its answer; [onChangeMinutes] is `null` where there is no length to change. */
 @Suppress("LongParameterList")
 @Composable
 fun ChangeAnswerDialog(
@@ -51,7 +51,7 @@ fun ChangeAnswerDialog(
                     onClick = { onSelect(InAppEntryStatus.SKIPPED) },
                 )
                 if (showNotAnsweredOption) {
-                    // Never `selected`: the dialog only opens for an answered time.
+                    // Never `selected`: it is only shown for an answered time.
                     ChangeAnswerOption(
                         label = stringResource(Str.today_answer_not_answered),
                         selected = false,

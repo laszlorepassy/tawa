@@ -44,7 +44,7 @@ import org.junit.Test
 
 /**
  * On a 360dp wide phone, in both languages and with text up to twice its size, no word may be broken into
- * letters, every label of the navigation bar stays on one line, and the three buttons of a reminder time stay alike in one row.
+ * letters, every label of the navigation bar stays on one line, and the marks of the reminders stay on the screen.
  */
 class NarrowScreenLayoutTest {
     @get:Rule
@@ -54,15 +54,12 @@ class NarrowScreenLayoutTest {
 
     @Test
     fun reminders() = onEveryPhone({ SampleScreens.Reminders(banners = true) }) { context, phone ->
-        val name = context.getString(PracticePreset.TAWA.practice.nameRes.id)
-        val buttons = listOf(R.string.today_start_a11y, R.string.today_answer_no_a11y, R.string.today_answer_yes_a11y)
-            .map { nodes(hasContentDescription(context.getString(it, name))).first() }
-        assertEquals("$phone: sizes", 1, buttons.map { it.size }.distinct().size)
-        assertEquals("$phone: one row", 1, buttons.map { it.positionInRoot.y }.distinct().size)
-        buttons.zipWithNext { left, right ->
-            assertTrue("$phone: overlap", left.positionInRoot.x + left.size.width <= right.positionInRoot.x)
+        val marks = listOf(R.string.today_collapse, R.string.today_slot_completed)
+            .flatMap { nodes(hasContentDescription(context.getString(it))) }
+        assertTrue("$phone: no tick or chevron", marks.size > 1)
+        marks.forEach {
+            assertTrue("$phone: off screen", it.positionInRoot.x + it.size.width <= WIDTH_DP * DENSITY)
         }
-        assertTrue("$phone: off screen", buttons.last().run { positionInRoot.x + size.width } <= WIDTH_DP * DENSITY)
     }
 
     @Test
@@ -153,7 +150,7 @@ class NarrowScreenLayoutTest {
                 CompositionLocalProvider(LocalDensity provides Density(DENSITY)) {
                     TawaTheme {
                         Box(Modifier.size(WIDTH_DP.dp, PHONE_HEIGHT_DP.dp)) {
-                            TodayRoute(onStartSitting = { _, _ -> }, viewModel = viewModel)
+                            TodayRoute(viewModel = viewModel)
                         }
                     }
                 }

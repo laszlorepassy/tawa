@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.tracking
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,6 +24,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import hu.repassylaszlo.tawa.core.ui.LocalNotice
+import hu.repassylaszlo.tawa.core.ui.component.PracticeRowGap
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.rememberTimeOfDayFormat
 import hu.repassylaszlo.tawa.core.ui.text.Str
@@ -36,7 +38,6 @@ import java.time.LocalDate
 @Suppress("LongParameterList")
 fun TodayRoute(
     reminders: ReminderControls? = null,
-    onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
     onOpenPractice: (Long) -> Unit = {},
     onAddReminder: (Long?) -> Unit = {},
     viewModel: TodayViewModel = tawaViewModel(),
@@ -67,7 +68,6 @@ fun TodayRoute(
         onPreviousDay = viewModel::showPreviousDay,
         onNextDay = viewModel::showNextDay,
         onToday = { viewModel.showToday() },
-        onStartSitting = onStartSitting,
         onNote = viewModel.keepNote,
         reminders = reminders,
         onOpenPractice = onOpenPractice,
@@ -78,13 +78,12 @@ fun TodayRoute(
 @Composable
 private fun TodayTopBar(
     state: TodayUiState,
-    progress: TodayProgress,
     actions: TodayHeaderActions,
     reminders: ReminderControls?,
     onAddReminder: () -> Unit,
 ) {
     Column {
-        TodayHeader(state.date, state.isPastDay, progress, actions, reminders, onAddReminder)
+        TodayHeader(state.date, state.isPastDay, actions, reminders, onAddReminder)
         LocalNotice.current()
     }
 }
@@ -100,7 +99,6 @@ fun TodayScreen(
     onPreviousDay: () -> Unit = {},
     onNextDay: () -> Unit = {},
     onToday: () -> Unit = {},
-    onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
     onNote: (PracticeNote) -> Unit = {},
     reminders: ReminderControls? = null,
     onOpenPractice: (Long) -> Unit = {},
@@ -115,18 +113,12 @@ fun TodayScreen(
             if (status == InAppEntryStatus.COMPLETED) dialogs.note = target
         }
     }
-    // A sitting is recorded on the day it is sat, so a past day has no countdown to start.
-    val startSitting = onStartSitting.takeUnless { state.isPastDay }
-    val actions = remember(onAnswer, onToggleExpanded, startSitting) {
+    val actions = remember(state.isPastDay, onToggleExpanded, onOpenPractice) {
         SlotActions(
-            onAnswer = { row, slot, status -> answer(ChangeDialogTarget(row, slot), status) },
             onOpenChangeDialog = { row, slot -> dialogs.change = ChangeDialogTarget(row, slot) },
             onToggleExpanded = onToggleExpanded,
-            onStartSitting = startSitting,
-            onAddMala = { row, slot ->
-                onAnswer(row.practiceId, slot.copy(value = 1, note = null), InAppEntryStatus.COMPLETED)
-            },
             onOpenPractice = onOpenPractice,
+            isPastDay = state.isPastDay,
         )
     }
     val headerActions = TodayHeaderActions(
@@ -134,12 +126,11 @@ fun TodayScreen(
         onNextDay = onNextDay,
         onToday = onToday,
     )
-    val progress = remember(state.rows) { todayProgress(state.rows) }
     ChangeDialog(dialogs, state.isPastDay, answer, onClearAnswer)
     AmountDialogs(dialogs, onAnswer)
     NoteDialog(dialogs, state.date, onNote)
     Scaffold(
-        topBar = { TodayTopBar(state, progress, headerActions, reminders, onAddReminder) },
+        topBar = { TodayTopBar(state, headerActions, reminders, onAddReminder) },
     ) { padding ->
         Box(modifier = Modifier.padding(padding)) {
             TodayContent(state, actions, onAddReminder, onNotificationPermissionRequested)
@@ -150,21 +141,16 @@ fun TodayScreen(
 /** The left edge of every row, header and banner of Today. */
 val ROW_CONTENT_INSET = Spacing.lg
 
-/**
- * What a row can call. [onOpenChangeDialog] is for an answered time; [onStartSitting] is `null` where no countdown can
- * be started.
- */
+/** What a row can call. On a past day ([isPastDay]) a practice can only be answered, not done. */
 data class SlotActions(
-    val onAnswer: (TodayPracticeRow, TodaySlot, InAppEntryStatus) -> Unit,
+    /** For the answer of a time: a new one or another one. */
     val onOpenChangeDialog: (TodayPracticeRow, TodaySlot) -> Unit,
     val onToggleExpanded: (Long) -> Unit,
-    val onStartSitting: ((TodayPracticeRow, TodaySlot) -> Unit)? = null,
-    /** Answers with one mala. */
-    val onAddMala: (TodayPracticeRow, TodaySlot) -> Unit = { _, _ -> },
     val onOpenPractice: (Long) -> Unit = {},
+    val isPastDay: Boolean = false,
 )
 
-/** The answered time whose dialog is open; the row may be gone from the list by the time it is drawn. */
+/** The time whose dialog is open; the row may be gone from the list by the time it is drawn. */
 private data class ChangeDialogTarget(
     val practiceId: Long,
     val practiceName: String,
@@ -175,7 +161,7 @@ private data class ChangeDialogTarget(
 }
 
 private class TodayDialogState {
-    /** The answered time whose dialog is open. */
+    /** The time whose dialog is open. */
     var change by mutableStateOf<ChangeDialogTarget?>(null)
 
     /** A "Yes" on a practice that counts malas needs the number first, wherever it was given. */
@@ -198,7 +184,7 @@ private fun ChangeDialog(
     ChangeAnswerDialog(
         practiceName = target.practiceName,
         current = target.slot.status,
-        showNotAnsweredOption = !isPastDay,
+        showNotAnsweredOption = !isPastDay && target.slot.status != EntryStatus.UNKNOWN,
         onSelect = { status ->
             onAnswer(target, status)
             dialogs.change = null
@@ -289,14 +275,11 @@ private fun TodayContent(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = Spacing.lg),
+        verticalArrangement = Arrangement.spacedBy(PracticeRowGap),
     ) {
         item { TodayPermissionBanners(state, onNotificationPermissionRequested) }
-        state.sections.forEach { section ->
-            item(key = "section-header-${section.kind}") { TodaySectionHeader(section.kind, state.isPastDay) }
-            items(section.rows, key = { it.practiceId }) { row ->
-                val expanded = row.practiceId in state.expandedPracticeIds
-                TodayPracticeRow(row, section.kind, expanded, state.minuteNow, actions)
-            }
+        items(state.rows, key = { it.practiceId }) { row ->
+            TodayPracticeRow(row, row.practiceId in state.expandedPracticeIds, state.minuteNow, actions)
         }
     }
 }

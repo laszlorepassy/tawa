@@ -34,8 +34,6 @@
     <string name="practice_done">kész</string>
     <string name="practice_not_done">még nincs kész</string>
     <string name="practice_finish">Kész</string>
-    <string name="practice_finish_a11y">Kész: %1$s</string>
-    <string name="practice_done_a11y">%1$s ma már kész, az oldala megnyitása</string>
     <string name="practice_week">Utolsó 7 nap</string>
     <string name="practice_no_reminder">nincs</string>
     <string name="mantras_malas_of_goal">%1$d / %2$d málá</string>
@@ -55,9 +53,6 @@
     <string name="count_total_of_goal">%2$s %1$s van kész.</string>
     <string name="count_total_goal">Mind %1$s megvan.</string>
     <string name="count_total_over_goal">%1$s van kész, a cél %2$s.</string>
-    <string name="mantras_type_a11y">Málák beírása: %1$s</string>
-    <string name="mantras_add_one_a11y">+1 málá: %1$s</string>
-    <string name="mantras_counter_info">Egy koppintás egyet számol. %1$s</string>
     <string name="practice_list_delete">Törlés</string>
     <string name="practice_delete_dialog_title">Törlöd ezt: %1$s?</string>
     <plurals name="practice_delete_dialog_body">
@@ -134,16 +129,8 @@
     <string name="today_status_partial">Folyamatban</string>
     <string name="today_status_all_skipped">Kihagyva</string>
     <string name="today_status_pending">Hátravan</string>
-    <string name="today_section_now">Aktuális</string>
-    <string name="today_section_unanswered">Nincs válasz</string>
-    <string name="today_section_later">Később</string>
-    <string name="today_section_done">Lezárva</string>
     <string name="today_expand">Időpontok megjelenítése</string>
     <string name="today_collapse">Időpontok elrejtése</string>
-    <plurals name="today_progress">
-        <item quantity="one">%1$d/%2$d gyakorlat megválaszolva</item>
-        <item quantity="other">%1$d/%2$d gyakorlat megválaszolva</item>
-    </plurals>
     <string name="today_goal_progress">%1$d megvolt · cél: %2$d</string>
     <string name="today_goal_progress_malas">%1$d málá · cél: %2$d</string>
     <string name="today_goal_progress_next">%1$s · következő: %2$s</string>
@@ -162,8 +149,6 @@
     <string name="today_slot_skipped">Kihagyva</string>
     <string name="today_answer_yes">Igen</string>
     <string name="today_answer_no">Nem</string>
-    <string name="today_answer_yes_a11y">Igen válasz: %1$s</string>
-    <string name="today_answer_no_a11y">Nem válasz: %1$s</string>
     <string name="today_answer_not_answered">Nincs válasz</string>
     <string name="today_slot_change_a11y">Válasz módosítása: %1$s, %2$s</string>
     <string name="today_exact_alarm_banner">Ezen a készüléken az emlékeztetők és a záró hang néhány percet késhetnek.</string>
@@ -316,7 +301,7 @@
     <string name="settings_opening_text">A menedék és szándék szövege</string>
     <string name="sitting_opening_default">Csöku Kuntu Zangpo gongpa ji\nDordzse Szempa, Garab Dordzse dang\nSiri Szinghi bardu sinlap te\nDe dang ma ong tata tü szum csi\nDzogcsen dzsüpe láma la szolva deb\nUrgyen Pema Dzsungne la szolva deb\n\nDordzse Csang csen, Tilo, Náro dang\nMarpa, Mila, Gampo, Tacapa\nNapupa dang Palden Drukpa szok\nKargyü láma nam la szolva deb\n\nPal Kuntu Zang dang jerme pa\nGön Garab Dordzse zse trakpa\nDzse te dang nyiszu mepa ji\nPal láma nam csi tenter csong\n\nKuntuzangpo, a dharmakája felébredett tudatából\nDordzse Szempán és Garab Dordzsén át\negészen Sri Szinháig áradt az áldás.\nA múlt, a jövő és a jelen, a három idő\ndzogcsen vonalának lámáihoz fohászkodom.\nAz urgyeni Pema Dzsungnéhez fohászkodom.\n\nNagy Dordzse Csang, Tilopa és Náropa,\nMarpa, Milarepa, Gampopa és Phagmodrupa,\nNaphupa, a dicső drukpák és a többiek:\na kagyü vonal lámáihoz fohászkodom.\n\n(Itt azokhoz a vonalakhoz fohászkodhatsz, amelyekhez személyesen kötődsz.)\n\nNégy sor Garab Dordzséhoz\nZigar Khenpo Chuchong verse\n\nA dicső Kuntuzangpótól elválaszthatatlan\noltalmazó, akit Garab Dordzse néven ismernek:\nti dicső lámák, akik nem vagytok mások, mint ő,\nóvjatok bennünket mindenkor!</string>
     <string name="settings_dedication">Az érdemek felajánlása az ülés végén</string>
-    <string name="settings_dedication_supporting">Az utolsó percben kinyitható, a véget ért ülés képernyőjén pedig magától megjelenik.</string>
+    <string name="settings_dedication_supporting">Az utolsó percben magától kinyílik, és a véget ért ülés képernyőjén is ott van.</string>
     <string name="settings_dedication_text">A felajánlás szövege</string>
     <string name="sitting_dedication_default">Géva di ji\nnyur du da\ncsejcse szala\ngö par sog\n\nEz érdem által mielőbb\nérjem el a megvilágosodást,\nés vezessek el minden lényt\nugyanebbe az állapotba.</string>
     <string name="settings_text_restore">Eredeti szöveg</string>
@@ -343,7 +328,7 @@
     <string name="about_author_name">Répássy László</string>
     <string name="timer_begin">Kezdem</string>
     <string name="sitting_opening">Kezdőima</string>
-    <string name="sitting_dedication">Érdemfelajánlás</string>
+    <string name="sitting_dedication">Befejező ima</string>
     <string name="timer_length">Az ülés hossza</string>
     <string name="timer_length_done">Kész</string>
     <string name="timer_length_field">Perc</string>
@@ -351,9 +336,7 @@
     <string name="timer_quick_texts">Imák</string>
     <string name="timer_open_practice">Szabad gyakorlás</string>
     <string name="free_timer_supporting">Egyszerű időmérő</string>
-    <string name="free_timer_open_a11y">Egyszerű időmérő beállítása</string>
     <string name="free_timer_unrecorded">Egyszerű időmérő: amit itt mérsz, nem kerül a statisztikába.</string>
-    <string name="today_start_a11y">Visszaszámlálás indítása: %1$s</string>
     <string name="timer_recorded_for">Rögzítve: %1$s</string>
     <string name="about_cookie">Hívj meg egy sütire!</string>
     <string name="sitting_done">Megvolt az ülés</string>
@@ -410,8 +393,12 @@
     <string name="mantras_new_total">Összesen így: %1$s</string>
     <string name="mantras_undo">Visszavonás</string>
     <string name="mantras_add_one">+1 málá</string>
-    <string name="mantras_counter">Számláló</string>
-    <string name="mantras_counter_hint">A hangerőgombokkal is számolhatsz, a teljes málát rezgés jelzi.</string>
+    <string name="mantras_counter">Mantraszámláló</string>
+    <string name="mantras_counter_hint">Egy koppintás egyet számol. A hangerőgombokkal is számolhatsz, a teljes málát rezgés jelzi.</string>
+    <string name="mantras_counter_hint_tap">Egy koppintás vagy kattintás egyet számol.</string>
+    <string name="mantras_counter_help">A számláló súgója</string>
+    <string name="today_open_practice">Gyakorlat megnyitása</string>
+    <string name="today_answer_by_hand">Válasz megadása vagy módosítása</string>
     <string name="mantras_count_one">Egyet számol</string>
     <string name="mantras_days">Napi málák</string>
     <string name="practice_order">Sorrend változtatása</string>
