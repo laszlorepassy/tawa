@@ -7,6 +7,7 @@ import hu.repassylaszlo.tawa.update.GitHubRelease
 import hu.repassylaszlo.tawa.update.HUNGARIAN_DOWNLOAD_URL
 import hu.repassylaszlo.tawa.update.LatestRelease
 import hu.repassylaszlo.tawa.update.Release
+import hu.repassylaszlo.tawa.update.ReleaseFile
 import hu.repassylaszlo.tawa.update.Updates
 import hu.repassylaszlo.tawa.update.downloadUrl
 import java.time.Instant
@@ -165,6 +166,14 @@ class UpdatesTest {
             server.enqueue(MockResponse(body = """{"name": "Tawa 2026-12-23", "body": null}"""))
             assertEquals(Release("Tawa 2026-12-23"), release.read())
             assertEquals("Tawa", server.takeRequest().headers["User-Agent"])
+            val time = "2026-12-23T18:30:05Z"
+            val file = """"name": "a.apk", "browser_download_url": "https://x/a.apk", "updated_at": "$time""""
+            // The second one is of an uploader that gave no checksum.
+            val files = """[{$file, "digest": "sha256:0a1b"}, {$file, "digest": null}, {$file}, {}]"""
+            server.enqueue(MockResponse(body = """{"name": "Tawa 2026-12-23", "assets": $files}"""))
+            val uploaded = Instant.parse(time).toEpochMilli()
+            val whole = listOf(ReleaseFile("a.apk", "https://x/a.apk", "0a1b", uploaded))
+            assertEquals(Release("Tawa 2026-12-23", files = whole), release.read())
             server.enqueue(MockResponse(code = 403, body = """{"message": "API rate limit exceeded"}"""))
             assertNull(release.read())
             for (body in listOf("", "<html>", "[]", """{"name": null}""", """{"name": {}}""")) {

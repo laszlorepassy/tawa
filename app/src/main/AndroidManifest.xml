@@ -13,12 +13,14 @@
          the owner is sent to the system's access screen when that switch is turned on. -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <!-- Only for the sync with other devices, which is off until the owner connects one. -->
+    <!-- For new versions, and the sync with other devices, which is off until the owner connects one. -->
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- WorkManager declares it for network constraints, which no request here has. -->
-    <uses-permission
-        android:name="android.permission.ACCESS_NETWORK_STATE"
-        tools:node="remove" />
+    <!-- For updating the app itself, see AndroidInstaller.kt. The owner has to allow the first one in the system's
+         settings; with the second one Android need not ask at every update. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- So that an update is not downloaded on mobile data. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Data leaves the phone only as a file the owner exports, or encrypted to the owner's other devices. Transfer to
          a new phone is configured apart from allowBackup, hence dataExtractionRules. -->

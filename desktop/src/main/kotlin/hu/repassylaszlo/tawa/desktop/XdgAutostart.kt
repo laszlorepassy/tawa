@@ -6,6 +6,9 @@ import java.io.IOException
 private const val ENTRY = "[Desktop Entry]"
 private const val EXEC = "Exec="
 
+/** The path of the AppImage that is running; set by AppRun. */
+const val APP_IMAGE_PROPERTY = "tawa.appimage"
+
 /** What desktops write into the file when it is switched off in their own settings. */
 private val SWITCHED_OFF = setOf("Hidden=true", "X-GNOME-Autostart-enabled=false")
 
@@ -37,8 +40,7 @@ class XdgAutostart(private val file: File, appImage: String?) : AutostartEntry {
     companion object {
         fun ofThisUser() = XdgAutostart(
             xdgFolder("XDG_CONFIG_HOME", ".config").resolve("autostart/tawa.desktop"),
-            // Set by AppRun.
-            System.getProperty("tawa.appimage"),
+            System.getProperty(APP_IMAGE_PROPERTY),
         )
 
         /** As the Desktop Entry specification wants it: quoted for the command, then escaped once more as a text. */

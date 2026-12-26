@@ -84,6 +84,41 @@ class UpdateCheckTest {
     }
 
     @Test
+    fun `it installs by itself two days after the upload, if that is wanted`() {
+        val check = UpdateCheck(latest = NEWER)
+        val uploaded = TIME
+        fun UpdateCheck.after(hours: Long) = isToInstall(INSTALLED, uploaded, uploaded.plus(Duration.ofHours(hours)))
+        assertFalse(check.after(47))
+        assertTrue(check.after(48))
+        assertFalse(check.copy(isAutomatic = false).after(48))
+        assertFalse(check.copy(isOn = false).after(48))
+        assertFalse(check.copy(latest = INSTALLED).after(48))
+        // The clock of the phone may be behind.
+        assertFalse(check.after(-1))
+    }
+
+    @Test
+    fun `a failed installation is tried again after six hours`() {
+        val now = TIME.plus(Duration.ofDays(3))
+        fun isTriedAfter(hours: Long) = UpdateCheck(latest = NEWER, lastTry = now.minus(Duration.ofHours(hours)))
+            .isToInstall(INSTALLED, TIME, now)
+        assertFalse(isTriedAfter(5))
+        assertTrue(isTriedAfter(6))
+        assertTrue(isTriedAfter(-1))
+    }
+
+    @Test
+    fun `frequent releases do not put it off for ever`() {
+        val now = TIME.plus(Duration.ofDays(30))
+        fun isInstalled(waiting: Long, uploaded: Long) =
+            UpdateCheck(latest = NEWER, waitingSince = now.minus(Duration.ofDays(waiting)))
+                .isToInstall(INSTALLED, now.minus(Duration.ofHours(uploaded)), now)
+        assertFalse(isInstalled(waiting = 6, uploaded = 24))
+        assertTrue(isInstalled(waiting = 7, uploaded = 24))
+        assertFalse(isInstalled(waiting = 7, uploaded = 23))
+    }
+
+    @Test
     fun `without both times only the versions are compared`() {
         assertNull(UpdateCheck(latest = REBUILT).offer(AppBuild(DAY)))
         assertNull(UpdateCheck(latest = AppBuild(DAY)).offer(INSTALLED))

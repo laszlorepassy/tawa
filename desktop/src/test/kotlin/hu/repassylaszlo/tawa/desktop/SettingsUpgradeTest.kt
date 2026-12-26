@@ -100,7 +100,8 @@ class SettingsUpgradeTest {
 
     private fun switches(isOn: Boolean): Map<Preferences.Key<*>, Any> = listOf(
         "sitting_do_not_disturb", "sitting_text_opening", "sitting_text_dedication", "windows_reminder_gong",
-        "windows_sitting_gong", "windows_reminders_paused", "update_check", "onboarding_done",
+        "windows_sitting_gong", "windows_reminders_paused", "update_check", "update_automatic",
+        "onboarding_done",
     ).associate { Pair(booleanPreferencesKey(it), isOn) }
 
     /** Runs [check] in the app of today, which must not have rewritten anything by the end. */

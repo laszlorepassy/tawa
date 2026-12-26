@@ -394,40 +394,6 @@ class ScreensTest {
         }
     }
 
-    @Test
-    fun `a new version is told about until closed`() = runDesktopComposeUiTest(width = 460, height = 780) {
-        val property = "jpackage.app-version"
-        System.setProperty(property, TODAY.minusDays(3).toString())
-        try {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0), release = { Release("Tawa $TODAY") })) { app ->
-                val state = DesktopState(app.graph, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
-                finishOnboarding()
-                runBlocking { app.graph.presetCreator.create(PracticePreset.TAWA) }
-                val notice = texts.get(Str.update_banner, TODAY.toString())
-                await(notice)
-                picture("update-notice")
-                click(texts.get(Str.preset_tawa))
-                await(texts.get(Str.timer_begin))
-                onNodeWithText(notice).assertDoesNotExist()
-                open(MainScreen.SETTINGS)
-                onNodeWithText(notice).assertExists()
-                picture("update-notice-settings")
-                val switch = onNodeWithText(texts.get(Str.settings_update_check))
-                switch.performScrollTo().performClick()
-                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(hasText(notice)).fetchSemanticsNodes().isEmpty() }
-                switch.performClick()
-                await(notice)
-                click(texts.get(Str.action_dismiss))
-                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(hasText(notice)).fetchSemanticsNodes().isEmpty() }
-                open(MainScreen.REMINDERS)
-                onNodeWithText(notice).assertDoesNotExist()
-            }
-        } finally {
-            System.clearProperty(property)
-        }
-    }
-
     @Suppress("LongMethod")
     @Test
     fun `the optional parts of a sitting and the goal of a mantra are set, and shown`() =

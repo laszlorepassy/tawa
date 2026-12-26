@@ -65,6 +65,9 @@ import hu.repassylaszlo.tawa.tracking.StatisticsViewModel
 import hu.repassylaszlo.tawa.tracking.TodayViewModel
 import hu.repassylaszlo.tawa.update.GitHubRelease
 import hu.repassylaszlo.tawa.update.LatestRelease
+import hu.repassylaszlo.tawa.update.SelfUpdate
+import hu.repassylaszlo.tawa.update.UpdateDownload
+import hu.repassylaszlo.tawa.update.UpdateInstaller
 import hu.repassylaszlo.tawa.update.UpdateViewModel
 import hu.repassylaszlo.tawa.update.Updates
 import kotlinx.coroutines.CoroutineScope
@@ -74,13 +77,14 @@ import kotlin.reflect.KClass
 import kotlin.reflect.cast
 
 /** Everything the app is made of, one of each: what Hilt does on Android. */
-class AppGraph(
+class AppGraph @Suppress("LongParameterList") constructor(
     folder: DataFolder,
     private val scope: CoroutineScope,
     private val timeProvider: TimeProvider = SystemTimeProvider(),
     keepAwake: () -> Unit = ::keepAwake,
     relay: RelayAddress = RelayAddress(RELAY_URL),
     release: LatestRelease = GitHubRelease(),
+    installer: UpdateInstaller = updateInstaller(folder),
 ) : ViewModelProvider.Factory {
     internal val database = AppDatabase.open(folder.resolve(AppDatabase.DATABASE_NAME))
     private val dataStore = PreferenceDataStoreFactory.create { folder.resolve("settings.preferences_pb") }
@@ -140,7 +144,9 @@ class AppGraph(
     )
     val sync = Sync(Relay(relay), PairingStore(dataStore), syncTables, database)
 
-    private val updates = Updates(dataStore, release, timeProvider)
+    val updates = Updates(dataStore, release, timeProvider)
+    private val selfUpdate =
+        SelfUpdate(updates, installer, UpdateDownload(folder.resolve("updates")), timeProvider)
 
     private var day: LocalDate? = null
 
@@ -153,6 +159,14 @@ class AppGraph(
         scope.launch { updates.look(runningBuild()) }
         scope.launch { autoBackup.saveIfDue() }
         reminders.tick(paused, presenting)
+    }
+
+    /** Called as often as [tick]. The app is only replaced while it has nothing open and [isHidden] is true. */
+    suspend fun update(isHidden: () -> Boolean) {
+        selfUpdate.prepare(runningBuild())
+        selfUpdate.installIfDue(runningBuild()) {
+            isHidden() && notices.shown.value.isEmpty() && sittingStore.running.value == null
+        }
     }
 
     suspend fun followSittings() = timer.followToEnd()
@@ -200,7 +214,7 @@ class AppGraph(
             StatisticsViewModel(database.statisticsDao(), database.entryDao(), dates, dayTimes)
         },
         SyncViewModel::class.java to { SyncViewModel(sync) },
-        UpdateViewModel::class.java to { UpdateViewModel(updates) },
+        UpdateViewModel::class.java to { UpdateViewModel(updates, selfUpdate) },
         DataPortabilityViewModel::class.java to {
             DataPortabilityViewModel(exporter, importer, safetyCopies)
         },

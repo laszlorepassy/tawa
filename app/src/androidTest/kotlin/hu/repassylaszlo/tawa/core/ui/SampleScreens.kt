@@ -66,6 +66,7 @@ import hu.repassylaszlo.tawa.tracking.countTotalSentence
 import hu.repassylaszlo.tawa.tracking.malasTodaySentence
 import hu.repassylaszlo.tawa.tracking.minuteReached
 import hu.repassylaszlo.tawa.tracking.orderTodayRows
+import hu.repassylaszlo.tawa.update.AutomaticUpdateRow
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
 import java.time.Instant
 import java.time.LocalDate
@@ -281,6 +282,7 @@ internal object SampleScreens {
                 Column {
                     GeneralSectionContent(language, onSelectLanguage = {})
                     UpdateCheckRow(isOn = true, onSwitch = {})
+                    AutomaticUpdateRow(isOn = true, isAllowed = true, onSwitch = {})
                 }
             },
         )

@@ -218,11 +218,18 @@
     <string name="settings_language_english" translatable="false">English</string>
     <string name="settings_language_hungarian" translatable="false">Magyar</string>
     <string name="settings_update_check">Look for new versions</string>
-    <string name="settings_update_check_supporting">Asks GitHub at every start, then every two hours at most, and tells you if there is one. Downloads nothing.</string>
+    <string name="settings_update_check_supporting">Asks GitHub at every start, then every two hours at most, and tells you if there is one.</string>
+    <string name="settings_update_automatic">Update automatically</string>
+    <string name="settings_update_automatic_supporting">Installs a new version by itself two days after its release, while the app is not in use.</string>
+    <string name="settings_update_automatic_not_allowed">For this you have to allow Tawa to install apps.</string>
     <!-- The version, such as 2026-12-23. -->
     <string name="update_banner">There is a new version of Tawa: %1$s.</string>
     <string name="update_banner_same_version">There is a corrected build of Tawa %1$s.</string>
     <string name="update_banner_action">Download</string>
+    <string name="update_banner_ready">The new version of Tawa is ready: %1$s.</string>
+    <string name="update_banner_install">Update</string>
+    <string name="update_banner_working">Updating Tawa…</string>
+    <string name="update_banner_working_closes">Updating Tawa… It closes meanwhile; open it again afterwards.</string>
 
     <string name="sync_title">Sync</string>
     <string name="sync_show_code">Connect another device</string>

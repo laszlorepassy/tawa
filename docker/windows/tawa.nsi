@@ -32,6 +32,20 @@ LangString IN_USE ${LANG_HUNGARIAN} "A Tawa még fut. Zárd be az óra melletti 
 LangString DELETE_DATA ${LANG_ENGLISH} "Delete your practices and records too? This cannot be undone. Choose No to keep them for a later installation."
 LangString DELETE_DATA ${LANG_HUNGARIAN} "Töröljem a gyakorlásaidat és a bejegyzéseidet is? Ezt nem lehet visszavonni. A Nem választásával megmaradnak egy későbbi telepítéshez."
 
+; The app starts this installer with /S /RESTART=window or /RESTART=tray to update itself: see WindowsInstaller.kt.
+!macro RestartIfAsked
+  ${GetParameters} $2
+  ClearErrors
+  ${GetOptions} $2 "/RESTART=" $3
+  ${IfNot} ${Errors}
+    ${If} $3 == "tray"
+      Exec '"$INSTDIR\Tawa.exe" --tray'
+    ${Else}
+      Exec '"$INSTDIR\Tawa.exe"'
+    ${EndIf}
+  ${EndIf}
+!macroend
+
 !macro CloseRunning
   ; The app closes itself, after putting a running sitting away.
   ${If} ${FileExists} "$INSTDIR\Tawa.exe"
@@ -49,6 +63,7 @@ LangString DELETE_DATA ${LANG_HUNGARIAN} "Töröljem a gyakorlásaidat és a bej
       ${EndIf}
       ${If} $1 == 10
         MessageBox MB_OK|MB_ICONEXCLAMATION "$(IN_USE)" /SD IDOK
+        !insertmacro RestartIfAsked
         Abort
       ${EndIf}
       IntOp $1 $1 + 1
@@ -95,6 +110,7 @@ Section
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "EstimatedSize" ${SIZE}
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
+  !insertmacro RestartIfAsked
 SectionEnd
 
 Section "Uninstall"

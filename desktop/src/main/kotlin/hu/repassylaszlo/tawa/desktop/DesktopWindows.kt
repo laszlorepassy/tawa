@@ -109,6 +109,13 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
         }
         LaunchedEffect(Unit) { graph.followSittings() }
         LaunchedEffect(Unit) { graph.sync.run() }
+        LaunchedEffect(Unit) {
+            // Apart from the reminders, which must not wait for a download.
+            while (true) {
+                graph.update(isHidden = { !state.isWindowOpen })
+                delay(TICK_MILLIS.milliseconds)
+            }
+        }
         val presenting = watchReminders(graph)
 
         val choices by graph.settings.choices.collectAsState()

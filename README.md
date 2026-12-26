@@ -72,7 +72,7 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 - **Weekly backup** into a folder you choose, keeping the last five. Off by default (it is under *Backup and restore* too). On a PC it is made while the app runs.
 - **Sync between phones and PCs.** Optional: scan or paste a code once, and the devices keep each other up to date. See [Sync](#sync).
 - **Light and dark, English and Hungarian.** The look follows the system. So does the language: Hungarian on a Hungarian device, English on any other, or as chosen in *Settings*.
-- **Tells you when there is a new version.** With a small notice that leads to the download. It installs nothing by itself, and can be turned off in *Settings*. See [Privacy](#privacy).
+- **Tells you when there is a new version.** It also installs it: at once with *Update* in the notice, or by itself two days after the release, while the app is not in use. All this can be turned off in *Settings*. See [Privacy](#privacy).
 
 ## Install
 
@@ -84,11 +84,11 @@ You need Android 12 or newer.
 2. Open the file and allow installation from this source when Android asks.
 3. Allow the notifications and the exact alarms, then add your first practice, or leave it for another time with *Later*.
 
-A new version installs over the old one and keeps your data. The app does not update itself, but it says when there is a new version, and *Download* in that notice leads to this page. With *Look for new versions* turned off in *Settings*, look at [the releases page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the date of the release; yours is in *About*, with the branch and the commit it was built from (a tap opens that on GitHub, a long press or a right click copies the line). If a release is corrected on the same day, the date stays, but the notice comes for it too.
+A new version installs over the old one and keeps your data. The app updates itself, once you allow it to install apps: turn on *Update automatically* in *Settings*, or press *Update* in the notice of a new version, and Android opens the page for it. It downloads the new version on Wi-Fi, and installs it two days after the release, while the app is not in use; so a faulty release can be corrected before it reaches everyone. The first time you have to press *Update* and confirm it; after that Android usually does not ask again. If an update does not succeed, the notice leads to this page. With *Look for new versions* turned off in *Settings*, look at [the releases page](https://github.com/laszlorepassy/tawa/releases/latest) now and then. The version is the date of the release; yours is in *About*, with the branch and the commit it was built from (a tap opens that on GitHub, a long press or a right click copies the line). If a release is corrected on the same day, the date stays, but the notice comes for it too.
 
 ### Windows
 
-Download [Tawa-setup-2026-12-26.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-26.exe) and run it. It installs the Windows 11 app for the current user, without administrator rights. As it is not signed, Windows may warn about it: *More info*, then *Run anyway*. A newer one installs over the old one and keeps your data, which is in `%LOCALAPPDATA%\Tawa`. Uninstalling, in the Windows settings, asks whether to delete that too.
+Download [Tawa-setup-2026-12-26.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-26.exe) and run it. It installs the Windows 11 app for the current user, without administrator rights. As it is not signed, Windows may warn about it: *More info*, then *Run anyway*. From then on it updates itself: two days after a release, while its window is closed and nothing is running, or at once with *Update* in the notice. It then closes for a moment and starts again. This can be turned off with *Update automatically* in *Settings*. A newer one installs over the old one and keeps your data, which is in `%LOCALAPPDATA%\Tawa`. Uninstalling, in the Windows settings, asks whether to delete that too.
 
 ### Linux
 
@@ -98,7 +98,7 @@ Download [Tawa-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releases/l
 2. Allow it to run: in the properties of the file, or with `chmod +x Tawa-x86_64.AppImage`.
 3. Double-click it.
 
-For a new version, quit Tawa, put the new file in the place of the old one, allow it to run and start it. The file always has the same name, so an icon you made for it goes on working; if your browser saves the new one under another name, such as `Tawa-x86_64(1).AppImage`, rename it. Your data stays: it is in `~/.local/share/tawa`. To remove Tawa, turn off *Start at login* in *Settings*, quit it, and delete the file and that folder. If the file does not start for lack of FUSE, as in some containers, start it with `--appimage-extract-and-run`.
+From then on it updates itself: two days after a release, while its window is closed and nothing is running, or at once with *Update* in the notice. It then closes for a moment, puts the new file in the place of the old one, and starts again. This can be turned off with *Update automatically* in *Settings*. It needs a file and a folder that you may write; otherwise the notice leads to the download. By hand: quit Tawa, put the new file in the place of the old one, allow it to run and start it. The file always has the same name, so an icon you made for it goes on working; if your browser saves the new one under another name, such as `Tawa-x86_64(1).AppImage`, rename it. Your data stays: it is in `~/.local/share/tawa`. To remove Tawa, turn off *Start at login* in *Settings*, quit it, and delete the file and that folder. If the file does not start for lack of FUSE, as in some containers, start it with `--appimage-extract-and-run`.
 
 ## Tawa on Windows and Linux
 
@@ -149,7 +149,7 @@ Any mix of phones and PCs can share their records. On one of them choose *More*,
 - **Everything stays with you.** Tawa has no account, ads or analytics. Your practices and records stay on your phone or PC, unless you export or share a file or turn on sync.
 - **Sync is encrypted end to end.** The records go to your other devices through a small relay that the author runs on Cloudflare. They are encrypted with a key that only the code holds, so the relay cannot read them, and it stores nothing. As with any server, it sees the internet address of the devices and when they are connected. Its source is [here](relay/relay.js), and you can [run your own](relay/README.md).
 - **Keep the code to yourself:** it is all one needs to read your records.
-- **Looking for a new version:** at every start, and then every two hours at most, Tawa asks GitHub for the title and the notes of the latest release. A phone app does this only while you use it, the desktop app also while it runs in the tray. It sends nothing about you, your records or your version, but as with any website, GitHub sees your internet address. *Look for new versions* in *Settings* turns this off.
+- **Looking for a new version:** at every start, and then every two hours at most, Tawa asks GitHub for the title and the notes of the latest release. A phone app does this while you use it, and if it may update itself, also in the background every three hours, on Wi-Fi; the desktop app also while it runs in the tray. The new version too is downloaded from GitHub, and checked against the checksum given there. It sends nothing about you, your records or your version, but as with any website, GitHub sees your internet address. *Look for new versions* in *Settings* turns this off.
 - Malas are kept by day: a backup and the sync hold no time of day for them. Only the device itself remembers when the last 20 records of each practice were made, and shows them at the bottom of its page, so that you can see that nothing was counted twice.
 - Backups, the weekly ones too, are files without encryption: anyone who can open the chosen folder can read them. If a cloud service syncs that folder, they go there too.
 - The QR code is read by the scanner of Google Play services, so the app needs no camera permission.
@@ -163,7 +163,9 @@ Any mix of phones and PCs can share their records. On one of them choose *More*,
 | Exact alarms | Reminders, the gong during a sitting and the end signal on time, with the phone locked too. Without it they may be a few minutes late. |
 | Do Not Disturb access | Only for the optional setting above; asked for when you turn it on. |
 | Vibration, start at boot | Granted by Android without asking: the vibration signal, and the reminders after a restart. |
-| Internet | Granted without asking: for looking for a new version at every start and then every two hours at most, which can be turned off, and for sync, once you connect another device. |
+| Internet | Granted without asking: for looking for a new version at every start and then every two hours at most, which can be turned off, for downloading it, and for sync, once you connect another device. |
+| Installing apps | Only for updating Tawa itself; without it the notice of a new version still comes. Asked for when you press *Update* or turn on *Update automatically*. |
+| Updating without asking, seeing the kind of network | Granted without asking: so that Android need not ask at every update, and so that it is not downloaded on mobile data. |
 | Foreground service, keeping the phone awake | Granted without asking: the end chime with the phone locked. A sitting shows its countdown as a notification for this. |
 
 ## Good to know

@@ -72,7 +72,7 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 - **Heti automatikus mentés** egy választott mappába, az utolsó öt megtartásával. Alapból ki van kapcsolva (ez is a *Mentés és visszatöltés* oldalon van). Számítógépen akkor készül, amikor az app fut.
 - **Szinkronizálás telefonok és számítógépek között.** Nem kötelező: egyszer olvasol be vagy illesztesz be egy kódot, és az eszközök ezután frissítik egymást. Lásd: [Szinkronizálás](#szinkronizálás).
 - **Világos és sötét megjelenés, magyarul és angolul.** A megjelenés a rendszerét követi. A nyelv is: magyar eszközön magyar, minden máson angol, vagy amit a *Beállítások* képernyőn választasz.
-- **Szól, ha van új változat.** Egy kis értesítő jelenik meg az appban, amely a letöltéshez vezet. Magától semmit nem telepít, és a *Beállítások* képernyőn kikapcsolható. Lásd: [Adatvédelem](#adatvédelem).
+- **Szól, ha van új változat.** Telepíti is: az értesítő *Frissítés* gombjával azonnal, vagy két nappal a kiadás után magától, amikor az app nincs használatban. Mindez a *Beállítások* képernyőn kikapcsolható. Lásd: [Adatvédelem](#adatvédelem).
 
 ## Telepítés
 
@@ -84,11 +84,11 @@ Android 12 vagy újabb kell hozzá.
 2. Nyisd meg, és ha az Android kéri, engedélyezd a telepítést ebből a forrásból.
 3. Engedélyezd az értesítéseket és a pontos ébresztéseket, majd vedd fel az első gyakorlatodat, vagy a *Később* gombbal hagyd későbbre.
 
-Az új változat a régire települ, az adataid megmaradnak. Az app nem frissíti magát, de szól, ha van új változat, és az értesítőben a *Letöltés* erre az oldalra vezet. Ha a *Beállítások* képernyőn kikapcsolod az *Új változat keresése* kapcsolót, időnként nézd meg a [kiadások oldalát](https://github.com/laszlorepassy/tawa/releases/latest). A verzió a kiadás dátuma; a tiédet a *Névjegy* mutatja, azzal az ággal és committal együtt, amelyből készült (koppintásra megnyílik a GitHubon, hosszú nyomásra vagy jobb kattintásra a vágólapra kerül). Ha egy kiadás még aznap javítást kap, a dátuma nem változik, de az app erről is szól.
+Az új változat a régire települ, az adataid megmaradnak. Az app magát frissíti, ha engedélyezed neki az alkalmazások telepítését: kapcsold be a *Beállítások* képernyőn az *Automatikus frissítés* kapcsolót, vagy nyomd meg az új változat értesítőjében a *Frissítés* gombot, és az Android megnyitja a hozzá tartozó oldalt. Az új változatot Wi-Fin tölti le, és két nappal a kiadás után telepíti, amikor az app nincs használatban; így egy hibás kiadás kijavítható, mielőtt mindenkihez eljutna. Első alkalommal neked kell megnyomnod a *Frissítés* gombot és jóváhagynod; utána az Android rendszerint nem kérdez többet. Ha egy frissítés nem sikerül, az értesítő erre az oldalra vezet. Ha a *Beállítások* képernyőn kikapcsolod az *Új változat keresése* kapcsolót, időnként nézd meg a [kiadások oldalát](https://github.com/laszlorepassy/tawa/releases/latest). A verzió a kiadás dátuma; a tiédet a *Névjegy* mutatja, azzal az ággal és committal együtt, amelyből készült (koppintásra megnyílik a GitHubon, hosszú nyomásra vagy jobb kattintásra a vágólapra kerül). Ha egy kiadás még aznap javítást kap, a dátuma nem változik, de az app erről is szól.
 
 ### Windows
 
-Töltsd le és futtasd a [Tawa-setup-2026-12-26.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-26.exe) fájlt. A Windows 11-es appot az aktuális felhasználónak telepíti, rendszergazdai jog nem kell hozzá. Mivel nincs aláírva, a Windows figyelmeztethet: *További információ*, majd *Futtatás mindenképpen*. Az újabb a régire települ, és megmaradnak az adataid, amelyek a `%LOCALAPPDATA%\Tawa` mappában vannak. Eltávolításkor, a Windows beállításaiban, megkérdezi, hogy ezt is törölje-e.
+Töltsd le és futtasd a [Tawa-setup-2026-12-26.exe](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-26.exe) fájlt. A Windows 11-es appot az aktuális felhasználónak telepíti, rendszergazdai jog nem kell hozzá. Mivel nincs aláírva, a Windows figyelmeztethet: *További információ*, majd *Futtatás mindenképpen*. Ezután magát frissíti: két nappal a kiadás után, amikor az ablaka be van zárva és semmi nem fut benne, vagy az értesítő *Frissítés* gombjával azonnal. Ilyenkor egy pillanatra bezárul, majd újraindul. A *Beállítások* képernyőn az *Automatikus frissítés* kapcsolóval kikapcsolható. Az újabb a régire települ, és megmaradnak az adataid, amelyek a `%LOCALAPPDATA%\Tawa` mappában vannak. Eltávolításkor, a Windows beállításaiban, megkérdezi, hogy ezt is törölje-e.
 
 ### Linux
 
@@ -98,7 +98,7 @@ Töltsd le a [Tawa-x86_64.AppImage](https://github.com/laszlorepassy/tawa/releas
 2. Engedélyezd a futtatását: a fájl tulajdonságainál vagy a `chmod +x Tawa-x86_64.AppImage` paranccsal.
 3. Kattints rá duplán.
 
-Új változatnál lépj ki a Tawából, tedd az új fájlt a régi helyére, engedélyezd a futtatását, és indítsd el. A fájl neve mindig ugyanaz, így a hozzá készített ikon tovább működik; ha a böngésző más néven menti az újat, például `Tawa-x86_64(1).AppImage`, nevezd át. Az adataid megmaradnak: a `~/.local/share/tawa` mappában vannak. A Tawa eltávolításához kapcsold ki az *Indítás bejelentkezéskor* kapcsolót a *Beállítások* képernyőn, lépj ki, majd töröld a fájlt és ezt a mappát. Ha a fájl a FUSE hiánya miatt nem indul el, például egyes konténerekben, indítsd az `--appimage-extract-and-run` kapcsolóval.
+Ezután magát frissíti: két nappal a kiadás után, amikor az ablaka be van zárva és semmi nem fut benne, vagy az értesítő *Frissítés* gombjával azonnal. Ilyenkor egy pillanatra bezárul, az új fájlt a régi helyére teszi, majd újraindul. A *Beállítások* képernyőn az *Automatikus frissítés* kapcsolóval kikapcsolható. Ehhez írható fájl és mappa kell; ha nem az, az értesítő a letöltéshez vezet. Kézzel: lépj ki a Tawából, tedd az új fájlt a régi helyére, engedélyezd a futtatását, és indítsd el. A fájl neve mindig ugyanaz, így a hozzá készített ikon tovább működik; ha a böngésző más néven menti az újat, például `Tawa-x86_64(1).AppImage`, nevezd át. Az adataid megmaradnak: a `~/.local/share/tawa` mappában vannak. A Tawa eltávolításához kapcsold ki az *Indítás bejelentkezéskor* kapcsolót a *Beállítások* képernyőn, lépj ki, majd töröld a fájlt és ezt a mappát. Ha a fájl a FUSE hiánya miatt nem indul el, például egyes konténerekben, indítsd az `--appimage-extract-and-run` kapcsolóval.
 
 ## A Tawa Windowson és Linuxon
 
@@ -149,7 +149,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 - **Minden nálad marad.** A Tawában nincs fiók, reklám vagy statisztikai adatgyűjtés. A gyakorlataid és a bejegyzéseid a telefonodon vagy a számítógépeden maradnak, hacsak nem exportálsz vagy osztasz meg egy fájlt, vagy nem kapcsolod be a szinkronizálást.
 - **A szinkronizálás végpontok között titkosított.** A bejegyzések egy kis közvetítőn át jutnak el a többi eszközödre, amelyet a szerző a Cloudflare-nél futtat. A titkosítás kulcsa csak a kódban van benne, ezért a közvetítő nem tudja elolvasni őket, és nem is tárol semmit. Mint minden kiszolgáló, látja az eszközök internetcímét, és hogy mikor csatlakoznak. A forráskódja [itt van](relay/relay.js), és [sajátot is futtathatsz](relay/README.md) (a leírás angol).
 - **A kódot ne add oda másnak:** ennyi elég a bejegyzéseid elolvasásához.
-- **Új változat keresése:** a Tawa minden indításkor, azután legfeljebb kétóránként lekéri a GitHubról a legutóbbi kiadás címét és leírását. Telefonon csak akkor, amikor használod, számítógépen akkor is, amíg a tálcán fut. Rólad, a bejegyzéseidről és a nálad lévő verzióról semmit nem küld, de mint minden webhely, a GitHub is látja az internetcímedet. A *Beállítások* képernyőn az *Új változat keresése* kapcsolóval kikapcsolható.
+- **Új változat keresése:** a Tawa minden indításkor, azután legfeljebb kétóránként lekéri a GitHubról a legutóbbi kiadás címét és leírását. Telefonon akkor, amikor használod, és ha frissítheti magát, a háttérben is, háromóránként, Wi-Fin; számítógépen akkor is, amíg a tálcán fut. Az új változatot is a GitHubról tölti le, és összeveti az ott megadott ellenőrzőösszeggel. Rólad, a bejegyzéseidről és a nálad lévő verzióról semmit nem küld, de mint minden webhely, a GitHub is látja az internetcímedet. A *Beállítások* képernyőn az *Új változat keresése* kapcsolóval kikapcsolható.
 - A málákat naponként tárolja: sem a biztonsági mentésbe, sem a szinkronizálásba nem kerül bele az időpontjuk. Csak maga az eszköz jegyzi meg, hogy az egyes gyakorlatoknál mikor készült az utolsó 20 feljegyzés, és ezt a gyakorlat oldalának alján mutatja, hogy lásd, nem számoltál-e valamit kétszer.
 - A biztonsági mentések, a hetiek is, titkosítatlan fájlok: aki hozzáfér a választott mappához, elolvashatja őket. Ha a mappát egy felhőszolgáltatás szinkronizálja, oda is felkerülnek.
 - A QR-kódot a Google Play-szolgáltatások kódolvasója olvassa be, ezért az appnak nem kell kameraengedély.
@@ -163,7 +163,9 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 | Pontos ébresztések | Hogy az emlékeztetők, az ülés közbeni gong és a záró jelzés időben jöjjenek, zárolt telefonon is. Enélkül néhány percet késhetnek. |
 | „Ne zavarjanak” hozzáférés | Csak a fenti, választható beállításhoz; akkor kéri, amikor bekapcsolod. |
 | Rezgés, indulás a rendszerrel | Az Android kérdés nélkül megadja: a rezgő jelzéshez, és hogy újraindítás után is jöjjenek az emlékeztetők. |
-| Internet | Kérdés nélkül megadja: az új változat kereséséhez, minden indításkor, azután legfeljebb kétóránként (kikapcsolható), és a szinkronizáláshoz, ha csatlakoztatsz másik eszközt. |
+| Internet | Kérdés nélkül megadja: az új változat kereséséhez, minden indításkor, azután legfeljebb kétóránként (kikapcsolható), a letöltéséhez, és a szinkronizáláshoz, ha csatlakoztatsz másik eszközt. |
+| Alkalmazások telepítése | Csak a Tawa saját frissítéséhez; enélkül is szól, ha van új változat. Akkor kéri, amikor megnyomod a *Frissítés* gombot, vagy bekapcsolod az *Automatikus frissítés* kapcsolót. |
+| Frissítés kérdés nélkül, a hálózat fajtája | Kérdés nélkül megadja: hogy az Android ne kérdezzen minden frissítésnél, és hogy az app ne mobilneten töltse le. |
 | Előtérben futó szolgáltatás, a telefon ébren tartása | Kérdés nélkül megadja: hogy a záró hang zárolt telefonon is megszólaljon. Ezért látszik ülés közben értesítésként a visszaszámlálás. |
 
 ## Jó tudni

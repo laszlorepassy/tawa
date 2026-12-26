@@ -16,11 +16,11 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
 /**
- * One notice; it can be closed if there is an [onDismiss]. The buttons are on a line of their own: beside them, a
- * narrow phone or large text would leave the message only a few letters of width.
+ * One notice, without its button if there is no [action]; it can be closed if there is an [onDismiss]. The buttons are
+ * on a line of their own: beside them, a narrow phone or large text would leave the message only a few letters.
  */
 @Composable
-fun Banner(message: String, action: String, onDismiss: (() -> Unit)? = null, onAction: () -> Unit) {
+fun Banner(message: String, action: String?, onDismiss: (() -> Unit)? = null, onAction: () -> Unit) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.medium,
@@ -37,7 +37,7 @@ fun Banner(message: String, action: String, onDismiss: (() -> Unit)? = null, onA
                 if (onDismiss != null) {
                     TextButton(onClick = onDismiss) { Text(stringResource(Str.action_dismiss)) }
                 }
-                TextButton(onClick = onAction) { Text(action) }
+                if (action != null) TextButton(onClick = onAction) { Text(action) }
             }
         }
     }
