@@ -1,12 +1,84 @@
 # Terv: a Tawa webes változata
 
-Készült: 2026-12-26. Állapot: a `web-app-v1` ág létrejött, kód még nincs. Egy ágens végzi, egymás utáni lépésekben.
+Készült: 2026-12-26. Állapot (2026-12-27): a 0. lépés kész, az 1a félkész; részletek az „Átadás” részben. Egy ágens végzi, egymás utáni lépésekben.
 
 **Cél:** telepíthető webapp (PWA), elsősorban iPhone-ra, a meglévő közös Kotlin-kódból, Mac és éves díj nélkül. A munka a `web-app-v1` git ágon készül, egyelőre csak helyi változatokkal. Ha minden rendben, ezt az ágat olvasztjuk a `main` ágba, és csak utána jön a kiadás.
 
 **Kiindulás:** a `shared` és a `domain` ma csak Androidra és asztali gépre fordul. Mindkettő JVM, ezért a közös kód Java-eszközöket is használ (93 fájl). Webre így nem fordul le; ezeket kell kicserélni. A képernyők és a logika nagy része marad.
 
 **Ellenőrizve:** a Room 3-nak, az `sqlite-web`-nek, a DataStore-nak (preferences is), a `kotlinx-datetime`-nak, a Ktornak, a `cryptography-kotlin`-nak, a `qrose`-nak, a Material 3-nak és a lifecycle-viewmodelnek van `wasm-js` kiadása. **Nincs ellenőrizve:** fordítás, a könyvtárak együttműködése, működés iPhone-on. A pontos verziókat a 0. és az 1. lépésben kell kiválasztani, lehetőleg stabil kiadásokból.
+
+## Átadás a következő ágensnek (2026-12-27)
+
+László kérésére itt áll meg a munka. **Olvasd el ezt a részt, az „Alapelv”-et és a „Munkaszabályok”-at, aztán folytasd az „1a: ami még hátravan” listával, sorrendben.** Minden csak helyben van kommitolva, push nem volt.
+
+László kérései: webes appot kért, a konkrét gondokat (iPhone-os próba, a Chrome szövegbeillesztési hibája) későbbre hagyta. A gépies részmunkát olcsó ágens (Haiku) végezze, ha pontos utasítás és teszt van hozzá. Magyarul válaszolj neki.
+
+### Mi van kész
+
+- **0. lépés:** próbaoldal a `web-proba/` mappában. Bevált minta a 3. lépéshez: Gradle-beállítás, SQLite-worker, böngészős teszt (`test/test.mjs`).
+- **1a, `domain`:** többplatformos, webre is fordul.
+- **1a, titkosítási minták:** `SyncSampleTest`; a régi kóddal zöld volt. **Az átírás után változatlan mintákkal kell zöldnek lennie.**
+- **1a, dátumok és nyelv:** a `shared` `commonMain` nem használ `java.time`-ot és `Locale`-t.
+  - `core/ui/text/AppLocale.kt`: a dátum- és számkiírás, rendezés közös felülete `expect` függvényekkel. A Java-megvalósítás a `jvmCommonMain`-ben van, a webes (`Intl`) a 3. lépésben készül.
+  - `core/ui/platform/Storable.kt`: a `java.io.Serializable` közös megfelelője.
+  - A `shared/build.gradle.kts`-ben létrejött a `jvmCommonMain` (Android és asztali gép közös Java-kódja).
+  - A `detekt.yml` tiltja a közvetlen `Clock.System.now` és `TimeZone.currentSystemDefault` hívást: a `TimeProvider` kell helyettük.
+
+### Az állapot a megálláskor
+
+Az utolsó kód-commit: „Dates, names and numbers of the common code without Java, and domain for more platforms”. Nincs félbehagyott, kommitolatlan kód.
+
+| Ellenőrzés | Eredmény |
+|---|---|
+| `shared` tesztek (asztali és androidos egységteszt) | 237, mind zöld |
+| `:desktop:test` | 169, mind zöld |
+| `:app:testDebugUnitTest` | 140, mind zöld |
+| `:app:compileDebugAndroidTestKotlin` | lefordul; az emulátoros tesztek **nem futottak** |
+| `detektMain` | **jelzéssel áll le** a `shared`, a `desktop` és az `app` modulban |
+| Az appok elindítása, webes fordítás a `shared`-re | nem volt |
+
+- **detekt:** a megmaradt jelzések olyan kódra szólnak, amelyet ez a munka láthatóan nem érintett (pl. `XEmbedClicks`, `TrayMenu`, `AndroidInstaller`, `SittingRecorder`, `LatestRelease`). A `main` ágon nem futott le összehasonlításul, ezért ezt érdemes megnézni. A `TodayViewModel` 11 függvénye és a `StatisticsScreen`, `SittingMinutesDialog` jelzése is ide tartozik.
+- **A `main` egy committal előrébb jár** (`387feaa`): a `GuideTest.kt` már ott van, követett fájlként. Amikor a `main`-t átveszed ebbe az ágba, a `GuideTest.kt` dátumkezelését is át kell írni `kotlinx-datetime`-ra (minta: `ScreensTest.kt`, `TestApp.kt`).
+- A `TodayViewModel`-ben lehet egy elavult megjegyzés a `LocalDate.EPOCH`-ról és az API 34-ről; törölhető.
+
+### 1a: ami még hátravan
+
+A fájlok a `shared/src/commonMain/kotlin/hu/repassylaszlo/tawa/` mappában vannak. Tervezett új könyvtárak (még nincsenek hozzáadva, az együttműködésük nincs kipróbálva): Ktor 3.6.3 (a coroutines-t 1.11.0-ra emeli), `dev.whyoleg.cryptography:cryptography-core` 0.6.0, `io.github.alexzhirkevich:qrose` 1.3.1.
+
+1. **Titkosítás:** `sync/SyncCipher.kt`, `sync/Fingerprint.kt` → `cryptography-kotlin`; gzip külön Java- és webes megvalósítással. `room`, `seal`, `open` és a `fingerprint()` `suspend` lesz, a hívókkal együtt (`Conversation`, `Relay`, `Sync`, tesztek). A formátum nem változhat:
+   - kód: `tawa-sync:1:` + 32 bájt base64url, kitöltés nélkül;
+   - levezetés: HMAC-SHA256, kulcs a titok, üzenet `tawa-sync room`, illetve `tawa-sync key`; a szobanév ennek hexa alakja;
+   - üzenet: 12 bájt nonce + AES-256-GCM (128 bites címke), benne a gzippel tömörített szöveg.
+   - A tesztek ma `GeneralSecurityException`-t várnak hibás üzenetnél; ehhez közös kivétel kell.
+2. **`sync/Relay.kt`:** OkHttp → Ktor. Maradjon: `/room/<szoba>/<eszköz>` cím, `here`/`gone` szöveges és bináris üzenetek, 45 mp-es ping (weben nincs), szabályos lezárás legfeljebb 3 mp várakozással, `IOException` helyett közös hiba, amelyet a `Sync` és az `Invitation` is elkap. Tesztje: `desktop/src/test/…/SyncRelayTest`.
+3. **`sync/SyncDialogs.kt`:** ZXing → qrose. A `ScreensTest` ZXinggel olvassa vissza a képet; ez tesztfüggőségnek maradhat.
+4. **`portability/BackupFolder.kt`:** a `DiskBackupFolder` a közös Java-részbe, a közös kódban felület marad (`BackupPlaces.own` és a `SafetyCopies` is ezt használja). Megőrzendő: előbb `.part` fájlba ír, utána nevez át.
+5. **`PickedFile.read`/`write` → `suspend`:** megvalósítja `ContentFile` (Android), `DiskFile` (asztali), `CopyFile` (`SafetyCopies.kt`), `TextFile` (`UndoImportTest`); használja a `MarkdownExport`, a `DataPortabilityViewModel` és a `DataPortabilityScreen`.
+6. **Apróságok:** `String.format` (`Fingerprint`, `CustomColorDialog`, `PracticeColorPicker`, `Countdown`), `Dispatchers.IO` (`SittingRecorder`, `AutoBackup`), `AtomicLong` (`SittingTimer`), `@Synchronized` (`SittingStore`), `@Volatile` (`Sync`), `getResourceAsStream` (`LicencesScreen`), `floorDiv` (`FormerCounts`), `UUID` (`PairingStore`: kötőjelek nélkül; `Journal`), `java.io.IOException` (`Sync`, `Relay`, `Invitation`).
+7. **`update/`** → `jvmCommonMain`; előbb nézd meg, mi hivatkozik rá a közös kódból.
+8. **`javax.inject`** kivétele: az 1b közös `AppGraph`-jával együtt érdemes.
+9. Ellenőrzés: ne maradjon `java.`, `javax.`, `okhttp3` vagy `com.google.zxing` a `commonMain`-ben.
+
+Amire figyelni kell:
+
+- A tárolt időszövegek és a `setupKey` a Java `Instant.toString()` alakjára épülnek (0, 3, 6 vagy 9 tizedesjegy). A Kotliné várhatóan ugyanilyen, de **nincs teszttel igazolva**: kell rá egy.
+- A `malaTime` alakja pontosan `<dátum>T00:00:00Z` marad.
+- A `rememberSaveable` a kotlinx `LocalDate`-et és `YearMonth`-ot is menti; Androidon futás közben nincs kipróbálva.
+- A fordító figyelmeztetése is hiba. A kotlinx-datetime-ban `day` kell a `dayOfMonth` helyett.
+
+### Fordítás és teszt ezen a gépen
+
+Windowson nincs Java; minden a WSL Debianban, Dockerben fut. Git Bashből (cseréld a célokat):
+
+```sh
+MSYS_NO_PATHCONV=1 wsl -d Debian -u root -- sh /mnt/c/Users/laszl/Documents/src/tawa/web-proba/gradle.sh :shared:desktopTest --tests '*SyncSampleTest'
+```
+
+- A szkript csak a változott fájlokat másolja át a `tawa-webwork` nevű konténerbe, és kiírja a fordítási hibákat. A teljes napló: `docker exec tawa-webwork cat /tmp/g.log` (WSL-ben). A `tawa-web-proba` képfájlt a `web-proba/build.sh` készíti.
+- Az összes mostani ellenőrzés egy futásban: `:shared:desktopTest :desktop:test :app:testDebugUnitTest :shared:testAndroidHostTest :app:compileDebugAndroidTestKotlin detektMain --continue`
+- Egyszerre egy Gradle fusson. Ha a WSL munka közben leáll, a konténer is; a következő futás újraindítja.
+- A `tawa-webwork` konténer most le van állítva; a szkript elindítja. A munka végén a konténer és a kötet is törlendő. A `tawa-gradle` és a `tawa-android` kötet a rendes buildé is, azok maradnak.
 
 ## Alapelv: ami közös lehet, az közös
 
@@ -34,7 +106,7 @@ Ma a kb. 24 000 sorból kb. 18 300 közös (76%). A cél, hogy a `web` modulban 
 - A `main` változásai rendszeresen átkerülnek a `web-app-v1` ágba.
 - Push, közzététel és merge csak László jóváhagyásával.
 - A commitokba nem kerül `Co-Authored-By` sor.
-- A `GuideTest.kt` (`desktop/src/test/…`) a terv írásakor nem követett fájl, nem ehhez a munkához tartozik: nem kerül bele a commitokba.
+- A `GuideTest.kt` nem ehhez a munkához tartozik; 2026-12-26 óta a `main` ágon van, onnan kerül át.
 
 ## 0. Helyi próba
 
@@ -70,8 +142,10 @@ Az androidos és az asztali app működése nem változhat.
 | `java.io.File` (`portability/BackupFolder.kt`) | tárolófelület, platformonkénti megvalósítással |
 | `Dispatchers.IO`, `AtomicLong`, `UUID`, `getResourceAsStream` | közös vagy platformonkénti megfelelő |
 
-- [ ] A `domain` modul többplatformos lesz.
-- [ ] **Előbb** rögzített mintaadatok a mostani titkosításból (kód, szobanév, titkosított üzenet), és csak utána az átírás. A régi és az új appoknak érteniük kell egymást.
+- [x] A `domain` modul többplatformos lesz.
+- [x] **Előbb** rögzített mintaadatok a mostani titkosításból (kód, szobanév, titkosított üzenet), és csak utána az átírás (`SyncSampleTest`). A régi és az új appoknak érteniük kell egymást.
+- [x] `java.time`, `Locale`, `Collator`, `NumberFormat` kiváltása a `shared` közös kódjában.
+- [ ] A táblázat többi sora (lásd „Átadás”).
 - [ ] A böngésző titkosítása aszinkron, ezért a `SyncSecret` `room`, `seal` és `open` tagja `suspend` lesz, a hívóikkal együtt.
 - [ ] A `PickedFile.read` és `write` is `suspend` lesz.
 - [ ] Az `update` csomag a közös Java-részbe kerül, webre nem fordul.
