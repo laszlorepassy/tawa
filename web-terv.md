@@ -1,0 +1,170 @@
+# Terv: a Tawa webes változata
+
+Készült: 2026-12-26. Állapot: a `web-app-v1` ág létrejött, kód még nincs. Egy ágens végzi, egymás utáni lépésekben.
+
+**Cél:** telepíthető webapp (PWA), elsősorban iPhone-ra, a meglévő közös Kotlin-kódból, Mac és éves díj nélkül. A munka a `web-app-v1` git ágon készül, egyelőre csak helyi változatokkal. Ha minden rendben, ezt az ágat olvasztjuk a `main` ágba, és csak utána jön a kiadás.
+
+**Kiindulás:** a `shared` és a `domain` ma csak Androidra és asztali gépre fordul. Mindkettő JVM, ezért a közös kód Java-eszközöket is használ (93 fájl). Webre így nem fordul le; ezeket kell kicserélni. A képernyők és a logika nagy része marad.
+
+**Ellenőrizve:** a Room 3-nak, az `sqlite-web`-nek, a DataStore-nak (preferences is), a `kotlinx-datetime`-nak, a Ktornak, a `cryptography-kotlin`-nak, a `qrose`-nak, a Material 3-nak és a lifecycle-viewmodelnek van `wasm-js` kiadása. **Nincs ellenőrizve:** fordítás, a könyvtárak együttműködése, működés iPhone-on. A pontos verziókat a 0. és az 1. lépésben kell kiválasztani, lehetőleg stabil kiadásokból.
+
+## Alapelv: ami közös lehet, az közös
+
+Ma a kb. 24 000 sorból kb. 18 300 közös (76%). A cél, hogy a `web` modulban csak az maradjon, amit a böngésző valóban másképp csinál.
+
+**Hová kerül egy kód?** Az első megfelelő helyre:
+
+1. **Közös** (`commonMain`): minden képernyő, szabály, adatkezelés és az app összeállítása.
+2. **Közös Java-rész** (új `jvmCommonMain`): ami Androidon és asztali gépen azonos, de Java kell hozzá.
+3. **Platformrész** (`androidMain`, `desktopMain`, `wasmJsMain`, `app`, `desktop`, `web`): csak vékony átkötés a rendszerhez, saját szabályok nélkül.
+
+- Előbb olyan könyvtárat választunk, amely mindhárom platformon megy, és csak ennek hiányában írunk platformonkénti változatot.
+- Csak azt emeljük közösbe, amit legalább két platform használ.
+- Platformonként marad: Androidon az ébresztések, értesítések, háttérmunkák, Ne zavarjanak; asztali gépen a tálcaikon, automatikus indulás, felugró ablak, telepítő; weben a service worker és a telepítés.
+
+## Munkaszabályok
+
+- **Minden a `web-app-v1` ágon készül**, a `main` ághoz a merge-ig nem nyúlunk. Munka előtt ellenőrizni kell, hogy ez az ág aktív-e.
+- **Csak helyi változatok:** a webes app a saját gépen, böngészőben fut. Fejlesztés közben nincs push, közzététel és kiadás.
+- **Először a web.** Munka közben elég, ha a webes változat lefordul, és az érintett webes és közös tesztek zöldek; nem kell minden tesztet lefuttatni. Az androidos és az asztali appot a 6. lépésben nézzük össze a webbel. Ami csak azokat érinti (pl. az 1b és az 1c androidos és asztali pontjai, a régi adatbázisok próbája), addig ráér, de a merge előtt el kell készülnie.
+- Két dolog nem várhat a végére: a titkosítás mintaadatait az átírás **előtt** kell rögzíteni, a tárolt kulcsok és táblák szerkezete pedig nem változhat.
+- A „Kész, ha” feltételekből munka közben a webre vonatkozók számítanak, a többi a 6. lépésben.
+- Lépésenként legalább egy commit.
+- Egyszerre egy Gradle-build fut (13,8 GB RAM). A teljes tesztsor a 6. lépésben fut.
+- A `main` változásai rendszeresen átkerülnek a `web-app-v1` ágba.
+- Push, közzététel és merge csak László jóváhagyásával.
+- A commitokba nem kerül `Co-Authored-By` sor.
+- A `GuideTest.kt` (`desktop/src/test/…`) a terv írásakor nem követett fájl, nem ehhez a munkához tartozik: nem kerül bele a commitokba.
+
+## 0. Helyi próba
+
+- [ ] Külön kis próbaoldal, a Tawa kódjának módosítása nélkül: Kotlin/Wasm és Compose, magyar szövegbevitel, görgetés, gong gombnyomásra, Room 3 adatbázis.
+- [ ] Helyi próba Chrome-ban és Firefoxban.
+- [ ] Értesítés nyitott lapnál, helyben (`localhost`).
+
+**Kész, ha** a gépelés, a hang és az adatmentés mindkét böngészőben megbízható. **Ha nem, itt megállunk**, és újra döntünk.
+
+**Vállalt kockázat:** iPhone-on ez még nem bizonyít semmit. Az iPhone-os próbához HTTPS-cím, vagyis közzététel kell, ezért a 6. lépésbe került. László külön kérésére előbb is elvégezhető ezzel a kis próbaoldallal.
+
+## 1. Java-függések cseréje
+
+Az androidos és az asztali app működése nem változhat.
+
+| Most | Helyette |
+|---|---|
+| `java.time` | `kotlinx-datetime`, `kotlin.time.Instant`; a dátumok kiírása platformonként |
+| `Locale`, `Collator`, `NumberFormat` | egyetlen kis közös felület; egy Java- és egy webes (`Intl`) megvalósítás |
+| `String.format` | közös Kotlin-kód |
+| `javax.inject` (47 fájl) | nem kell: az összeállítást a közös `AppGraph` végzi (1b) |
+| OkHttp (`sync/Relay.kt`) | Ktor |
+| `javax.crypto`, `java.security` (`sync/SyncCipher.kt`, `Fingerprint.kt`) | `cryptography-kotlin` közös kódból |
+| gzip | egy Java- és egy webes (`CompressionStream`) megvalósítás |
+| ZXing (`sync/SyncDialogs.kt`) | közös QR-rajzoló (pl. `qrose`) |
+| `java.io.File` (`portability/BackupFolder.kt`) | tárolófelület, platformonkénti megvalósítással |
+| `Dispatchers.IO`, `AtomicLong`, `UUID`, `getResourceAsStream` | közös vagy platformonkénti megfelelő |
+
+- [ ] A `domain` modul többplatformos lesz.
+- [ ] **Előbb** rögzített mintaadatok a mostani titkosításból (kód, szobanév, titkosított üzenet), és csak utána az átírás. A régi és az új appoknak érteniük kell egymást.
+- [ ] A böngésző titkosítása aszinkron, ezért a `SyncSecret` `room`, `seal` és `open` tagja `suspend` lesz, a hívóikkal együtt.
+- [ ] A `PickedFile.read` és `write` is `suspend` lesz.
+- [ ] Az `update` csomag a közös Java-részbe kerül, webre nem fordul.
+
+### 1b. További közös részek
+
+- [ ] **Összeállítás:** az asztali `AppGraph.kt` platformfüggetlen része közös `AppGraph` lesz; a platformok csak a saját részeiket adják át neki. Az asztali és a webes app közvetlenül ezt használja. Androidon a Hilt marad az activityk és a háttérmunkák miatt, de a közös objektumokat ettől az `AppGraph`-tól kapja.
+- [ ] **Beállítások:** a `DesktopSettings` nyelv- és témaválasztása, valamint a hozzá tartozó sorok a `WindowsSettings.kt`-ből közösbe kerülnek. A tárolt kulcsok (`windows_language`, `windows_theme`) neve nem változik, hogy a mostani beállítások és mentések megmaradjanak. Az első olvasás `runBlocking` helyett `suspend`.
+- [ ] **Az app kerete:** a `DesktopWindows.kt` `WindowContent` része, a vissza-kezelés (`BackHandlers`) és a téma közösbe kerül.
+- [ ] **Szövegek:** a két `strings.xml`-ből fordításkor készülő Kotlin-kódot az asztali és a webes app is használja; a Java XML-olvasót használó `XmlTexts` megszűnik.
+- [ ] **Emlékeztetők:** a `Reminders.kt` platformfüggetlen része (`LoopAlarms`, `ReminderLoop`, `ReminderAnswers`) közösbe kerül. Az asztali és a webes app ugyanazt a figyelő ciklust használja, csak a megjelenítés más.
+- [ ] **Jelzések futó appnál:** a `DesktopSittingSignals` logikája közösbe kerül, az asztali és a webes app ugyanazt használja. Platformonként csak a hang lejátszása (`Gong`) és az ébren tartás (`keepAwake`, weben Wake Lock) más. Az `AndroidSittingSignals` marad, mert ébresztésekkel zárolt telefonon is szól.
+- [ ] **ViewModelek:** a közös `AppGraph` hozza létre őket mindenhol. Androidon megszűnik a `ViewModelModule` és a `HiltViewModelFactory` (kb. 120 sor).
+- [ ] **Értesítési engedély:** a *Ma* képernyő üzenetsávja és a bevezető gombja (`TodayBanners`, `OnboardingPermissionAction`) közös megjelenést kap; platformonként csak az engedély lekérdezése és kérése más. A pontos ébresztés engedélye Androidon marad. Az asztali appban továbbra sem jelenik meg egyik sem. Előbb át kell nézni, pontosan mennyi vihető át.
+- [ ] **Asztali szövegek:** a `WindowsTexts.kt`-ből a webnek is kellő szövegek (pl. a téma választása) a két közös `strings.xml`-be kerülnek. A csak asztali szövegek (tálcaikon, automatikus indulás) maradnak.
+- [ ] **Tesztek:** a `desktop/src/test` közös működést vizsgáló tesztjei `commonTest`-be kerülnek, és a webes célplatform bekapcsolása után ott is futnak.
+
+Az 1b és az 1c pontjai külön commitok, hogy hiba esetén egyenként visszavonhatók legyenek.
+
+**Kész, ha** a teljes tesztsor zöld, a régi beállítások megmaradnak, és a mintaadatokat a régi és az új kód egyformán kezeli.
+
+### 1c. Gomb nélküli értesítés, közös kérdés
+
+Az emlékeztetőre mindenhol ugyanaz a közös képernyőelem kérdez rá: *Igen* (időre végzett gyakorlatnál *Kezdem*), *Nem*, *Később*.
+
+- [ ] **Közös kérdés** a `shared` modulban, a közös `ReminderAnswers`-szel. *Igen*: a közös időmérő indul, a közös málakérdés jön, vagy feljegyzi, hogy megvolt. *Nem*: elengedi az időpontot. *Később*: nyitva hagyja az *Emlékeztetők* képernyőn.
+- [ ] **Android:** az értesítésen csak a gyakorlat neve van, gombok nélkül. Koppintásra a `MainActivity` nyílik meg az adott időpont kérdésével. A *Később* leveszi az értesítést; az elhúzás ugyanúgy nyitva hagyja az időpontot.
+- [ ] Ha az időpontra közben máshol válaszoltak, vagy a gyakorlatot törölték, nincs kérdés, csak az *Emlékeztetők* képernyő. Több nyitott értesítésnél mindig a megkoppintott kérdése jelenik meg.
+- [ ] Androidon megszűnik: `TimerActivity`, `MalaCountActivity`, `ActionReceiver`, `AnswerWorker` (kb. 350 sor). Az első három az `AndroidManifest.xml`-ből is kikerül. Az `ActionIntentContract` időpont-azonosítói maradnak, mert az `AlarmScheduler` és a `ReminderFire…` osztályok használják őket.
+- [ ] Frissítés után egy régi, még kint lévő gombos értesítés nem okozhat hibát.
+- [ ] A válasz utáni rövid szinkron megmarad (a `MainActivity` bezáráskor már ma is elindítja).
+- [ ] **Asztali gép:** a jobb alsó felugró ablak marad, mert a válaszig kint van, de a közös kérdést mutatja a saját gombsora helyett.
+- [ ] **Web, nyitott appnál:** a megadott időben megjelenik a közös kérdés, és az app megpróbál rendszerértesítést is küldeni a gyakorlat nevével, a service workeren át. Koppintásra az adott időpont kérdése jön elő. Az engedélyt csak akkor kéri, amikor a felhasználó bekapcsolja az értesítéseket. Engedély nélkül vagy hibánál a kérdés akkor is megjelenik.
+- [ ] **Web, bezárt vagy háttérben felfüggesztett appnál:** nincs értesítés. Megnyitáskor és az appba visszatérve a figyelő ciklus újraszámol, és a közös kérdés jelenik meg a már esedékes, megválaszolatlan mai időpontokra, egymás után; a *Később* után ugyanarra aznap nem kérdez rá újra magától. A beállításnál rövid szöveg mondja el, hogy az app csak nyitva tud szólni.
+- [ ] Az érintett androidos és asztali tesztek átírása; a kérdés tesztjei `commonTest`-be kerülnek.
+
+Ezzel Androidon a *Nem* egy koppintással több, és a válaszhoz mindig meg kell nyitni az appot.
+
+**Kész, ha** mindhárom gyakorlatfajtánál, zárolt telefonról és nyitott appnál is a megfelelő kérdés jelenik meg, és a válasz helyesen rögzül.
+
+## 2. Room 3
+
+- [ ] Átállás Room 2.8.4-ről (`androidx.room3`); a táblák szerkezete nem változik, új migráció nem kell.
+- [ ] Az `inTransaction` egyetlen közös függvény lesz (ma Androidon `withTransaction`, asztali gépen `immediateTransaction`); platformonként csak az adatbázis megnyitása és a meghajtó marad.
+- [ ] Teszt mind a négy adatbázis-verzióról (1–4).
+- [ ] Próba valódi androidos és windowsos adatbázis **másolatával**.
+
+**Kész, ha** minden régi adatbázis adatvesztés nélkül megnyílik. **Ez a legkockázatosabb lépés a mostani felhasználóknak.**
+
+## 3. Webes célplatform
+
+- [ ] `wasmJs` a `shared` és a `domain` modulban; új, vékony `web` modul, amely a közös `AppGraph`-ot és keretet indítja el.
+- [ ] A `Platform.kt` és a többi `expect` webes megvalósítása.
+- [ ] Adatbázis: `WebWorkerSQLiteDriver`, OPFS. Beállítások: DataStore, tartós tárhellyel. Tartós tárhely kérése (`navigator.storage.persist`).
+- [ ] Egyszerre csak egy lap használhatja az adatokat (Web Locks); a második lap ezt kiírja.
+- [ ] Az időmérő valós órából számol, hogy háttérből visszatérve is pontos legyen. A futó ülés adatai is megmaradnak (`SittingDisk`).
+- [ ] Gong a meglévő hangfájlokból; az első érintés engedélyezi a hangot.
+- [ ] Ébren tartott képernyő, fájlmentés és -megnyitás, megosztás, vágólap.
+
+**Kész, ha** a gyakorlatok, az időmérő, a malaszámláló, a statisztika és a mentés Chrome-ban és Firefoxban működik.
+
+## 4. Telepíthető app
+
+- [ ] Manifest, ikonok, teljes képernyő, kijelzőkivágás kezelése.
+- [ ] Service worker: internet nélkül is indul; új verziónál frissítést ajánl.
+- [ ] Telepítési útmutató iPhone-ra (Megosztás → Főképernyőhöz adás), **még az első adatbevitel előtt**: a Safari törölheti a nem telepített oldal adatait.
+- [ ] Időnként figyelmeztetés kézi mentésre.
+- [ ] Az értesítések be- és kikapcsolása látszik, a pontos ébresztések beállításai nem.
+- [ ] Rejtve: Ne zavarjanak, hangerőgombos számlálás, automatikus mentés, saját frissítő.
+
+**Kész, ha** telepítve, repülőgép módban is elindul, és frissítéskor megmaradnak az adatok.
+
+## 5. Szinkron
+
+- [ ] Ktor WebSocket a böngészőben. A `relay/relay.js` a kódja alapján böngészőből is használható, módosítás nélkül (élőben még nincs kipróbálva).
+- [ ] A böngésző nem tud WebSocket-pinget küldeni: megszakadáskor újracsatlakozás, szükség esetén rövid szöveges üzenet, amelyet a kiszolgáló figyelmen kívül hagy.
+- [ ] Szinkron megnyitáskor és amíg az app elöl van.
+- [ ] Párosítás a kód beillesztésével; kamerás beolvasás az első kiadásban nincs.
+- [ ] Teszt: web–Android és web–Windows, mindkét irányban, régebbi kiadású appal is.
+
+**Kész, ha** a változások mindkét irányban, ismétlődés és adatvesztés nélkül átmennek.
+
+## 6. Ellenőrzés, merge, kiadás
+
+- [ ] Teljes tesztsor: `./dev.sh build :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :domain:test :desktop:test` (a `:domain:test` neve az átalakítással változhat), és a webes tesztek.
+- [ ] A teljes változás átnézése a `main` ághoz képest, külön arra is, maradt-e ismétlődő kód a platformrészekben.
+- [ ] Az addig elhalasztott androidos és asztali pontok elkészítése, majd mindkét app összenézése a webbel.
+- [ ] Próba Chrome-ban és Firefoxban.
+- [ ] **iPhone-os próba** ideiglenes címen (a közzététel előtt László jóváhagyása kell), egy iPhone-os ismerőssel, a Főképernyőre telepítve (Safari 18.2 vagy újabb): ékezetek, javítás, görgetés, hang, az adat megmarad-e bezárás és újraindítás után.
+- [ ] iPhone-os értesítés: megjelenik-e, ha az app elöl van, ha másik appra váltottak, és ha a telefon zárolva van? Ennek eredménye nem akadálya a merge-nek.
+- [ ] README (angol, magyar; a „helyben megválaszolható emlékeztetők” leírása is változik), `THIRD_PARTY_NOTICES.md`, a webes build bekötése a `dev.sh`-ba.
+- [ ] A `web-app-v1` merge-e a `main` ágba, **csak utána** kiadás a szokásos sorrendben.
+
+**Merge csak akkor**, ha minden teszt zöld, a régi adatbázisok megnyílnak, és az iPhone-os próba sikerült.
+
+## Nyitott döntés
+
+- **Végleges cím.** Az adatok a webcímhez kötődnek, ezért később nem jó változtatni. Javaslat: `tawa.repassylaszlo.hu`, Cloudflare Pagesen; a próba külön, ideiglenes címet kap.
+
+## Most nem készül el
+
+- **Témaválasztás Androidon.** Továbbra is a telefon beállítását követi.
+- **Emlékeztető bezárt webes appnál.** László döntése (2026-12-26): a webes app csak nyitva értesít, bezárva nem, sem naptárfájllal, sem kiszolgálóval.
