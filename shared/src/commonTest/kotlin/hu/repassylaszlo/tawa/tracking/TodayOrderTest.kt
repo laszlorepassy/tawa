@@ -2,19 +2,21 @@ package hu.repassylaszlo.tawa.tracking
 
 import hu.repassylaszlo.tawa.domain.model.DayStatus
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 
 private val TODAY: LocalDate = LocalDate.parse("2026-09-06")
-private val ZONE: ZoneId = ZoneId.of("UTC")
+private val ZONE: TimeZone = TimeZone.UTC
 
 private val NOW: Instant = instantAt(14, 42)
 
 private fun instantAt(hour: Int, minute: Int): Instant =
-    TODAY.atStartOfDay(ZONE).plusMinutes((hour * 60 + minute).toLong()).toInstant()
+    TODAY.atTime(hour, minute).toInstant(ZONE)
 
 private fun slot(
     minuteOfDay: Int? = null,

@@ -14,6 +14,9 @@ import hu.repassylaszlo.tawa.reminding.SittingSetup
 import hu.repassylaszlo.tawa.reminding.SittingSetups
 import hu.repassylaszlo.tawa.reminding.SittingSignal
 import hu.repassylaszlo.tawa.reminding.SittingText
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,10 +25,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
-import java.io.File
-import java.time.LocalTime
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 private const val SETTINGS_FILE = "settings.preferences_pb"
 
@@ -113,7 +112,7 @@ class SettingsUpgradeTest {
                 stored.forEach { (key, value) -> new[key as Preferences.Key<Any>] = value }
             }
         }
-        TestApp(folder.root, now = LocalTime.NOON).use { app ->
+        TestApp(folder.root, now = NOON).use { app ->
             check(app)
             app.tick()
             // The backup only reads them.

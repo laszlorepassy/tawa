@@ -7,10 +7,9 @@ import hu.repassylaszlo.tawa.core.data.inTransaction
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
-import java.time.Instant
-import java.time.LocalDate
-import java.time.format.DateTimeParseException
 import javax.inject.Inject
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
@@ -115,6 +114,6 @@ internal fun isInstant(text: String): Boolean = parses { Instant.parse(text) }
 private fun parses(parse: () -> Unit): Boolean = try {
     parse()
     true
-} catch (_: DateTimeParseException) {
+} catch (_: IllegalArgumentException) {
     false
 }

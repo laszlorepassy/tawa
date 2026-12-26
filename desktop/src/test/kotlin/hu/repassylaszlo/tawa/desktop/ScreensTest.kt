@@ -12,8 +12,8 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.getBoundsInRoot
-import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isOff
@@ -42,8 +42,9 @@ import com.google.zxing.qrcode.QRCodeReader
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
-import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.localizedDateFormat
+import hu.repassylaszlo.tawa.domain.minusDays
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.CustomColorDialog
 import hu.repassylaszlo.tawa.practice.PRACTICE_COLOR_HUE_SLIDER_TEST_TAG
@@ -52,21 +53,22 @@ import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.IntervalGong
 import hu.repassylaszlo.tawa.reminding.SetupChoices
 import hu.repassylaszlo.tawa.reminding.SittingText
-import hu.repassylaszlo.tawa.reminding.setupKey
 import hu.repassylaszlo.tawa.reminding.TIMER_LENGTH_FIELD_TEST_TAG
 import hu.repassylaszlo.tawa.reminding.TIMER_LENGTH_WHEEL_TEST_TAG
+import hu.repassylaszlo.tawa.reminding.setupKey
 import hu.repassylaszlo.tawa.update.Release
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import org.junit.Rule
-import org.junit.rules.TemporaryFolder
 import java.awt.image.BufferedImage
-import java.time.Duration
-import java.time.LocalDate
-import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 
 /** A colour of the earlier picker, which had more sliders. */
 private const val BROWN = 0xFF8A6A4F.toInt()
@@ -83,7 +85,7 @@ class ScreensTest {
 
     @Test
     fun `from the first start to an answered reminder`() = runDesktopComposeUiTest(width = 460, height = 780) {
-        show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+        show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
             app.graph.settings.setLanguage(AppLanguage.HUNGARIAN)
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
@@ -132,7 +134,7 @@ class ScreensTest {
 
             runBlocking {
                 app.tick()
-                app.tick(LocalTime.of(20, 30))
+                app.tick(LocalTime(20, 30))
             }
             assertEquals(listOf(texts.get(Str.preset_avalokiteshvara)), app.shown)
             state.actions.onYes(app.graph.notices.shown.value.single())
@@ -149,11 +151,11 @@ class ScreensTest {
     @Suppress("LongMethod")
     @Test
     fun `a yes to a sitting opens the running timer`() = runDesktopComposeUiTest(width = 460, height = 780) {
-        show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
-            val id = runBlocking { app.addPractice("Shiné", LocalTime.of(20, 10)) }
+        show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
+            val id = runBlocking { app.addPractice("Shiné", LocalTime(20, 10)) }
             runBlocking {
                 app.tick()
-                app.tick(LocalTime.of(20, 10))
+                app.tick(LocalTime(20, 10))
             }
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
@@ -186,13 +188,13 @@ class ScreensTest {
             await(prayer)
             onNodeWithText(dedication).assertDoesNotExist()
             val running = checkNotNull(store.running.value)
-            store.setRunning(running.copy(endAt = running.endAt - Duration.ofSeconds(4 * 60 + 5).toMillis()))
+            store.setRunning(running.copy(endAt = running.endAt - (4 * 60 + 5).seconds.inWholeMilliseconds))
             await(dedication)
             onNodeWithText(prayer).assertDoesNotExist()
             picture("sitting-dedication")
 
             // Its time is up.
-            store.setRunning(running.copy(endAt = running.endAt - Duration.ofMinutes(6).toMillis()))
+            store.setRunning(running.copy(endAt = running.endAt - 6.minutes.inWholeMilliseconds))
             waitUntil(timeoutMillis = SCREEN_WAIT) {
                 onAllNodes(hasContentDescription(texts.get(Str.sitting_done))).fetchSemanticsNodes().isNotEmpty()
             }
@@ -253,10 +255,10 @@ class ScreensTest {
     @Test
     fun `what is only done or not is ticked, taken back and answered without a timer`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
-                val evening = LocalTime.of(20, 10)
+            show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
+                val evening = LocalTime(20, 10)
                 val id = runBlocking { app.addPractice("Taichi", evening, type = "UNTIMED") }
-                app.time.time = LocalTime.of(20, 1)
+                app.time.time = LocalTime(20, 1)
                 val plain = runBlocking { app.addPractice("Jóga", type = "UNTIMED") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
@@ -319,7 +321,7 @@ class ScreensTest {
 
     @Test
     fun `malas are added to an earlier day and changed there`() = runDesktopComposeUiTest(width = 460, height = 780) {
-        show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+        show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
             app.graph.settings.setLanguage(AppLanguage.HUNGARIAN)
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
@@ -382,7 +384,7 @@ class ScreensTest {
         properties.forEach(System::setProperty)
         try {
             val release = Release("Tawa $TODAY", "Build time: 2026-12-23T11:00:00Z")
-            show(TestApp(folder.root, now = LocalTime.of(20, 0), release = { release })) { app ->
+            show(TestApp(folder.root, now = LocalTime(20, 0), release = { release })) { app ->
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
@@ -398,7 +400,7 @@ class ScreensTest {
     @Test
     fun `the optional parts of a sitting and the goal of a mantra are set, and shown`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+            show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 app.graph.settings.setLanguage(AppLanguage.HUNGARIAN)
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
@@ -473,7 +475,7 @@ class ScreensTest {
     @Test
     fun `the length of a sitting is chosen on the page of its practice`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+            show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 runBlocking { app.addPractice("Shiné") }
                 val id = runBlocking { app.addPractice("Tonglen") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
@@ -506,7 +508,7 @@ class ScreensTest {
                 val store = app.graph.sittingStore
                 val running = checkNotNull(store.running.value)
                 assertEquals(42 to "Tonglen", running.minutes to running.name)
-                store.setRunning(running.copy(endAt = running.endAt - Duration.ofMinutes(43).toMillis()))
+                store.setRunning(running.copy(endAt = running.endAt - 43.minutes.inWholeMilliseconds))
                 // Nothing is asked: it is known what it was.
                 waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { app.entries(id) }.isNotEmpty() }
                 assertEquals(42, runBlocking { app.entries(id) }.single().minutes)
@@ -516,8 +518,8 @@ class ScreensTest {
     @Test
     fun `a template fills the form of a new practice, and malas can have a note`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
-                val id = runBlocking { app.addPractice("Mani", LocalTime.of(20, 30), type = "COUNT") }
+            show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
+                val id = runBlocking { app.addPractice("Mani", LocalTime(20, 30), type = "COUNT") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()
@@ -556,12 +558,12 @@ class ScreensTest {
     private fun dayCell(date: LocalDate) = SemanticsMatcher("the day $date") { node ->
         SemanticsActions.OnClick in node.config &&
             node.config.getOrNull(SemanticsProperties.Text).orEmpty()
-                .any { Regex("""\b${date.dayOfMonth}\b""").containsMatchIn(it.text) && "${date.year}" in it.text }
+                .any { Regex("""\b${date.day}\b""").containsMatchIn(it.text) && "${date.year}" in it.text }
     }
 
     @Test
     fun `the code to connect a device can be scanned`() = runDesktopComposeUiTest(width = 460, height = 780) {
-        show(TestApp(folder.root, now = LocalTime.of(20, 0), relay = "ws://localhost:1")) { app ->
+        show(TestApp(folder.root, now = LocalTime(20, 0), relay = "ws://localhost:1")) { app ->
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed(dark = true) { WindowContent(app.graph, state, BackHandlers()) } }
             finishOnboarding()

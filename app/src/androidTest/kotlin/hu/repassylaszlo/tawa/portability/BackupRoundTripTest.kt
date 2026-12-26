@@ -6,7 +6,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
 import io.mockk.verify
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -26,7 +26,7 @@ private const val FIXTURE_TODAY = "2026-09-01"
 private const val PAST_SLOT_MINUTE_OF_DAY = 7 * 60
 
 private fun pastReminderInstantMillis(): Long =
-    Instant.parse("${FIXTURE_TODAY}T07:00:00Z").toEpochMilli()
+    Instant.parse("${FIXTURE_TODAY}T07:00:00Z").toEpochMilliseconds()
 
 @RunWith(AndroidJUnit4::class)
 class BackupRoundTripTest {

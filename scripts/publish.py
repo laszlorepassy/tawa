@@ -34,7 +34,7 @@ TASKS = [
     ":shared:desktopTest",
     ":shared:testAndroidHostTest",
     ":desktop:test",
-    ":domain:test",
+    ":domain:jvmTest",
 ]
 READMES = ("README.md", "README.hu.md")
 DOWNLOADS = ROOT / "download-counts.csv"

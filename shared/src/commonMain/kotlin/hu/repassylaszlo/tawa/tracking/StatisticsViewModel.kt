@@ -6,13 +6,13 @@ import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.StatisticsDao
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.domain.model.Practice
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import javax.inject.Inject
+import kotlinx.datetime.LocalDate
 
 private const val STOP_TIMEOUT_MILLIS = 5000L
 

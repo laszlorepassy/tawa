@@ -1,10 +1,9 @@
 package hu.repassylaszlo.tawa.update
 
 import java.io.IOException
-import java.time.DateTimeException
-import java.time.Instant
 import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
+import kotlin.time.Instant
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -85,8 +84,8 @@ private fun fileIn(asset: JsonElement): ReleaseFile? {
     val sha256 = text("digest")?.takeIf { it.startsWith(SHA256) }?.removePrefix(SHA256) ?: return null
     val uploaded = try {
         Instant.parse(text("updated_at").orEmpty())
-    } catch (_: DateTimeException) {
+    } catch (_: IllegalArgumentException) {
         return null
     }
-    return ReleaseFile(name, url, sha256, uploaded.toEpochMilli())
+    return ReleaseFile(name, url, sha256, uploaded.toEpochMilliseconds())
 }

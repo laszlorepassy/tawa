@@ -22,13 +22,13 @@ import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
-import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
 import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.localizedDateFormat
 import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** The malas of one mantra day by day, newest first; a tap on a day changes its number. */
 @Composable
@@ -37,7 +37,7 @@ fun MantraDaysScreen(mantra: MantraStats, onSetDay: (LocalDate, Int) -> Unit, on
     var changing by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     val locale = appLocale()
     val dates = remember(locale) { localizedDateFormat("yMMMMEEEEd", locale) }
-    val nameOf: (LocalDate) -> String = { day -> dates.format(day).replaceFirstChar { it.titlecase(locale) } }
+    val nameOf: (LocalDate) -> String = { day -> dates.format(day).replaceFirstChar { it.titlecase() } }
     Scaffold(
         topBar = {
             ScreenTopBar(

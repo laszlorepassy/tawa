@@ -2,8 +2,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.w3c.dom.Element
 
-// What the Android app and the Windows app have in common. Both targets are JVMs, so java.time and the plain
-// Kotlin :domain module can be used in commonMain; Android classes cannot.
+// What the apps have in common. commonMain is compiled for every platform; jvmCommonMain is what Android and the
+// desktop do alike with the classes of Java.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)
@@ -152,6 +152,10 @@ kotlin {
     }
 
     sourceSets {
+        val jvmCommonMain = create("jvmCommonMain") { dependsOn(commonMain.get()) }
+        androidMain.get().dependsOn(jvmCommonMain)
+        getByName("desktopMain").dependsOn(jvmCommonMain)
+
         commonMain {
             kotlin.srcDir(generateTexts.map { it.commonDirectory })
             kotlin.srcDir(generateRelayUrl)
@@ -221,7 +225,7 @@ tasks.withType<io.gitlab.arturbosch.detekt.DetektCreateBaselineTask>().configure
 // every main source, with the type resolution ForbiddenMethodCall needs.
 val detektMain = tasks.register<io.gitlab.arturbosch.detekt.Detekt>("detektMain") {
     description = "Runs detekt on the main sources of :shared with type resolution."
-    setSource(files("src/commonMain/kotlin", "src/androidMain/kotlin", "src/desktopMain/kotlin"))
+    setSource(files("src/commonMain/kotlin", "src/jvmCommonMain/kotlin", "src/androidMain/kotlin", "src/desktopMain/kotlin"))
     config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
     buildUponDefaultConfig = true
     val desktop = kotlin.jvm("desktop").compilations.getByName("main")

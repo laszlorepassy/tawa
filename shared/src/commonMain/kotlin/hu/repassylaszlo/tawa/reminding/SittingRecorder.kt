@@ -13,7 +13,6 @@ import hu.repassylaszlo.tawa.tracking.TodayPracticeRow
 import hu.repassylaszlo.tawa.tracking.TodaySlot
 import hu.repassylaszlo.tawa.tracking.TodaySnapshot
 import hu.repassylaszlo.tawa.tracking.buildTodayPracticeRow
-import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
@@ -31,6 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
 
 fun nearestPendingSlot(row: TodayPracticeRow, startMinute: Int): TodaySlot? = row.slots
     .filter { it.status == EntryStatus.UNKNOWN }

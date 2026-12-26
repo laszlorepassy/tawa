@@ -9,15 +9,16 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
-import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
+import hu.repassylaszlo.tawa.core.ui.text.AppLocale
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.localizedDateFormat
+import hu.repassylaszlo.tawa.domain.minusDays
+import kotlin.test.Test
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
-import java.time.LocalDate
-import java.time.LocalTime
-import java.util.Locale
-import kotlin.test.Test
 
 /** The chart of the statistics in the whole app. */
 @OptIn(ExperimentalTestApi::class)
@@ -26,7 +27,7 @@ class StatisticsChartTest {
     val folder = TemporaryFolder()
 
     private fun date(skeleton: String, date: LocalDate) =
-        localizedDateFormat(skeleton, Locale.forLanguageTag("hu")).format(date)
+        localizedDateFormat(skeleton, AppLocale("hu")).format(date)
 
     private fun DesktopComposeUiTest.awaitDescription(text: String) = try {
         waitUntil(timeoutMillis = SCREEN_WAIT) {
@@ -41,7 +42,7 @@ class StatisticsChartTest {
     @Test
     fun `the chart shows minutes, and only without any the malas`() =
         runDesktopComposeUiTest(width = 1200, height = 800) {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+            show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 val mantra = runBlocking { app.addPractice("Tara", type = "COUNT") }
                 runBlocking { app.graph.counter.add(mantra, TODAY, 3) }
                 val state = DesktopState(app.graph, app.scope, inTray = false)

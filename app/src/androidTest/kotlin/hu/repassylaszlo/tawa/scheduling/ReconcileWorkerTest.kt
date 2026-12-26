@@ -20,7 +20,8 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import java.time.Instant
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -87,12 +88,12 @@ class ReconcileWorkerTest {
     fun aDroppedAlarmIsFiredLateInsteadOfLost() = runBlocking {
         val practiceId = insertPractice()
         val occId = database.reminderOccurrenceDao().upsert(
-            occurrence(practiceId, "2026-09-02", now.minusSeconds(30 * MINUTE_SECONDS).toEpochMilli(), "ARMED"),
+            occurrence(practiceId, "2026-09-02", now.minus((30 * MINUTE_SECONDS).seconds).toEpochMilliseconds(), "ARMED"),
         )
 
         buildWorker().doWork()
 
-        verify { alarmScheduler.schedule(occId, now.toEpochMilli()) }
+        verify { alarmScheduler.schedule(occId, now.toEpochMilliseconds()) }
         assertTrue(database.entryDao().findByPracticeId(practiceId).isEmpty())
         assertEquals("ARMED", database.reminderOccurrenceDao().findById(occId)?.state)
     }
@@ -100,15 +101,15 @@ class ReconcileWorkerTest {
     @Test
     fun aFutureArmedOccurrenceIsReArmedAtItsOriginalInstant() = runBlocking {
         val practiceId = insertPractice()
-        val scheduledAt = now.plusSeconds(3 * HOUR_SECONDS)
+        val scheduledAt = now.plus((3 * HOUR_SECONDS).seconds)
         every { alarmScheduler.schedule(any(), any()) } returns false
         val occId = database.reminderOccurrenceDao().upsert(
-            occurrence(practiceId, "2026-09-02", scheduledAt.toEpochMilli(), "ARMED"),
+            occurrence(practiceId, "2026-09-02", scheduledAt.toEpochMilliseconds(), "ARMED"),
         )
 
         buildWorker().doWork()
 
-        verify { alarmScheduler.schedule(occId, scheduledAt.toEpochMilli()) }
+        verify { alarmScheduler.schedule(occId, scheduledAt.toEpochMilliseconds()) }
         verify(exactly = 0) { alarmScheduler.cancel(any()) }
         val stored = database.reminderOccurrenceDao().findById(occId)
         assertEquals("ARMED", stored?.state)
@@ -120,8 +121,8 @@ class ReconcileWorkerTest {
     @Test
     fun aFiredOccurrenceAwaitingAnAnswerIsNotReArmed() = runBlocking {
         val practiceId = insertPractice()
-        val occ = occurrence(practiceId, "2026-09-02", now.minusSeconds(30 * MINUTE_SECONDS).toEpochMilli(), "FIRED")
-            .copy(notifiedAtEpochMs = now.minusSeconds(30 * MINUTE_SECONDS).toEpochMilli())
+        val occ = occurrence(practiceId, "2026-09-02", now.minus((30 * MINUTE_SECONDS).seconds).toEpochMilliseconds(), "FIRED")
+            .copy(notifiedAtEpochMs = now.minus((30 * MINUTE_SECONDS).seconds).toEpochMilliseconds())
         val occId = database.reminderOccurrenceDao().upsert(occ)
 
         buildWorker().doWork()
@@ -136,7 +137,7 @@ class ReconcileWorkerTest {
     fun hardResolveDeadlineForceResolvesRegardlessOfState() = runBlocking {
         val practiceId = insertPractice()
         val occId = database.reminderOccurrenceDao().upsert(
-            occurrence(practiceId, "2026-08-31", now.minusSeconds(25 * HOUR_SECONDS).toEpochMilli(), "ARMED"),
+            occurrence(practiceId, "2026-08-31", now.minus((25 * HOUR_SECONDS).seconds).toEpochMilliseconds(), "ARMED"),
         )
 
         buildWorker().doWork()
@@ -179,7 +180,7 @@ class ReconcileWorkerTest {
     }
 
     private fun yesterdayEvening(practiceId: Long) =
-        occurrence(practiceId, YESTERDAY, Instant.parse("${YESTERDAY}T20:00:00Z").toEpochMilli(), "ARMED")
+        occurrence(practiceId, YESTERDAY, Instant.parse("${YESTERDAY}T20:00:00Z").toEpochMilliseconds(), "ARMED")
 
     private fun occurrence(practiceId: Long, date: String, scheduledAtEpochMs: Long, state: String) = ReminderOccurrenceEntity(
         practiceId = practiceId,

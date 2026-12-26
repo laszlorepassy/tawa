@@ -17,7 +17,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.R
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.practice.PracticePreset
-import java.time.Instant
+import kotlin.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -35,7 +35,7 @@ class TimerScreenTest {
     @Test
     fun theSittingOfAPracticeStartsWithItsLength() {
         var starts = 0
-        val practice = PracticePreset.TAWA.practice.toPractice("TAWA", Instant.EPOCH)
+        val practice = PracticePreset.TAWA.practice.toPractice("TAWA", Instant.fromEpochSeconds(0))
         composeTestRule.setContent {
             WithSittingSettings {
                 TimerSetupCard(
@@ -89,7 +89,7 @@ class TimerScreenTest {
     @Test
     fun theQuestionOffersThePracticesAndNotRecording() {
         val answers = mutableListOf<Long?>()
-        val practice: Practice = PracticePreset.TAWA.practice.toPractice("TAWA", Instant.EPOCH).copy(id = 7)
+        val practice: Practice = PracticePreset.TAWA.practice.toPractice("TAWA", Instant.fromEpochSeconds(0)).copy(id = 7)
         composeTestRule.setContent { SittingQuestionDialog(5, listOf(practice)) { answers += it } }
 
         composeTestRule.onNodeWithText("TAWA").performClick()

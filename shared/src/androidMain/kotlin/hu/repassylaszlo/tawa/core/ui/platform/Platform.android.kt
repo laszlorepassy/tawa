@@ -22,8 +22,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import java.io.IOException
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 @Composable
 actual fun BackHandler(enabled: Boolean, onBack: () -> Unit) = androidx.activity.compose.BackHandler(enabled, onBack)
@@ -59,9 +57,6 @@ actual fun appVersion(): String {
     val context = LocalContext.current
     return remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
 }
-
-actual fun localizedDateFormat(skeleton: String, locale: Locale): DateTimeFormatter =
-    DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale)
 
 @Composable
 actual fun rememberMessageBar(): (String) -> Unit {

@@ -4,8 +4,6 @@
 package hu.repassylaszlo.tawa.core.ui.platform
 
 import androidx.compose.runtime.Composable
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** Takes the system's Back: the gesture on a phone, Esc on a PC. The one composed last goes first. */
 @Composable
@@ -29,9 +27,6 @@ expect fun is24HourClock(): Boolean
 /** The version of the installed app; empty when it runs from the source. */
 @Composable
 expect fun appVersion(): String
-
-/** The date format of [locale] with the fields of [skeleton], such as `MMMMd`, in the order the language has them. */
-expect fun localizedDateFormat(skeleton: String, locale: Locale): DateTimeFormatter
 
 /** Shows a short message that goes away by itself. */
 @Composable

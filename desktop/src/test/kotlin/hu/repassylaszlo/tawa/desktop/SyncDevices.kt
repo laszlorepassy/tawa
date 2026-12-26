@@ -5,10 +5,10 @@ import hu.repassylaszlo.tawa.core.data.entity.SyncItemEntity
 import hu.repassylaszlo.tawa.sync.SyncState
 import hu.repassylaszlo.tawa.sync.entry
 import hu.repassylaszlo.tawa.tracking.InAppEntryStatus
-import java.time.LocalDate
-import java.time.LocalTime
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
@@ -21,7 +21,7 @@ abstract class SyncDevices {
 
     internal fun group(size: Int, block: suspend (List<Device>) -> Unit) = runBlocking {
         val clock = Clock()
-        val devices = List(size) { Device(TestApp(folder.newFolder(), LocalTime.of(9, 0)), "device$it", clock) }
+        val devices = List(size) { Device(TestApp(folder.newFolder(), LocalTime(9, 0)), "device$it", clock) }
         try {
             block(devices)
         } finally {
@@ -43,7 +43,7 @@ abstract class SyncDevices {
 
 /** One for all devices, and no two things happen at the same moment. */
 internal class Clock {
-    var time: LocalTime = LocalTime.of(9, 0)
+    var time: LocalTime = LocalTime(9, 0)
 }
 
 internal class Device(val app: TestApp, private val name: String, private val clock: Clock) {
@@ -57,7 +57,7 @@ internal class Device(val app: TestApp, private val name: String, private val cl
     suspend fun practices(): List<PracticeEntity> = graph.database.practiceDao().findAllSnapshot()
 
     fun pass() {
-        clock.time = clock.time.plusNanos(7_000_000)
+        clock.time = LocalTime.fromNanosecondOfDay(clock.time.toNanosecondOfDay() + 7_000_000)
         app.time.time = clock.time
     }
 

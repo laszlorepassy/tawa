@@ -7,16 +7,17 @@ import hu.repassylaszlo.tawa.core.data.mapper.toDomain
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.core.ui.MarkdownTextsFactory
 import hu.repassylaszlo.tawa.core.ui.platform.PickedFile
+import hu.repassylaszlo.tawa.core.ui.platform.Storable
 import hu.repassylaszlo.tawa.domain.RangeMarkdown
 import hu.repassylaszlo.tawa.domain.RangePractice
 import hu.repassylaszlo.tawa.practice.PracticeRepository
-import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /** The days to export, both included. */
-data class ExportRange(val from: LocalDate, val to: LocalDate) : java.io.Serializable {
+data class ExportRange(val from: LocalDate, val to: LocalDate) : Storable {
     val fileName: String get() = "tawa-${from}_$to.md"
 }
 

@@ -9,8 +9,8 @@ import hu.repassylaszlo.tawa.core.data.inTransaction
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.datetime.LocalDate
 
 /** Corrects what was done on a day: how many times, what was forgotten, and what was not so. */
 class DayTimes @Inject constructor(

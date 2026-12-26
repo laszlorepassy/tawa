@@ -5,8 +5,8 @@ import hu.repassylaszlo.tawa.core.data.dao.MantraDao
 import hu.repassylaszlo.tawa.core.data.dao.addMalas
 import hu.repassylaszlo.tawa.core.data.dao.isMalaDay
 import hu.repassylaszlo.tawa.core.data.dao.setMalasOfDay
-import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.datetime.LocalDate
 
 /**
  * Counts mantras one by one. The recorded unit stays the mala, so goals, statistics and exports know whole malas

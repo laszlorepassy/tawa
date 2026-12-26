@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.data.dao.MantraDao
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
+import hu.repassylaszlo.tawa.domain.at
+import javax.inject.Inject
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -11,10 +14,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalDateTime
-import javax.inject.Inject
+import kotlinx.datetime.LocalDate
 
 private const val STOP_TIMEOUT_MILLIS = 5000L
 
@@ -37,7 +37,7 @@ class MantrasViewModel @Inject constructor(
     fun records(practiceId: Long): Flow<List<ShownMalaRecord>> =
         combine(log.records, dateSource.dates()) { records, today ->
             records.filter { it.practiceId == practiceId }
-                .shownOn(today) { LocalDateTime.ofInstant(Instant.ofEpochMilli(it), dateSource.zone()) }
+                .shownOn(today) { Instant.fromEpochMilliseconds(it).at(dateSource.zone()) }
         }
 
     fun addMala(practiceId: Long) {

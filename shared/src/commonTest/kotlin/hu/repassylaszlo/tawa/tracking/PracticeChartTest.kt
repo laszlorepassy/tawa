@@ -1,8 +1,8 @@
 package hu.repassylaszlo.tawa.tracking
 
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import java.time.DayOfWeek
-import java.time.LocalDate
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

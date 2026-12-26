@@ -1,6 +1,7 @@
 package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
+import hu.repassylaszlo.tawa.domain.minusDays
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PresetNames
 import hu.repassylaszlo.tawa.sync.SyncKind
@@ -8,20 +9,20 @@ import hu.repassylaszlo.tawa.sync.SyncMerge
 import hu.repassylaszlo.tawa.sync.entry
 import hu.repassylaszlo.tawa.sync.fingerprint
 import hu.repassylaszlo.tawa.tracking.InAppEntryStatus
-import java.time.Duration
-import java.time.LocalTime
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.LocalTime
 
 private val MALA_KINDS = setOf(SyncKind.DAY, SyncKind.ANSWER)
 
 class SyncTest : SyncDevices() {
     @Test
     fun `both get what the other had, and doing it again changes nothing`() = pair { phone, pc ->
-        phone.add("Shiné", LocalTime.of(8, 0))
+        phone.add("Shiné", LocalTime(8, 0))
         pc.add("Vajrasattva", type = "COUNT")
         meet(phone, pc)
 
@@ -58,7 +59,7 @@ class SyncTest : SyncDevices() {
 
     @Test
     fun `corrected minutes go over`() = pair { phone, pc ->
-        phone.add("Shiné", LocalTime.of(8, 0))
+        phone.add("Shiné", LocalTime(8, 0))
         phone.answer(malas = 0)
         meet(phone, pc)
         val practice = pc.practices().single().id
@@ -130,7 +131,7 @@ class SyncTest : SyncDevices() {
 
     @Test
     fun `a practice deleted on one goes, whatever was done to it on the other`() = group(3) { (a, b, c) ->
-        a.add("Mantra", LocalTime.of(8, 0), type = "COUNT")
+        a.add("Mantra", LocalTime(8, 0), type = "COUNT")
         meet(a, b, c)
         a.graph.repository.delete(a.practices().single().id)
         a.read()
@@ -158,8 +159,8 @@ class SyncTest : SyncDevices() {
 
     @Test
     fun `what is deleted on one goes from the other`() = pair { phone, pc ->
-        phone.add("Stays", LocalTime.of(8, 0), LocalTime.of(9, 0))
-        phone.add("Goes", LocalTime.of(8, 0))
+        phone.add("Stays", LocalTime(8, 0), LocalTime(9, 0))
+        phone.add("Goes", LocalTime(8, 0))
         meet(phone, pc)
         pc.graph.repository.delete(pc.practices().single { it.name == "Goes" }.id)
         val stays = phone.practices().single { it.name == "Stays" }
@@ -174,7 +175,7 @@ class SyncTest : SyncDevices() {
 
     @Test
     fun `the later change of the same thing wins, and changes of two things both stay`() = pair { phone, pc ->
-        phone.add("Name", LocalTime.of(8, 0), LocalTime.of(9, 0))
+        phone.add("Name", LocalTime(8, 0), LocalTime(9, 0))
         meet(phone, pc)
         phone.rename("Earlier")
         pc.rename("Later")
@@ -215,7 +216,7 @@ class SyncTest : SyncDevices() {
 
     @Test
     fun `a backup of the phone in the PC is not counted twice`() = pair { phone, pc ->
-        phone.add("Mantra", LocalTime.of(20, 0), type = "COUNT", offset = 50)
+        phone.add("Mantra", LocalTime(20, 0), type = "COUNT", offset = 50)
         phone.malas(4)
         phone.mantras(30)
         pc.import(phone.export())
@@ -245,10 +246,10 @@ class SyncTest : SyncDevices() {
     @Test
     fun `a reminder answered on the phone goes from the screen of the PC, and comes back with the answer`() =
         pair { phone, pc ->
-            phone.add("Shiné", LocalTime.of(10, 0))
+            phone.add("Shiné", LocalTime(10, 0))
             meet(phone, pc)
             pc.tick()
-            pc.tick(LocalTime.of(10, 0))
+            pc.tick(LocalTime(10, 0))
             assertEquals(listOf("Shiné"), pc.shown)
             val practice = phone.practices().single().id
             val slot = phone.graph.repository.findSlotsFor(practice).single().id
@@ -263,7 +264,7 @@ class SyncTest : SyncDevices() {
 
     @Test
     fun `what one device heard from another reaches a third one`() = group(3) { (a, b, c) ->
-        a.add("Mantra", LocalTime.of(20, 0), type = "COUNT")
+        a.add("Mantra", LocalTime(20, 0), type = "COUNT")
         a.add("Goes")
         meet(a, b, c)
         a.malas(2)
@@ -303,7 +304,7 @@ class SyncTest : SyncDevices() {
             .map { (first, last) ->
                 var result = emptyList<String>()
                 group(3) { devices ->
-                    devices[0].add("Mantra", LocalTime.of(20, 0), type = "COUNT", offset = 10)
+                    devices[0].add("Mantra", LocalTime(20, 0), type = "COUNT", offset = 10)
                     meet(*devices.toTypedArray())
                     devices[0].malas(2)
                     devices[1].answer(3)
@@ -326,7 +327,7 @@ class SyncTest : SyncDevices() {
     fun `a device that joins later or again brings only what is new`() = group(4) { devices ->
         val (a, b, c) = devices
         val again = devices.last()
-        a.add("Mantra", LocalTime.of(20, 0), type = "COUNT", offset = 10)
+        a.add("Mantra", LocalTime(20, 0), type = "COUNT", offset = 10)
         meet(a, b, c)
         a.mantras(110)
         b.mantras(60)
@@ -385,7 +386,7 @@ class SyncTest : SyncDevices() {
 
     @Test
     fun `an answer whose reminder time was deleted elsewhere is kept once`() = group(3) { (a, b, c) ->
-        a.add("Mantra", LocalTime.of(8, 0), type = "COUNT")
+        a.add("Mantra", LocalTime(8, 0), type = "COUNT")
         meet(a, b, c)
         a.answer(2)
         meet(a, b, c)
@@ -422,7 +423,7 @@ class SyncTest : SyncDevices() {
         for (seed in 1..25) {
             group(2 + seed % 4) { devices ->
                 val random = Random(seed)
-                devices[0].add("Mantra", LocalTime.of(20, 0), type = "COUNT", offset = 1_000)
+                devices[0].add("Mantra", LocalTime(20, 0), type = "COUNT", offset = 1_000)
                 meet(*devices.toTypedArray())
                 var mantras = 1_000 * 108
                 repeat(80) { step ->
@@ -471,7 +472,7 @@ class SyncTest : SyncDevices() {
     @Test
     fun `a day that was changed is the same everywhere, also below what the reminders were answered with`() =
         group(3) { (a, b, c) ->
-            a.add("Mantra", LocalTime.of(8, 0), type = "COUNT")
+            a.add("Mantra", LocalTime(8, 0), type = "COUNT")
             meet(a, b, c)
             a.answer(4)
             b.malas(3)
@@ -490,7 +491,7 @@ class SyncTest : SyncDevices() {
 
     @Test
     fun `malas have no time finer than the day, neither in the tables nor in what is sent`() = pair { phone, pc ->
-        phone.add("Mantra", LocalTime.of(8, 0), type = "COUNT")
+        phone.add("Mantra", LocalTime(8, 0), type = "COUNT")
         meet(phone, pc)
         phone.answer(2)
         phone.malas(1)
@@ -508,7 +509,7 @@ class SyncTest : SyncDevices() {
             assertEquals(MALA_KINDS, counted.map { it.key.kind }.toSet())
             counted.forEach { item ->
                 // The number of the change, or the start of the day with that number.
-                assertTrue(item.at % Duration.ofDays(1).toMillis() < 100_000, "a time in $item")
+                assertTrue(item.at % 1.days.inWholeMilliseconds < 100_000, "a time in $item")
                 item.entry?.let { assertTrue(midnight.matches(it.answeredAt), "a time in $item") }
             }
         }
@@ -516,7 +517,7 @@ class SyncTest : SyncDevices() {
 
     @Test
     fun `the note of a sitting reaches the others, changes and goes with the later edit`() = group(3) { (a, b, c) ->
-        a.add("Shiné", LocalTime.of(8, 0))
+        a.add("Shiné", LocalTime(8, 0))
         meet(a, b, c)
         val practice = a.practices().single().id
         val slot = a.graph.repository.findSlotsFor(practice).single().id
@@ -542,7 +543,7 @@ class SyncTest : SyncDevices() {
 
     @Test
     fun `malas and notes survive a backup`() = pair { phone, pc ->
-        phone.add("Mantra", LocalTime.of(8, 0), type = "COUNT")
+        phone.add("Mantra", LocalTime(8, 0), type = "COUNT")
         phone.answer(2)
         phone.malas(3)
         phone.malas(4, TODAY.minusDays(40))

@@ -4,10 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.ui.LanguageLocale
+import hu.repassylaszlo.tawa.core.ui.text.AppLocale
+import hu.repassylaszlo.tawa.core.ui.text.nameOrder
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
-import java.text.Collator
-import java.util.Locale
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -61,10 +61,7 @@ class PracticeListViewModel @Inject constructor(
     }
 }
 
-/** By name through a [Collator]; [String.compareTo] would sort accented and lowercase letters to the end. */
-private fun byName(locale: Locale): Comparator<Practice> = Collator.getInstance(locale).let { collator ->
-    Comparator { left, right -> collator.compare(left.name, right.name) }
-}
+private fun byName(locale: AppLocale): Comparator<Practice> = compareBy(nameOrder(locale)) { it.name }
 
 /** One practice-list row: the practice and, for its subtitle, its reminder slots. */
 data class PracticeListItem(val practice: Practice, val slots: List<ReminderSlot> = emptyList())

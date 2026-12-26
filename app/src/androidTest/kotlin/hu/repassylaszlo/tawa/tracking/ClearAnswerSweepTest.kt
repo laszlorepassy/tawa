@@ -6,12 +6,16 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import hu.repassylaszlo.tawa.core.data.daos
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
+import hu.repassylaszlo.tawa.domain.plusDays
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
 import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
 import hu.repassylaszlo.tawa.scheduling.OccurrenceResolver
 import io.mockk.mockk
 import io.mockk.verify
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.atStartOfDayIn
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -51,17 +55,16 @@ class ClearAnswerSweepTest {
     private suspend fun armTodayOccurrence(): Triple<Long, Long, Long> {
         val seeded = fixture.seedPracticeWithEnabledSlot(name = "Meditate", minuteOfDay = MORNING_MINUTE)
         val today = fixture.timeProvider.today()
-        val scheduledAt = today.atStartOfDay(fixture.timeProvider.zone())
-            .plusMinutes(MORNING_MINUTE.toLong()).toInstant()
+        val scheduledAt = today.atStartOfDayIn(fixture.timeProvider.zone()) + MORNING_MINUTE.minutes
         val occId = fixture.database.reminderOccurrenceDao().upsert(
             ReminderOccurrenceEntity(
                 practiceId = seeded.practiceId,
                 slotId = seeded.slotId,
                 scheduledDate = today.toString(),
-                scheduledAtEpochMs = scheduledAt.toEpochMilli(),
+                scheduledAtEpochMs = scheduledAt.toEpochMilliseconds(),
                 state = STATE_ARMED,
                 notifiedAtEpochMs = null,
-                resolveDeadlineMs = scheduledAt.toEpochMilli() + RESOLVE_DEADLINE_MS,
+                resolveDeadlineMs = scheduledAt.toEpochMilliseconds() + RESOLVE_DEADLINE_MS,
             ),
         )
         return Triple(seeded.practiceId, seeded.slotId, occId)
@@ -103,7 +106,7 @@ class ClearAnswerSweepTest {
 
         // The hourly pass on the same day.
         val alarmScheduler = mockk<AlarmScheduler>(relaxed = true)
-        val laterToday = fixture.timeProvider.now().plusSeconds(3600)
+        val laterToday = fixture.timeProvider.now().plus(3600.seconds)
         resolver(alarmScheduler).reconcile(laterToday)
 
         verify(exactly = 0) { alarmScheduler.schedule(any(), any()) }

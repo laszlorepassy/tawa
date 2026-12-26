@@ -8,17 +8,17 @@ import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.di.ResolveDeadlineHours
 import hu.repassylaszlo.tawa.core.time.TimeProvider
-import java.time.LocalDate
-import java.time.ZoneId
+import hu.repassylaszlo.tawa.domain.plusDays
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.hours
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 /** How many days after today are armed in advance. */
 private const val HORIZON_DAYS = 3L
 
-private const val SECONDS_PER_HOUR = 3600L
-
 /** One reminder time of one practice, resolved in one zone. */
-private data class SlotPlan(val practiceId: Long, val slotId: Long, val minuteOfDay: Int, val zone: ZoneId)
+private data class SlotPlan(val practiceId: Long, val slotId: Long, val minuteOfDay: Int, val zone: TimeZone)
 
 /**
  * One practice's entries by date, each day read once: every reminder time walks the same days, and
@@ -53,7 +53,7 @@ class OccurrencePlanner @Inject constructor(
         }
     }
 
-    private suspend fun planPractice(practice: PracticeEntity, dates: List<LocalDate>, zone: ZoneId) {
+    private suspend fun planPractice(practice: PracticeEntity, dates: List<LocalDate>, zone: TimeZone) {
         if (practice.archived) {
             cancelAllFor(practice.id)
             return
@@ -74,8 +74,8 @@ class OccurrencePlanner @Inject constructor(
         if (existing == null && answered.answers(plan.slotId, dateText)) return
 
         val scheduledAt = resolveOccurrenceInstant(date, plan.minuteOfDay, plan.zone)
-        val moved = existing?.scheduledAtEpochMs != scheduledAt.toEpochMilli()
-        val past = !scheduledAt.isAfter(timeProvider.now())
+        val moved = existing?.scheduledAtEpochMs != scheduledAt.toEpochMilliseconds()
+        val past = scheduledAt <= timeProvider.now()
         // A reminder that already rang rings again only if its time was moved to later in the day; an
         // answered one is closed for good.
         val rings = existing == null || existing.state == OccurrenceState.ARMED ||
@@ -85,8 +85,8 @@ class OccurrencePlanner @Inject constructor(
         // A time that had passed when it was set waits on Today for an answer, and never rings.
         val missedOnSetting = moved && past
         val occurrence = (existing ?: newOccurrence(plan, dateText)).copy(
-            scheduledAtEpochMs = scheduledAt.toEpochMilli(),
-            resolveDeadlineMs = scheduledAt.plusSeconds(resolveDeadlineHours * SECONDS_PER_HOUR).toEpochMilli(),
+            scheduledAtEpochMs = scheduledAt.toEpochMilliseconds(),
+            resolveDeadlineMs = (scheduledAt + resolveDeadlineHours.hours).toEpochMilliseconds(),
             state = if (missedOnSetting) OccurrenceState.FIRED else OccurrenceState.ARMED,
             notifiedAtEpochMs = null,
         )

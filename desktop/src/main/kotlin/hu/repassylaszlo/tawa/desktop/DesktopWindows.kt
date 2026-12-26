@@ -45,16 +45,11 @@ import hu.repassylaszlo.tawa.core.ui.platform.LocalBackHandlers
 import hu.repassylaszlo.tawa.core.ui.platform.LocalMessageBar
 import hu.repassylaszlo.tawa.core.ui.platform.LocalViewModelFactory
 import hu.repassylaszlo.tawa.core.ui.platform.isLinux
+import hu.repassylaszlo.tawa.core.ui.text.AppLocale
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
+import hu.repassylaszlo.tawa.core.ui.text.toJava
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
 import hu.repassylaszlo.tawa.tracking.MalaCountDialog
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
 import java.awt.Dimension
 import java.awt.EventQueue
 import java.awt.Frame
@@ -63,6 +58,13 @@ import java.awt.Toolkit
 import java.util.Locale
 import javax.imageio.ImageIO
 import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 
 /** The size of the window when it is not maximised, at most [FREE_SHARE] of the screen. */
 private const val WIDTH = 1200
@@ -121,7 +123,7 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
         val choices by graph.settings.choices.collectAsState()
         val texts = graph.texts.of(choices.language)
         // For the date and time fields of the libraries.
-        remember(texts) { Locale.setDefault(texts.locale) }
+        remember(texts) { Locale.setDefault(texts.locale.toJava()) }
         CompositionLocalProvider(LocalTexts provides texts) {
             val hasTray = rememberHasTray()
             SideEffect { state.quit = quit.takeUnless { hasTray } }
@@ -154,7 +156,7 @@ private fun watchReminders(graph: AppGraph): Boolean {
             presenting = withContext(Dispatchers.Default) { isPresenting() }
             graph.tick(graph.settings.choices.value.paused, presenting)
             // The reminders are set to whole minutes, so one of the looks falls just after each.
-            val toNextMinute = MINUTE_MILLIS - time.now().toEpochMilli() % MINUTE_MILLIS
+            val toNextMinute = MINUTE_MILLIS - time.now().toEpochMilliseconds() % MINUTE_MILLIS
             delay(minOf(TICK_MILLIS, toNextMinute + 1).milliseconds)
         }
     }

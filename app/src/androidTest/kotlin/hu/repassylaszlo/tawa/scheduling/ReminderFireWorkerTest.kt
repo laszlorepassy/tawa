@@ -21,7 +21,7 @@ import hu.repassylaszlo.tawa.reminding.SittingStore
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.mockk
-import java.time.Instant
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -88,9 +88,9 @@ class ReminderFireWorkerTest {
         database.reminderOccurrenceDao().upsert(
             ReminderOccurrenceEntity(
                 practiceId = practiceId, slotId = slotId, scheduledDate = scheduledDate,
-                scheduledAtEpochMs = scheduledAt.toEpochMilli(),
+                scheduledAtEpochMs = scheduledAt.toEpochMilliseconds(),
                 state = "ARMED", notifiedAtEpochMs = null,
-                resolveDeadlineMs = scheduledAt.toEpochMilli() + 24 * 3600 * 1000L,
+                resolveDeadlineMs = scheduledAt.toEpochMilliseconds() + 24 * 3600 * 1000L,
             ),
         )
 
@@ -105,7 +105,7 @@ class ReminderFireWorkerTest {
         coVerify { notificationPoster.postReminder(occId, "Exercise") }
         val stored = database.reminderOccurrenceDao().findById(occId)
         assertEquals("FIRED", stored?.state)
-        assertEquals(now.toEpochMilli(), stored?.notifiedAtEpochMs)
+        assertEquals(now.toEpochMilliseconds(), stored?.notifiedAtEpochMs)
     }
 
     @Test

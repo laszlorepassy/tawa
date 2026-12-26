@@ -9,23 +9,26 @@ import hu.repassylaszlo.tawa.update.LatestRelease
 import hu.repassylaszlo.tawa.update.NoInstaller
 import hu.repassylaszlo.tawa.update.UpdateInstaller
 import java.io.File
-import java.time.Instant
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneId
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 
-val TODAY: LocalDate = LocalDate.of(2026, 12, 23)
+val TODAY: LocalDate = LocalDate(2026, 12, 23)
+val NOON: LocalTime = LocalTime(12, 0)
 
 class FakeTime(var date: LocalDate = TODAY, var time: LocalTime) : TimeProvider {
-    override fun zone(): ZoneId = ZoneId.of("Europe/Budapest")
+    override fun zone(): TimeZone = TimeZone.of("Europe/Budapest")
 
     override fun today(): LocalDate = date
 
-    override fun now(): Instant = date.atTime(time).atZone(zone()).toInstant()
+    override fun now(): Instant = date.atTime(time).toInstant(zone())
 }
 
 /** The whole app on an empty data folder, without its windows. */

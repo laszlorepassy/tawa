@@ -1,9 +1,9 @@
 package hu.repassylaszlo.tawa.tracking
 
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.YearMonth
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -64,12 +64,12 @@ class PracticePeriodTest {
 
     @Test
     fun `the calendar has whole weeks with only the days of its month`() {
-        val may = calendarWeeks(YearMonth.of(2026, 5), DayOfWeek.MONDAY)
+        val may = calendarWeeks(YearMonth(2026, 5), DayOfWeek.MONDAY)
 
         assertEquals(5, may.size)
-        assertEquals(List(4) { null } + listOf(1, 2, 3), may.first().map { it?.dayOfMonth })
-        assertEquals((25..31).toList(), may.last().map { it?.dayOfMonth })
-        assertEquals(6, calendarWeeks(YearMonth.of(2026, 5), DayOfWeek.SUNDAY).size)
-        assertEquals((1..31).toList(), may.flatten().mapNotNull { it?.dayOfMonth })
+        assertEquals(List(4) { null } + listOf(1, 2, 3), may.first().map { it?.day })
+        assertEquals((25..31).toList(), may.last().map { it?.day })
+        assertEquals(6, calendarWeeks(YearMonth(2026, 5), DayOfWeek.SUNDAY).size)
+        assertEquals((1..31).toList(), may.flatten().mapNotNull { it?.day })
     }
 }

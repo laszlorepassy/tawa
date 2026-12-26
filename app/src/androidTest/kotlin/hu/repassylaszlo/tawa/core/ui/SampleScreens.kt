@@ -17,6 +17,7 @@ import hu.repassylaszlo.tawa.core.ui.component.CardPage
 import hu.repassylaszlo.tawa.core.ui.component.FactsCard
 import hu.repassylaszlo.tawa.core.ui.text.id
 import hu.repassylaszlo.tawa.core.ui.theme.PracticeColor
+import hu.repassylaszlo.tawa.domain.minusDays
 import hu.repassylaszlo.tawa.domain.model.DailyGoal
 import hu.repassylaszlo.tawa.domain.model.DayStatus
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
@@ -68,13 +69,15 @@ import hu.repassylaszlo.tawa.tracking.minuteReached
 import hu.repassylaszlo.tawa.tracking.orderTodayRows
 import hu.repassylaszlo.tawa.update.AutomaticUpdateRow
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toInstant
 
 /** The app's screens with sample content, for the render and layout tests. */
 internal object SampleScreens {
-    private val today = LocalDate.of(2026, 9, 10)
+    private val today = LocalDate(2026, 9, 10)
 
     /**
      * An afternoon: a sitting practice opened to its times (answered, due, later), a mantra practice for the
@@ -82,7 +85,7 @@ internal object SampleScreens {
      */
     @Composable
     fun Reminders(banners: Boolean = false) {
-        val zone = ZoneId.of("Europe/Budapest")
+        val zone = TimeZone.of("Europe/Budapest")
         val rows = listOf(
             row(
                 1, PracticePreset.TAWA, DayStatus.PARTIAL, DailyGoal(target = 3), done = 2,
@@ -101,7 +104,7 @@ internal object SampleScreens {
                 done = 0, slots = listOf(TodaySlot(null, null, EntryStatus.UNKNOWN, occurrenceId = null)),
             ),
         )
-        val now = today.atTime(16, 5).atZone(zone).toInstant()
+        val now = today.atTime(16, 5).toInstant(zone)
         InNavigation(MainScreen.REMINDERS) {
             TodayScreen(
                 state = TodayUiState(
@@ -153,7 +156,7 @@ internal object SampleScreens {
         WithSittingSettings {
             CardPage {
                 TimerSetupCard(
-                    setupKey = PracticePreset.TAWA.practice.toPractice("Gompa", Instant.EPOCH).setupKey,
+                    setupKey = PracticePreset.TAWA.practice.toPractice("Gompa", Instant.fromEpochSeconds(0)).setupKey,
                     minutes = 5,
                     signal = SignalSettings({ stringResource(R.string.settings_on) }, {}, DoNotDisturbSetting({ false }, {})),
                     onMinutes = {},
@@ -250,7 +253,7 @@ internal object SampleScreens {
 
     @Composable
     private fun practice(id: Long, preset: PracticePreset) =
-        preset.practice.toPractice(stringResource(preset.practice.nameRes.id), Instant.EPOCH).copy(id = id)
+        preset.practice.toPractice(stringResource(preset.practice.nameRes.id), Instant.fromEpochSeconds(0)).copy(id = id)
 
     @Composable
     fun ChangeMalas() = ChangeMalasDialog(mantras.first(), onConfirm = { _, _ -> }, onDismiss = {})
@@ -303,7 +306,7 @@ internal object SampleScreens {
 
     @Composable
     fun Export() = MarkdownExportDialog(
-        range = ExportRange(today.withDayOfMonth(1), today),
+        range = ExportRange(LocalDate(today.year, today.month, 1), today),
         today = today,
         onRange = {},
         actions = MarkdownExportActions(onSave = {}, onShare = {}, onDismiss = {}),

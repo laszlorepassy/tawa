@@ -15,14 +15,14 @@ import androidx.compose.ui.test.runDesktopComposeUiTest
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.Str
-import kotlinx.coroutines.runBlocking
-import org.junit.Rule
-import org.junit.rules.TemporaryFolder
-import java.time.LocalTime
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalTime
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 
 private const val NARROW = 320
 private const val USUAL = 460
@@ -43,8 +43,8 @@ class PlacesTest {
 
     private fun inWindow(width: Int, dark: Boolean = false, test: DesktopComposeUiTest.(TestApp) -> Unit) =
         runDesktopComposeUiTest(width = width, height = 780) {
-            show(TestApp(folder.newFolder(), now = LocalTime.of(20, 0))) { app ->
-                runBlocking { app.addPractice(MANTRA, LocalTime.of(20, 30), type = "COUNT") }
+            show(TestApp(folder.newFolder(), now = LocalTime(20, 0))) { app ->
+                runBlocking { app.addPractice(MANTRA, LocalTime(20, 30), type = "COUNT") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed(dark) { WindowContent(app.graph, state, BackHandlers()) } }
                 finishOnboarding()

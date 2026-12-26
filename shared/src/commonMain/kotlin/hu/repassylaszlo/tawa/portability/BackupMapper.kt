@@ -14,7 +14,7 @@ import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_TIMER_MINUTES
 import hu.repassylaszlo.tawa.tracking.MANTRAS_PER_MALA
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Translation between Room entities and the backup file. */
 

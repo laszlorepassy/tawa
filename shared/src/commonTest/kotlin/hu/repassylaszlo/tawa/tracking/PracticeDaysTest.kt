@@ -2,7 +2,7 @@ package hu.repassylaszlo.tawa.tracking
 
 import hu.repassylaszlo.tawa.core.data.dao.DoneEntry
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

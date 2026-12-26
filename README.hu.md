@@ -259,7 +259,7 @@ A `./dev.sh chime` szintetizálja az ülés öt hangját az `app/src/main/res/ra
 Az egységtesztek:
 
 ```sh
-./dev.sh build :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :domain:test :desktop:test
+./dev.sh build :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :domain:jvmTest :desktop:test
 ```
 
 A `:desktop` tesztjei végigmennek az asztali app képernyőin is, és képeket hagynak róluk az `out/desktopScreens` mappában.

@@ -21,7 +21,7 @@ class AndroidSittingSignals @Inject constructor(
     override fun mark(cue: SittingCue) = SignalPlayer.play(context, cue)
 
     override fun keepAlive(name: String?, leftMillis: Long) =
-        SittingService.start(context, name, endAt = timeProvider.now().toEpochMilli() + leftMillis)
+        SittingService.start(context, name, endAt = timeProvider.now().toEpochMilliseconds() + leftMillis)
 
     override fun finish(endAt: Long, name: String?, cue: SittingCue) =
         TimerEndAlarm.finish(context, endAt, name, cue)

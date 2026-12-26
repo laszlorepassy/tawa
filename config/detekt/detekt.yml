@@ -8,6 +8,10 @@ style:
     active: true
     excludes: ['**/core/time/TimeProvider.kt']
     methods:
+      - value: 'kotlin.time.Clock.System.now'
+        reason: 'reads the clock directly; take an Instant parameter or inject TimeProvider.'
+      - value: 'kotlinx.datetime.TimeZone.Companion.currentSystemDefault'
+        reason: 'reads ambient state directly; inject a TimeZone instead.'
       - value: 'java.time.Instant.now'
         reason: 'reads the clock directly; take an Instant parameter or inject TimeProvider.'
       - value: 'java.time.LocalDate.now'

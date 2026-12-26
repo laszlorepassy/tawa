@@ -13,8 +13,8 @@ import hu.repassylaszlo.tawa.domain.model.Entry
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import hu.repassylaszlo.tawa.scheduling.ReminderNotices
-import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.datetime.LocalDate
 
 private const val ENTRY_SOURCE_NOTIFICATION = "NOTIFICATION"
 private const val ENTRY_SOURCE_IN_APP = "IN_APP"

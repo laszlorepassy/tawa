@@ -1,8 +1,8 @@
 package hu.repassylaszlo.tawa.portability
 
-import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.datetime.LocalDate
 
 class ExportRangeTest {
     private val range = ExportRange(LocalDate.parse("2026-09-10"), LocalDate.parse("2026-09-20"))

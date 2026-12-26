@@ -70,11 +70,11 @@ import hu.repassylaszlo.tawa.update.UpdateDownload
 import hu.repassylaszlo.tawa.update.UpdateInstaller
 import hu.repassylaszlo.tawa.update.UpdateViewModel
 import hu.repassylaszlo.tawa.update.Updates
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.launch
-import java.time.LocalDate
 import kotlin.reflect.KClass
 import kotlin.reflect.cast
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 
 /** Everything the app is made of, one of each: what Hilt does on Android. */
 class AppGraph @Suppress("LongParameterList") constructor(

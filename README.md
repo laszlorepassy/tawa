@@ -259,7 +259,7 @@ The GitHub Actions workflow is a backup for the APK only, started by hand. It le
 The unit tests:
 
 ```sh
-./dev.sh build :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :domain:test :desktop:test
+./dev.sh build :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :domain:jvmTest :desktop:test
 ```
 
 Those of `:desktop` also go through the screens of the desktop app and leave pictures of them in `out/desktopScreens`.

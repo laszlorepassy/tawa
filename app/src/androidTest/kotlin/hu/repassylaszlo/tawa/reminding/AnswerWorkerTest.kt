@@ -20,6 +20,7 @@ import hu.repassylaszlo.tawa.tracking.EntryWriter
 import hu.repassylaszlo.tawa.tracking.testMalaLog
 import io.mockk.mockk
 import io.mockk.verify
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -27,7 +28,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.Instant
 
 private const val RESOLVE_DEADLINE_MS = 24 * 3600 * 1000L
 
@@ -75,7 +75,7 @@ class AnswerWorkerTest {
 
     private suspend fun insertOccurrence(scheduledDate: String): Pair<Long, Long> {
         val practiceId = database.insertPractice()
-        val scheduledAt = Instant.parse("${scheduledDate}T20:00:00Z").toEpochMilli()
+        val scheduledAt = Instant.parse("${scheduledDate}T20:00:00Z").toEpochMilliseconds()
         val occId = database.reminderOccurrenceDao().upsert(
             ReminderOccurrenceEntity(
                 practiceId = practiceId, scheduledDate = scheduledDate, scheduledAtEpochMs = scheduledAt,

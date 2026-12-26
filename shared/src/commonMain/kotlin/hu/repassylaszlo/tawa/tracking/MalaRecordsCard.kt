@@ -11,13 +11,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.FactsCard
-import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
 import hu.repassylaszlo.tawa.core.ui.rememberTimeOfDayFormat
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.localizedDateFormat
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
-import java.time.LocalDate
-import java.time.LocalDateTime
 import kotlin.math.abs
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 
 private const val EARLIER_RECORDS = 3
 private const val RECORDS_AT_FIRST = 5
@@ -37,8 +37,8 @@ fun List<MalaRecord>.shownOn(today: LocalDate, timeOf: (Long) -> LocalDateTime):
         val at = timeOf(record.atEpochMs)
         ShownMalaRecord(
             at = at,
-            recordedOn = at.toLocalDate().takeIf { it != today },
-            day = record.date?.let(LocalDate::parse)?.takeIf { it != at.toLocalDate() },
+            recordedOn = at.date.takeIf { it != today },
+            day = record.date?.let(LocalDate::parse)?.takeIf { it != at.date },
             malas = record.malas,
             isFromSync = record.isFromSync,
         )
@@ -62,7 +62,7 @@ fun MalaRecordsCard(practiceId: Long, viewModel: MantrasViewModel) {
 
 @Composable
 private fun timeText(record: ShownMalaRecord): String {
-    val time = rememberTimeOfDayFormat().format(record.at.toLocalTime())
+    val time = rememberTimeOfDayFormat().format(record.at.time)
     return record.recordedOn?.let { "${localizedDateFormat("MMMd", appLocale()).format(it)} $time" } ?: time
 }
 

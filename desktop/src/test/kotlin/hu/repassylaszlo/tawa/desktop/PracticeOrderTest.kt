@@ -2,9 +2,9 @@ package hu.repassylaszlo.tawa.desktop
 
 import androidx.lifecycle.viewmodel.CreationExtras
 import hu.repassylaszlo.tawa.practice.PracticeListViewModel
-import kotlinx.coroutines.flow.first
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.first
 
 /** The practices are in the order their owner gave them, whatever their type; a new one comes after those. */
 class PracticeOrderTest : SyncDevices() {

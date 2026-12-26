@@ -1,23 +1,24 @@
 package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.core.time.elapsedMillis
+import hu.repassylaszlo.tawa.domain.plusDays
 import hu.repassylaszlo.tawa.reminding.Sitting
 import hu.repassylaszlo.tawa.reminding.SittingSlot
-import java.time.LocalTime
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.LocalTime
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
-private val NOON: LocalTime = LocalTime.NOON
-private val ONE: LocalTime = LocalTime.of(13, 0)
+private val ONE: LocalTime = LocalTime(13, 0)
 
 class ReminderLoopTest {
     @get:Rule
@@ -27,7 +28,7 @@ class ReminderLoopTest {
 
     @BeforeTest
     fun start() {
-        app = TestApp(folder.root, now = LocalTime.of(11, 0))
+        app = TestApp(folder.root, now = LocalTime(11, 0))
     }
 
     @AfterTest
@@ -37,14 +38,14 @@ class ReminderLoopTest {
     fun `a reminder comes at its time, once`() = runBlocking {
         app.addPractice("Shiné", NOON)
         app.tick()
-        app.tick(LocalTime.of(11, 59, 59))
+        app.tick(LocalTime(11, 59, 59))
         assertEquals(emptyList(), app.shown)
 
         app.tick(NOON)
         assertEquals(listOf("Shiné"), app.shown)
 
         app.graph.notices.cancel(app.graph.notices.shown.value.single().occurrenceId)
-        app.tick(NOON.plusSeconds(10))
+        app.tick(LocalTime(12, 0, 10))
         assertEquals(emptyList(), app.shown)
     }
 
@@ -62,28 +63,28 @@ class ReminderLoopTest {
         app.addPractice("Shiné", NOON)
         app.addPractice("Lhaktong", ONE)
         app.tick()
-        app.tick(LocalTime.of(13, 30))
+        app.tick(LocalTime(13, 30))
         assertEquals(listOf("Lhaktong"), app.shown)
 
-        app.tick(LocalTime.of(13, 31))
+        app.tick(LocalTime(13, 31))
         assertEquals(listOf("Lhaktong"), app.shown)
     }
 
     @Test
     fun `those of yesterday do not come`() = runBlocking {
-        app.addPractice("Shiné", LocalTime.of(22, 0))
+        app.addPractice("Shiné", LocalTime(22, 0))
         app.tick()
         app.time.date = TODAY.plusDays(1)
-        app.tick(LocalTime.of(7, 0))
+        app.tick(LocalTime(7, 0))
         assertEquals(emptyList(), app.shown)
     }
 
     @Test
     fun `when the PC is started in the morning, one missed not long before comes`() = runBlocking {
-        app.addPractice("Shiné", LocalTime.of(7, 0))
+        app.addPractice("Shiné", LocalTime(7, 0))
         app.tick()
         app.time.date = TODAY.plusDays(1)
-        app.tick(LocalTime.of(7, 30))
+        app.tick(LocalTime(7, 30))
         assertEquals(listOf("Shiné"), app.shown)
     }
 
@@ -92,7 +93,7 @@ class ReminderLoopTest {
         app.addPractice("Shiné", NOON)
         app.tick()
         app.tick(NOON, paused = true)
-        app.tick(NOON.plusMinutes(1))
+        app.tick(LocalTime(12, 1))
         assertEquals(emptyList(), app.shown)
     }
 
@@ -103,7 +104,7 @@ class ReminderLoopTest {
         app.tick(NOON, presenting = true)
         assertEquals(emptyList(), app.shown)
 
-        app.tick(NOON.plusMinutes(20))
+        app.tick(LocalTime(12, 20))
         assertEquals(listOf("Shiné"), app.shown)
     }
 
@@ -126,13 +127,13 @@ class ReminderLoopTest {
         app.tick()
         val sitting = sit(left = 60 * 60_000L)
         app.tick(NOON)
-        app.tick(NOON.plusMinutes(1))
+        app.tick(LocalTime(12, 1))
         assertEquals(emptyList(), app.shown)
         // It outlives the app.
         assertEquals(1, app.graph.sittingStore.waitingReminders.size)
 
         // Later than any other reminder may be.
-        app.time.time = LocalTime.of(13, 45)
+        app.time.time = LocalTime(13, 45)
         app.graph.timer.stop(sitting.endAt)
         until {
             app.tick()
@@ -154,10 +155,10 @@ class ReminderLoopTest {
         app.scope.launch { app.graph.followSittings() }
         until { app.graph.sittingStore.running.value == null }
         until {
-            app.tick(NOON.plusMinutes(30))
+            app.tick(LocalTime(12, 30))
             app.graph.sittingStore.waitingReminders.isEmpty()
         }
-        app.tick(NOON.plusMinutes(31))
+        app.tick(LocalTime(12, 31))
         assertEquals(emptyList(), app.shown)
         assertEquals(60, app.entries(id).single().minutes)
     }

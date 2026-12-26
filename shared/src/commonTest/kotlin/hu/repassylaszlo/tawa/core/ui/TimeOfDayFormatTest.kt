@@ -1,15 +1,15 @@
 package hu.repassylaszlo.tawa.core.ui
 
-import java.time.LocalTime
-import java.util.Locale
+import hu.repassylaszlo.tawa.core.ui.text.AppLocale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalTime
 
 class TimeOfDayFormatTest {
-    private fun format24(minuteOfDay: Int) = TimeOfDayFormat(is24Hour = true, locale = Locale.US).format(minuteOfDay)
+    private fun format24(minuteOfDay: Int) = TimeOfDayFormat(is24Hour = true, locale = AppLocale("en-US")).format(minuteOfDay)
 
-    private fun format12(minuteOfDay: Int) = TimeOfDayFormat(is24Hour = false, locale = Locale.US).format(minuteOfDay)
+    private fun format12(minuteOfDay: Int) = TimeOfDayFormat(is24Hour = false, locale = AppLocale("en-US")).format(minuteOfDay)
 
 
     @Test
@@ -77,7 +77,7 @@ class TimeOfDayFormatTest {
 
     @Test
     fun `Hungarian puts the day period first`() {
-        val hungarian = TimeOfDayFormat(is24Hour = false, locale = Locale.forLanguageTag("hu-HU"))
+        val hungarian = TimeOfDayFormat(is24Hour = false, locale = AppLocale("hu-HU"))
         assertEquals("de. 7:25", hungarian.format(7 * MINUTES_PER_HOUR + 25))
         assertEquals("du. 9:05", hungarian.format(21 * MINUTES_PER_HOUR + 5))
     }
@@ -91,42 +91,42 @@ class TimeOfDayFormatTest {
     @Test
     fun `the hour cycle follows the setting and not the locale`() {
         val evening = 21 * MINUTES_PER_HOUR + 5
-        assertEquals("21:05", TimeOfDayFormat(is24Hour = true, locale = Locale.US).format(evening))
-        assertEquals("9:05 PM", TimeOfDayFormat(is24Hour = false, locale = Locale.US).format(evening))
+        assertEquals("21:05", TimeOfDayFormat(is24Hour = true, locale = AppLocale("en-US")).format(evening))
+        assertEquals("9:05 PM", TimeOfDayFormat(is24Hour = false, locale = AppLocale("en-US")).format(evening))
     }
 
     /** `en-GB` writes the marker lower case. */
     @Test
     fun `British English writes the day period marker in lower case`() {
-        val british = TimeOfDayFormat(is24Hour = false, locale = Locale.UK)
+        val british = TimeOfDayFormat(is24Hour = false, locale = AppLocale("en-GB"))
         assertEquals("9:05 pm", british.format(21 * MINUTES_PER_HOUR + 5))
     }
 
     @Test
     fun `a 24-hour time is the same string in every locale`() {
         val evening = 21 * MINUTES_PER_HOUR + 5
-        assertEquals("21:05", TimeOfDayFormat(is24Hour = true, locale = Locale.US).format(evening))
-        assertEquals("21:05", TimeOfDayFormat(is24Hour = true, locale = Locale.FRANCE).format(evening))
-        assertEquals("21:05", TimeOfDayFormat(is24Hour = true, locale = Locale.GERMANY).format(evening))
+        assertEquals("21:05", TimeOfDayFormat(is24Hour = true, locale = AppLocale("en-US")).format(evening))
+        assertEquals("21:05", TimeOfDayFormat(is24Hour = true, locale = AppLocale("fr-FR")).format(evening))
+        assertEquals("21:05", TimeOfDayFormat(is24Hour = true, locale = AppLocale("de-DE")).format(evening))
     }
 
 
     @Test
     fun `the LocalTime overload agrees with the minute-of-day overload`() {
-        val format = TimeOfDayFormat(is24Hour = true, locale = Locale.US)
-        assertEquals(format.format(21 * MINUTES_PER_HOUR + 5), format.format(LocalTime.of(21, 5)))
+        val format = TimeOfDayFormat(is24Hour = true, locale = AppLocale("en-US"))
+        assertEquals(format.format(21 * MINUTES_PER_HOUR + 5), format.format(LocalTime(21, 5)))
     }
 
     @Test
     fun `seconds on the LocalTime are dropped rather than rendered`() {
-        val format = TimeOfDayFormat(is24Hour = true, locale = Locale.US)
-        assertEquals("21:05", format.format(LocalTime.of(21, 5, 45)))
+        val format = TimeOfDayFormat(is24Hour = true, locale = AppLocale("en-US"))
+        assertEquals("21:05", format.format(LocalTime(21, 5, 45)))
     }
 
     @Test
     fun `the hour cycle is readable back off the format`() {
-        assertTrue(TimeOfDayFormat(is24Hour = true, locale = Locale.US).is24Hour)
-        assertTrue(!TimeOfDayFormat(is24Hour = false, locale = Locale.US).is24Hour)
+        assertTrue(TimeOfDayFormat(is24Hour = true, locale = AppLocale("en-US")).is24Hour)
+        assertTrue(!TimeOfDayFormat(is24Hour = false, locale = AppLocale("en-US")).is24Hour)
     }
 
     private companion object {

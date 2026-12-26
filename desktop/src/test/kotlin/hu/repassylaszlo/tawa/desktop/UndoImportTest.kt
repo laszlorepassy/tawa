@@ -9,7 +9,6 @@ import hu.repassylaszlo.tawa.portability.PortabilityResult
 import io.mockk.coEvery
 import io.mockk.spyk
 import io.mockk.verify
-import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
@@ -17,6 +16,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.atTime
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
@@ -38,7 +38,7 @@ class UndoImportTest {
 
     /** Runs [test] after a backup without practices was imported over one named "Mine". */
     private fun afterImport(test: suspend (TestApp, BackupImporter, DataPortabilityViewModel) -> Unit) = runBlocking {
-        TestApp(folder.root, now = LocalTime.NOON).use { app ->
+        TestApp(folder.root, now = NOON).use { app ->
             val empty = app.graph.exporter.serialize(app.graph.exporter.buildBackup())
             app.addPractice("Mine")
             val importer = spyk(app.graph.importer)
@@ -54,7 +54,7 @@ class UndoImportTest {
     fun `what an import replaced can be brought back after the screen was left`() = afterImport { app, _, _ ->
         val later = DataPortabilityViewModel(app.graph.exporter, app.graph.importer, app.graph.safetyCopies)
         val copy = checkNotNull(later.safetyCopy.value)
-        assertEquals(TODAY.atTime(LocalTime.NOON), copy.savedAt)
+        assertEquals(TODAY.atTime(NOON), copy.savedAt)
 
         later.confirmImport(copy.file)
         later.await(PortabilityResult.Imported)
@@ -63,7 +63,7 @@ class UndoImportTest {
 
     @Test
     fun `without room for the copy nothing is imported`() = runBlocking {
-        TestApp(folder.root, now = LocalTime.NOON).use { app ->
+        TestApp(folder.root, now = NOON).use { app ->
             val empty = app.graph.exporter.serialize(app.graph.exporter.buildBackup())
             app.addPractice("Mine")
             // A file where the folder should be.

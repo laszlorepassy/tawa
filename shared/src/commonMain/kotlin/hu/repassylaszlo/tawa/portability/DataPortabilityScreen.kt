@@ -23,7 +23,7 @@ import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 internal const val BACKUP_JSON_MIME_TYPE = "application/json"
 
@@ -42,7 +42,7 @@ fun DataPortabilitySection(viewModel: DataPortabilityViewModel = tawaViewModel()
         onUndoImport = viewModel::undoImport,
         onDismissResult = viewModel::dismissResult,
         more = {
-            safetyCopy?.let { copy -> RestoreRow(copy.savedAt.toLocalDate(), onClick = { restores = true }) }
+            safetyCopy?.let { copy -> RestoreRow(copy.savedAt.date, onClick = { restores = true }) }
             AutoBackupRow()
         },
     )

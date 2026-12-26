@@ -4,9 +4,11 @@ import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.di.ResolveDeadlineHours
-import java.time.Instant
-import java.time.LocalDate
+import hu.repassylaszlo.tawa.domain.minusDays
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 
 private const val SECONDS_PER_HOUR = 3600L
 /** How long a closed occurrence is kept. */
@@ -23,11 +25,11 @@ class OccurrenceResolver @Inject constructor(
      */
     suspend fun reconcile(now: Instant) {
         for (occ in daos.reminderOccurrenceDao.findUnresolved()) {
-            val scheduledAt = Instant.ofEpochMilli(occ.scheduledAtEpochMs)
-            val hardDeadline = scheduledAt.plusSeconds(resolveDeadlineHours * SECONDS_PER_HOUR)
+            val scheduledAt = Instant.fromEpochMilliseconds(occ.scheduledAtEpochMs)
+            val hardDeadline = scheduledAt.plus((resolveDeadlineHours * SECONDS_PER_HOUR).seconds)
             when {
-                !hardDeadline.isAfter(now) -> forceResolve(occ)
-                occ.state == OccurrenceState.ARMED && scheduledAt.isBefore(now) -> reArm(occ, now.toEpochMilli())
+                hardDeadline <= now -> forceResolve(occ)
+                occ.state == OccurrenceState.ARMED && scheduledAt < now -> reArm(occ, now.toEpochMilliseconds())
                 occ.state == OccurrenceState.ARMED -> reArm(occ, occ.scheduledAtEpochMs)
                 else -> Unit
             }
@@ -37,7 +39,7 @@ class OccurrenceResolver @Inject constructor(
     /** Closes the occurrences of finished days, so they stop being rescanned, and drops the old closed ones. */
     suspend fun sweepMidnight(today: LocalDate) {
         for (occ in daos.reminderOccurrenceDao.findUnresolved()) {
-            if (!LocalDate.parse(occ.scheduledDate).isBefore(today)) continue
+            if (LocalDate.parse(occ.scheduledDate) >= today) continue
             daos.reminderOccurrenceDao.upsert(occ.copy(state = OccurrenceState.RESOLVED))
         }
         daos.reminderOccurrenceDao.deleteClosedBefore(today.minusDays(KEPT_DAYS).toString())

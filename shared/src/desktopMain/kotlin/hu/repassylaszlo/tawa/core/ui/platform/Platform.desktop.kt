@@ -14,8 +14,6 @@ import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 import java.io.IOException
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import javax.swing.JFileChooser
 import javax.swing.UIManager
 
@@ -51,17 +49,10 @@ actual val hasVolumeButtons = false
 
 /** Java does not know the system's own setting, so the language decides. */
 @Composable
-actual fun is24HourClock(): Boolean = currentTexts().locale.language != Locale.ENGLISH.language
+actual fun is24HourClock(): Boolean = currentTexts().locale.language != "en"
 
 @Composable
 actual fun appVersion(): String = System.getProperty("jpackage.app-version").orEmpty()
-
-/** Java takes the fields only in this order; Android in any. */
-private const val FIELD_ORDER = "yMEd"
-
-actual fun localizedDateFormat(skeleton: String, locale: Locale): DateTimeFormatter =
-    DateTimeFormatter.ofLocalizedPattern(skeleton.toList().sortedBy(FIELD_ORDER::indexOf).joinToString(""))
-        .withLocale(locale)
 
 @Composable
 actual fun rememberMessageBar(): (String) -> Unit = LocalMessageBar.current

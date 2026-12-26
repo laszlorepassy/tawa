@@ -20,11 +20,11 @@ import hu.repassylaszlo.tawa.scheduling.FakeTimeProvider
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.insertPractice
 import io.mockk.mockk
+import kotlin.time.Instant
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
-import java.time.Instant
 
 private const val RESOLVE_DEADLINE_HOURS = 24L
 private const val STATE_ARMED = "ARMED"

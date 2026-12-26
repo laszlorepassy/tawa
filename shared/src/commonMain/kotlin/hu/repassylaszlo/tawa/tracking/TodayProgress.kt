@@ -1,9 +1,11 @@
 package hu.repassylaszlo.tawa.tracking
 
+import hu.repassylaszlo.tawa.domain.at
+import hu.repassylaszlo.tawa.domain.minuteOfDay
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 private const val MINUTES_PER_HOUR = 60
 private const val MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR
@@ -15,13 +17,13 @@ private const val MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR
 data class ReminderProgress(val done: Int, val target: Int, val nextMinuteOfDay: Int?)
 
 /** How much of [date] is over, in minutes: all of a past day. */
-fun minuteReached(date: LocalDate, now: Instant, zone: ZoneId): Int {
-    val local = now.atZone(zone)
-    val today = local.toLocalDate()
+fun minuteReached(date: LocalDate, now: Instant, zone: TimeZone): Int {
+    val local = now.at(zone)
+    val today = local.date
     return when {
         date < today -> MINUTES_PER_DAY
         date > today -> 0
-        else -> local.hour * MINUTES_PER_HOUR + local.minute
+        else -> local.minuteOfDay
     }
 }
 

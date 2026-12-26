@@ -11,9 +11,11 @@ import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
 import hu.repassylaszlo.tawa.domain.progressOn
 import hu.repassylaszlo.tawa.domain.rollupDay
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 
 data class TodayPracticeRow(
     val practiceId: Long,
@@ -116,7 +118,7 @@ private fun toTodaySlot(
 fun orderTodayRows(
     rows: List<TodayPracticeRow>,
     today: LocalDate,
-    zone: ZoneId,
+    zone: TimeZone,
     now: Instant,
 ): List<TodayPracticeRow> {
     val placements = rows.map { row -> row to row.placement(today, zone, now) }
@@ -139,13 +141,13 @@ private sealed interface RowPlacement {
     data class Done(val minuteOfDay: Int?) : RowPlacement
 }
 
-private fun TodayPracticeRow.placement(today: LocalDate, zone: ZoneId, now: Instant): RowPlacement {
+private fun TodayPracticeRow.placement(today: LocalDate, zone: TimeZone, now: Instant): RowPlacement {
     val unanswered = slots.filterNot { it.isAnswered() }
     if (settled) {
         return RowPlacement.Done(slots.mapNotNull { it.minuteOfDay }.minOrNull())
     }
     val withActionableTime = unanswered.map { it to it.actionableInstant(today, zone) }
-    val overdueOrUntimed = withActionableTime.filter { (_, at) -> at == null || !at.isAfter(now) }
+    val overdueOrUntimed = withActionableTime.filter { (_, at) -> at == null || at <= now }
     return if (overdueOrUntimed.isNotEmpty()) {
         val untimed = overdueOrUntimed.any { (slot, _) -> slot.minuteOfDay == null }
         val minute = overdueOrUntimed.mapNotNull { (slot, _) -> slot.minuteOfDay }.minOrNull()
@@ -159,5 +161,5 @@ private fun TodayPracticeRow.placement(today: LocalDate, zone: ZoneId, now: Inst
 private fun TodaySlot.isAnswered(): Boolean = status != EntryStatus.UNKNOWN
 
 /** `null` without a reminder time. */
-private fun TodaySlot.actionableInstant(today: LocalDate, zone: ZoneId): Instant? =
-    minuteOfDay?.let { today.atStartOfDay(zone).plusMinutes(it.toLong()).toInstant() }
+private fun TodaySlot.actionableInstant(today: LocalDate, zone: TimeZone): Instant? =
+    minuteOfDay?.let { today.atStartOfDayIn(zone) + it.minutes }

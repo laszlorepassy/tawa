@@ -15,19 +15,21 @@ import hu.repassylaszlo.tawa.scheduling.ReminderFireHandler
 import hu.repassylaszlo.tawa.scheduling.ReminderNotices
 import hu.repassylaszlo.tawa.tracking.EntryWriter
 import hu.repassylaszlo.tawa.tracking.NotificationEntryStatus
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** A reminder older than this was missed: the PC was off or asleep, or something was being shown full screen. */
-private val ON_TIME: Duration = Duration.ofMinutes(2)
+private val ON_TIME: Duration = 2.minutes
 
 /** How often the plan is made again even if nothing seems to have changed. */
-private val PLAN_PERIOD: Duration = Duration.ofHours(1)
+private val PLAN_PERIOD: Duration = 1.hours
 
 /** One reminder waiting on screen for its answer. */
 data class Notice(val occurrenceId: Long, val practiceName: String, val practiceType: PracticeType)
@@ -74,7 +76,7 @@ class ReminderLoop(
         val now = timeProvider.now()
         val today = timeProvider.today()
         // The clock can also have been set back.
-        val isFresh = plannedAt?.let { Duration.between(it, now) in Duration.ZERO..PLAN_PERIOD } ?: false
+        val isFresh = plannedAt?.let { (now - it) in Duration.ZERO..PLAN_PERIOD } ?: false
         if (!isFresh || plannedDay != today) {
             resolver.reconcile(now)
             resolver.sweepMidnight(today)
@@ -92,10 +94,11 @@ class ReminderLoop(
      */
     private suspend fun fireDue(now: Instant, paused: Boolean) {
         val due = daos.reminderOccurrenceDao.findUnresolved()
-            .filter { it.state == OccurrenceState.ARMED && it.scheduledAtEpochMs <= now.toEpochMilli() }
+            .filter { it.state == OccurrenceState.ARMED && it.scheduledAtEpochMs <= now.toEpochMilliseconds() }
             .sortedByDescending { it.scheduledAtEpochMs }
         val (onTime, missed) = due.partition {
-            now.toEpochMilli() - it.scheduledAtEpochMs <= ON_TIME.toMillis() || fireHandler.hasWaited(it.id)
+            val late = now.toEpochMilliseconds() - it.scheduledAtEpochMs
+            late <= ON_TIME.inWholeMilliseconds || fireHandler.hasWaited(it.id)
         }
         var shown = false
         // The earliest first, as they come one by one.

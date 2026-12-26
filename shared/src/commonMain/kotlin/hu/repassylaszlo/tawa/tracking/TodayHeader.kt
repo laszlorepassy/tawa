@@ -36,14 +36,14 @@ import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.MoreButton
 import hu.repassylaszlo.tawa.core.ui.component.MoreItem
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
-import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
+import hu.repassylaszlo.tawa.core.ui.text.AppLocale
+import hu.repassylaszlo.tawa.core.ui.text.DateWriter
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.localizedDateFormat
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Dimens
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import kotlinx.datetime.LocalDate
 
 /** The three dots, inside their 44dp button. */
 private val HEADER_ICON_SIZE = 22.dp
@@ -113,9 +113,9 @@ private fun TodayMoreButton(reminders: ReminderControls, onAddReminder: () -> Un
  * [date] as [formatter] writes it. Hungarian writes the short name of a day small and with a full stop,
  * "dec. 26., szo.", but its locale data has "Szo".
  */
-internal fun dayLabel(date: LocalDate, formatter: DateTimeFormatter, locale: Locale): String {
+internal fun dayLabel(date: LocalDate, formatter: DateWriter, locale: AppLocale): String {
     val label = formatter.format(date)
-    return if (locale.language == "hu") label.lowercase(locale).trimEnd('.') + "." else label
+    return if (locale.language == "hu") label.lowercase().trimEnd('.') + "." else label
 }
 
 /** The day in the middle, between its arrows, which stay at the two edges whatever is between them. */

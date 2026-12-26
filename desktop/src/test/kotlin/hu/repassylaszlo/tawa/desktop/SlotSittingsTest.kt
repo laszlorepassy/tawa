@@ -4,15 +4,15 @@ import hu.repassylaszlo.tawa.reminding.OPEN_SETUP_KEY
 import hu.repassylaszlo.tawa.reminding.SetupChoices
 import hu.repassylaszlo.tawa.reminding.SittingSlot
 import hu.repassylaszlo.tawa.reminding.setupKey
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.LocalTime
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
-import java.time.LocalTime
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 private const val ADOPTION_WAIT = 10_000L
 
@@ -26,8 +26,8 @@ class SlotSittingsTest {
     @Test
     fun `every sitting has the length of its practice, whatever an earlier version stored for its reminder time`() =
         runBlocking {
-            TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
-                val id = app.addPractice("Shiné", LocalTime.of(8, 0), LocalTime.of(9, 0))
+            TestApp(folder.newFolder(), now = NOON).use { app ->
+                val id = app.addPractice("Shiné", LocalTime(8, 0), LocalTime(9, 0))
                 val (first, second) = app.graph.repository.findSlotsFor(id)
                 val slots = app.graph.database.reminderSlotDao()
                 slots.update(slots.findByPracticeId(id).first { it.id == first.id }.copy(timerMinutes = 30))
@@ -46,13 +46,13 @@ class SlotSittingsTest {
 
     @Test
     fun `the practice of the former open sittings gets their setup, also from a backup`() = runBlocking {
-        val json = TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
+        val json = TestApp(folder.newFolder(), now = NOON).use { app ->
             app.addPractice("Open practice")
             app.graph.sittingSettings
                 .change(OPEN_SETUP_KEY, SetupChoices(minutes = 25, practiceMinutes = 5, opening = true))
             app.graph.exporter.serialize(app.graph.exporter.buildBackup())
         }
-        TestApp(folder.newFolder(), now = LocalTime.NOON).use { app ->
+        TestApp(folder.newFolder(), now = NOON).use { app ->
             // As in the app, it watches while the backup is restored.
             val watching = launch { app.graph.slotSittings.adoptOldSetup() }
             suspend fun awaitAdopted() = withTimeout(ADOPTION_WAIT) {

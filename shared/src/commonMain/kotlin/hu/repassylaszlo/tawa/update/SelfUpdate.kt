@@ -4,8 +4,9 @@ import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.AppBuild
 import java.io.File
 import java.io.IOException
-import java.time.Duration
-import java.time.Instant
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +18,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-private val DOWNLOAD_PERIOD: Duration = Duration.ofHours(1)
+private val DOWNLOAD_PERIOD: Duration = 1.hours
 
 /** Why the app was not replaced; if it was, it does not live to hear of it. */
 enum class InstallResult { NOT_NOW, FAILED }
@@ -147,7 +148,7 @@ class SelfUpdate(
 
     private fun mayDownload(): Boolean {
         val now = timeProvider.now()
-        val isTooSoon = lastDownload?.let { it <= now && Duration.between(it, now) < DOWNLOAD_PERIOD } == true
+        val isTooSoon = lastDownload?.let { it <= now && (now - it) < DOWNLOAD_PERIOD } == true
         return !isTooSoon && installer.isAllowed && installer.isNetworkFree
     }
 
@@ -171,7 +172,8 @@ class SelfUpdate(
     private suspend fun isDue(installed: AppBuild?): Boolean {
         val file = newerFile(installed) ?: return false
         if (file.sha256 != ready.value || file.sha256 == failed.value) return false
-        return updates.check.first().isToInstall(installed, Instant.ofEpochMilli(file.uploaded), timeProvider.now())
+        val uploaded = Instant.fromEpochMilliseconds(file.uploaded)
+        return updates.check.first().isToInstall(installed, uploaded, timeProvider.now())
     }
 
     /** At the push of the button: at once, and on any network. */

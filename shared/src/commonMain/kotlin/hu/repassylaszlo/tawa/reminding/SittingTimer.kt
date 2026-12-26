@@ -2,7 +2,8 @@ package hu.repassylaszlo.tawa.reminding
 
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.core.time.elapsedMillis
-import java.time.temporal.ChronoField
+import hu.repassylaszlo.tawa.domain.at
+import hu.repassylaszlo.tawa.domain.minuteOfDay
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -36,14 +37,14 @@ class SittingTimer @Inject constructor(
     suspend fun start(plan: SittingPlan): Sitting {
         val doNotDisturb = settings.currentDoNotDisturb()
         val setup = plan.setup ?: settings.setups.first().general
-        val start = timeProvider.now().atZone(timeProvider.zone())
+        val start = timeProvider.now().at(timeProvider.zone())
         val startAt = elapsedMillis()
         val sitting = Sitting(
             endAt = startAt + plan.minutes.minutes.inWholeMilliseconds,
             boot = store.boot,
             minutes = plan.minutes,
-            date = plan.date ?: start.toLocalDate().toString(),
-            startMinute = start.get(ChronoField.MINUTE_OF_DAY),
+            date = plan.date ?: start.date.toString(),
+            startMinute = start.minuteOfDay,
             name = plan.name,
             slot = plan.slot,
             recorded = plan.recorded,

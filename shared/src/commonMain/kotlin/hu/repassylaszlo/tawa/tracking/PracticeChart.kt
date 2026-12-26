@@ -29,10 +29,14 @@ import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.core.ui.theme.practiceColor
+import hu.repassylaszlo.tawa.domain.minusDays
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.temporal.TemporalAdjusters
+import hu.repassylaszlo.tawa.domain.startOfWeek
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.yearMonth
 
 private val BAR_MAX_HEIGHT = 80.dp
 private val BAR_MIN_HEIGHT = 2.dp
@@ -72,8 +76,8 @@ fun chartBars(
     val start: (LocalDate) -> LocalDate = {
         when (step) {
             ChartStep.DAY -> it
-            ChartStep.WEEK -> it.with(TemporalAdjusters.previousOrSame(firstDay))
-            ChartStep.MONTH -> it.withDayOfMonth(1)
+            ChartStep.WEEK -> it.startOfWeek(firstDay)
+            ChartStep.MONTH -> it.yearMonth.firstDay
         }
     }
     val done = days.groupBy({ start(it.date) }, { it.practices })
@@ -81,7 +85,7 @@ fun chartBars(
         val first = when (step) {
             ChartStep.DAY -> today.minusDays(back)
             ChartStep.WEEK -> start(today).minusDays(back * DAYS_IN_WEEK)
-            ChartStep.MONTH -> start(today).minusMonths(back)
+            ChartStep.MONTH -> start(today).minus(back, DateTimeUnit.MONTH)
         }
         val practices = done[first].orEmpty().flatten()
         ChartBar(

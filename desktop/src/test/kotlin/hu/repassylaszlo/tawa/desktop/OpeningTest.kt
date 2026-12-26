@@ -18,13 +18,13 @@ import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.Str
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import org.junit.Rule
-import org.junit.rules.TemporaryFolder
-import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalTime
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 
 /** What is shown when the app is opened, and while it is empty. */
 @OptIn(ExperimentalTestApi::class)
@@ -37,7 +37,7 @@ class OpeningTest {
     @Test
     fun `the app opens on the practices, and a sitting covers whatever it was started on`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+            show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 runBlocking { app.addMeditation() }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
@@ -62,7 +62,7 @@ class OpeningTest {
     @Test
     fun `a screen under More leads back to it, and the next start is on the practices`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+            show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 var state by mutableStateOf(DesktopState(app.graph, app.scope, inTray = false))
                 val handlers = BackHandlers()
                 setContent { key(state) { Themed { WindowContent(app.graph, state, handlers) } } }
@@ -88,11 +88,11 @@ class OpeningTest {
 
     @Test
     fun `a wide window has the navigation at its side`() = runDesktopComposeUiTest(width = 1000, height = 700) {
-        show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+        show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
             val names = mapOf("Meditáció" to "TIMED", "Mantra" to "COUNT", "Jóga" to "UNTIMED")
             names.entries.forEachIndexed { minute, (name, type) ->
-                app.time.time = LocalTime.of(20, minute)
-                runBlocking { app.addPractice(name, LocalTime.of(21, minute), type = type) }
+                app.time.time = LocalTime(20, minute)
+                runBlocking { app.addPractice(name, LocalTime(21, minute), type = type) }
             }
             val state = DesktopState(app.graph, app.scope, inTray = false)
             setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
@@ -112,7 +112,7 @@ class OpeningTest {
     @Test
     fun `an app without a practice begins with a new one, and only once`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+            show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
                 await(texts.get(Str.practice_editor_name_label))
@@ -137,7 +137,7 @@ class OpeningTest {
     @Test
     fun `the first page can be put off, and does not come back at the next start`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0), relay = "ws://localhost:1")) { app ->
+            show(TestApp(folder.root, now = LocalTime(20, 0), relay = "ws://localhost:1")) { app ->
                 var state by mutableStateOf(DesktopState(app.graph, app.scope, inTray = false))
                 setContent { key(state) { Themed { WindowContent(app.graph, state, BackHandlers()) } } }
                 await(texts.get(Str.start_title))

@@ -32,6 +32,7 @@ import hu.repassylaszlo.tawa.core.ui.component.DayPicker
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.datePattern
 import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Dimens
@@ -40,8 +41,7 @@ import hu.repassylaszlo.tawa.practice.FieldLabel
 import hu.repassylaszlo.tawa.practice.StepperButton
 import hu.repassylaszlo.tawa.practice.fieldLabel
 import hu.repassylaszlo.tawa.practice.rowTextStyle
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import kotlinx.datetime.LocalDate
 
 /**
  * Changes how many malas a day had in all: [initial], unless another is chosen. Shows the total this would make, and
@@ -95,7 +95,7 @@ fun ChangeMalasDialog(
 
 @Composable
 private fun DayRow(date: LocalDate, isToday: Boolean, onClick: () -> Unit) {
-    val dates = DateTimeFormatter.ofPattern(stringResource(Str.date_pattern_long), appLocale())
+    val dates = datePattern(stringResource(Str.date_pattern_long), appLocale())
     val day = if (isToday) stringResource(Str.mala_count_today) else dates.format(date)
     Row(
         Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = Dimens.SettingsRow),

@@ -19,7 +19,7 @@ class WaitingReminders @Inject constructor(
      */
     suspend fun release() {
         if (store.running.value != null) return
-        val now = timeProvider.now().toEpochMilli()
+        val now = timeProvider.now().toEpochMilliseconds()
         store.waitingReminders.forEach { id ->
             val occurrence = reminderOccurrenceDao.findById(id)
             if (occurrence?.state == OccurrenceState.ARMED && occurrence.scheduledAtEpochMs <= now) {

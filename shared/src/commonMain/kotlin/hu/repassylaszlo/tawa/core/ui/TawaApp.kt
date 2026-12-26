@@ -14,6 +14,7 @@ import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.core.ui.component.PageWidth
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
+import hu.repassylaszlo.tawa.core.ui.platform.Storable
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.onboarding.OnboardingRoute
 import hu.repassylaszlo.tawa.onboarding.StartScreen
@@ -39,16 +40,16 @@ import hu.repassylaszlo.tawa.tracking.TodayViewModel
 import hu.repassylaszlo.tawa.update.LookForUpdates
 import hu.repassylaszlo.tawa.update.UpdateNotice
 import hu.repassylaszlo.tawa.update.UpdateViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 private val TODAY = TawaRoute.Main(MainScreen.REMINDERS)
 private val HOME = TawaRoute.Main(MainScreen.PRACTICES)
 
-private sealed interface TawaRoute : java.io.Serializable {
+private sealed interface TawaRoute : Storable {
     data class Main(val screen: MainScreen) : TawaRoute
 
     /** The page that leads to the main screens under it. */

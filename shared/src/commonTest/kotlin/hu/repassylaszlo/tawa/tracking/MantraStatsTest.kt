@@ -2,11 +2,12 @@ package hu.repassylaszlo.tawa.tracking
 
 import hu.repassylaszlo.tawa.core.data.dao.MalaDay
 import hu.repassylaszlo.tawa.core.data.dao.MalaPractice
-import java.time.LocalDate
+import hu.repassylaszlo.tawa.domain.plusDays
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.datetime.LocalDate
 
-private val TODAY: LocalDate = LocalDate.of(2026, 9, 10)
+private val TODAY: LocalDate = LocalDate(2026, 9, 10)
 
 class MantraStatsTest {
     @Test
@@ -34,7 +35,7 @@ class MantraStatsTest {
         assertEquals(TODAY, stats.days.last().date)
         assertEquals(TODAY, stats.lastDay)
         assertEquals(listOf(2, 0, 0, 0, 0, 0, 3, 5), stats.history.map { it.malas })
-        assertEquals(LocalDate.of(2026, 9, 3), stats.history.last().date)
+        assertEquals(LocalDate(2026, 9, 3), stats.history.last().date)
     }
 
     @Test
@@ -45,7 +46,7 @@ class MantraStatsTest {
             today = TODAY,
         ).single()
 
-        val august = LocalDate.of(2026, 8, 1)
+        val august = LocalDate(2026, 8, 1)
         assertEquals(listOf(2, 5, 0), listOf(TODAY, august, august.plusDays(1)).map(stats(100)::malasOn))
         assertEquals(108, stats(100).totalWith(TODAY, 3))
         assertEquals(102, stats(100).totalWith(august, 0))

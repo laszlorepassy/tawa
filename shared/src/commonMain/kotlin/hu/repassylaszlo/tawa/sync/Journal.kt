@@ -4,9 +4,9 @@ import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
-import java.time.Instant
-import java.time.temporal.ChronoUnit
 import java.util.UUID
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 /** What `sync_items` holds: the [items], and which row of this device each belongs to. */
 data class Journal(val items: SyncState = emptyMap(), val localIds: Map<SyncKey, Long> = emptyMap())
@@ -22,7 +22,7 @@ data class TableRows(
  * Finds out what changed in the tables since the last look. This way nothing that writes them has to know of the sync.
  */
 fun Journal.scan(rows: TableRows, device: String, now: Instant): Journal =
-    Scan(this, device, now.toEpochMilli()).apply { read(rows) }.result()
+    Scan(this, device, now.toEpochMilliseconds()).apply { read(rows) }.result()
 
 /** A [Journal] while it is written. */
 internal class JournalDraft(before: Journal, private val now: Long) {
@@ -48,9 +48,9 @@ internal class JournalDraft(before: Journal, private val now: Long) {
     fun recordEntry(key: SyncKey, row: EntryEntity) {
         val answeredAt = Instant.parse(row.answeredAt)
         if (row.value == null) {
-            record(key, row.toContent(), firstAt = answeredAt.toEpochMilli())
+            record(key, row.toContent(), firstAt = answeredAt.toEpochMilliseconds())
         } else {
-            val endOfDay = answeredAt.plus(1, ChronoUnit.DAYS).toEpochMilli()
+            val endOfDay = answeredAt.plus(1.days).toEpochMilliseconds()
             record(key, row.toContent(), firstAt = endOfDay, changedAt = endOfDay)
         }
     }
@@ -85,7 +85,7 @@ private class Scan(private val before: Journal, private val device: String, priv
         return rows.sortedBy { it.id }.associate { row ->
             val key = known[row.id] ?: practiceKey(UUID.randomUUID().toString())
             val isNew = key !in items
-            draft.record(key, row.toContent(), firstAt = Instant.parse(row.createdAt).toEpochMilli())
+            draft.record(key, row.toContent(), firstAt = Instant.parse(row.createdAt).toEpochMilliseconds())
             localIds[key] = row.id
             val offset = row.malaOffset + items.missingMalas(key.practice)
             if (items[offsetKey(key.practice)].amount != offset) {

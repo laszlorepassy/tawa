@@ -15,9 +15,9 @@ import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.platform.rememberFolderPicker
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.datePattern
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import kotlinx.datetime.LocalDate
 
 /** The weekly backup: a tap picks the folder, and once it has one, offers to change it or turn it off. */
 @Composable
@@ -61,7 +61,7 @@ fun AutoBackupRowContent(state: AutoBackupState, onClick: () -> Unit) {
 
 @Composable
 internal fun longDate(date: LocalDate): String =
-    DateTimeFormatter.ofPattern(stringResource(Str.date_pattern_long), appLocale()).format(date)
+    datePattern(stringResource(Str.date_pattern_long), appLocale()).format(date)
 
 @Composable
 private fun AutoBackupDialog(onChange: () -> Unit, onTurnOff: () -> Unit, onDismiss: () -> Unit) {

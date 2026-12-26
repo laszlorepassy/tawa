@@ -4,12 +4,12 @@ import hu.repassylaszlo.tawa.domain.model.DailyGoal
 import hu.repassylaszlo.tawa.domain.model.DayStatus
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 private const val COLOR_ARGB = 0xFF7D9CC4.toInt()
 
@@ -84,7 +84,7 @@ class TodayProgressTest {
 
     @Test
     fun `all of a past day is over and nothing of a later one`() {
-        val zone = ZoneId.of("Europe/Budapest")
+        val zone = TimeZone.of("Europe/Budapest")
         val now = Instant.parse("2026-12-24T11:19:40Z")
         assertEquals(12 * 60 + 19, minuteReached(LocalDate.parse("2026-12-24"), now, zone))
         assertEquals(24 * 60, minuteReached(LocalDate.parse("2026-12-23"), now, zone))

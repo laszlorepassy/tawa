@@ -21,15 +21,15 @@ import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
 import hu.repassylaszlo.tawa.core.ui.platform.installedBuild
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
+import hu.repassylaszlo.tawa.core.ui.text.AppLocale
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
-import java.util.Locale
 
 /** The Download section of the README, and of the Hungarian one: `#letöltés`. */
 const val DOWNLOAD_URL = "$REPOSITORY_URL#download"
 const val HUNGARIAN_DOWNLOAD_URL = "$REPOSITORY_URL/blob/main/README.hu.md#let%C3%B6lt%C3%A9s"
 
-fun downloadUrl(locale: Locale): String =
+fun downloadUrl(locale: AppLocale): String =
     if (locale.language == AppLanguage.HUNGARIAN.tag) HUNGARIAN_DOWNLOAD_URL else DOWNLOAD_URL
 
 /** Looks for a new version whenever the app comes to the front; [Updates] sees to it that it does not ask often. */

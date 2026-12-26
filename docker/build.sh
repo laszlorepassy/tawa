@@ -14,7 +14,7 @@ cp app/build/outputs/apk/debug/app-debug.apk /out/tawa-debug.apk 2>/dev/null || 
 rm -rf /out/schemas /out/unitTest
 cp -r shared/schemas /out/schemas 2>/dev/null || true
 mkdir -p /out/unitTest
-cp app/build/test-results/testDebugUnitTest/*.xml domain/build/test-results/test/*.xml /out/unitTest/ 2>/dev/null || true
+cp app/build/test-results/testDebugUnitTest/*.xml domain/build/test-results/jvmTest/*.xml /out/unitTest/ 2>/dev/null || true
 # The same tests run on both targets of the shared module, so their files have the same names.
 for target in desktopTest testAndroidHostTest; do
   mkdir -p "/out/unitTest/$target"

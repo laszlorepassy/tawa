@@ -11,13 +11,13 @@ import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.reminding.SittingSetup
 import hu.repassylaszlo.tawa.reminding.setupKey
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import org.junit.Rule
-import org.junit.rules.TemporaryFolder
-import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalTime
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 
 /** The icons under the ring of the timer, and that each practice keeps what was set for it there. */
 @OptIn(ExperimentalTestApi::class)
@@ -46,7 +46,7 @@ class QuickSettingsTest {
     @Test
     fun `the bell is for all the gongs, and off only when none is heard`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
+            show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 val id = runBlocking { app.addPractice("Shiné") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
@@ -75,9 +75,9 @@ class QuickSettingsTest {
     @Test
     fun `each practice brings back what was set for it, and its reminders use it`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
-                val id = runBlocking { app.addPractice("Tonglen", LocalTime.of(20, 10)) }
-                app.time.time = LocalTime.of(20, 1)
+            show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
+                val id = runBlocking { app.addPractice("Tonglen", LocalTime(20, 10)) }
+                app.time.time = LocalTime(20, 1)
                 runBlocking { app.addPractice("Shiné") }
                 val state = DesktopState(app.graph, app.scope, inTray = false)
                 setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
@@ -103,7 +103,7 @@ class QuickSettingsTest {
 
                 runBlocking {
                     app.tick()
-                    app.tick(LocalTime.of(20, 10))
+                    app.tick(LocalTime(20, 10))
                 }
                 state.actions.onYes(app.graph.notices.shown.value.single())
                 await(texts.get(Str.sitting_opening_default))

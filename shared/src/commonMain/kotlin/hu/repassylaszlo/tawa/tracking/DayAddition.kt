@@ -22,7 +22,7 @@ import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.NumberStepper
 import hu.repassylaszlo.tawa.practice.PracticeListViewModel
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Asks which practice was done on [date], then for its minutes, malas or number of times, and for a note. */
 @Composable

@@ -4,10 +4,10 @@ import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.TextSource
 import hu.repassylaszlo.tawa.core.ui.text.Texts
+import hu.repassylaszlo.tawa.core.ui.text.datePattern
 import hu.repassylaszlo.tawa.domain.MarkdownTexts
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import javax.inject.Inject
+import kotlinx.datetime.LocalDate
 
 /** Makes the [MarkdownTexts] of each document anew, since the language can change while the app runs. */
 class MarkdownTextsFactory @Inject constructor(private val texts: TextSource) {
@@ -44,5 +44,5 @@ private class LocalizedMarkdownTexts(private val texts: Texts) : MarkdownTexts {
     override fun practisedOn(days: Int, of: Int): String = texts.get(Str.markdown_practised, days, of)
 
     private fun format(date: LocalDate, pattern: Str): String =
-        DateTimeFormatter.ofPattern(texts.get(pattern), texts.locale).format(date)
+        datePattern(texts.get(pattern), texts.locale).format(date)
 }

@@ -14,6 +14,8 @@ import hu.repassylaszlo.tawa.tracking.entryWriter
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
+import kotlin.math.abs
+import kotlin.time.Instant
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
@@ -27,8 +29,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.Instant
-import kotlin.math.abs
 
 /** Where a finished sitting ends up, over a real database and the real on-disk [SittingStore]. */
 @RunWith(AndroidJUnit4::class)
@@ -149,7 +149,7 @@ class SittingRecorderTest {
         assertEquals(1, store.unassigned.value.size)
         store.setUnassigned(emptyList())
 
-        val practice = PracticePreset.TAWA.practice.toPractice(context.getString(R.string.timer_open_practice), Instant.EPOCH)
+        val practice = PracticePreset.TAWA.practice.toPractice(context.getString(R.string.timer_open_practice), Instant.fromEpochSeconds(0))
         val id = fixture.practiceRepository.create(practice)
         settle(open.copy(minutes = 7))
         assertEquals(listOf<Int?>(7), entries(id).map { it.minutes })
