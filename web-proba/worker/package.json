@@ -1,0 +1,8 @@
+{
+  "name": "proba-worker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "worker.js",
+  "dependencies": { "@sqlite.org/sqlite-wasm": "3.55.0-build1" }
+}

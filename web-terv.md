@@ -38,13 +38,20 @@ Ma a kb. 24 000 sorból kb. 18 300 közös (76%). A cél, hogy a `web` modulban 
 
 ## 0. Helyi próba
 
-- [ ] Külön kis próbaoldal, a Tawa kódjának módosítása nélkül: Kotlin/Wasm és Compose, magyar szövegbevitel, görgetés, gong gombnyomásra, Room 3 adatbázis.
-- [ ] Helyi próba Chrome-ban és Firefoxban.
-- [ ] Értesítés nyitott lapnál, helyben (`localhost`).
+- [x] Külön kis próbaoldal, a Tawa kódjának módosítása nélkül: Kotlin/Wasm és Compose, magyar szövegbevitel, görgetés, gong gombnyomásra, Room 3 adatbázis.
+- [x] Helyi próba Chrome-ban és Firefoxban.
+- [x] Értesítés nyitott lapnál, helyben (`localhost`).
 
 **Kész, ha** a gépelés, a hang és az adatmentés mindkét böngészőben megbízható. **Ha nem, itt megállunk**, és újra döntünk.
 
 **Vállalt kockázat:** iPhone-on ez még nem bizonyít semmit. Az iPhone-os próbához HTTPS-cím, vagyis közzététel kell, ezért a 6. lépésbe került. László külön kérésére előbb is elvégezhető ezzel a kis próbaoldallal.
+
+**Eredmény (2026-12-27), a próbaoldal a `web-proba/` mappában:**
+
+- Chrome-ban és Firefoxban, automatikus teszttel, minden pont működik billentyűzetről: ékezetes gépelés és javítás, görgetés, gong (mért hangjel, füllel még nem ellenőrizve), értesítés; az adat az újratöltés és a böngésző újraindítása után is megmarad.
+- **Nyitott kockázat:** Chrome-ban a billentyűesemény nélkül érkező szöveg (ilyen lehet a képernyő-billentyűzet, a diktálás, az emojiválasztó) kurzormozgatás vagy törlés után néha rossz helyre kerül. Ez a Compose szövegmezőjének hibája lehet; valódi telefonon még nincs kipróbálva. A teszt figyelmeztetésként írja ki. Emiatt érdemes az iPhone-os próbát előrehozni.
+- A `WebWorkerSQLiteDriver`-hez saját worker kell (`web-proba/worker/worker.js`). Az `opfs-sahpool` tárolót használja: nem kell hozzá külön HTTP-fejléc, de egyszerre csak egy lap nyithatja meg az adatbázist (lásd Web Locks, 3. lépés).
+- Méret tömörítés nélkül: kb. 13 MB.
 
 ## 1. Java-függések cseréje
 
