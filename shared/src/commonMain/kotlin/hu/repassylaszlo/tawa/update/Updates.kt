@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.update
 
+import kotlin.concurrent.Volatile
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -12,8 +13,7 @@ import hu.repassylaszlo.tawa.domain.UpdateCheck
 import hu.repassylaszlo.tawa.domain.buildOf
 import hu.repassylaszlo.tawa.domain.releasedBuild
 import hu.repassylaszlo.tawa.portability.SettingKeys
-import java.time.Instant
-import javax.inject.Inject
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -25,7 +25,7 @@ import kotlinx.serialization.json.Json
  * Looks for newer versions of the app, and keeps what it found in the app's shared store. [SelfUpdate] installs
  * them.
  */
-class Updates @Inject constructor(
+class Updates(
     private val dataStore: DataStore<Preferences>,
     private val release: LatestRelease,
     private val timeProvider: TimeProvider,
@@ -51,7 +51,7 @@ class Updates @Inject constructor(
     suspend fun refresh(installed: AppBuild?): Boolean {
         val found = release.read() ?: return false
         val latest = releasedBuild(found.title, found.notes) ?: return false
-        val now = timeProvider.now().toEpochMilli()
+        val now = timeProvider.now().toEpochMilliseconds()
         dataStore.edit {
             it[LATEST_KEY] = latest.toString()
             it[FILES_KEY] = Json.encodeToString(FILES, found.files)
@@ -72,7 +72,7 @@ class Updates @Inject constructor(
         if (isDue) dataStore.edit {
             isDue = checkIn(it).isDue(installed, now, isStarting)
             if (isDue) {
-                it[LAST_LOOK_KEY] = now.toEpochMilli()
+                it[LAST_LOOK_KEY] = now.toEpochMilliseconds()
                 isStarting = false
             }
         }
@@ -89,7 +89,7 @@ class Updates @Inject constructor(
 
     /** An automatic installation begins now; see [UpdateCheck.lastTry]. */
     suspend fun noteTry() {
-        val now = timeProvider.now().toEpochMilli()
+        val now = timeProvider.now().toEpochMilliseconds()
         dataStore.edit { it[LAST_TRY_KEY] = now }
     }
 
@@ -114,12 +114,12 @@ class Updates @Inject constructor(
 
         private fun checkIn(stored: Preferences) = UpdateCheck(
             isOn = stored[ON_KEY] ?: true,
-            lastLook = stored[LAST_LOOK_KEY]?.let(Instant::ofEpochMilli),
+            lastLook = stored[LAST_LOOK_KEY]?.let(Instant::fromEpochMilliseconds),
             latest = stored[LATEST_KEY]?.let(::buildOf),
             dismissed = stored[DISMISSED_KEY]?.let(::buildOf),
             isAutomatic = stored[AUTOMATIC_KEY] ?: true,
-            waitingSince = stored[WAITING_SINCE_KEY]?.let(Instant::ofEpochMilli),
-            lastTry = stored[LAST_TRY_KEY]?.let(Instant::ofEpochMilli),
+            waitingSince = stored[WAITING_SINCE_KEY]?.let(Instant::fromEpochMilliseconds),
+            lastTry = stored[LAST_TRY_KEY]?.let(Instant::fromEpochMilliseconds),
         )
 
         private fun filesIn(stored: Preferences): List<ReleaseFile> = try {

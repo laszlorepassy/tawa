@@ -6,13 +6,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import hu.repassylaszlo.tawa.core.ui.appLocale
+import hu.repassylaszlo.tawa.core.ui.text.AppLocale
 import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.groupedNumber
 import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.Practice
-import java.text.NumberFormat
 
 /** "3 malas". */
 @Composable
@@ -96,10 +97,17 @@ private fun withArticle(number: Int): String {
     return stringResource(if (beginsWithVowel) Str.number_the_vowel else Str.number_the, text)
 }
 
+/** Writes whole numbers with their digits in groups. */
+class NumberWriter(private val locale: AppLocale) {
+    fun format(number: Long): String = groupedNumber(number, locale)
+
+    fun format(number: Int): String = format(number.toLong())
+}
+
 @Composable
-fun rememberNumberFormat(): NumberFormat {
+fun rememberNumberFormat(): NumberWriter {
     val locale = appLocale()
-    return remember(locale) { NumberFormat.getIntegerInstance(locale) }
+    return remember(locale) { NumberWriter(locale) }
 }
 
 @Composable

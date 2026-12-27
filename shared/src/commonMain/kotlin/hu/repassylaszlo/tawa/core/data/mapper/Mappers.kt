@@ -11,8 +11,8 @@ import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 
 /** Translation between Room entities and `:domain` types; no entity gets past this package. */
 

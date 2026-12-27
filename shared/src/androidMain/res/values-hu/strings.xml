@@ -159,6 +159,10 @@
     <string name="settings_general_section_title">Általános</string>
     <string name="settings_language">Nyelv</string>
     <string name="settings_language_system">A rendszer nyelve</string>
+    <string name="settings_theme">Megjelenés</string>
+    <string name="settings_theme_system">Mint a rendszeré</string>
+    <string name="settings_theme_light">Világos</string>
+    <string name="settings_theme_dark">Sötét</string>
     <string name="settings_update_check">Új változat keresése</string>
     <string name="settings_update_check_supporting">Minden indításkor, azután legfeljebb kétóránként megnézi a GitHubon, és szól, ha van.</string>
     <string name="settings_update_automatic">Automatikus frissítés</string>
@@ -222,6 +226,12 @@
     <string name="auto_backup_body">A Tawa hetente egyszer elmenti az összes adatodat a választott mappába, és ott az utolsó %1$d mentést tartja meg. Az „Adatok importálása” vissza tudja olvasni őket.</string>
     <string name="auto_backup_change">Másik mappa</string>
     <string name="auto_backup_turn_off">Kikapcsolás</string>
+    <!-- Az importálás előtti másolatok a heti mentés mappájában (csak böngésző). %1$d: hány marad meg -->
+    <string name="portability_copies_title">Másolatok a mentési mappában</string>
+    <string name="portability_copies_supporting">Az adatok minden importálás előtt. A legutóbbi %1$d marad meg.</string>
+    <string name="portability_copy_delete">Törlés</string>
+    <string name="portability_copy_delete_title">Törlöd ezt a másolatot?</string>
+    <string name="portability_copy_delete_body">A fájl törlődik a mappából, és nem hozható vissza. A mappa többi fájlja nem változik.</string>
     <string name="markdown_export_title">Exportálás Markdownba</string>
     <string name="markdown_export_supporting">A választott napok gyakorlásai táblázatban.</string>
     <string name="markdown_export_from">Ettől</string>
@@ -317,6 +327,15 @@
     <string name="settings_sitting_dnd_toggle">Ne zavarjanak mód ülés közben</string>
     <string name="settings_sitting_dnd_toggle_supporting">Csak az ébresztések szólnak, köztük a záró jelzés. A „Ne zavarjanak” hozzáférés szükséges hozzá.</string>
     <string name="menu_reminders">Emlékeztetők</string>
+    <string name="web_other_tab">A Tawa már meg van nyitva egy másik lapon. Zárd be azt a lapot, majd töltsd újra ezt.</string>
+    <string name="web_install_text">A Tawa iPhone-ra telepítéséhez koppints a Safari Megosztás gombjára, majd a „Főképernyőhöz adás” pontra. A Safari törölheti a nem telepített oldal adatait, ezért telepítsd, mielőtt bármit rögzítesz.</string>
+    <string name="web_install_dismiss">Rendben</string>
+    <string name="web_backup_text">Több mint 14 napja nem készült biztonsági mentés. Készíts másolatot az adataidról.</string>
+    <string name="web_backup_dismiss">Rendben</string>
+    <string name="web_backup_open">Mentés</string>
+    <string name="web_notifications_off">Értesítések: kikapcsolva. A böngészős változatban még nincsenek.</string>
+    <string name="web_reminders_pause">Szüneteltetés</string>
+    <string name="web_reminders_sound">Hang</string>
     <string name="menu_more">Több</string>
     <string name="menu_statistics">Statisztika</string>
     <string name="menu_settings">Beállítások</string>

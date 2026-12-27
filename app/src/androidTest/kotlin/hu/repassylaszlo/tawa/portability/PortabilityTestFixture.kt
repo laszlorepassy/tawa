@@ -1,7 +1,7 @@
 package hu.repassylaszlo.tawa.portability
 
 import android.content.Context
-import androidx.room.Room
+import androidx.room3.Room
 import hu.repassylaszlo.tawa.core.data.AppDatabase
 import hu.repassylaszlo.tawa.core.data.daos
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
@@ -10,7 +10,7 @@ import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
 import hu.repassylaszlo.tawa.scheduling.FakeTimeProvider
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import io.mockk.mockk
-import java.time.Instant
+import kotlin.time.Instant
 
 private val FIXED_INSTANT: Instant = Instant.parse("2026-09-01T08:00:00Z")
 private const val RESOLVE_DEADLINE_HOURS = 24L

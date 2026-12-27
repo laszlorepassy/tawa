@@ -2,8 +2,9 @@ package hu.repassylaszlo.tawa.core.data.dao
 
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
-import java.time.LocalDate
-import java.time.ZoneOffset
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
 
 /*
  * Malas belong to a day, and no finer time of them is kept here: those said without a reminder are one row a day, and
@@ -11,7 +12,7 @@ import java.time.ZoneOffset
  */
 
 /** `EntryEntity.answeredAt` of the malas of [date]. */
-fun malaTime(date: LocalDate): String = date.atStartOfDay().toInstant(ZoneOffset.UTC).toString()
+fun malaTime(date: LocalDate): String = date.atStartOfDayIn(TimeZone.UTC).toString()
 
 /** The row of the malas said without a reminder. A sitting without a reminder has no value. */
 val EntryEntity.isMalaDay: Boolean get() = slotId < 0 && value != null

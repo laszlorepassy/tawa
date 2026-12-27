@@ -4,9 +4,9 @@ import com.sun.jna.Native
 import com.sun.jna.win32.StdCallLibrary
 import hu.repassylaszlo.tawa.core.time.SystemTimeProvider
 import hu.repassylaszlo.tawa.core.ui.platform.isLinux
+import hu.repassylaszlo.tawa.domain.at
 import java.io.PrintWriter
 import java.io.StringWriter
-import java.time.format.DateTimeFormatter
 
 private const val QUIT_ARGUMENT = "--quit"
 private const val ANY_PROCESS = -1
@@ -43,7 +43,7 @@ private fun logCrashes(folder: DataFolder) {
     val time = SystemTimeProvider()
     Thread.setDefaultUncaughtExceptionHandler { _, error ->
         val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }
-        val now = time.now().atZone(time.zone()).format(DateTimeFormatter.ISO_LOCAL_DATE_TIME)
+        val now = time.now().at(time.zone())
         folder.resolve("errors.log").appendText("$now $trace\n")
     }
 }

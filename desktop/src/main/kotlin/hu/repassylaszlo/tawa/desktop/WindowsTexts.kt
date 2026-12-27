@@ -6,15 +6,18 @@ import hu.repassylaszlo.tawa.core.ui.platform.isLinux
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.TextSource
 import hu.repassylaszlo.tawa.core.ui.text.Texts
-import hu.repassylaszlo.tawa.core.ui.text.XmlTexts
+import hu.repassylaszlo.tawa.core.ui.text.ValueTexts
 import hu.repassylaszlo.tawa.core.ui.text.currentTexts
 import java.util.Locale
 
 private const val HUNGARIAN = "hu"
 
-/** The shared texts, but for those that speak of a phone, and the ones only the desktop app has. */
+/**
+ * The shared texts, but for those that speak of a phone, and the ones only the desktop app has. The shared ones are
+ * the texts of the two `strings.xml` files, made into Kotlin when the project is built.
+ */
 class WindowsTexts private constructor(
-    private val shared: XmlTexts,
+    private val shared: ValueTexts,
     private val replaced: Map<Str, String>,
     val own: OwnTexts,
 ) : Texts by shared {
@@ -22,18 +25,19 @@ class WindowsTexts private constructor(
 
     companion object {
         val ENGLISH = WindowsTexts(
-            XmlTexts.ENGLISH,
+            ValueTexts.ENGLISH,
             mapOf(Str.markdown_export_share to "Copy"),
             if (isLinux) ENGLISH_LINUX_TEXTS else ENGLISH_TEXTS,
         )
         val HUNGARIAN = WindowsTexts(
-            XmlTexts.HUNGARIAN,
+            ValueTexts.HUNGARIAN,
             mapOf(Str.markdown_export_share to "Másolás"),
             if (isLinux) HUNGARIAN_LINUX_TEXTS else HUNGARIAN_TEXTS,
         )
     }
 }
 
+/** The texts only the desktop app has. The theme's name and its choices are shared, see `settings_theme`. */
 data class OwnTexts(
     val open: String,
     val quit: String,
@@ -42,10 +46,7 @@ data class OwnTexts(
     val pauseSwitch: String,
     val pausedTooltip: String,
     val close: String,
-    val theme: String,
     val themeSystem: String,
-    val themeLight: String,
-    val themeDark: String,
     val windowsSection: String,
     val autostart: String,
     val autostartSupporting: String,
@@ -62,10 +63,7 @@ private val ENGLISH_TEXTS = OwnTexts(
     pauseSwitch = "Pause",
     pausedTooltip = "Tawa – reminders paused",
     close = "Later",
-    theme = "Appearance",
     themeSystem = "Same as Windows",
-    themeLight = "Light",
-    themeDark = "Dark",
     windowsSection = "Windows",
     autostart = "Start with Windows",
     autostartSupporting = "Tawa waits next to the clock, so that reminders can reach you.",
@@ -89,10 +87,7 @@ private val HUNGARIAN_TEXTS = OwnTexts(
     pauseSwitch = "Szüneteltetés",
     pausedTooltip = "Tawa – az emlékeztetők szünetelnek",
     close = "Később",
-    theme = "Megjelenés",
     themeSystem = "Mint a Windowsé",
-    themeLight = "Világos",
-    themeDark = "Sötét",
     windowsSection = "Windows",
     autostart = "Indítás a Windowszal",
     autostartSupporting = "A Tawa az óra mellett várakozik, hogy az emlékeztetők elérjenek.",

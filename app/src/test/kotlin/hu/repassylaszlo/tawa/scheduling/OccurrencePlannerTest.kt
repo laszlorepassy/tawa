@@ -15,18 +15,18 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneOffset
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 private const val PRACTICE_ID = 1L
 private const val SLOT_ID = 10L
 private const val RESOLVE_DEADLINE_HOURS = 24L
-private val TODAY = LocalDate.of(2026, 1, 1)
-private val EIGHT = Instant.parse("${TODAY}T08:00:00Z").toEpochMilli()
+private val TODAY = LocalDate(2026, 1, 1)
+private val EIGHT = Instant.parse("${TODAY}T08:00:00Z").toEpochMilliseconds()
 
 class OccurrencePlannerTest {
     private val practiceDao = mockk<PracticeDao>()
@@ -43,7 +43,7 @@ class OccurrencePlannerTest {
 
     private fun stubTimeAndDefaults() {
         every { timeProvider.today() } returns TODAY
-        every { timeProvider.zone() } returns ZoneOffset.UTC
+        every { timeProvider.zone() } returns TimeZone.UTC
         setTime("07:00")
         every { alarmScheduler.cancel(any()) } returns Unit
         coEvery { reminderOccurrenceDao.findByPracticeSlotDate(any(), any(), any()) } returns null

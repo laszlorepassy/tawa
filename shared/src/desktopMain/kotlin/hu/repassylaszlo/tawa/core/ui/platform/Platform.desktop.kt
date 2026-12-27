@@ -7,25 +7,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.staticCompositionLocalOf
 import hu.repassylaszlo.tawa.core.ui.text.currentTexts
 import java.awt.EventQueue
 import java.awt.FileDialog
 import java.awt.Frame
 import java.io.File
 import java.io.IOException
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import javax.swing.JFileChooser
 import javax.swing.UIManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** The desktop app runs on Windows and on Linux. */
 val isLinux: Boolean = System.getProperty("os.name") == "Linux"
-
-val LocalBackHandlers = staticCompositionLocalOf { BackHandlers() }
-
-/** Shows a message in the app's window; the window provides it. */
-val LocalMessageBar = staticCompositionLocalOf<(String) -> Unit> { {} }
 
 @Composable
 actual fun BackHandler(enabled: Boolean, onBack: () -> Unit) {
@@ -51,17 +45,10 @@ actual val hasVolumeButtons = false
 
 /** Java does not know the system's own setting, so the language decides. */
 @Composable
-actual fun is24HourClock(): Boolean = currentTexts().locale.language != Locale.ENGLISH.language
+actual fun is24HourClock(): Boolean = currentTexts().locale.language != "en"
 
 @Composable
 actual fun appVersion(): String = System.getProperty("jpackage.app-version").orEmpty()
-
-/** Java takes the fields only in this order; Android in any. */
-private const val FIELD_ORDER = "yMEd"
-
-actual fun localizedDateFormat(skeleton: String, locale: Locale): DateTimeFormatter =
-    DateTimeFormatter.ofLocalizedPattern(skeleton.toList().sortedBy(FIELD_ORDER::indexOf).joinToString(""))
-        .withLocale(locale)
 
 @Composable
 actual fun rememberMessageBar(): (String) -> Unit = LocalMessageBar.current
@@ -102,16 +89,20 @@ private fun pickFolder(onPicked: (String) -> Unit) = EventQueue.invokeLater {
 }
 
 private class DiskFile(private val file: File) : PickedFile {
-    override fun read(): String? = try {
-        file.readText()
-    } catch (_: IOException) {
-        null
+    override suspend fun read(): String? = withContext(Dispatchers.IO) {
+        try {
+            file.readText()
+        } catch (_: IOException) {
+            null
+        }
     }
 
-    override fun write(text: String): Boolean = try {
-        file.writeText(text)
-        true
-    } catch (_: IOException) {
-        false
+    override suspend fun write(text: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            file.writeText(text)
+            true
+        } catch (_: IOException) {
+            false
+        }
     }
 }

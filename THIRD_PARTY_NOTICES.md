@@ -78,46 +78,55 @@ All under the Apache License 2.0, unless something else is said.
   respective authors and developers. It has code of Google Web Toolkit (Copyright 2007-2008 Google Inc.) and Guava
   (Copyright 2011 The Guava Authors), both Apache License 2.0, of Boost Math (Boost Software License 1.0) and of
   ThreeTen (BSD 3-Clause).
-- [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) 1.9.0. Copyright 2016-2024 JetBrains s.r.o and
+- [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) 1.11.0. Copyright 2016-2024 JetBrains s.r.o and
   contributors.
+- [Ktor](https://github.com/ktorio/ktor) 3.6.3 by JetBrains s.r.o and contributors: the client, its WebSocket plug-in,
+  the CIO engine (the Android and desktop apps) and the JS engine (the web app). It is what the sync uses.
+- [cryptography-kotlin](https://github.com/whyoleg/cryptography-kotlin) 0.6.0 (its core and its optimal provider) by
+  Oleg Yukhnevich, for the encryption of the sync: AES-256-GCM and HMAC-SHA256.
+- [QRose](https://github.com/alexzhirkevich/qrose) 1.3.1 by Alexander Zhirkevich, for drawing the QR codes of the sync.
+  Its licence is the MIT licence, below:
+
+```
+MIT License
+
+Copyright (c) 2023 Alexander Zhirkevich
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 - [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) 1.8.1. Copyright 2017-2019 JetBrains s.r.o
   and respective authors and developers.
 - [JetBrains annotations](https://github.com/JetBrains/java-annotations) 23.0.0.
 - [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) 1.12.0 with Material 3 1.9.0 and the
   Material icons 1.7.3, and JetBrains' builds of Lifecycle 2.11.0 and SavedState 1.3.6. By JetBrains, from Jetpack
   Compose of The Android Open Source Project. In the Android app Google's libraries below do their work.
-- [AndroidX](https://github.com/androidx/androidx) by The Android Open Source Project: Room 2.8.4, SQLite 2.6.2,
+- [AndroidX](https://github.com/androidx/androidx) by The Android Open Source Project: Room 3.0.3, SQLite 2.6.2,
   DataStore 1.2.1, Lifecycle 2.11.0, SavedState 1.4.0, Collection 1.5.0, Arch Core 2.2.0, and Annotation and
   NavigationEvent, whose versions differ in the two apps. DataStore has a part of [Protocol
   Buffers](https://github.com/protocolbuffers/protobuf) in it (BSD 3-Clause, Copyright 2008 Google Inc.).
 - [OkHttp](https://github.com/lysine-dev/okhttp) 5.5.1 and [Okio](https://github.com/lysine-dev/okio) 3.18.1 by Square,
   Inc. OkHttp has the [Public Suffix List](https://publicsuffix.org/list/) in a compiled form. The list is under the
   Mozilla Public License 2.0, and its source is at https://publicsuffix.org/list/public_suffix_list.dat.
-- [ZXing](https://github.com/zxing/zxing) core 3.6.0 by the ZXing authors, for the QR codes. Its NOTICE is below.
+- [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime) 0.9.1 by JetBrains s.r.o. and contributors. It has code
+  based on ThreeTen (BSD 3-Clause).
 - [javax.inject](https://github.com/javax-inject/javax-inject) 1.
 - [JSpecify](https://github.com/jspecify/jspecify) 1.0.0.
-
-The NOTICE of ZXing:
-
-```
---------------------------------------------------------------------------------
-NOTICES FOR BARCODE4J
---------------------------------------------------------------------------------
-
-Barcode4J
-Copyright 2002-2010 Jeremias Märki
-Copyright 2005-2006 Dietmar Bürkle
-
-Portions of this software were contributed under section 5 of the
-Apache License. Contributors are listed under:
-http://barcode4j.sourceforge.net/contributors.html
-
---------------------------------------------------------------------------------
-NOTICES FOR JCOMMANDER
---------------------------------------------------------------------------------
-
-Copyright 2010 Cedric Beust cedric@beust.com
-```
 
 ## Libraries in the Android app only
 
@@ -199,6 +208,14 @@ kotlinx.atomicfu, SafeParcelable and TensorFlow Lite Support; Animal Sniffer and
 (MIT); JSR 305 (BSD 3-Clause). The full lists are the `third_party_licenses.txt` files in the libraries, on [Google's
 Maven repository](https://maven.google.com).
 
+## Libraries in the web app only
+
+- [SQLite Web Integration](https://developer.android.com/jetpack/androidx/releases/sqlite) (`sqlite-web`) 2.7.1 of
+  AndroidX, under the Apache License 2.0. It is the database driver of the browser, with Room 3.
+- [sqlite-wasm](https://github.com/sqlite/sqlite-wasm) 3.55.0 (`@sqlite.org/sqlite-wasm`, in `web/worker`). Its wrapper
+  is under the Apache License 2.0; the SQLite in it is dedicated to the public domain
+  ([SQLite's copyright statement](https://www.sqlite.org/copyright.html)).
+
 ## Libraries in the Windows and Linux apps only
 
 All under the Apache License 2.0, unless something else is said.
@@ -209,8 +226,6 @@ All under the Apache License 2.0, unless something else is said.
   public domain.
 - [kotlinx.atomicfu](https://github.com/Kotlin/kotlinx-atomicfu) 0.28.0. Copyright 2017 JetBrains s.r.o and respective
   authors and developers.
-- [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime) 0.7.1 by JetBrains s.r.o. and contributors. It has code
-  based on ThreeTen (BSD 3-Clause).
 - [JetBrains Runtime API](https://github.com/JetBrains/JetBrainsRuntimeApi) 1.9.0.
 - [Java Native Access](https://github.com/java-native-access/jna) and its Platform library 5.19.1. They may be used
   under the Apache License 2.0 or the LGPL 2.1 or later; Tawa uses them under the Apache License 2.0. They have
@@ -274,7 +289,7 @@ only linked with it. The source code of NSIS is at https://sourceforge.net/proje
 
 - The icon of the app was drawn for it. No font files are in the apps: they use those of the system.
 - The icons on the screens are from Constanza, from the Material icons (Apache License 2.0, Google) and Tawa's own.
-- `make_chime.py` calculates the sounds of the sittings. No recording is used.
+- The sounds of the sittings are calculated by the tools of the build (`tools`, see `scripts/make_chime.sh`). No recording is used.
 
 ## The relay
 
@@ -299,8 +314,7 @@ These are not in the apps. The Gradle Wrapper (`gradlew`, `gradlew.bat`, `gradle
 - Eclipse Temurin JDK 21: GNU General Public License, version 2, with the Classpath Exception.
 - The Android SDK, its emulator and system image: Google's
   [Android Software Development Kit License](https://developer.android.com/studio/terms.html).
-- [Docker Engine](https://github.com/moby/moby): Apache License 2.0. [Python](https://docs.python.org/3/license.html):
-  Python Software Foundation License.
+- [Docker Engine](https://github.com/moby/moby): Apache License 2.0.
 
 ## Licence texts
 

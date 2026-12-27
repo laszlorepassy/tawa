@@ -19,7 +19,7 @@ import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.NumberStepper
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 internal const val MAX_TIMES = 99
 

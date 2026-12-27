@@ -1,6 +1,6 @@
 #!/bin/sh
 # Usage (WSL, as a user allowed to use Docker): sh docker/linux/run.sh VERSION [BUILD_TIME]
-# Makes out/linux/Tawa.AppImage. build_linux.py runs it.
+# Makes out/linux/Tawa.AppImage. build_linux.sh runs it.
 set -e
 cd "$(dirname "$0")/../.."
 mkdir -p out/linux

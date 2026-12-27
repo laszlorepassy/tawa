@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.sqlite.SQLiteException
 import hu.repassylaszlo.tawa.core.ui.platform.PickedFile
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +37,7 @@ sealed interface PortabilityResult {
     data class ImportFailed(val failure: ImportFailure, override val canUndo: Boolean = false) : PortabilityResult
 }
 
-class DataPortabilityViewModel @Inject constructor(
+class DataPortabilityViewModel(
     private val exporter: BackupExporter,
     private val importer: BackupImporter,
     private val safetyCopies: SafetyCopies,
@@ -51,11 +50,32 @@ class DataPortabilityViewModel @Inject constructor(
     /** The data from before the last import, also after this screen was left. */
     val safetyCopy: StateFlow<SafetyCopy?> = mutableSafetyCopy.asStateFlow()
 
+    private val mutableChosenCopies = MutableStateFlow<List<ChosenCopy>>(emptyList())
+
+    /** The copies in the folder of the weekly backup, newest first; empty where the browser does not keep them there. */
+    val chosenCopies: StateFlow<List<ChosenCopy>> = mutableChosenCopies.asStateFlow()
+
     /** What the last import replaced, as long as this screen lives. */
     private var replaced: String? = null
     private var undoing: Job? = null
 
+    init {
+        refreshChosenCopies()
+    }
+
     fun suggestedFileName(): String = exporter.fileName()
+
+    /** Deletes the copy from the folder of the weekly backup; the list is read again after it. */
+    fun deleteChosenCopy(copy: ChosenCopy) {
+        viewModelScope.launch {
+            safetyCopies.deleteChosen(copy.name)
+            refreshChosenCopies()
+        }
+    }
+
+    private fun refreshChosenCopies() {
+        viewModelScope.launch { mutableChosenCopies.value = safetyCopies.chosenCopies() }
+    }
 
     fun export(file: PickedFile) {
         viewModelScope.launch {
@@ -79,6 +99,7 @@ class DataPortabilityViewModel @Inject constructor(
             }
             if (mutableResult.value == PortabilityResult.Imported) replaced = presentText
             mutableSafetyCopy.value = safetyCopies.latest()
+            refreshChosenCopies()
         }
     }
 
@@ -97,7 +118,7 @@ class DataPortabilityViewModel @Inject constructor(
     }
 
     /** [putAway] is called when the file has proved good, and only if it returns `true` is anything replaced. */
-    private suspend fun import(text: String, putAway: () -> Boolean = { true }): PortabilityResult = try {
+    private suspend fun import(text: String, putAway: suspend () -> Boolean = { true }): PortabilityResult = try {
         val backup = importer.parseAndValidate(text)
         if (putAway()) {
             importer.replaceAll(backup)

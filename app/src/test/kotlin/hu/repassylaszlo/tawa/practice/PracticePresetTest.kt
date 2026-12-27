@@ -2,17 +2,17 @@ package hu.repassylaszlo.tawa.practice
 
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import java.time.Instant
-import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Instant
+import kotlinx.datetime.LocalTime
 
 private val CREATED_AT: Instant = Instant.parse("2026-09-01T08:00:00Z")
 
 /** What each template promises. Creating them is `PracticePresetInstrumentedTest`'s job. */
 class PracticePresetTest {
     private fun PresetPractice.times(): List<String> =
-        toSlots().filter { it.enabled }.map { LocalTime.ofSecondOfDay(it.minuteOfDay * 60L).toString() }
+        toSlots().filter { it.enabled }.map { LocalTime.fromSecondOfDay(it.minuteOfDay * 60).toString() }
 
     @Test
     fun `Gompa is eight sittings a day, of five minutes each`() {

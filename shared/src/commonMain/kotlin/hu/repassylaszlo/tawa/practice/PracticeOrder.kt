@@ -3,12 +3,11 @@ package hu.repassylaszlo.tawa.practice
 import hu.repassylaszlo.tawa.core.data.AppDatabase
 import hu.repassylaszlo.tawa.core.data.dao.MantraDao
 import hu.repassylaszlo.tawa.core.data.inTransaction
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 /** The order of the practices as their owner arranged them. It is stored where that of the mantras used to be. */
-class PracticeOrder @Inject constructor(
+class PracticeOrder(
     private val database: AppDatabase,
     private val mantraDao: MantraDao,
 ) {

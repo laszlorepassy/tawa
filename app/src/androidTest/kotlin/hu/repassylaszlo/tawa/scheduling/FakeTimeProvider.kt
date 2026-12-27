@@ -1,15 +1,15 @@
 package hu.repassylaszlo.tawa.scheduling
 
 import hu.repassylaszlo.tawa.core.time.TimeProvider
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
+import hu.repassylaszlo.tawa.domain.at
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
-class FakeTimeProvider(var instant: Instant, private val zoneId: ZoneId = ZoneId.of("UTC")) : TimeProvider {
+class FakeTimeProvider(var instant: Instant, private val zoneId: TimeZone = TimeZone.UTC) : TimeProvider {
     override fun now(): Instant = instant
 
-    /** `LocalDate.ofInstant` needs API 34. */
-    override fun today(): LocalDate = instant.atZone(zoneId).toLocalDate()
+    override fun today(): LocalDate = instant.at(zoneId).date
 
-    override fun zone(): ZoneId = zoneId
+    override fun zone(): TimeZone = zoneId
 }

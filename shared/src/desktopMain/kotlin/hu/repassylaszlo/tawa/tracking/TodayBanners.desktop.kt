@@ -2,8 +2,9 @@ package hu.repassylaszlo.tawa.tracking
 
 import androidx.compose.runtime.Composable
 
-@Composable
-actual fun TodayPermissionBanners(state: TodayUiState, onNotificationPermissionRequested: () -> Unit) = Unit
-
+// Windows does not ask for these permissions, so nothing is shown.
 @Composable
 actual fun ExactAlarmNotice() = Unit
+
+@Composable
+actual fun ExactAlarmBanner() = Unit

@@ -8,12 +8,16 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
+import hu.repassylaszlo.tawa.core.ui.ThemeChoice
 import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.IntervalGong
 import hu.repassylaszlo.tawa.reminding.SittingSetup
 import hu.repassylaszlo.tawa.reminding.SittingSetups
 import hu.repassylaszlo.tawa.reminding.SittingSignal
 import hu.repassylaszlo.tawa.reminding.SittingText
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -22,10 +26,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
-import java.io.File
-import java.time.LocalTime
-import kotlin.test.Test
-import kotlin.test.assertEquals
 
 private const val SETTINGS_FILE = "settings.preferences_pb"
 
@@ -72,7 +72,7 @@ class SettingsUpgradeTest {
             )
             assertEquals(
                 DesktopChoices(AppLanguage.HUNGARIAN, ThemeChoice.DARK, paused = true),
-                app.graph.settings.choices.value,
+                app.parts.settings.choices.value,
             )
         }
     }
@@ -83,7 +83,7 @@ class SettingsUpgradeTest {
             assertEquals(false, app.graph.sittingSettings.doNotDisturb.first())
             val setup = SittingSetup(isHeardOnPc = false)
             assertEquals(SittingSetups(setup), app.graph.sittingSettings.setups.first())
-            assertEquals(DesktopChoices(reminderGong = false), app.graph.settings.choices.value)
+            assertEquals(DesktopChoices(reminderGong = false), app.parts.settings.choices.value)
         }
     }
 
@@ -94,7 +94,7 @@ class SettingsUpgradeTest {
             assertEquals(false, sittings.doNotDisturb.first())
             assertEquals(SittingSetups(), sittings.setups.first())
             assertEquals(emptyMap(), sittings.wordings.first())
-            assertEquals(DesktopChoices(), app.graph.settings.choices.value)
+            assertEquals(DesktopChoices(), app.parts.settings.choices.value)
         }
     }
 
@@ -113,7 +113,7 @@ class SettingsUpgradeTest {
                 stored.forEach { (key, value) -> new[key as Preferences.Key<Any>] = value }
             }
         }
-        TestApp(folder.root, now = LocalTime.NOON).use { app ->
+        TestApp(folder.root, now = NOON).use { app ->
             check(app)
             app.tick()
             // The backup only reads them.

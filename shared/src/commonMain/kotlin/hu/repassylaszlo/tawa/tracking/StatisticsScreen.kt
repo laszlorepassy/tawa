@@ -29,13 +29,12 @@ import androidx.compose.ui.text.style.TextAlign
 import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.MenuTopBar
 import hu.repassylaszlo.tawa.core.ui.component.PracticeDot
-import hu.repassylaszlo.tawa.core.ui.platform.localizedDateFormat
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.localizedDateFormat
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
-import java.time.LocalDate
-import java.time.temporal.WeekFields
+import kotlinx.datetime.LocalDate
 
 /** What the Statistics screen can show: each day, the totals of each week or month, or the days on a calendar. */
 private enum class StatisticsView(val label: Str) {
@@ -162,7 +161,7 @@ private fun StatisticsContent(
     onAdd: ((LocalDate) -> Unit)?,
     charts: @Composable (ChartRange) -> Unit,
 ) {
-    val firstDay = WeekFields.of(appLocale()).firstDayOfWeek
+    val firstDay = appLocale().firstDayOfWeek
     if (days.isEmpty() && view != StatisticsView.CALENDAR) {
         StatisticsEmptyText(stringResource(Str.stats_empty))
         return
@@ -234,7 +233,7 @@ fun rememberDateNames(skeleton: String): (LocalDate) -> String {
     val locale = appLocale()
     return remember(skeleton, locale) {
         val format = localizedDateFormat(skeleton, locale)
-        return@remember { date -> format.format(date).replaceFirstChar { it.titlecase(locale) } }
+        return@remember { date -> format.format(date).replaceFirstChar { it.titlecase() } }
     }
 }
 

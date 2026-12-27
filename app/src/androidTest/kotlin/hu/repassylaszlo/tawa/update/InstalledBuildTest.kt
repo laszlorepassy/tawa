@@ -12,7 +12,7 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class InstalledBuildTest {
-    /** Only publish.py gives a build time, so this one has a version alone. */
+    /** Only publish.sh gives a build time, so this one has a version alone. */
     @Test
     fun aBuildFromTheSourceHasItsVersionAndNoTime() {
         val context = ApplicationProvider.getApplicationContext<Context>()

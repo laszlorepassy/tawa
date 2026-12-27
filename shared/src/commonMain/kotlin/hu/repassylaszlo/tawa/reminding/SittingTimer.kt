@@ -2,10 +2,9 @@ package hu.repassylaszlo.tawa.reminding
 
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.core.time.elapsedMillis
-import java.time.temporal.ChronoField
-import java.util.concurrent.atomic.AtomicLong
-import javax.inject.Inject
-import javax.inject.Singleton
+import hu.repassylaszlo.tawa.domain.at
+import hu.repassylaszlo.tawa.domain.minuteOfDay
+import hu.repassylaszlo.tawa.core.Lock
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -21,29 +20,34 @@ private const val MAX_MARK_DELAY_MILLIS = 60_000L
  * "Yes", a reminder time on Today, or the Timer screen. The start is signalled here, the end is
  * [SittingSignals]', and Do Not Disturb lasts as long as the sitting if the owner asked for it.
  */
-@Singleton
-class SittingTimer @Inject constructor(
+class SittingTimer(
     private val signals: SittingSignals,
     private val store: SittingStore,
     private val settings: SittingSettingsStore,
     private val timeProvider: TimeProvider,
     private val recorder: SittingRecorder,
+    /**
+     * The wait between two looks at the clock while a sitting runs. The default is an ordinary coroutine delay; the web
+     * passes a worker timer, because a hidden browser tab slows its own timers and the end gong would come late.
+     */
+    private val pause: suspend (Long) -> Unit = { delay(it) },
 ) {
     /** The gong before the end that was given last. */
-    private val marked = AtomicLong(-1L)
+    private val lock = Lock()
+    private var marked = -1L
 
     /** Replaces whatever is running, as if that had been stopped. An opening text is open from the first moment. */
     suspend fun start(plan: SittingPlan): Sitting {
         val doNotDisturb = settings.currentDoNotDisturb()
         val setup = plan.setup ?: settings.setups.first().general
-        val start = timeProvider.now().atZone(timeProvider.zone())
+        val start = timeProvider.now().at(timeProvider.zone())
         val startAt = elapsedMillis()
         val sitting = Sitting(
             endAt = startAt + plan.minutes.minutes.inWholeMilliseconds,
             boot = store.boot,
             minutes = plan.minutes,
-            date = plan.date ?: start.toLocalDate().toString(),
-            startMinute = start.get(ChronoField.MINUTE_OF_DAY),
+            date = plan.date ?: start.date.toString(),
+            startMinute = start.minuteOfDay,
             name = plan.name,
             slot = plan.slot,
             recorded = plan.recorded,
@@ -84,9 +88,8 @@ class SittingTimer @Inject constructor(
         }
     }
 
-    @Suppress("RedundantSuspendModifier")
     private suspend fun waitUntil(at: Long) {
-        while (elapsedMillis() < at) delay((at - elapsedMillis()).coerceIn(1L, MAX_WAIT_MILLIS))
+        while (elapsedMillis() < at) pause((at - elapsedMillis()).coerceIn(1L, MAX_WAIT_MILLIS))
     }
 
     /**
@@ -95,7 +98,8 @@ class SittingTimer @Inject constructor(
      */
     suspend fun mark(at: Long) {
         val sitting = store.running.value?.takeIf { at in it.marks } ?: return
-        if (marked.getAndUpdate { maxOf(it, at) } >= at) return
+        val previous = lock.withLock { marked.also { marked = maxOf(it, at) } }
+        if (previous >= at) return
         signals.scheduleMark(sitting.marks.firstOrNull { it > at })
         if (elapsedMillis() - at <= MAX_MARK_DELAY_MILLIS) {
             signals.mark(settings.setupOf(sitting).cue(SittingMoment.START))

@@ -66,8 +66,8 @@ internal fun clockText(seconds: Long): String {
     val hours = minutes / MINUTES_PER_HOUR
     val rest = seconds % SECONDS_PER_MINUTE
     return when (hours) {
-        0L -> "%d:%02d".format(minutes, rest)
-        else -> "%d:%02d:%02d".format(hours, minutes % MINUTES_PER_HOUR, rest)
+        0L -> "$minutes:${rest.twoDigits()}"
+        else -> "$hours:${(minutes % MINUTES_PER_HOUR).twoDigits()}:${rest.twoDigits()}"
     }
 }
 
@@ -204,3 +204,5 @@ internal fun SittingWordsText(
 }
 
 private fun millisUntil(endAt: Long): Long = (endAt - elapsedMillis()).coerceAtLeast(0L)
+
+private fun Long.twoDigits(): String = toString().padStart(2, '0')

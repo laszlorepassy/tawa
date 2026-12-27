@@ -8,12 +8,15 @@ import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
+import hu.repassylaszlo.tawa.domain.minusDays
 import hu.repassylaszlo.tawa.domain.model.PracticeType
+import hu.repassylaszlo.tawa.domain.plusDays
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
+import kotlin.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,9 +28,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.LocalDate
-import javax.inject.Inject
+import kotlinx.datetime.LocalDate
 
 private const val MINUTE_MS = 60_000L
 
@@ -39,7 +40,7 @@ private data class PermissionBanners(
 )
 
 @Suppress("LongParameterList")
-class TodayViewModel @Inject constructor(
+class TodayViewModel(
     private val practiceRepository: PracticeRepository,
     private val entryDao: EntryDao,
     private val reminderOccurrenceDao: ReminderOccurrenceDao,
@@ -138,7 +139,7 @@ class TodayViewModel @Inject constructor(
         while (true) {
             val now = currentDateSource.now()
             nowState.value = now
-            delay(MINUTE_MS - now.toEpochMilli() % MINUTE_MS)
+            delay(MINUTE_MS - now.toEpochMilliseconds() % MINUTE_MS)
         }
     }
 
@@ -221,8 +222,8 @@ class TodayViewModel @Inject constructor(
 
 private fun noteOrNull(typed: String): String? = typed.trim().ifEmpty { null }
 
-/** The Unix epoch, spelled out: `LocalDate.EPOCH` is API 34 and minSdk is 31 (lint `NewApi`). */
-private val PLACEHOLDER_DATE: LocalDate = LocalDate.ofEpochDay(0)
+/** The Unix epoch, as a placeholder until the real date is known. */
+private val PLACEHOLDER_DATE: LocalDate = LocalDate.fromEpochDays(0)
 
 data class TodayUiState(
     /** In the order of [orderTodayRows]. */

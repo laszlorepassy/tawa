@@ -4,22 +4,23 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import hu.repassylaszlo.tawa.domain.model.Practice
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import org.junit.Rule
-import org.junit.rules.TemporaryFolder
-import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 
 private const val SETTINGS_FILE_NAME = "sitting_settings_test.preferences_pb"
 
 /** When two practices were made, which is what their setups are kept by. */
-private val A = Instant.EPOCH
-private val B = Instant.EPOCH.plusSeconds(1)
+private val A = Instant.fromEpochSeconds(0)
+private val B = Instant.fromEpochSeconds(0).plus(1.seconds)
 
 /** A sitting chimes at its two ends only, and leaves Do Not Disturb alone, until the owner chooses otherwise. */
 class SittingSettingsStoreTest {

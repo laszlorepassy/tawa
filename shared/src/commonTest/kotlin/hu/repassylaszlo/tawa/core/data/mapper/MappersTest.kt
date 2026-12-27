@@ -7,12 +7,12 @@ import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
-import java.time.Instant
-import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.time.Instant
+import kotlinx.datetime.LocalDate
 
 class MappersTest {
     @Test
@@ -23,7 +23,7 @@ class MappersTest {
             colorArgb = -1,
             notes = null,
             archived = true,
-            archivedAt = LocalDate.of(2026, 9, 10),
+            archivedAt = LocalDate(2026, 9, 10),
             createdAt = Instant.parse("2026-01-01T08:00:00Z"),
             timerMinutes = 25,
             practiceType = PracticeType.COUNT,
@@ -75,7 +75,7 @@ class MappersTest {
     fun `entry domain null slotId maps to entity sentinel zero`() {
         val entry = Entry(
             practiceId = 1,
-            date = LocalDate.of(2026, 9, 1),
+            date = LocalDate(2026, 9, 1),
             slotId = null,
             status = EntryStatus.COMPLETED,
             answeredAt = Instant.parse("2026-09-01T08:00:00Z"),
@@ -88,7 +88,7 @@ class MappersTest {
     fun `entry with a real slotId round-trips without becoming the sentinel`() {
         val entry = Entry(
             practiceId = 1,
-            date = LocalDate.of(2026, 9, 1),
+            date = LocalDate(2026, 9, 1),
             slotId = 10,
             status = EntryStatus.MISSED,
             answeredAt = Instant.parse("2026-09-01T08:00:00Z"),
@@ -101,7 +101,7 @@ class MappersTest {
     fun `mapping an UNKNOWN entry to an entity is rejected`() {
         val entry = Entry(
             practiceId = 1,
-            date = LocalDate.of(2026, 9, 1),
+            date = LocalDate(2026, 9, 1),
             slotId = null,
             status = EntryStatus.UNKNOWN,
         )

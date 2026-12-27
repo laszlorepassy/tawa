@@ -1,12 +1,11 @@
 package hu.repassylaszlo.tawa.update
 
+import hu.repassylaszlo.tawa.core.ioDispatcher
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.AppBuild
-import java.io.File
-import java.io.IOException
-import java.time.Duration
-import java.time.Instant
-import kotlinx.coroutines.Dispatchers
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,7 +16,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-private val DOWNLOAD_PERIOD: Duration = Duration.ofHours(1)
+private val DOWNLOAD_PERIOD: Duration = 1.hours
 
 /** Why the app was not replaced; if it was, it does not live to hear of it. */
 enum class InstallResult { NOT_NOW, FAILED }
@@ -41,8 +40,10 @@ interface UpdateInstaller {
 
     fun askToAllow()
 
-    /** [byUser]: at the push of the button, so the system may ask something. */
-    suspend fun install(file: File, byUser: Boolean): InstallResult
+    /**
+     * [file]: the path of the downloaded file. [byUser]: at the push of the button, so the system may ask something.
+     */
+    suspend fun install(file: String, byUser: Boolean): InstallResult
 }
 
 /** For the copies of the app that are replaced by hand. */
@@ -56,7 +57,7 @@ object NoInstaller : UpdateInstaller {
 
     override fun askToAllow() = Unit
 
-    override suspend fun install(file: File, byUser: Boolean) = InstallResult.FAILED
+    override suspend fun install(file: String, byUser: Boolean) = InstallResult.FAILED
 }
 
 enum class UpdateStep {
@@ -80,7 +81,7 @@ enum class UpdateStep {
 class SelfUpdate(
     private val updates: Updates,
     private val installer: UpdateInstaller,
-    private val download: UpdateDownload,
+    private val download: UpdateStorage,
     private val timeProvider: TimeProvider,
 ) {
     private val lock = Mutex()
@@ -147,7 +148,7 @@ class SelfUpdate(
 
     private fun mayDownload(): Boolean {
         val now = timeProvider.now()
-        val isTooSoon = lastDownload?.let { it <= now && Duration.between(it, now) < DOWNLOAD_PERIOD } == true
+        val isTooSoon = lastDownload?.let { it <= now && (now - it) < DOWNLOAD_PERIOD } == true
         return !isTooSoon && installer.isAllowed && installer.isNetworkFree
     }
 
@@ -171,7 +172,8 @@ class SelfUpdate(
     private suspend fun isDue(installed: AppBuild?): Boolean {
         val file = newerFile(installed) ?: return false
         if (file.sha256 != ready.value || file.sha256 == failed.value) return false
-        return updates.check.first().isToInstall(installed, Instant.ofEpochMilli(file.uploaded), timeProvider.now())
+        val uploaded = Instant.fromEpochMilliseconds(file.uploaded)
+        return updates.check.first().isToInstall(installed, uploaded, timeProvider.now())
     }
 
     /** At the push of the button: at once, and on any network. */
@@ -196,13 +198,7 @@ class SelfUpdate(
         }
     }
 
-    /** `null` too if the disk is full or the folder cannot be written. */
+    /** The storage answers `null` where the disk is full or the folder cannot be written. */
     @Suppress("InjectDispatcher") // The checksum of a whole installer takes a while.
-    private suspend fun <T> onDisk(work: suspend () -> T?): T? = withContext(Dispatchers.IO) {
-        try {
-            work()
-        } catch (_: IOException) {
-            null
-        }
-    }
+    private suspend fun <T> onDisk(work: suspend () -> T): T = withContext(ioDispatcher) { work() }
 }

@@ -38,14 +38,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
+import hu.repassylaszlo.tawa.core.ui.text.NameLength
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.text.nameOfDay
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.core.ui.theme.practiceColor
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.format.TextStyle
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import kotlinx.datetime.minus
+import kotlinx.datetime.minusMonth
+import kotlinx.datetime.plusMonth
+import kotlinx.datetime.yearMonth
 
 private val DAY_CIRCLE = 40.dp
 private val DAY_CELL = 56.dp
@@ -69,17 +75,18 @@ fun PracticeCalendar(
     changeOf: ChangeOfDay,
     onAdd: ((LocalDate) -> Unit)? = null,
 ) {
-    var month by rememberSaveable { mutableStateOf(YearMonth.from(today)) }
+    var month by rememberSaveable { mutableStateOf(today.yearMonth) }
     var chosen by rememberSaveable { mutableStateOf<LocalDate?>(null) }
     val byDate = days.associateBy { it.date }
-    val earliest = listOfNotNull(days.lastOrNull()?.date, today, onAdd?.let { today.minusYears(YEARS_BACK) }).min()
+    val addable = onAdd?.let { today.minus(YEARS_BACK, DateTimeUnit.YEAR) }
+    val earliest = listOfNotNull(days.lastOrNull()?.date, today, addable).min()
     // A day may be ahead of today if the clock was set back.
     val latest = listOfNotNull(days.firstOrNull()?.date, today).max()
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(Spacing.lg),
         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
     ) {
-        MonthHeader(month, YearMonth.from(earliest)..YearMonth.from(latest)) {
+        MonthHeader(month, earliest.yearMonth..latest.yearMonth) {
             month = it
             chosen = null
         }
@@ -119,16 +126,16 @@ private fun ChosenDay(date: LocalDate?, day: PracticeDay?, changeOf: ChangeOfDay
 @Composable
 private fun MonthHeader(month: YearMonth, months: ClosedRange<YearMonth>, onMonth: (YearMonth) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { onMonth(month.minusMonths(1)) }, enabled = month > months.start) {
+        IconButton(onClick = { onMonth(month.minusMonth()) }, enabled = month > months.start) {
             Icon(TawaIcons.ChevronStart, contentDescription = stringResource(Str.stats_previous_month))
         }
         Text(
-            rememberDateNames("yMMMM")(month.atDay(1)),
+            rememberDateNames("yMMMM")(month.firstDay),
             modifier = Modifier.weight(1f).semantics { heading() },
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
-        IconButton(onClick = { onMonth(month.plusMonths(1)) }, enabled = month < months.endInclusive) {
+        IconButton(onClick = { onMonth(month.plusMonth()) }, enabled = month < months.endInclusive) {
             Icon(TawaIcons.ChevronEnd, contentDescription = stringResource(Str.stats_next_month))
         }
     }
@@ -138,10 +145,10 @@ private fun MonthHeader(month: YearMonth, months: ClosedRange<YearMonth>, onMont
 private fun WeekdayRow(firstDay: DayOfWeek) {
     val locale = appLocale()
     Row(Modifier.fillMaxWidth()) {
-        DayOfWeek.entries.indices.map { firstDay.plus(it.toLong()) }.forEach { day ->
-            val name = day.getDisplayName(TextStyle.FULL, locale)
+        DayOfWeek.entries.let { days -> days.drop(firstDay.ordinal) + days.take(firstDay.ordinal) }.forEach { day ->
+            val name = nameOfDay(day, NameLength.FULL, locale)
             Text(
-                day.getDisplayName(TextStyle.NARROW, locale),
+                nameOfDay(day, NameLength.NARROW, locale),
                 modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = name },
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -197,7 +204,7 @@ private fun DayNumber(
     color: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     Box(modifier.size(DAY_CIRCLE), contentAlignment = Alignment.Center) {
-        Text(date.dayOfMonth.toString(), color = color, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+        Text(date.day.toString(), color = color, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
     }
 }
 

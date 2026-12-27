@@ -1,15 +1,14 @@
 package hu.repassylaszlo.tawa.core.time
 
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
-import javax.inject.Inject
+import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 
 interface CurrentDateSource {
     /** The current local date, re-emitted at every local midnight and every [refresh]. Never completes. */
@@ -24,7 +23,7 @@ interface CurrentDateSource {
     /** The present date, for a first value before anything is collected. */
     fun today(): LocalDate
 
-    fun zone(): ZoneId
+    fun zone(): TimeZone
 
     /** The present instant, which decides whether a reminder time has passed. */
     fun now(): Instant
@@ -34,7 +33,7 @@ interface CurrentDateSource {
  * Every emission is [TimeProvider.today] read at that moment, and every delay is computed anew, so a changed clock or
  * zone, or a day of 23 or 25 hours, cannot shift the days.
  */
-class SelfReschedulingCurrentDateSource @Inject constructor(
+class SelfReschedulingCurrentDateSource(
     private val timeProvider: TimeProvider,
 ) : CurrentDateSource {
     private val refreshes = MutableStateFlow(0)
@@ -52,7 +51,7 @@ class SelfReschedulingCurrentDateSource @Inject constructor(
 
     override fun today(): LocalDate = timeProvider.today()
 
-    override fun zone(): ZoneId = timeProvider.zone()
+    override fun zone(): TimeZone = timeProvider.zone()
 
     override fun now(): Instant = timeProvider.now()
 }

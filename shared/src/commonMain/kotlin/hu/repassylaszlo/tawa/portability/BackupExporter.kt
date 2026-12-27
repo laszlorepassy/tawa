@@ -2,26 +2,35 @@ package hu.repassylaszlo.tawa.portability
 
 import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.time.TimeProvider
-import java.time.LocalDateTime
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.format.DateTimeParseException
-import javax.inject.Inject
+import hu.repassylaszlo.tawa.domain.at
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format
+import kotlinx.datetime.format.char
 import kotlinx.serialization.json.Json
 
 private val EXPORT_JSON = Json { prettyPrint = true }
-private val FILENAME_TIMESTAMP: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss")
-private const val FILENAME_START = "tawa-backup-"
+
+/** `20261223-184500` */
+private val FILENAME_TIMESTAMP = LocalDateTime.Format {
+    year()
+    monthNumber()
+    day()
+    char('-')
+    hour()
+    minute()
+    second()
+}
+internal const val FILENAME_START = "tawa-backup-"
 private const val FILENAME_END = ".json"
 
 /** When the file was made that [BackupExporter.fileName] named so; `null` for any other name. */
 internal fun backupTime(fileName: String): LocalDateTime? = try {
     LocalDateTime.parse(fileName.removeSurrounding(FILENAME_START, FILENAME_END), FILENAME_TIMESTAMP)
-} catch (_: DateTimeParseException) {
+} catch (_: IllegalArgumentException) {
     null
 }
 
-class BackupExporter @Inject constructor(
+class BackupExporter(
     private val daos: Daos,
     private val timeProvider: TimeProvider,
     private val settings: SettingsBackup,
@@ -49,7 +58,7 @@ class BackupExporter @Inject constructor(
 
     /** The file name offered in the system's picker, where it can still be changed. */
     fun fileName(): String {
-        val at = ZonedDateTime.ofInstant(timeProvider.now(), timeProvider.zone())
-        return FILENAME_START + FILENAME_TIMESTAMP.format(at) + FILENAME_END
+        val at = timeProvider.now().at(timeProvider.zone())
+        return FILENAME_START + at.format(FILENAME_TIMESTAMP) + FILENAME_END
     }
 }

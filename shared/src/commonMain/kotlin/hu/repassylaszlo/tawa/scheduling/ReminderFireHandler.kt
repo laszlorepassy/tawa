@@ -10,8 +10,7 @@ import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.model.DailyGoal
 import hu.repassylaszlo.tawa.domain.progressOn
 import hu.repassylaszlo.tawa.reminding.SittingStore
-import java.time.LocalDate
-import javax.inject.Inject
+import kotlinx.datetime.LocalDate
 
 /** A reminder later than this, as after a phone that was off, only waits on Today. */
 private const val MAX_DELAY_MS = 60 * 60 * 1000L
@@ -24,7 +23,7 @@ private const val MAX_WAIT_MS = 180 * 60 * 1000L
  * met. It is then `SUPPRESSED`. One that comes due during a sitting stays armed, and is fired again after it: see
  * [hu.repassylaszlo.tawa.reminding.WaitingReminders].
  */
-class ReminderFireHandler @Inject constructor(
+class ReminderFireHandler(
     private val daos: Daos,
     private val notices: ReminderNotices,
     private val timeProvider: TimeProvider,
@@ -41,7 +40,7 @@ class ReminderFireHandler @Inject constructor(
         val occ = daos.reminderOccurrenceDao.findById(occurrenceId)
             ?.takeIf { it.state == OccurrenceState.ARMED }
         val practice = occ?.let { daos.practiceDao.findById(it.practiceId) }
-        fun isOnTime(at: Long) = timeProvider.now().toEpochMilli() - at <= mayBeLate
+        fun isOnTime(at: Long) = timeProvider.now().toEpochMilliseconds() - at <= mayBeLate
         return occ != null && practice != null &&
             decide(occ, practice, mayPost = !silent && isOnTime(occ.scheduledAtEpochMs))
     }
@@ -55,7 +54,7 @@ class ReminderFireHandler @Inject constructor(
         val posted = mayPost && notices.postReminder(occ.id, practice.name, practiceTypeOf(practice.practiceType))
         // A blocked reminder is not `SUPPRESSED`, which is final: it stays open, so that Today still asks about it,
         // without a `notifiedAtEpochMs`.
-        val notifiedAt = timeProvider.now().toEpochMilli().takeIf { posted }
+        val notifiedAt = timeProvider.now().toEpochMilliseconds().takeIf { posted }
         daos.reminderOccurrenceDao.upsert(occ.copy(state = OccurrenceState.FIRED, notifiedAtEpochMs = notifiedAt))
         return posted
     }

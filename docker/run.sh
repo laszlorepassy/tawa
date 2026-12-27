@@ -1,6 +1,6 @@
 #!/bin/sh
 # Usage (WSL, as a user allowed to use Docker): sh docker/run.sh [gradle tasks]
-# TAWA_SIGNING is the folder of the release key, if there is one. TAWA_SOURCE is what build_source.py says.
+# TAWA_SIGNING is the folder of the release key, if there is one. TAWA_SOURCE is what scripts/lib.sh says.
 # The volumes keep the Gradle cache and the debug signing key between builds.
 set -e
 cd "$(dirname "$0")/.."

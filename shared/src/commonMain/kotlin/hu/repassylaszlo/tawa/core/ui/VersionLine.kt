@@ -7,7 +7,7 @@ private const val CHANGED_SIGN = "*"
 
 /**
  * `2026-12-25 ⎇ main@8c88871`: the version, and the branch and the commit the app was built from. [builtFrom] is as
- * build_source.py writes it, with a `*` after the commit if there were changes since. Whichever is blank is left out.
+ * scripts/lib.sh writes it, with a `*` after the commit if there were changes since. Whichever is blank is left out.
  */
 fun versionLine(version: String, builtFrom: String): String = listOfNotNull(
     version.ifBlank { null },

@@ -4,10 +4,9 @@ import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.PracticeDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderSlotDao
-import javax.inject.Inject
 
 /** The practices and what belongs to them, for whatever needs several of these together. */
-data class Daos @Inject constructor(
+data class Daos(
     val practiceDao: PracticeDao,
     val reminderSlotDao: ReminderSlotDao,
     val entryDao: EntryDao,

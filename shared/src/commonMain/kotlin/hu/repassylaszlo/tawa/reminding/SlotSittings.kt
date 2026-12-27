@@ -5,13 +5,12 @@ import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import javax.inject.Inject
 
 /** The time a sitting begun from this reminder answers at its end. */
 fun ReminderOccurrenceEntity.sittingSlot() = SittingSlot(practiceId, slotId.takeUnless { it == NO_SLOT })
 
 /** The sittings of the practices, set up as their practice was last on its page. */
-class SlotSittings @Inject constructor(
+class SlotSittings(
     private val practiceRepository: PracticeRepository,
     private val openPractice: OpenPractice,
     private val settings: SittingSettingsStore,

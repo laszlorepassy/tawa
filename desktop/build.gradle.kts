@@ -14,7 +14,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.w3c.dom.Element
 
 // The Windows and Linux app: the screens and the logic of :shared with a window, a tray icon and reminder pop-ups.
-// build_windows.py and build_linux.py pack it with a Java runtime.
+// build_windows.sh and build_linux.sh pack it with a Java runtime.
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.compose.multiplatform)

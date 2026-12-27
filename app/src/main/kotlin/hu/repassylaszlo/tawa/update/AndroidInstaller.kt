@@ -50,8 +50,8 @@ class AndroidInstaller @Inject constructor(@ApplicationContext private val conte
     }
 
     @Suppress("InjectDispatcher")
-    override suspend fun install(file: File, byUser: Boolean): InstallResult {
-        val id = withContext(Dispatchers.IO) { write(file) } ?: return InstallResult.FAILED
+    override suspend fun install(file: String, byUser: Boolean): InstallResult {
+        val id = withContext(Dispatchers.IO) { write(File(file)) } ?: return InstallResult.FAILED
         return commit(id, byUser)
     }
 

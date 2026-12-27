@@ -9,7 +9,7 @@ enum class SittingMoment(val soundTitle: Str) {
 }
 
 /**
- * The sounds to choose from. [file] is the name of the recording that `make_chime.py` calculates, without its
+ * The sounds to choose from. [file] is the name of the recording that `make_chime.sh` calculates, without its
  * extension. The names are stored: see [SittingSettingsStore.sounds].
  */
 enum class GongSound(val file: String, val label: Str) {

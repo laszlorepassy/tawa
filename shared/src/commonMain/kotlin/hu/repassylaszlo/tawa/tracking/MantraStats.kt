@@ -2,7 +2,8 @@ package hu.repassylaszlo.tawa.tracking
 
 import hu.repassylaszlo.tawa.core.data.dao.MalaDay
 import hu.repassylaszlo.tawa.core.data.dao.MalaPractice
-import java.time.LocalDate
+import hu.repassylaszlo.tawa.domain.minusDays
+import kotlinx.datetime.LocalDate
 
 /** Mantras on one mala. */
 const val MANTRAS_PER_MALA = 108

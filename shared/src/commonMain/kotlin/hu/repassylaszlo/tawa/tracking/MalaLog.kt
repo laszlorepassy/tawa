@@ -10,13 +10,12 @@ import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.inTransaction
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
-import java.time.LocalDate
-import javax.inject.Inject
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
@@ -44,7 +43,7 @@ data class MalaRecord(
  * When the last malas were recorded, so that one can see that nothing was counted twice. The malas themselves belong to
  * a day (see `malaTime`): this is of this device only, and is in no backup and not in the sync.
  */
-class MalaLog @Inject constructor(
+class MalaLog(
     private val database: AppDatabase,
     private val dataStore: DataStore<Preferences>,
     private val timeProvider: TimeProvider,
@@ -83,7 +82,7 @@ class MalaLog @Inject constructor(
         if (received.isNotEmpty()) note(received)
     }
 
-    private fun now() = timeProvider.now().toEpochMilli()
+    private fun now() = timeProvider.now().toEpochMilliseconds()
 
     /** The malas are safe by now, so neither a full disk nor a closing screen may make this look like a failure. */
     private suspend fun note(records: List<MalaRecord>) = withContext(NonCancellable) {

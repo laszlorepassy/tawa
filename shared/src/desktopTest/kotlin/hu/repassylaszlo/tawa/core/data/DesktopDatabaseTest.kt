@@ -136,6 +136,48 @@ class DesktopDatabaseTest {
         }
     }
 
+    @Test
+    fun `everything in a version 4 database survives`() = runBlocking {
+        createVersion(4) { old ->
+            old.execSQL(
+                "INSERT INTO practices (id, name, colorArgb, archived, createdAt, timerMinutes, practiceType, " +
+                    "dailyGoal, malaOffset, looseMantras, mantraGoal) " +
+                    "VALUES (4, 'Vajrasattva', 7, 0, '2026-01-01T00:00:00Z', 5, 'COUNT', 3, 120, 12, 111111)",
+            )
+            old.execSQL("INSERT INTO reminder_slots VALUES (9, 4, 480, 1, NULL)")
+        }
+
+        withDatabase { database ->
+            val practice = requireNotNull(database.practiceDao().findById(4))
+            assertEquals(
+                listOf(3, 120, 12, 111_111),
+                listOf(practice.dailyGoal, practice.malaOffset, practice.looseMantras, practice.mantraGoal),
+            )
+            assertEquals(480, database.reminderSlotDao().findByPracticeId(4).single().minuteOfDay)
+        }
+    }
+
+    /** Room 3 must compute the same identity hash as the exported schema, or the databases of users would not open. */
+    @Test
+    fun `a new database carries the identity hash of the exported version 4 schema`() = runBlocking {
+        withDatabase { it.practiceDao().findById(0) }
+        val exported = schemaOf(4).getValue("identityHash").jsonPrimitive.content
+
+        val connection = BundledSQLiteDriver().open(file.absolutePath)
+        val written = try {
+            val statement = connection.prepare("SELECT identity_hash FROM room_master_table WHERE id = 42")
+            try {
+                statement.step()
+                statement.getText(0)
+            } finally {
+                statement.close()
+            }
+        } finally {
+            connection.close()
+        }
+        assertEquals(exported, written)
+    }
+
     private suspend fun <T> withDatabase(block: suspend (AppDatabase) -> T): T {
         val database = AppDatabase.open(file)
         return try {
@@ -145,10 +187,14 @@ class DesktopDatabaseTest {
         }
     }
 
-    /** From the exported schema; the tests run in the folder of the module. */
-    private fun createVersion(version: Int, fill: (SQLiteConnection) -> Unit) {
+    /** The database part of the exported schema; the tests run in the folder of the module. */
+    private fun schemaOf(version: Int): JsonObject {
         val schema = File("schemas/${AppDatabase::class.java.name}/$version.json").readText()
-        val content = Json.parseToJsonElement(schema).jsonObject.getValue("database").jsonObject
+        return Json.parseToJsonElement(schema).jsonObject.getValue("database").jsonObject
+    }
+
+    private fun createVersion(version: Int, fill: (SQLiteConnection) -> Unit) {
+        val content = schemaOf(version)
         val connection = BundledSQLiteDriver().open(file.absolutePath)
         try {
             content.objects("entities").forEach { table ->

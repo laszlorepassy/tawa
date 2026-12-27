@@ -6,7 +6,7 @@ import hu.repassylaszlo.tawa.core.data.dao.malaTime
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.tracking.MANTRAS_PER_MALA
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** Makes the tables of this device say what [after] says. Has to run in a transaction. */
 internal class TableWriter(

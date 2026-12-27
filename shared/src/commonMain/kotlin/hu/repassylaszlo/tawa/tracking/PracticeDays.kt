@@ -3,7 +3,7 @@ package hu.repassylaszlo.tawa.tracking
 import hu.repassylaszlo.tawa.core.data.dao.DoneEntry
 import hu.repassylaszlo.tawa.core.data.mapper.practiceTypeOf
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 /** What was done on one day. */
 data class PracticeDay(val date: LocalDate, val practices: List<PracticeOfDay>)

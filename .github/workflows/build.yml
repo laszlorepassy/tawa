@@ -1,6 +1,6 @@
 name: Build APK
 
-# Backup for publish.py, started by hand: builds, tests and replaces the APK of the "latest" release.
+# Backup for publish.sh, started by hand: builds, tests and replaces the APK of the "latest" release.
 # It leaves the tag of the release and the Windows and Linux files alone, and says in the notes what the APK is from.
 on:
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
           java-version: 21
           cache: gradle
 
-      # The files of the folder make_release_key.py makes: release.jks as base64, and the password.
+      # The files of the folder make_release_key.sh makes: release.jks as base64, and the password.
       - name: Restore the signing key
         env:
           KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
@@ -50,7 +50,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view latest >/dev/null 2>&1 || gh release create latest --title "Latest build" --notes ""
-          # The READMEs link to the file by its name, so the name, with the date of the last publish.py, is kept.
+          # The READMEs link to the file by its name, so the name, with the date of the last publish.sh, is kept.
           name=$(gh release view latest --json assets --jq '.assets[].name | select(endswith(".apk"))' | head -n 1)
           name=${name:-tawa.apk}
           cp app/build/outputs/apk/release/app-release.apk "$name"

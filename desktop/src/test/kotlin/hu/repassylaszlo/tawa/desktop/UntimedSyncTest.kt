@@ -1,14 +1,14 @@
 package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.tracking.InAppEntryStatus
-import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.datetime.LocalTime
 
 class UntimedSyncTest : SyncDevices() {
     @Test
     fun `an untimed practice and what was done of it reach the other`() = pair { phone, pc ->
-        phone.add("Yoga", LocalTime.of(8, 0), type = "UNTIMED")
+        phone.add("Yoga", LocalTime(8, 0), type = "UNTIMED")
         val practice = phone.practices().single().id
         val slot = phone.graph.repository.findSlotsFor(practice).single().id
         phone.graph.entryWriter.answerInApp(practice, TODAY, slot, InAppEntryStatus.COMPLETED)

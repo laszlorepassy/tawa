@@ -4,8 +4,7 @@ import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
 import hu.repassylaszlo.tawa.sync.JoinResult
 import hu.repassylaszlo.tawa.sync.SyncSecret
 import hu.repassylaszlo.tawa.sync.SyncStatus
-import java.security.GeneralSecurityException
-import java.time.LocalTime
+import hu.repassylaszlo.tawa.sync.UnreadableMessage
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
@@ -21,6 +20,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.datetime.LocalTime
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -55,7 +55,7 @@ class SyncRelayTest {
 
     @Test
     fun `the longest sittings and the malas from before the app go over, up and down`() = connected(2) { (phone, pc) ->
-        val id = phone.addPractice("Mantra", LocalTime.of(8, 0), type = "COUNT")
+        val id = phone.addPractice("Mantra", LocalTime(8, 0), type = "COUNT")
         phone.graph.sync.accept(pc.offer())
         await { pc.names() == listOf("Mantra") }
         val here = phone.graph.repository
@@ -103,7 +103,7 @@ class SyncRelayTest {
     @Test
     fun `an answer given while the app is closed is sent in one go`() = relayed { url ->
         connected(1, url) { (pc) ->
-            TestApp(folder.newFolder(), LocalTime.NOON, url).use { phone ->
+            TestApp(folder.newFolder(), NOON, url).use { phone ->
                 phone.graph.sync.accept(pc.offer())
                 phone.addPractice("Shiné")
                 phone.graph.sync.once()
@@ -113,18 +113,18 @@ class SyncRelayTest {
     }
 
     @Test
-    fun `only the other devices can read a message`() {
+    fun `only the other devices can read a message`() = runBlocking {
         val secret = SyncSecret.random()
         val message = "Om mani padme hum".toByteArray()
         val sealed = secret.seal(message)
         val scanned = checkNotNull(SyncSecret.parse(secret.code))
         assertContentEquals(message, scanned.open(sealed))
-        assertEquals(secret.room, scanned.room)
+        assertEquals(secret.room(), scanned.room())
         assertNotEquals(sealed.toList(), secret.seal(message).toList())
 
-        assertFailsWith<GeneralSecurityException> { SyncSecret.random().open(sealed) }
+        assertFailsWith<UnreadableMessage> { SyncSecret.random().open(sealed) }
         sealed[sealed.size / 2]++
-        assertFailsWith<GeneralSecurityException> { scanned.open(sealed) }
+        assertFailsWith<UnreadableMessage> { scanned.open(sealed) }
         assertNull(SyncSecret.parse("tawa-sync:1:AAAA"))
         assertNull(SyncSecret.parse("tawa-sync:1:***"))
     }
@@ -132,7 +132,7 @@ class SyncRelayTest {
     private fun connected(size: Int, block: suspend (List<TestApp>) -> Unit) = relayed { connected(size, it, block) }
 
     private suspend fun connected(size: Int, url: String, block: suspend (List<TestApp>) -> Unit) {
-        val apps = List(size) { TestApp(folder.newFolder(), LocalTime.NOON.plusMinutes(it.toLong()), url) }
+        val apps = List(size) { TestApp(folder.newFolder(), LocalTime(12, it), url) }
         val running = apps.map { app -> app.scope.launch { app.graph.sync.run() } }
         try {
             block(apps)

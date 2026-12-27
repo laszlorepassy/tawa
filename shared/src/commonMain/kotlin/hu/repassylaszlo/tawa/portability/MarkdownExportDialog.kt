@@ -18,9 +18,10 @@ import hu.repassylaszlo.tawa.core.ui.platform.rememberTextSharing
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.currentTexts
+import hu.repassylaszlo.tawa.core.ui.text.datePattern
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
+import hu.repassylaszlo.tawa.domain.minusDays
+import kotlinx.datetime.LocalDate
 
 private const val MARKDOWN_MIME_TYPE = "text/markdown"
 private const val DEFAULT_DAYS_BACK = 29L
@@ -73,7 +74,7 @@ fun MarkdownExportDialog(
     actions: MarkdownExportActions,
 ) {
     var picking by rememberSaveable { mutableStateOf<RangeEnd?>(null) }
-    val dates = DateTimeFormatter.ofPattern(stringResource(Str.date_pattern_long), appLocale())
+    val dates = datePattern(stringResource(Str.date_pattern_long), appLocale())
     AlertDialog(
         onDismissRequest = actions.onDismiss,
         title = { Text(stringResource(Str.markdown_export_title)) },

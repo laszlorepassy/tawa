@@ -6,10 +6,12 @@ import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
+import hu.repassylaszlo.tawa.domain.minusDays
 import hu.repassylaszlo.tawa.domain.model.DayStatus
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
+import hu.repassylaszlo.tawa.domain.plusDays
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
@@ -20,13 +22,11 @@ import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import java.time.Instant
-import java.time.LocalDate
-import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -39,6 +39,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.junit.After
 import org.junit.Before
 
@@ -48,7 +50,7 @@ private val YESTERDAY: LocalDate = TODAY.minusDays(1)
 private val TWO_DAYS_AGO: LocalDate = TODAY.minusDays(2)
 private val THREE_DAYS_AGO: LocalDate = TODAY.minusDays(3)
 private val FIXED_INSTANT: Instant = Instant.parse("2026-09-01T08:00:00Z")
-private val ZONE: ZoneId = ZoneId.of("UTC")
+private val ZONE: TimeZone = TimeZone.UTC
 private const val PRACTICE_ID = 7L
 private const val PRACTICE_COLOR_ARGB = 0xFF009688.toInt()
 private const val MORNING_SLOT_ID = 1L
@@ -85,7 +87,7 @@ private fun occurrence(
 
 private class FakeCurrentDateSource(
     initial: LocalDate,
-    private val zone: ZoneId = ZONE,
+    private val zone: TimeZone = ZONE,
     var instant: Instant = FIXED_INSTANT,
 ) : CurrentDateSource {
     val emissions = MutableStateFlow(initial)
@@ -97,7 +99,7 @@ private class FakeCurrentDateSource(
     }
 
     override fun today(): LocalDate = current
-    override fun zone(): ZoneId = zone
+    override fun zone(): TimeZone = zone
     override fun now(): Instant = instant
 
     /** As when the midnight timer fires with the screen open; [current] alone stands for a sleeping phone. */

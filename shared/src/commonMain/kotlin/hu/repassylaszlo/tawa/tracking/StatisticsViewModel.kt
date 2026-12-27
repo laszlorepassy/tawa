@@ -11,12 +11,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
-import javax.inject.Inject
+import kotlinx.datetime.LocalDate
 
 private const val STOP_TIMEOUT_MILLIS = 5000L
 
-class StatisticsViewModel @Inject constructor(
+class StatisticsViewModel(
     statisticsDao: StatisticsDao,
     private val entryDao: EntryDao,
     dateSource: CurrentDateSource,

@@ -18,14 +18,13 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 private const val DEFAULT_MINUTE_OF_DAY = 480
 internal const val MAX_EARLIER_MALAS = 999_999
 private const val MINUTES_PER_HOUR = 60
 private const val MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR
 
-class PracticeEditorViewModel @Inject constructor(
+class PracticeEditorViewModel(
     private val practiceRepository: PracticeRepository,
     private val timeProvider: TimeProvider,
 ) : ViewModel() {

@@ -8,13 +8,11 @@ import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.mapper.toDomain
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
-import hu.repassylaszlo.tawa.reminding.AnswerResponder
-import hu.repassylaszlo.tawa.reminding.AnswerWorker
-import java.time.Instant
-import java.time.LocalDate
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -51,7 +49,7 @@ class EntryWriteParityTest {
         val (notifyPractice, notifySlot, notifyOcc) = armPractice("Notified")
         val (inAppPractice, inAppSlot, inAppOcc) = armPractice("Answered in app")
 
-        AnswerResponder(entryWriter).answer(notifyOcc, AnswerWorker.STATUS_COMPLETED)
+        entryWriter.answerOccurrence(notifyOcc, NotificationEntryStatus.COMPLETED)
 
         entryWriter.answerInApp(
             practiceId = inAppPractice,
@@ -83,7 +81,7 @@ class EntryWriteParityTest {
     @Test
     fun answerInAppWithNoOccurrenceHandleUpsertsThePastDateAndLeavesTheResolvedOccurrenceUntouched() = runBlocking {
         val (practiceId, slotId) = fixture.seedPracticeWithEnabledSlot(name = "Corrected", minuteOfDay = EVENING_MINUTE)
-        val scheduledAt = Instant.parse("${PAST_DATE}T20:00:00Z").toEpochMilli()
+        val scheduledAt = Instant.parse("${PAST_DATE}T20:00:00Z").toEpochMilliseconds()
         val occurrenceId = fixture.database.reminderOccurrenceDao().upsert(
             ReminderOccurrenceEntity(
                 practiceId = practiceId, slotId = slotId, scheduledDate = PAST_DATE,
@@ -119,7 +117,7 @@ class EntryWriteParityTest {
     /** Still unresolved after midnight: both routes have to credit [ORIGIN_DATE]. */
     private suspend fun armPractice(name: String): Triple<Long, Long, Long> {
         val (practiceId, slotId) = fixture.seedPracticeWithEnabledSlot(name = name, minuteOfDay = EVENING_MINUTE)
-        val scheduledAt = Instant.parse("${ORIGIN_DATE}T20:00:00Z").toEpochMilli()
+        val scheduledAt = Instant.parse("${ORIGIN_DATE}T20:00:00Z").toEpochMilliseconds()
         val occId = fixture.database.reminderOccurrenceDao().upsert(
             ReminderOccurrenceEntity(
                 practiceId = practiceId, slotId = slotId, scheduledDate = ORIGIN_DATE,

@@ -1,7 +1,7 @@
 package hu.repassylaszlo.tawa.desktop
 
+import hu.repassylaszlo.tawa.domain.plusDays
 import java.io.File
-import java.time.LocalTime
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -10,6 +10,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalTime
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
@@ -24,7 +25,7 @@ class AutoBackupTest {
 
     @BeforeTest
     fun start() {
-        app = TestApp(folder.newFolder(), now = LocalTime.NOON)
+        app = TestApp(folder.newFolder(), now = NOON)
         target = folder.newFolder()
     }
 
@@ -85,7 +86,7 @@ class AutoBackupTest {
         target.delete()
         app.graph.autoBackup.saveIfDue()
         assertTrue(state().failed)
-        app.time.time = LocalTime.of(13, 0)
+        app.time.time = LocalTime(13, 0)
         app.graph.autoBackup.saveIfDue()
         assertFalse(state().failed)
         assertEquals(1, backups.size)

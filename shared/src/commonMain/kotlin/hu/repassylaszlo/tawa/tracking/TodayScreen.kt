@@ -32,7 +32,7 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
 
 @Composable
 @Suppress("LongParameterList")

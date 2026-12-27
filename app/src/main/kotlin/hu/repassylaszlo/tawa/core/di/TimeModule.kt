@@ -1,23 +1,18 @@
 package hu.repassylaszlo.tawa.core.di
 
-import dagger.Binds
 import dagger.Module
+import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import hu.repassylaszlo.tawa.core.time.CurrentDateSource
-import hu.repassylaszlo.tawa.core.time.SelfReschedulingCurrentDateSource
 import hu.repassylaszlo.tawa.core.time.SystemTimeProvider
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import javax.inject.Singleton
 
+/** The clock the shared [hu.repassylaszlo.tawa.core.di.AppGraph] also uses. */
 @Module
 @InstallIn(SingletonComponent::class)
-abstract class TimeModule {
-    @Binds
+object TimeModule {
+    @Provides
     @Singleton
-    abstract fun bindTimeProvider(impl: SystemTimeProvider): TimeProvider
-
-    @Binds
-    @Singleton
-    abstract fun bindCurrentDateSource(impl: SelfReschedulingCurrentDateSource): CurrentDateSource
+    fun provideTimeProvider(): TimeProvider = SystemTimeProvider()
 }

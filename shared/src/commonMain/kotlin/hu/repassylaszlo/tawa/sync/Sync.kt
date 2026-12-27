@@ -1,9 +1,7 @@
 package hu.repassylaszlo.tawa.sync
 
+import kotlin.concurrent.Volatile
 import hu.repassylaszlo.tawa.core.data.AppDatabase
-import java.io.IOException
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
@@ -50,8 +48,7 @@ enum class JoinResult { JOINED, NOT_A_CODE, NO_ANSWER }
  * Keeps the records of any number of devices the same. It only works between those that are connected to the relay at
  * the same time, which passes their messages on and keeps nothing.
  */
-@Singleton
-class Sync @Inject constructor(
+class Sync(
     private val relay: Relay,
     private val pairings: PairingStore,
     private val tables: SyncTables,
@@ -70,12 +67,19 @@ class Sync @Inject constructor(
     @Volatile
     private var connection: RelayConnection? = null
 
-    /** Stays connected for as long as it runs and the device has a code. */
+    /**
+     * Stays connected for as long as it runs and the device has a code. When it is cancelled, as the browser does when
+     * the page is hidden, the connection is closed and the status is offline.
+     */
     @Suppress("InjectDispatcher") // Merging and encrypting years of records takes a while.
     suspend fun run() = withContext(Dispatchers.Default) {
         if (!isAvailable) return@withContext
-        pairings.pairing.map { it?.copy(isConfirmed = true) }.distinctUntilChanged().collectLatest { pairing ->
-            pairing?.let { stayConnected(it) }
+        try {
+            pairings.pairing.map { it?.copy(isConfirmed = true) }.distinctUntilChanged().collectLatest { pairing ->
+                pairing?.let { stayConnected(it) }
+            }
+        } finally {
+            mutableStatus.value = SyncStatus.OFFLINE
         }
     }
 
@@ -141,7 +145,7 @@ class Sync @Inject constructor(
     private suspend fun attempt(connect: suspend () -> Unit): Boolean {
         try {
             connect()
-        } catch (_: IOException) {
+        } catch (_: RelayFailure) {
             // No network: the next attempt may succeed.
         }
         return mutableStatus.value != SyncStatus.OFFLINE

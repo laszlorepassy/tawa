@@ -6,7 +6,6 @@ import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
-import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,7 +19,7 @@ data class OnboardingUiState(
 )
 
 /** Before the first use: the permissions of the reminders, where the system has any. */
-class OnboardingViewModel @Inject constructor(
+class OnboardingViewModel(
     private val notificationAccess: NotificationAccess,
     private val settingsStore: ReminderSettingsStore,
     private val alarms: ReminderAlarms,

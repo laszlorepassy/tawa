@@ -1,6 +1,6 @@
 #!/bin/sh
 # Usage (WSL, as a user allowed to use Docker): sh docker/windows/run.sh app|installer VERSION [BUILD_TIME]
-# `app` makes the folder out/windows/Tawa, `installer` packs it. build_windows.py runs both.
+# `app` makes the folder out/windows/Tawa, `installer` packs it. build_windows.sh runs both.
 set -e
 cd "$(dirname "$0")/../.."
 mkdir -p out/windows

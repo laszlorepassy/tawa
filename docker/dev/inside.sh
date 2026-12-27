@@ -6,6 +6,7 @@ case $command in
   build) script=build ;;
   windows) script=build_windows ;;
   linux) script=build_linux ;;
+  web) script=build_web ;;
   test) script=test ;;
   key) script=make_release_key ;;
   chime) script=make_chime ;;
@@ -18,7 +19,7 @@ case $command in
     exec < /dev/null
     ;;
 esac
-python3 "scripts/$script.py" "$@"
+sh "scripts/$script.sh" "$@"
 status=$?
 # The container is root; on Linux its files are given to who started it.
 if [ -n "$TAWA_OWNER" ]; then

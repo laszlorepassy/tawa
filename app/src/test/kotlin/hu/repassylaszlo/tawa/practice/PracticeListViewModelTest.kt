@@ -3,18 +3,18 @@ package hu.repassylaszlo.tawa.practice
 import app.cash.turbine.test
 import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.ui.LanguageLocale
+import hu.repassylaszlo.tawa.core.ui.text.AppLocale
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.mockk
-import java.time.Instant
-import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +30,7 @@ private val CREATED_AT = Instant.parse("2026-09-01T08:00:00Z")
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PracticeListViewModelTest {
-    private val language: LanguageLocale = mockk { every { current() } returns Locale.ENGLISH }
+    private val language: LanguageLocale = mockk { every { current() } returns AppLocale("en-US") }
 
     private fun practice(id: Long, name: String, archived: Boolean) = Practice(
         id = id,

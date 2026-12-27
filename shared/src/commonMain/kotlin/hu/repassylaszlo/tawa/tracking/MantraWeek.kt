@@ -17,11 +17,12 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.ui.appLocale
+import hu.repassylaszlo.tawa.core.ui.text.NameLength
 import hu.repassylaszlo.tawa.core.ui.text.Plural
+import hu.repassylaszlo.tawa.core.ui.text.nameOfDay
 import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.core.ui.theme.practiceColor
-import java.time.format.TextStyle
 
 private val BAR_MAX_HEIGHT = 48.dp
 private val BAR_MIN_HEIGHT = 2.dp
@@ -37,7 +38,7 @@ fun MantraWeek(days: List<MantraDay>, colorArgb: Int) {
         verticalAlignment = Alignment.Bottom,
     ) {
         days.forEach { day ->
-            val name = day.date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+            val name = nameOfDay(day.date.dayOfWeek, NameLength.SHORT, locale)
             val spoken = "$name, " + pluralStringResource(Plural.mantras_malas, day.malas, day.malas.toString())
             Column(
                 modifier = Modifier.weight(1f).clearAndSetSemantics { contentDescription = spoken },

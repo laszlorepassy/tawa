@@ -3,9 +3,10 @@ package hu.repassylaszlo.tawa.practice
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import java.time.LocalDate
+import hu.repassylaszlo.tawa.domain.minusDays
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -90,7 +91,7 @@ class PracticeRepositoryArchiveTest {
 
         val planned = fixture.database.reminderOccurrenceDao().findByPracticeId(id)
         assertTrue("un-archiving must resume reminder scheduling", planned.isNotEmpty())
-        val backFilled = planned.map { LocalDate.parse(it.scheduledDate) }.filter { it.isBefore(today) }
+        val backFilled = planned.map { LocalDate.parse(it.scheduledDate) }.filter { it < today }
         assertEquals("no reminder may be planned inside the archived window", emptyList<LocalDate>(), backFilled)
         assertTrue(
             "no Entry may be retroactively created for the archived window",

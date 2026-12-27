@@ -6,19 +6,23 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.domain.at
+import hu.repassylaszlo.tawa.domain.minusDays
+import hu.repassylaszlo.tawa.domain.plusDays
 import hu.repassylaszlo.tawa.tracking.InAppEntryStatus
 import hu.repassylaszlo.tawa.tracking.MALA_RECORDS_KEPT
 import hu.repassylaszlo.tawa.tracking.MalaRecord
 import hu.repassylaszlo.tawa.tracking.shownOn
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
-import org.junit.Test
-import java.time.Instant
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneOffset
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import org.junit.Test
 
 /** The times at which malas were recorded, which this device alone keeps. */
 @OptIn(ExperimentalTestApi::class)
@@ -31,7 +35,7 @@ class MalaLogTest : SyncDevices() {
 
     @Test
     fun `every way of recording malas is noted with its time, and so is what is taken away`() = one { device ->
-        device.add("Tara", LocalTime.of(8, 0), type = "COUNT")
+        device.add("Tara", LocalTime(8, 0), type = "COUNT")
         val practice = device.practices().single().id
         repeat(2) { device.malas(1) }
         assertEquals(2, device.log().map { it.atEpochMs }.toSet().size)
@@ -102,9 +106,9 @@ class MalaLogTest : SyncDevices() {
 
     @Test
     fun `the page shows those of today, or else the last few`() {
-        fun at(time: String) = LocalDateTime.parse(time).toInstant(ZoneOffset.UTC).toEpochMilli()
+        fun at(time: String) = LocalDateTime.parse(time).toInstant(TimeZone.UTC).toEpochMilliseconds()
         fun record(time: String, malas: Int, day: String = time.take(10)) = MalaRecord(1, at(time), day, malas)
-        val timeOf = { ms: Long -> LocalDateTime.ofInstant(Instant.ofEpochMilli(ms), ZoneOffset.UTC) }
+        val timeOf = { ms: Long -> Instant.fromEpochMilliseconds(ms).at(TimeZone.UTC) }
         val earlier = (1..5).map { record("2026-12-2${it - 1}T10:00", it) }
         val shown = earlier.shownOn(TODAY.plusDays(5), timeOf)
         assertEquals(listOf(5, 4, 3), shown.map { it.malas })
@@ -118,20 +122,20 @@ class MalaLogTest : SyncDevices() {
     @Test
     fun `they are at the bottom of the page of the practice`() =
         runDesktopComposeUiTest(width = 1100, height = 1000) {
-            show(TestApp(folder.root, now = LocalTime.of(7, 5))) { app ->
+            show(TestApp(folder.root, now = LocalTime(7, 5))) { app ->
                 val practice = runBlocking { app.addPractice("Tara", type = "COUNT", goal = 3) }
-                val state = DesktopState(app.graph, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                val state = DesktopState(app.reminders, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 openPractice("Tara")
                 assert(isGone(texts.get(Str.mala_records)))
                 click(texts.get(Str.mantras_add_one))
                 await("07:05")
                 runBlocking {
-                    app.time.time = LocalTime.of(14, 32)
+                    app.time.time = LocalTime(14, 32)
                     app.graph.counter.setDay(practice, TODAY.minusDays(1), 4)
                     app.graph.counter.setDay(practice, TODAY.minusDays(1), 3)
-                    app.time.time = LocalTime.of(20, 10)
+                    app.time.time = LocalTime(20, 10)
                     app.graph.counter.add(practice, TODAY, 1)
                 }
                 await("−1 málá, december 22. napjához")

@@ -61,8 +61,7 @@ fun LicencesScreen(onBack: () -> Unit) {
 internal data class Paragraph(val text: String, val isHeading: Boolean)
 
 internal fun licenceFile(name: String): String =
-    checkNotNull(Paragraph::class.java.getResourceAsStream("/tawa/$name")) { "$name is not in the app" }
-        .bufferedReader().use { it.readText() }
+    checkNotNull(bundledText("/tawa/$name")) { "$name is not in the app" }
 
 /** The paragraphs of a Markdown file, with its lines joined: they are too long for a phone. */
 internal fun paragraphsOf(markdown: String): List<Paragraph> =

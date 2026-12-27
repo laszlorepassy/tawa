@@ -16,13 +16,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /** A practice just done, with the time that its words belong to. */
 data class Finished(val practiceName: String, val note: PracticeNote)
 
 /** What has been done today of each active practice, with reminder times or without. */
-class PracticesTodayViewModel @Inject constructor(
+class PracticesTodayViewModel(
     practiceRepository: PracticeRepository,
     private val entryDao: EntryDao,
     occurrenceDao: ReminderOccurrenceDao,

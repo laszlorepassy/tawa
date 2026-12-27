@@ -11,14 +11,13 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 /**
  * The sitting as the app's screens see it. Scoped to the Activity, so changing the screen does not touch it; the
  * sitting itself is [SittingStore]'s and outlives this too.
  */
 @Suppress("TooManyFunctions") // One for each thing the screens do with a sitting.
-class SittingViewModel @Inject constructor(
+class SittingViewModel(
     private val store: SittingStore,
     private val timer: SittingTimer,
     private val recorder: SittingRecorder,

@@ -7,25 +7,26 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.sqlite.SQLiteException
+import hu.repassylaszlo.tawa.core.ioDispatcher
 import hu.repassylaszlo.tawa.core.time.TimeProvider
-import java.time.Duration
-import java.time.Instant
-import java.time.LocalDate
-import javax.inject.Inject
-import javax.inject.Singleton
-import kotlinx.coroutines.Dispatchers
+import hu.repassylaszlo.tawa.domain.at
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
 
 private const val DAYS_BETWEEN_BACKUPS = 7L
-private val BETWEEN_BACKUPS: Duration = Duration.ofDays(DAYS_BETWEEN_BACKUPS)
+private val BETWEEN_BACKUPS: Duration = DAYS_BETWEEN_BACKUPS.days
 
 /** After one that failed. */
-private val BETWEEN_TRIES: Duration = Duration.ofHours(1)
+private val BETWEEN_TRIES: Duration = 1.hours
 internal const val KEPT_BACKUPS = 5
 
 /** The weekly backup: the folder it goes into, `null` when it is off, and how the last one went. */
@@ -36,8 +37,7 @@ data class AutoBackupState(
 )
 
 /** Saves everything into a folder the user chose, once a week. The setting belongs to this device. */
-@Singleton
-class AutoBackup @Inject constructor(
+class AutoBackup(
     private val dataStore: DataStore<Preferences>,
     private val places: BackupPlaces,
     private val exporter: BackupExporter,
@@ -48,7 +48,7 @@ class AutoBackup @Inject constructor(
     val state: Flow<AutoBackupState> = dataStore.data.map { stored ->
         AutoBackupState(
             folderName = stored[FOLDER_KEY]?.let { stored[FOLDER_NAME_KEY] ?: it },
-            savedOn = stored[LAST_KEY]?.let { Instant.ofEpochMilli(it).atZone(timeProvider.zone()).toLocalDate() },
+            savedOn = stored[LAST_KEY]?.let { Instant.fromEpochMilliseconds(it).at(timeProvider.zone()).date },
             failed = stored[FAILED_KEY] ?: false,
         )
     }
@@ -69,6 +69,9 @@ class AutoBackup @Inject constructor(
         }
         save(address)
     }
+
+    /** The folder the weekly backup goes into, `null` when it is off. */
+    suspend fun chosenFolder(): BackupFolder? = dataStore.data.first()[FOLDER_KEY]?.let { places.open(it) }
 
     /** The backups already made stay where they are. */
     suspend fun turnOff() = mutex.withLock { forget(dataStore.data.first()[FOLDER_KEY]) }
@@ -92,12 +95,12 @@ class AutoBackup @Inject constructor(
 
     /** Also when [since] is still to come: the clock was wrong then. */
     private fun isOver(since: Long?, wait: Duration): Boolean {
-        val now = timeProvider.now().toEpochMilli()
-        return since == null || now < since || now >= since + wait.toMillis()
+        val now = timeProvider.now().toEpochMilliseconds()
+        return since == null || now < since || now >= since + wait.inWholeMilliseconds
     }
 
     private suspend fun save(address: String) {
-        val now = timeProvider.now().toEpochMilli()
+        val now = timeProvider.now().toEpochMilliseconds()
         val backup = try {
             exporter.buildBackup()
         } catch (_: SQLiteException) {
@@ -121,11 +124,11 @@ class AutoBackup @Inject constructor(
                 it[LAST_KEY] = now
             }
         }
-        onDisk { tooOld.forEach(folder::delete) }
+        onDisk { tooOld.forEach { folder.delete(it) } }
     }
 
     @Suppress("InjectDispatcher") // A folder in the cloud may be slow.
-    private suspend fun <T> onDisk(work: () -> T): T = withContext(Dispatchers.IO) { work() }
+    private suspend fun <T> onDisk(work: suspend () -> T): T = withContext(ioDispatcher) { work() }
 
     private companion object {
         val FOLDER_KEY = stringPreferencesKey("auto_backup_folder")

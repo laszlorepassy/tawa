@@ -17,10 +17,9 @@ captures/
 *.keystore
 
 /out/
-__pycache__/
 /relay/node_modules/
 /relay/.wrangler/
 /.tawa-signing/
 
-# The download counts of the earlier releases, written by publish.py
+# The download counts of the earlier releases, written by publish.sh
 /download-counts.csv

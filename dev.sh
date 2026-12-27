@@ -11,7 +11,8 @@ build                 all three apps, into the out folder
 build GRADLE-TASKS    these tasks, for example :desktop:test
 windows               the Windows app and its installer
 linux                 the Linux app
-test                  the tests on an Android emulator; --quick: the main ones, --screens: only screenshots
+web                   the web app's site, into the out/web folder (not published)
+test                 the tests on an Android emulator; --quick: the main ones, --screens: only screenshots
 publish [DATE]        pushes, builds and publishes everything; --dry-run: only checks and shows what it would do
 key                   makes the key that signs the releases
 chime                 calculates the sounds
@@ -19,7 +20,7 @@ TEXT
 }
 
 case $1 in
-  build | windows | linux | test | publish | key | chime) ;;
+  build | windows | linux | web | test | publish | key | chime) ;;
   "" | help | -h | --help) usage; exit ;;
   *) usage >&2; exit 2 ;;
 esac

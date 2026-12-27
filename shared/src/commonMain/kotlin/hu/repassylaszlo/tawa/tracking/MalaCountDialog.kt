@@ -25,8 +25,8 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
 /**
- * The one question a mantra practice asks: how many malas. Shown by [hu.repassylaszlo.tawa.reminding.MalaCountActivity]
- * and by the PC for a reminder's "Yes"; Today has [MalaAndNoteDialog].
+ * The one question a mantra practice asks: how many malas. Shown for a reminder's "Yes" on every platform
+ * (`ReminderQuestionDialog`, the desktop window); Today has [MalaAndNoteDialog].
  */
 @Composable
 fun MalaCountDialog(practiceName: String, initial: Int?, onConfirm: (Int) -> Unit, onDismiss: () -> Unit) =

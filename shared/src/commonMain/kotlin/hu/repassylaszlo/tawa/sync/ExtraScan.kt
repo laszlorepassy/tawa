@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.sync
 
+import hu.repassylaszlo.tawa.core.addTo
 import hu.repassylaszlo.tawa.core.data.dao.isMalaDay
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
@@ -15,7 +16,7 @@ internal class ExtraScan(private val draft: JournalDraft, before: Journal, priva
     fun read(practice: String, row: EntryEntity) {
         val key = known[Triple(practice, row.date, row.slotId)]
         when {
-            row.isMalaDay -> malas.merge(MalaDayKey(practice, row.date), row.value ?: 0, Int::plus)
+            row.isMalaDay -> malas.addTo(MalaDayKey(practice, row.date), row.value ?: 0)
             key == null -> added += practice to row
             else -> write(key, row)
         }

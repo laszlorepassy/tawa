@@ -46,6 +46,8 @@ const val SPECTRUM_STOPS = 72
 
 const val FULL_TURN_DEGREES = 360f
 private const val HEX_RGB_MASK = 0x00FFFFFF
+private const val HEX_RADIX = 16
+private const val RGB_DIGITS = 6
 
 /** Test tags of the dialog. */
 const val PRACTICE_COLOR_CUSTOM_DIALOG_TEST_TAG = "practice_color_custom_dialog"
@@ -123,7 +125,7 @@ private fun CustomColorPreview(argb: Int) {
         )
         // Of the colour beside it, which the light theme makes darker. Hex digits are the same in every language.
         Text(
-            text = "#%06X".format(shown.toArgb() and HEX_RGB_MASK),
+            text = "#" + (shown.toArgb() and HEX_RGB_MASK).toString(HEX_RADIX).uppercase().padStart(RGB_DIGITS, '0'),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

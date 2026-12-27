@@ -29,7 +29,7 @@ internal fun List<SyncItemEntity>.withoutSharedMantras(): List<SyncItemEntity> {
     }
     loose.groupBy { it.practice }.forEach { (practice, rows) ->
         // Malas broken for mantras taken back on several devices were taken off the starting total.
-        val broken = Math.floorDiv(rows.sumOf { (it.decoded() as? AmountContent)?.amount ?: 0 }, MANTRAS_PER_MALA)
+        val broken = rows.sumOf { (it.decoded() as? AmountContent)?.amount ?: 0 }.floorDiv(MANTRAS_PER_MALA)
         if (broken >= 0) return@forEach
         val offset = others.find { it.kind == SyncKind.OFFSET.name && it.practice == practice }?.toItem()
             ?: SyncItem(offsetKey(practice), at = 0)

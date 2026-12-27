@@ -13,14 +13,14 @@ import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.reminding.SittingPlan
-import kotlinx.coroutines.runBlocking
-import org.junit.Rule
-import org.junit.rules.TemporaryFolder
-import java.time.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalTime
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
 
 /** The timer that is no practice: nothing of it is recorded, however it ends. */
 @OptIn(ExperimentalTestApi::class)
@@ -38,8 +38,8 @@ class FreeTimerTest {
 
     @Test
     fun `a sitting on it is not recorded, not even to the only practice there is`() = runBlocking {
-        TestApp(folder.root, now = LocalTime.NOON).use { app ->
-            val practice = app.addPractice("Shiné", LocalTime.of(12, 0))
+        TestApp(folder.root, now = NOON).use { app ->
+            val practice = app.addPractice("Shiné", LocalTime(12, 0))
             val plan = app.graph.slotSittings.planFree("Free")
             val minute = 60_000L
             suspend fun start(satMinutes: Int) = app.graph.timer.start(plan).let {
@@ -67,10 +67,10 @@ class FreeTimerTest {
     @Test
     fun `it is under the practices, also without any, and remembers its length`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0))) { app ->
-                val state = DesktopState(app.graph, app.scope, inTray = false)
+            show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
+                val state = DesktopState(app.reminders, app.scope, inTray = false)
                 var dark by mutableStateOf(false)
-                setContent { Themed(dark) { WindowContent(app.graph, state, BackHandlers()) } }
+                setContent { Themed(dark) { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 await("+ ${texts.get(Str.practice_list_add_practice)}")
                 picture("free-timer-empty-list")

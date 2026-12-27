@@ -1,7 +1,10 @@
 package hu.repassylaszlo.tawa.desktop
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import hu.repassylaszlo.tawa.core.ui.text.AppLocale
 import hu.repassylaszlo.tawa.domain.AppBuild
+import hu.repassylaszlo.tawa.domain.minusDays
+import hu.repassylaszlo.tawa.domain.plusDays
 import hu.repassylaszlo.tawa.update.DOWNLOAD_URL
 import hu.repassylaszlo.tawa.update.GitHubRelease
 import hu.repassylaszlo.tawa.update.HUNGARIAN_DOWNLOAD_URL
@@ -10,13 +13,12 @@ import hu.repassylaszlo.tawa.update.Release
 import hu.repassylaszlo.tawa.update.ReleaseFile
 import hu.repassylaszlo.tawa.update.Updates
 import hu.repassylaszlo.tawa.update.downloadUrl
-import java.time.Instant
-import java.time.LocalTime
-import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -24,6 +26,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlinx.datetime.LocalTime
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.Rule
@@ -36,7 +39,7 @@ class UpdatesTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private val time = FakeTime(time = LocalTime.of(20, 0))
+    private val time = FakeTime(time = LocalTime(20, 0))
     private var asked = 0
     private var latest: Release? = Release("Tawa $TODAY")
 
@@ -50,14 +53,14 @@ class UpdatesTest {
     @Test
     fun `it asks every two hours and remembers the answer`() = runBlocking {
         val updates = updates()
-        time.time = LocalTime.of(9, 0)
+        time.time = LocalTime(9, 0)
         repeat(3) { updates.look(INSTALLED) }
-        time.time = LocalTime.of(10, 59)
+        time.time = LocalTime(10, 59)
         updates.look(INSTALLED)
         assertEquals(1, asked)
         assertEquals(LATEST, updates.offer())
 
-        time.time = LocalTime.of(11, 0)
+        time.time = LocalTime(11, 0)
         latest = Release("Tawa ${TODAY.plusDays(1)}")
         repeat(2) { updates.look(INSTALLED) }
         assertEquals(2, asked)
@@ -86,10 +89,10 @@ class UpdatesTest {
         val updates = updates()
         suspend fun publish(at: String) {
             latest = Release("Tawa $TODAY", "Version $TODAY.\n\nBuild time: $at")
-            time.time = time.time.plusHours(2)
+            time.time = LocalTime(time.time.hour + 2, time.time.minute)
             updates.look(INSTALLED)
         }
-        time.time = LocalTime.of(6, 0)
+        time.time = LocalTime(6, 0)
         publish("2026-12-23T08:00:00Z")
         val first = AppBuild(TODAY, Instant.parse("2026-12-23T08:00:00Z"))
         assertEquals(first, updates.offer())
@@ -111,11 +114,11 @@ class UpdatesTest {
         System.setProperty(property, INSTALLED.toString())
         try {
             val release = LatestRelease { latest.also { asked.value++ } }
-            TestApp(folder.root, now = LocalTime.of(9, 0), release = release).use { app ->
+            TestApp(folder.root, now = LocalTime(9, 0), release = release).use { app ->
                 repeat(3) { app.tick() }
-                app.tick(LocalTime.of(10, 59))
+                app.tick(LocalTime(10, 59))
                 withTimeout(10.seconds) { asked.first { it == 1 } }
-                app.tick(LocalTime.of(11, 0))
+                app.tick(LocalTime(11, 0))
                 withTimeout(10.seconds) { asked.first { it == 2 } }
             }
         } finally {
@@ -171,7 +174,7 @@ class UpdatesTest {
             // The second one is of an uploader that gave no checksum.
             val files = """[{$file, "digest": "sha256:0a1b"}, {$file, "digest": null}, {$file}, {}]"""
             server.enqueue(MockResponse(body = """{"name": "Tawa 2026-12-23", "assets": $files}"""))
-            val uploaded = Instant.parse(time).toEpochMilli()
+            val uploaded = Instant.parse(time).toEpochMilliseconds()
             val whole = listOf(ReleaseFile("a.apk", "https://x/a.apk", "0a1b", uploaded))
             assertEquals(Release("Tawa 2026-12-23", files = whole), release.read())
             server.enqueue(MockResponse(code = 403, body = """{"message": "API rate limit exceeded"}"""))
@@ -187,7 +190,7 @@ class UpdatesTest {
 
     @Test
     fun `the download page is in the language of the app`() {
-        assertEquals(HUNGARIAN_DOWNLOAD_URL, downloadUrl(Locale.forLanguageTag("hu-HU")))
-        assertEquals(DOWNLOAD_URL, downloadUrl(Locale.ENGLISH))
+        assertEquals(HUNGARIAN_DOWNLOAD_URL, downloadUrl(AppLocale("hu-HU")))
+        assertEquals(DOWNLOAD_URL, downloadUrl(AppLocale("en-US")))
     }
 }

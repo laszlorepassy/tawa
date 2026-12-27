@@ -3,6 +3,8 @@ package hu.repassylaszlo.tawa.desktop
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import hu.repassylaszlo.tawa.core.ui.platform.isLinux
 import hu.repassylaszlo.tawa.domain.AppBuild
+import hu.repassylaszlo.tawa.domain.minusDays
+import hu.repassylaszlo.tawa.domain.plusDays
 import hu.repassylaszlo.tawa.update.InstallResult
 import hu.repassylaszlo.tawa.update.LatestRelease
 import hu.repassylaszlo.tawa.update.Release
@@ -14,7 +16,6 @@ import hu.repassylaszlo.tawa.update.UpdateStep
 import hu.repassylaszlo.tawa.update.Updates
 import java.io.File
 import java.security.MessageDigest
-import java.time.LocalTime
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -23,6 +24,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalTime
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.Assume.assumeTrue
@@ -50,8 +52,8 @@ class FakeInstaller(
         asked++
     }
 
-    override suspend fun install(file: File, byUser: Boolean): InstallResult {
-        installed += "${file.readText()}, ${if (byUser) "asked for" else "by itself"}"
+    override suspend fun install(file: String, byUser: Boolean): InstallResult {
+        installed += "${File(file).readText()}, ${if (byUser) "asked for" else "by itself"}"
         return result
     }
 }
@@ -61,7 +63,7 @@ class SelfUpdateTest {
     val folder = TemporaryFolder()
 
     private val server = MockWebServer()
-    private val time = FakeTime(time = LocalTime.of(20, 0))
+    private val time = FakeTime(time = LocalTime(20, 0))
     private val installer = FakeInstaller()
     private var latest: Release? = null
 
@@ -86,7 +88,7 @@ class SelfUpdateTest {
     private fun release(content: String): Release {
         val hash = MessageDigest.getInstance("SHA-256").digest(content.toByteArray())
         val sum = hash.joinToString("") { "%02x".format(it) }
-        val file = ReleaseFile("tawa-$TODAY.bin", server.url("/file").toString(), sum, time.now().toEpochMilli())
+        val file = ReleaseFile("tawa-$TODAY.bin", server.url("/file").toString(), sum, time.now().toEpochMilliseconds())
         return Release("Tawa $TODAY", files = listOf(file))
     }
 

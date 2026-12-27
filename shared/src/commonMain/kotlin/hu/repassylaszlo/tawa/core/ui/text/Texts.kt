@@ -1,7 +1,6 @@
 package hu.repassylaszlo.tawa.core.ui.text
 
 import androidx.compose.runtime.Composable
-import java.util.Locale
 
 /**
  * The app's texts in one language. [Str] and [Plural] are made from `androidMain/res/values/strings.xml` when the
@@ -13,7 +12,7 @@ interface Texts {
     fun plural(text: Plural, count: Int, vararg args: Any): String
 
     /** The locale dates and numbers are written in. */
-    val locale: Locale get() = Locale.forLanguageTag(get(Str.app_locale_tag))
+    val locale: AppLocale get() = AppLocale(get(Str.app_locale_tag))
 }
 
 /** The [Texts] of a class that has no composition to take them from. */

@@ -9,15 +9,16 @@ import androidx.compose.ui.test.runDesktopComposeUiTest
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.domain.minusDays
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.update.Release
 import hu.repassylaszlo.tawa.update.ReleaseFile
+import kotlin.test.Test
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalTime
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
-import java.time.LocalTime
-import kotlin.test.Test
 
 /** The notice of a new version. */
 @OptIn(ExperimentalTestApi::class)
@@ -35,9 +36,9 @@ class UpdateScreensTest {
                 val file = ReleaseFile("tawa-$TODAY.bin", "http://localhost:1/", "00", uploaded = 0)
                 val release = Release("Tawa $TODAY", files = listOf(file))
                 val folder = folder.root
-                show(TestApp(folder, LocalTime.of(20, 0), release = { release }, installer = installer)) { app ->
-                    val state = DesktopState(app.graph, app.scope, inTray = false)
-                    setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                show(TestApp(folder, LocalTime(20, 0), release = { release }, installer = installer)) { app ->
+                    val state = DesktopState(app.reminders, app.scope, inTray = false)
+                    setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                     finishOnboarding()
                     runBlocking { app.graph.presetCreator.create(PracticePreset.TAWA) }
                     await(texts.get(Str.update_banner, TODAY.toString()))
@@ -64,9 +65,9 @@ class UpdateScreensTest {
         val property = "jpackage.app-version"
         System.setProperty(property, TODAY.minusDays(3).toString())
         try {
-            show(TestApp(folder.root, now = LocalTime.of(20, 0), release = { Release("Tawa $TODAY") })) { app ->
-                val state = DesktopState(app.graph, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+            show(TestApp(folder.root, now = LocalTime(20, 0), release = { Release("Tawa $TODAY") })) { app ->
+                val state = DesktopState(app.reminders, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 runBlocking { app.graph.presetCreator.create(PracticePreset.TAWA) }
                 val notice = texts.get(Str.update_banner, TODAY.toString())

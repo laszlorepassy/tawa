@@ -2,6 +2,8 @@
 
 package hu.repassylaszlo.tawa.sync
 
+import hu.repassylaszlo.tawa.core.addTo
+
 /** A practice, by its name, on a day. */
 internal data class MalaDayKey(val practice: String, val date: String)
 
@@ -26,7 +28,7 @@ internal fun SyncState.malaDays(): Map<MalaDayKey, Int> {
             SyncKind.EXTRA -> item.entry?.date to (item.entry?.value ?: return@forEach)
             else -> return@forEach
         }
-        if (date != null) days.merge(MalaDayKey(item.key.practice, date), malas, Int::plus)
+        if (date != null) days.addTo(MalaDayKey(item.key.practice, date), malas)
     }
     return days
 }
@@ -92,10 +94,10 @@ private fun MutableMap<SyncKey, SyncItem>.dropCopiedAnswers(
 /** [malaDays] with the answers to the reminders. [nameOf] tells what a practice is called now. */
 private fun SyncState.allMalas(nameOf: (String) -> String): Map<MalaDayKey, Int> {
     val all = mutableMapOf<MalaDayKey, Int>()
-    malaDays().forEach { (day, malas) -> all.merge(day.copy(practice = nameOf(day.practice)), malas, Int::plus) }
+    malaDays().forEach { (day, malas) -> all.addTo(day.copy(practice = nameOf(day.practice)), malas) }
     ofKind(SyncKind.ANSWER).forEach { answer ->
         val entry = answer.entry ?: return@forEach
-        all.merge(MalaDayKey(nameOf(answer.key.practice), entry.date), entry.value ?: 0, Int::plus)
+        all.addTo(MalaDayKey(nameOf(answer.key.practice), entry.date), entry.value ?: 0)
     }
     return all
 }
