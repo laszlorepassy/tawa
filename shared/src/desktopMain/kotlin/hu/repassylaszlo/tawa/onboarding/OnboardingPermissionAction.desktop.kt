@@ -1,11 +1,7 @@
 package hu.repassylaszlo.tawa.onboarding
 
 import androidx.compose.runtime.Composable
-import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 
-// Windows asks for no permission, so the page with these is never shown.
-@Composable
-actual fun OnboardingPermissionAction(decision: NotificationPermissionDecision, onRequested: () -> Unit) = Unit
-
+// Windows asks for no exact alarm permission, so the page with these is never shown.
 @Composable
 actual fun OnboardingExactAlarmAction(canSchedule: Boolean) = Unit
