@@ -51,7 +51,7 @@ class WebParts(
     override val notificationAccess = NotificationAccess { NotificationPermissionDecision.NOT_APPLICABLE }
 
     // The screen is kept on by KeepScreenOn while the timer is shown; the gong sounds once a tap has enabled it.
-    override val signals: SittingSignals = OpenAppSittingSignals(gong, scope, keepAwake = {})
+    override val signals: SittingSignals = ChimeSignals(OpenAppSittingSignals(gong, scope, keepAwake = {}))
 
     override val sittingDisk: SittingDisk = LocalStorageSittingDisk()
 

@@ -58,15 +58,25 @@ private fun installGong(): Unit = js(
                 const ctx = this.audio();
                 if (!ctx) return;
                 const turn = this.turn;
-                this.load(file).then(buffer => {
-                    // Silent unless the browser has let the sound on already; a newer sound or a stop cancels it.
-                    if (turn !== this.turn || ctx.state !== 'running') return;
+                const asked = Date.now();
+                const start = buffer => {
                     const source = ctx.createBufferSource();
                     source.buffer = buffer;
                     source.connect(ctx.destination);
                     source.onended = () => { if (this.current === source) this.current = null; };
                     this.current = source;
                     source.start();
+                };
+                // The context may still be suspended when the sound is asked for (a preview, a sitting's signal): it is
+                // resumed here too. A sound that comes only after a later tap is dropped: it would be late.
+                this.unlock();
+                this.load(file).then(buffer => {
+                    // Silent unless the browser lets the sound on; a newer sound or a stop cancels it.
+                    if (turn !== this.turn) return;
+                    if (ctx.state === 'running') return start(buffer);
+                    ctx.resume().then(() => {
+                        if (turn === this.turn && Date.now() - asked < 3000) start(buffer);
+                    }).catch(() => {});
                 }).catch(() => {});
             },
             stop() {

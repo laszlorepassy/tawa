@@ -33,7 +33,6 @@ import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.theme.ChosenTheme
-import hu.repassylaszlo.tawa.reminding.SignalSettings
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.first
@@ -100,7 +99,7 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts) {
                 settings = AppSettings(
                     // Only the notification status is here; the other settings come with the settings screen (see web-terv.md).
                     screen = { WebSettingsScreen(settings, onBackup = { backupOpen = true }) },
-                    signal = SignalSettings(chosen = { null }, rows = {}),
+                    signal = webSignal(),
                 ),
                 openTimerSignal = 0,
                 overlay = {
