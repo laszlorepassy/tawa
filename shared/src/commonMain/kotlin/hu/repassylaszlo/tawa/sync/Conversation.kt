@@ -106,7 +106,7 @@ internal class Conversation(
         status.value = SyncStatus.CONNECTED
     }
 
-    private fun tell(state: SyncState) {
+    private suspend fun tell(state: SyncState) {
         opened.send(SyncMessage.State(SYNC_VERSION, state.values.toList()))
         told = state
         agreed = state

@@ -38,11 +38,11 @@ sealed interface SyncMessage {
     data class Invite(val code: String) : SyncMessage
 }
 
-internal fun SyncSecret.seal(message: SyncMessage): ByteArray =
-    seal(SYNC_JSON.encodeToString(SyncMessage.serializer(), message).toByteArray())
+internal suspend fun SyncSecret.seal(message: SyncMessage): ByteArray =
+    seal(SYNC_JSON.encodeToString(SyncMessage.serializer(), message).encodeToByteArray())
 
-internal fun SyncSecret.openMessage(sealed: ByteArray): SyncMessage =
-    SYNC_JSON.decodeFromString(SyncMessage.serializer(), String(open(sealed)))
+internal suspend fun SyncSecret.openMessage(sealed: ByteArray): SyncMessage =
+    SYNC_JSON.decodeFromString(SyncMessage.serializer(), open(sealed).decodeToString())
 
 /** Throws [IllegalArgumentException] if the app could not work with a value; nothing is taken over then. */
 internal fun SyncMessage.State.toState(): SyncState {

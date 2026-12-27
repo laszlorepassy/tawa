@@ -48,7 +48,7 @@ class SyncSampleTest {
     @Test
     fun codeAndRoomAreThoseOfTheReleasedApps() = runTest {
         assertEquals(CODE, secret.code)
-        assertEquals(ROOM, secret.room)
+        assertEquals(ROOM, secret.room())
     }
 
     @Test

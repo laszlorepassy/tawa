@@ -4,7 +4,7 @@ import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
 import hu.repassylaszlo.tawa.sync.JoinResult
 import hu.repassylaszlo.tawa.sync.SyncSecret
 import hu.repassylaszlo.tawa.sync.SyncStatus
-import java.security.GeneralSecurityException
+import hu.repassylaszlo.tawa.sync.UnreadableMessage
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
@@ -113,18 +113,18 @@ class SyncRelayTest {
     }
 
     @Test
-    fun `only the other devices can read a message`() {
+    fun `only the other devices can read a message`() = runBlocking {
         val secret = SyncSecret.random()
         val message = "Om mani padme hum".toByteArray()
         val sealed = secret.seal(message)
         val scanned = checkNotNull(SyncSecret.parse(secret.code))
         assertContentEquals(message, scanned.open(sealed))
-        assertEquals(secret.room, scanned.room)
+        assertEquals(secret.room(), scanned.room())
         assertNotEquals(sealed.toList(), secret.seal(message).toList())
 
-        assertFailsWith<GeneralSecurityException> { SyncSecret.random().open(sealed) }
+        assertFailsWith<UnreadableMessage> { SyncSecret.random().open(sealed) }
         sealed[sealed.size / 2]++
-        assertFailsWith<GeneralSecurityException> { scanned.open(sealed) }
+        assertFailsWith<UnreadableMessage> { scanned.open(sealed) }
         assertNull(SyncSecret.parse("tawa-sync:1:AAAA"))
         assertNull(SyncSecret.parse("tawa-sync:1:***"))
     }

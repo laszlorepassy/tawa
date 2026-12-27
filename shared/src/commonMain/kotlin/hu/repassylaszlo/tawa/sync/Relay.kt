@@ -1,7 +1,6 @@
 package hu.repassylaszlo.tawa.sync
 
 import java.io.IOException
-import java.security.GeneralSecurityException
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -52,9 +51,9 @@ internal class RelayConnection(
     private val secret: SyncSecret,
 ) {
     /** `null` if it is not from one of the devices, or from a version of the app this one does not know. */
-    fun understand(received: SyncEvent.Received): SyncMessage? = try {
+    suspend fun understand(received: SyncEvent.Received): SyncMessage? = try {
         secret.openMessage(received.sealed)
-    } catch (_: GeneralSecurityException) {
+    } catch (_: UnreadableMessage) {
         null
     } catch (_: IOException) {
         null
@@ -63,7 +62,7 @@ internal class RelayConnection(
         null
     }
 
-    fun send(message: SyncMessage) {
+    suspend fun send(message: SyncMessage) {
         val isSent = socket.send(secret.seal(message).toByteString())
         if (!isSent) throw IOException("The connection to the relay is closed")
     }
@@ -80,7 +79,7 @@ class Relay @Inject constructor(private val address: RelayAddress) {
     internal suspend fun <T> connect(secret: SyncSecret, device: String, block: suspend (RelayConnection) -> T): T {
         val events = Channel<SyncEvent>(Channel.UNLIMITED)
         val closed = CompletableDeferred<Unit>()
-        val request = Request.Builder().url("${address.url.trimEnd('/')}/room/${secret.room}/$device").build()
+        val request = Request.Builder().url("${address.url.trimEnd('/')}/room/${secret.room()}/$device").build()
         val socket = client.newWebSocket(request, Listener(events, closed))
         try {
             return block(RelayConnection(events, socket, secret))

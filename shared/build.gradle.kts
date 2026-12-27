@@ -185,6 +185,8 @@ kotlin {
             implementation(libs.javax.inject)
             implementation(libs.okhttp)
             implementation(libs.zxing.core)
+            implementation(libs.cryptography.core)
+            implementation(libs.cryptography.provider.optimal)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)

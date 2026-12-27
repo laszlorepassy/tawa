@@ -146,7 +146,7 @@ Az androidos és az asztali app működése nem változhat.
 - [x] **Előbb** rögzített mintaadatok a mostani titkosításból (kód, szobanév, titkosított üzenet), és csak utána az átírás (`SyncSampleTest`). A régi és az új appoknak érteniük kell egymást.
 - [x] `java.time`, `Locale`, `Collator`, `NumberFormat` kiváltása a `shared` közös kódjában.
 - [ ] A táblázat többi sora (lásd „Átadás”).
-- [ ] A böngésző titkosítása aszinkron, ezért a `SyncSecret` `room`, `seal` és `open` tagja `suspend` lesz, a hívóikkal együtt.
+- [x] A böngésző titkosítása aszinkron, ezért a `SyncSecret` `room`, `seal` és `open` tagja `suspend` lesz, a hívóikkal együtt.
 - [ ] A `PickedFile.read` és `write` is `suspend` lesz.
 - [ ] Az `update` csomag a közös Java-részbe kerül, webre nem fordul.
 
