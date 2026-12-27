@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds the trial page into out/web-proba. In WSL, as a user allowed to use Docker: sh web-proba/build.sh
-# Then on the PC: python web-proba/serve.py
+# Then on the PC: node web-proba/serve.mjs
 # The tawa-web-proba volume keeps the working folder, so that the next build only makes what changed.
 set -e
 cd "$(dirname "$0")/.."

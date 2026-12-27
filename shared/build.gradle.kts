@@ -78,7 +78,7 @@ val generateRelayUrl = tasks.register<GenerateRelayUrl>("generateRelayUrl") {
     directory = layout.buildDirectory.dir("generated/relayUrl")
 }
 
-/** Puts what the app is built from into the code: `TAWA_SOURCE`, made by build_source.py. */
+/** Puts what the app is built from into the code: `TAWA_SOURCE`, made by scripts/lib.sh. */
 abstract class GenerateBuiltFrom : DefaultTask() {
     @get:Input
     abstract val source: Property<String>

@@ -274,7 +274,7 @@ only linked with it. The source code of NSIS is at https://sourceforge.net/proje
 
 - The icon of the app was drawn for it. No font files are in the apps: they use those of the system.
 - The icons on the screens are from Constanza, from the Material icons (Apache License 2.0, Google) and Tawa's own.
-- `make_chime.py` calculates the sounds of the sittings. No recording is used.
+- The sounds of the sittings are calculated by the tools of the build (`tools`, see `scripts/make_chime.sh`). No recording is used.
 
 ## The relay
 
@@ -299,8 +299,7 @@ These are not in the apps. The Gradle Wrapper (`gradlew`, `gradlew.bat`, `gradle
 - Eclipse Temurin JDK 21: GNU General Public License, version 2, with the Classpath Exception.
 - The Android SDK, its emulator and system image: Google's
   [Android Software Development Kit License](https://developer.android.com/studio/terms.html).
-- [Docker Engine](https://github.com/moby/moby): Apache License 2.0. [Python](https://docs.python.org/3/license.html):
-  Python Software Foundation License.
+- [Docker Engine](https://github.com/moby/moby): Apache License 2.0.
 
 ## Licence texts
 

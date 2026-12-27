@@ -189,7 +189,7 @@ Kotlin, Compose Multiplatform and Room. The code is in `shared` (the screens, th
 
 ### Building
 
-You need only Docker: on Linux itself, or on Windows inside WSL Debian (`TAWA_WSL` can name another distribution). Everything else, the Python of the scripts too, is in the containers. In the project folder:
+You need only Docker: on Linux itself, or on Windows inside WSL Debian (`TAWA_WSL` can name another distribution). Everything else is in the containers. In the project folder:
 
 ```sh
 ./dev.sh build
@@ -207,7 +207,7 @@ The first run downloads the JDK, the Android SDK (accepting its licence terms) a
 ./dev.sh windows
 ```
 
-This makes two things in `out/windows`: the folder `Tawa`, which runs from anywhere with its `Tawa.exe`, and the installer `Tawa-setup.exe`. It needs no Windows: the Docker image has NSIS for the installer and a Windows JDK, from which `jlink` takes the Java runtime and which also contains the exe. `scripts/exe_resources.py` then puts the icon into the exe.
+This makes two things in `out/windows`: the folder `Tawa`, which runs from anywhere with its `Tawa.exe`, and the installer `Tawa-setup.exe`. It needs no Windows: the Docker image has NSIS for the installer and a Windows JDK, from which `jlink` takes the Java runtime and which also contains the exe. Then the Kotlin tools in `tools` (run by `scripts/tool.sh`) put the icon and the version into the exe.
 
 To try a build without touching your own data, set `TAWA_DATA_DIR` to an empty folder before starting `Tawa.exe`. Such a run cannot be set to start with Windows. Errors are written to `errors.log` in the data folder.
 

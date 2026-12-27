@@ -18,7 +18,7 @@ case $command in
     exec < /dev/null
     ;;
 esac
-python3 "scripts/$script.py" "$@"
+sh "scripts/$script.sh" "$@"
 status=$?
 # The container is root; on Linux its files are given to who started it.
 if [ -n "$TAWA_OWNER" ]; then

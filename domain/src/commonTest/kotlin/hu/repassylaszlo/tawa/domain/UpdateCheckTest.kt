@@ -80,7 +80,7 @@ class UpdateCheckTest {
 
     @Test
     fun `the version counts before the time`() {
-        // Tomorrow's date, given to publish.py today.
+        // Tomorrow's date, given to publish.sh today.
         val tomorrow = AppBuild(DAY.plusDays(1), TIME.minus(60.seconds))
         assertEquals(tomorrow, UpdateCheck(latest = tomorrow).offer(INSTALLED))
         assertNull(UpdateCheck(latest = REBUILT).offer(tomorrow))

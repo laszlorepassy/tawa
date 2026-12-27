@@ -6,10 +6,10 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 
-/** The titles publish.py gives the releases. The apps from before the build times read only these. */
+/** The titles publish.sh gives the releases. The apps from before the build times read only these. */
 private val RELEASE_TITLE = Regex("""Tawa (\d{4}-\d{2}-\d{2})""")
 
-/** The line publish.py writes into the notes of the releases. */
+/** The line publish.sh writes into the notes of the releases. */
 private val BUILD_TIME = Regex("""^Build time: (\S+)\s*$""", RegexOption.MULTILINE)
 
 private val LOOK_PERIOD: Duration = 2.hours
@@ -27,7 +27,7 @@ private val SHORT_DELAY: Duration = 1.days
 private val TRY_PERIOD: Duration = 6.hours
 
 /**
- * A build of the app. Its [version] is a date. [time] tells the builds of the same version apart; publish.py gives the
+ * A build of the app. Its [version] is a date. [time] tells the builds of the same version apart; publish.sh gives the
  * same one to all the files of a release, and other builds have none.
  */
 data class AppBuild(val version: LocalDate, val time: Instant? = null) {

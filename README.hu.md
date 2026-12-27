@@ -189,7 +189,7 @@ Kotlin, Compose Multiplatform és Room. A kód részei: `shared` (a képernyők,
 
 ### Fordítás
 
-Csak Docker kell hozzá: Linuxon közvetlenül, Windowson a WSL Debianban (a `TAWA_WSL` változóval más disztribúció is megadható). Minden más, a szkriptek Pythonja is, a konténerekben van. A projekt mappájában:
+Csak Docker kell hozzá: Linuxon közvetlenül, Windowson a WSL Debianban (a `TAWA_WSL` változóval más disztribúció is megadható). Minden más a konténerekben van. A projekt mappájában:
 
 ```sh
 ./dev.sh build
@@ -207,7 +207,7 @@ Az első futás letölti a JDK-t, az Android SDK-t (a licencfeltételeit is elfo
 ./dev.sh windows
 ```
 
-Két dolgot készít az `out/windows` mappába: a `Tawa` mappát, amely bárhonnan fut a benne lévő `Tawa.exe` fájllal, és a `Tawa-setup.exe` telepítőt. Windows nem kell hozzá: a Docker-képben megvan az NSIS a telepítőhöz és egy windowsos JDK, amelyből a `jlink` kiveszi a Java-futtatókörnyezetet, és amelyben az exe is benne van. Az ikont ezután a `scripts/exe_resources.py` teszi bele az exébe.
+Két dolgot készít az `out/windows` mappába: a `Tawa` mappát, amely bárhonnan fut a benne lévő `Tawa.exe` fájllal, és a `Tawa-setup.exe` telepítőt. Windows nem kell hozzá: a Docker-képben megvan az NSIS a telepítőhöz és egy windowsos JDK, amelyből a `jlink` kiveszi a Java-futtatókörnyezetet, és amelyben az exe is benne van. Az ikont és a verzióadatokat ezután a `tools` mappa Kotlin-programja teszi bele az exébe (a `scripts/tool.sh` indítja).
 
 Ha a saját adataid érintése nélkül próbálnál ki egy fordítást, a `Tawa.exe` indítása előtt állítsd a `TAWA_DATA_DIR` változót egy üres mappára. Az így indított app nem állítható be a Windowszal való indulásra. A hibák az adatmappa `errors.log` fájljába kerülnek.
 

@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SERVE = path.resolve(HERE, '..', 'serve.py');
+const SERVE = path.resolve(HERE, '..', 'serve.mjs');
 const PORT = 8765;
 const ORIGIN = `http://localhost:${PORT}`;
 const VIEWPORT = { width: 420, height: 800 };
@@ -82,7 +82,7 @@ function notesAndText(a) {
 async function waitForServer(exited) {
   const deadline = Date.now() + 15000;
   for (;;) {
-    if (exited() !== null) throw new Error(`serve.py exited with ${exited()}`);
+    if (exited() !== null) throw new Error(`serve.mjs exited with ${exited()}`);
     try {
       await (await fetch(ORIGIN)).arrayBuffer();
       return;
@@ -333,7 +333,7 @@ async function main() {
   const shotsDir = process.env.SHOTS || os.tmpdir();
   await mkdir(shotsDir, { recursive: true });
 
-  const serve = spawn('python', ['-X', 'utf8', SERVE, String(PORT)], { stdio: 'inherit' });
+  const serve = spawn(process.execPath, [SERVE, String(PORT)], { stdio: 'inherit' });
   let serveExit = null;
   serve.on('exit', (code) => {
     serveExit = code ?? 'signal';

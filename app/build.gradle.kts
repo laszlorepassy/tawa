@@ -9,7 +9,7 @@ plugins {
 }
 
 /**
- * The folder make_release_key.py made, named by TAWA_SIGNING: the key store and a file with its password.
+ * The folder make_release_key.sh made, named by TAWA_SIGNING: the key store and a file with its password.
  * Without it everything but an installable release can still be built.
  */
 val signingFolder = providers.environmentVariable("TAWA_SIGNING").orNull?.let(::File)
@@ -29,7 +29,7 @@ android {
         // Android installs an update only over a lower code. The build scripts pass the minutes since 1970.
         versionCode = providers.gradleProperty("tawaVersionCode").orNull?.toInt() ?: 22
         versionName = providers.gradleProperty("tawaVersionName").orNull ?: LocalDate.now().toString()
-        // publish.py passes it, for the update check.
+        // publish.sh passes it, for the update check.
         manifestPlaceholders["tawaBuildTime"] = providers.gradleProperty("tawaBuildTime").orElse("").get()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
