@@ -55,6 +55,7 @@ fun main() {
         val texts = WebTexts(settings)
         val database = AppDatabase.open(databaseWorker())
         val graph = AppGraph(WebParts(database, dataStore, texts, scope), scope)
+        syncWhileVisible(graph.sync, scope)
         ComposeViewport(VIEWPORT) { WebApp(graph, settings, texts) }
     }
 }

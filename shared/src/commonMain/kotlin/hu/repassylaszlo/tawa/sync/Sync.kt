@@ -67,12 +67,19 @@ class Sync(
     @Volatile
     private var connection: RelayConnection? = null
 
-    /** Stays connected for as long as it runs and the device has a code. */
+    /**
+     * Stays connected for as long as it runs and the device has a code. When it is cancelled, as the browser does when
+     * the page is hidden, the connection is closed and the status is offline.
+     */
     @Suppress("InjectDispatcher") // Merging and encrypting years of records takes a while.
     suspend fun run() = withContext(Dispatchers.Default) {
         if (!isAvailable) return@withContext
-        pairings.pairing.map { it?.copy(isConfirmed = true) }.distinctUntilChanged().collectLatest { pairing ->
-            pairing?.let { stayConnected(it) }
+        try {
+            pairings.pairing.map { it?.copy(isConfirmed = true) }.distinctUntilChanged().collectLatest { pairing ->
+                pairing?.let { stayConnected(it) }
+            }
+        } finally {
+            mutableStatus.value = SyncStatus.OFFLINE
         }
     }
 

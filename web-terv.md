@@ -287,13 +287,20 @@ Ezzel Androidon a *Nem* egy koppintással több, és a válaszhoz mindig meg kel
 
 ## 5. Szinkron
 
-- [ ] Ktor WebSocket a böngészőben. A `relay/relay.js` a kódja alapján böngészőből is használható, módosítás nélkül (élőben még nincs kipróbálva).
-- [ ] A böngésző nem tud WebSocket-pinget küldeni: megszakadáskor újracsatlakozás, szükség esetén rövid szöveges üzenet, amelyet a kiszolgáló figyelmen kívül hagy.
-- [ ] Szinkron megnyitáskor és amíg az app elöl van.
-- [ ] Párosítás a kód beillesztésével; kamerás beolvasás az első kiadásban nincs.
-- [ ] Teszt: web–Android és web–Windows, mindkét irányban, régebbi kiadású appal is.
+- [x] Ktor WebSocket a böngészőben. A `relay/relay.js` módosítás nélkül működik a helyi `wrangler dev` futtatásával (**5. állapot**: a fő relay címét nem próbálták).
+- [x] A böngésző nem tud WebSocket-pinget küldeni: megszakadáskor újracsatlakozás, szükség esetén rövid szöveges üzenet, amelyet a kiszolgáló figyelmen kívül hagy. (**5. állapot**: a szöveges üzenet 45 másodpercenként megy; az ötperces idő alatti kapcsolatot nem figyelték.)
+- [x] Szinkron megnyitáskor és amíg az app elöl van. (**5. állapot**: elrejtve nem szinkronizál, elöl lévőként újracsatlakozik.)
+- [x] Párosítás a kód beírásával; kamerás beolvasás az első kiadásban nincs. (**5. állapot**: a kódot gépelve adtuk meg, a beillesztést nem próbálták.)
+- [ ] Teszt: web–Android és web–Windows, mindkét irányban, régebbi kiadású appal is. (**Nincs ellenőrizve**: nincs ilyen eszköz a gépen.)
 
-**Kész, ha** a változások mindkét irányban, ismétlődés és adatvesztés nélkül átmennek.
+**Kész, ha** a változások mindkét irányban, ismétlődés és adatvesztés nélkül átmennek. **Nincs ellenőrizve:** web–Android és web–Windows, régebbi kiadású appal együtt.
+
+**5. állapot (2026-12-27):** a böngészős szinkron elkészült és két böngészőlapon ki lett próbálva (helyi relay, headless Chrome). A közös kódban és az asztali/Android viselkedésben nincs változás (JVM-en a pinget továbbra is a Ktor küldi).
+- **Változások:** `shared/…/sync/Relay.kt` (a ping és a szöveges életben tartás a `sendsWebSocketPings` szerint; böngészőben nincs ping, 45 mp-enként `keep-alive` szöveg), `RelayEngineJvm.kt` (`true`), `RelayEngineWasm.kt` (`false`), `Sync.kt` (a `run()` megszakadásakor az állapot `OFFLINE`), `web/…/WebSync.kt` (a szinkron csak akkor fut, amikor az oldal elöl van: `visibilitychange`), `web/…/Main.kt` (ezt indítja az adatbázis megnyitása után).
+- **Ami látszik:** a szinkron-képernyőn mindhárom állapot megjelenik (kapcsolódva, „most nem érhető el más eszköz”, „nincs kapcsolat”). A QR-kód a `qrose`-zal megjelenik a weben.
+- **Kipróbálva (helyi relay: `wrangler dev`, a `relay.js` módosítás nélkül; a build a `-Ptawa.syncRelay=ws://localhost:8787` paraméterrel):** párosítás a kóddal két böngészőlapon; gyakorlat létrehozása mindkét irányban élő kapcsolatban, újratöltés nélkül; elrejtett lapon írt adat a lap megjelenésekor megérkezik; a relay újraindítása után a szinkron újracsatlakozik és a gyakorlat átmegy.
+- **Nincs ellenőrizve:** web–Android, web–Windows; az éles relay (`tawa-sync.repassylaszlo.hu`); elrejtett lapon, hogy tényleg nem érkezik-e adat (csak a megjelenéskor látszott); a 45 másodperces szöveges életben tartás hatása hosszú kapcsolaton; a kód beillesztése (Chrome-ban a beillesztés gondja ismert); iPhone.
+- **Még nyitva:** a kamerás beolvasás (nincs a weben, az első kiadásban sincs); a szinkron-képernyő az iPhone-os próbában; a 6. lépés teljes tesztsora.
 
 ## 6. Ellenőrzés, merge, kiadás
 

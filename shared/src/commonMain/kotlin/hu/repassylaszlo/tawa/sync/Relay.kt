@@ -15,13 +15,21 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** Often enough for the routers on the way not to drop a silent connection. Browsers do not send pings. */
+/** Often enough for the routers on the way not to drop a silent connection. */
 private val PING_INTERVAL = 45.seconds
 private val CLOSE_WAIT = 3.seconds
+
+/**
+ * Where the platform cannot send WebSocket pings (the browser cannot), the connection is kept alive with this text
+ * message instead. The relay ignores every text message.
+ */
+private val KEEP_ALIVE_INTERVAL = 45.seconds
+private const val KEEP_ALIVE_TEXT = "keep-alive"
 
 /** What the relay itself says; the messages of the other devices are binary. */
 private const val PEER_HERE = "here"
@@ -79,7 +87,11 @@ internal class RelayConnection(
 /** The client of the relay in the `relay` folder. */
 class Relay(private val address: RelayAddress) {
     private val client by lazy {
-        HttpClient(relayEngine) { install(WebSockets) { pingIntervalMillis = PING_INTERVAL.inWholeMilliseconds } }
+        HttpClient(relayEngine) {
+            install(WebSockets) {
+                pingIntervalMillis = if (sendsWebSocketPings) PING_INTERVAL.inWholeMilliseconds else 0L
+            }
+        }
     }
 
     val isSet: Boolean get() = address.isSet
@@ -100,10 +112,12 @@ class Relay(private val address: RelayAddress) {
                 throw RelayFailure(failure)
             }
             val reader = launch { read(session, events) }
+            val keepAlive = if (sendsWebSocketPings) null else launch { keepAlive(session) }
             try {
                 block(RelayConnection(events, session, secret))
             } finally {
                 withContext(NonCancellable) {
+                    keepAlive?.cancel()
                     // Sends what is still waiting first, and waits a little for the relay to answer.
                     try {
                         session.close(CloseReason(CloseReason.Codes.NORMAL, ""))
@@ -116,6 +130,20 @@ class Relay(private val address: RelayAddress) {
                 }
             }
         }
+
+    /** Sends a text message now and then, until the connection ends; a broken connection is the reader's to report. */
+    private suspend fun keepAlive(session: WebSocketSession) {
+        while (true) {
+            delay(KEEP_ALIVE_INTERVAL)
+            try {
+                session.send(Frame.Text(KEEP_ALIVE_TEXT))
+            } catch (failure: CancellationException) {
+                throw failure
+            } catch (_: Exception) {
+                return
+            }
+        }
+    }
 
     /** Passes what the relay sends on to [events], until the connection ends. */
     private suspend fun read(session: WebSocketSession, events: Channel<SyncEvent>) {
@@ -142,3 +170,6 @@ class Relay(private val address: RelayAddress) {
 
 /** The engine of the platform: the client of the relay needs one, and the browser has its own. */
 internal expect val relayEngine: HttpClientEngineFactory<*>
+
+/** `false` in the browser, which cannot send WebSocket pings: there the connection sends a text message instead. */
+internal expect val sendsWebSocketPings: Boolean
