@@ -15,6 +15,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -22,10 +24,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import hu.repassylaszlo.tawa.core.ui.component.MenuPage
+import hu.repassylaszlo.tawa.core.ui.ThemeRow
+import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
+import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
+import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.platform.LAST_BACKUP_KEY
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
+import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsString
 
@@ -45,55 +52,89 @@ private const val MILLIS_PER_DAY = 24.0 * 60 * 60 * 1000
 
 /**
  * The notes over the app: the install guide, while the page is not installed, and the backup reminder, every 14 days
- * without a backup. Each has a button that hides it; neither blocks the app underneath.
+ * without a backup. The install guide has a button that hides it; the reminder has one that opens the backup screen
+ * ([onBackup]) and one that hides it. Neither blocks the app underneath.
+ *
+ * [backupOpen] tells whether the backup screen is open; when it closes, the reminder is checked again, as a backup
+ * made there clears it.
  */
 @Composable
-fun WebNotices() {
+fun WebNotices(backupOpen: Boolean, onBackup: () -> Unit) {
     var installShown by remember { mutableStateOf(installGuideDue()) }
     var backupShown by remember { mutableStateOf(backupReminderDue()) }
+    LaunchedEffect(backupOpen) {
+        if (!backupOpen) backupShown = backupReminderDue()
+    }
     Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (installShown) {
-                Notice(stringResource(Str.web_install_text), stringResource(Str.web_install_dismiss)) {
+                Notice(stringResource(Str.web_install_text), stringResource(Str.web_install_dismiss), onAction = {
                     storeNotice(INSTALL_DISMISSED_KEY, "1")
                     installShown = false
-                }
+                })
             }
-            if (backupShown) {
-                Notice(stringResource(Str.web_backup_text), stringResource(Str.web_backup_dismiss)) {
-                    storeNotice(REMINDER_KEY, nowText())
-                    backupShown = false
-                }
+            if (backupShown && !backupOpen) {
+                Notice(
+                    text = stringResource(Str.web_backup_text),
+                    action = stringResource(Str.web_backup_dismiss),
+                    onAction = {
+                        storeNotice(REMINDER_KEY, nowText())
+                        backupShown = false
+                    },
+                    extra = { TextButton(onClick = onBackup) { Text(stringResource(Str.web_backup_open)) } },
+                )
             }
         }
     }
 }
 
 /**
- * The settings of the web app. The notifications cannot be turned on in the browser yet, so this only says that they
- * are off; the rest of the settings come with step 3c's screen (see web-terv.md).
+ * The settings of the web app, with the rows of the other apps that a browser has: the language and the theme (the
+ * shared rows), the backup (which opens the backup screen through [onBackup]) and the notification status, which is
+ * only read: the browser cannot turn notifications on yet.
  */
 @Composable
-fun WebSettingsScreen() = MenuPage(stringResource(Str.menu_settings)) {
-    Text(
-        text = stringResource(Str.web_notifications_off),
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+fun WebSettingsScreen(settings: WebSettings, onBackup: () -> Unit) {
+    val choices by settings.choices.collectAsState()
+    SettingsScreen(
+        general = {
+            Column {
+                GeneralSectionContent(choices.language, settings::setLanguage)
+                ThemeRow(choices.theme, systemLabel = stringResource(Str.settings_theme_system), onSelect = settings::setTheme)
+                SettingsNavigationRow(
+                    title = stringResource(Str.export_title),
+                    subtitle = stringResource(Str.portability_export_supporting),
+                    onClick = onBackup,
+                    icon = TawaIcons.Export,
+                )
+                SettingsRowDivider()
+                Text(
+                    text = stringResource(Str.web_notifications_off),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            }
+        },
     )
 }
 
 @Composable
-private fun Notice(text: String, action: String, onDismiss: () -> Unit) {
+private fun Notice(
+    text: String,
+    action: String,
+    onAction: () -> Unit,
+    extra: (@Composable () -> Unit)? = null,
+) {
     Surface(tonalElevation = 3.dp, shape = MaterialTheme.shapes.medium) {
         Row(
             Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(text, Modifier.weight(1f).padding(vertical = 8.dp))
-            TextButton(onClick = onDismiss) { Text(action) }
+            extra?.invoke()
+            TextButton(onClick = onAction) { Text(action) }
         }
     }
 }
-
 /** Shown while the page is not installed (not started from the home screen), until it is dismissed. */
 private fun installGuideDue(): Boolean = !isInstalled() && loadNotice(INSTALL_DISMISSED_KEY) == null
 

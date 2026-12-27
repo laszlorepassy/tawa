@@ -407,6 +407,7 @@
     <string name="web_install_dismiss">Got it</string>
     <string name="web_backup_text">It has been more than 14 days since your last backup. Keep a copy of your data.</string>
     <string name="web_backup_dismiss">OK</string>
+    <string name="web_backup_open">Back up</string>
     <string name="web_notifications_off">Notifications: off. The browser version does not have them yet.</string>
     <string name="menu_more">More</string>
     <string name="menu_statistics">Statistics</string>

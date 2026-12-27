@@ -12,7 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
@@ -24,6 +26,9 @@ import hu.repassylaszlo.tawa.core.data.open
 import hu.repassylaszlo.tawa.core.di.AppGraph
 import hu.repassylaszlo.tawa.core.ui.AppFrame
 import hu.repassylaszlo.tawa.core.ui.AppSettings
+import hu.repassylaszlo.tawa.core.ui.LocalBackToMore
+import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
+import hu.repassylaszlo.tawa.portability.BackupRoute
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.Str
@@ -84,6 +89,8 @@ private fun OtherTabNotice() {
 @Composable
 private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts) {
     val choices by settings.choices.collectAsState()
+    // The backup screen opens over the app, from the settings and from the reminder; it is not a route of the app.
+    var backupOpen by remember { mutableStateOf(false) }
     CompositionLocalProvider(LocalTexts provides texts.of(choices.language)) {
         ChosenTheme(theme = choices.theme) {
             AppFrame(
@@ -92,12 +99,25 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts) {
                 links = LocalUriHandler.current,
                 settings = AppSettings(
                     // Only the notification status is here; the other settings come with the settings screen (see web-terv.md).
-                    screen = { WebSettingsScreen() },
+                    screen = { WebSettingsScreen(settings, onBackup = { backupOpen = true }) },
                     signal = SignalSettings(chosen = { null }, rows = {}),
                 ),
                 openTimerSignal = 0,
-                overlay = { WebNotices() },
+                overlay = {
+                    WebNotices(backupOpen, onBackup = { backupOpen = true })
+                    if (backupOpen) BackupOverlay(onClose = { backupOpen = false })
+                },
             )
         }
+    }
+}
+
+/** The shared backup screen, over the app. Its arrow and the browser's Back close it. */
+@Composable
+private fun BackupOverlay(onClose: () -> Unit) {
+    BackHandler(onBack = onClose)
+    CompositionLocalProvider(LocalBackToMore provides onClose) {
+        // The weekly backup to a folder is not in the browser yet (see web-terv.md, step 3c).
+        Surface(Modifier.fillMaxSize()) { BackupRoute(showsAutoBackup = false) }
     }
 }
