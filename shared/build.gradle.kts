@@ -235,6 +235,11 @@ kotlin {
         }
     }
 
+    @OptIn(org.jetbrains.kotlin.gradle.ExperimentalWasmDsl::class)
+    wasmJs {
+        browser()
+    }
+
     compilerOptions {
         // AppDatabaseConstructor, which Room requires, is an `expect object`: still a beta feature of Kotlin.
         freeCompilerArgs.add("-Xexpect-actual-classes")
@@ -287,6 +292,9 @@ kotlin {
         getByName("desktopMain").dependencies {
             implementation(libs.androidx.sqlite.bundled)
         }
+        getByName("wasmJsMain").dependencies {
+            implementation(libs.ktor.client.js)
+        }
         commonTest.dependencies {
             implementation(kotlin("test-junit"))
             implementation(libs.junit)
@@ -299,6 +307,7 @@ kotlin {
 dependencies {
     add("kspAndroid", libs.androidx.room3.compiler)
     add("kspDesktop", libs.androidx.room3.compiler)
+    add("kspWasmJs", libs.androidx.room3.compiler)
 }
 
 room3 {

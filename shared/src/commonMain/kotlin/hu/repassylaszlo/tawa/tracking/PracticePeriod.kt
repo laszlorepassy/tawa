@@ -23,7 +23,7 @@ fun practiceMonths(days: List<PracticeDay>): List<PracticePeriod> =
         .map { (month, ofMonth) -> PracticePeriod(month.firstDay, month.lastDay, totals(ofMonth)) }
 
 private fun totals(days: List<PracticeDay>): List<PracticeOfDay> =
-    days.flatMap { it.practices }.groupBy { it.practiceId }.toSortedMap().values.map { ofPractice ->
+    days.flatMap { it.practices }.groupBy { it.practiceId }.entries.sortedBy { it.key }.map { (_, ofPractice) ->
         ofPractice.first().copy(
             sittings = ofPractice.flatMap { it.sittings },
             malas = ofPractice.sumOf { it.malas },

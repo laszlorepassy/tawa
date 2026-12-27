@@ -7,13 +7,13 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.sqlite.SQLiteException
+import hu.repassylaszlo.tawa.core.ioDispatcher
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.at
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -125,7 +125,7 @@ class AutoBackup(
     }
 
     @Suppress("InjectDispatcher") // A folder in the cloud may be slow.
-    private suspend fun <T> onDisk(work: () -> T): T = withContext(Dispatchers.IO) { work() }
+    private suspend fun <T> onDisk(work: () -> T): T = withContext(ioDispatcher) { work() }
 
     private companion object {
         val FOLDER_KEY = stringPreferencesKey("auto_backup_folder")

@@ -214,13 +214,19 @@ Ezzel Androidon a *Nem* egy koppintással több, és a válaszhoz mindig meg kel
 
 ## 3. Webes célplatform
 
-- [ ] `wasmJs` a `shared` és a `domain` modulban; új, vékony `web` modul, amely a közös `AppGraph`-ot és keretet indítja el.
-- [ ] A `Platform.kt` és a többi `expect` webes megvalósítása.
+- [ ] `wasmJs` a `shared` és a `domain` modulban (**3a kész**: mindkettő lefordul); új, vékony `web` modul, amely a közös `AppGraph`-ot és keretet indítja el (**3b**).
+- [ ] A `Platform.kt` és a többi `expect` webes megvalósítása (**3a**: minden `expect`-nek van `wasmJsMain` megvalósítása, de a legtöbb még csak `notYetOnWeb` hibát ad; lásd lent).
 - [ ] Adatbázis: `WebWorkerSQLiteDriver`, OPFS. Beállítások: DataStore, tartós tárhellyel. Tartós tárhely kérése (`navigator.storage.persist`).
 - [ ] Egyszerre csak egy lap használhatja az adatokat (Web Locks); a második lap ezt kiírja.
 - [ ] Az időmérő valós órából számol, hogy háttérből visszatérve is pontos legyen. A futó ülés adatai is megmaradnak (`SittingDisk`).
 - [ ] Gong a meglévő hangfájlokból; az első érintés engedélyezi a hangot.
 - [ ] Ébren tartott képernyő, fájlmentés és -megnyitás, megosztás, vágólap.
+
+**3a állapot (2026-12-27):** a `shared` `wasmJs` célra lefordul (`:shared:compileKotlinWasmJs` 0 hiba; `:domain:compileKotlinWasmJs` zöld). A `shared/build.gradle.kts`-ben a `wasmJs { browser() }`, a `kspWasmJs` és a `wasmJsMain` (`ktor-client-js`) került be; a `gradle/libs.versions.toml`-ben a `ktor-client-js`. Verziók változatlanok (Kotlin 2.4.10, Compose 1.12.0, Room 3.0.3).
+- A közös kódban a JVM-only részek kiestek: `MutableMap.merge` → `addTo` (`core/MutableMaps.kt`; `ExtraScan`, `MalaCounts`); `toSortedMap` → rendezés kulcs szerint (`PracticePeriod.kt`, ugyanaz a sorrend); `Dispatchers.IO` → `ioDispatcher` (`core/IoDispatcher.kt`: JVM `Dispatchers.IO`, a `jvmCommonMain`-ben; web `Dispatchers.Default`, `wasmJsMain`-ben). Az Androidon és asztalon ez nem változik.
+- **Valódi web-megvalósítás már van:** `Lock` (egy szál), `elapsedMillis` (falióra, mint asztalon), `Storable`, `formatText` (a szövegekben csak `%n$s` és `%n$d` van), `currentTexts` (`LocalTexts`, mint asztalon), a relay-motor (`Js`), és az üres pontos-ébresztési elemek (mint asztalon: `OnboardingExactAlarmAction`, `ExactAlarmNotice`, `ExactAlarmBanner`), `VolumeButtons` (nincs hangerőgomb-számlálás a weben), `hasVolumeButtons = false`.
+- **Még csak `notYetOnWeb` (`core/NotYetOnWeb.kt`) hibát dob, a hiba neve megmondja, mi hiányzik:** `BackHandler`, `KeepScreenOn` (3b), `is24HourClock`, `appVersion`, `rememberMessageBar`, `rememberTextSharing`, `rememberTextCopying`, a három fájlválasztó (3b/3c), `installedBuild`, `bundledText` (licencszöveg, 3b), az `AppLocale` hat függvénye (`Intl`, 3c), a `gzip`/`gunzip` (`CompressionStream`, 3c; a szinkronhoz kell, 5), `rememberNotificationPermissionRequest` és `rememberNotificationSettingsOpener` (3c, az értesítések bekapcsolásakor).
+- **Nincs még:** a `commonTest` `kotlin("test-junit")` függősége JVM-only, így `:shared:wasmJsTest` nem fordul (a webes tesztek a 3b-ben jönnek, előbb ezt kell kicserélni). A `WebWorkerSQLiteDriver` (`sqlite-web`) és a `DataStore` webes beállítása a 3b/3c része; a `shared` `wasmJsMain`-ben az adatbázis-megnyitás még nincs.
 
 **Kész, ha** a gyakorlatok, az időmérő, a malaszámláló, a statisztika és a mentés Chrome-ban és Firefoxban működik.
 

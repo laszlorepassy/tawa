@@ -1,11 +1,11 @@
 package hu.repassylaszlo.tawa.update
 
+import hu.repassylaszlo.tawa.core.ioDispatcher
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.AppBuild
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -200,5 +200,5 @@ class SelfUpdate(
 
     /** The storage answers `null` where the disk is full or the folder cannot be written. */
     @Suppress("InjectDispatcher") // The checksum of a whole installer takes a while.
-    private suspend fun <T> onDisk(work: suspend () -> T): T = withContext(Dispatchers.IO) { work() }
+    private suspend fun <T> onDisk(work: suspend () -> T): T = withContext(ioDispatcher) { work() }
 }

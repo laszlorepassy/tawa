@@ -3,6 +3,7 @@ package hu.repassylaszlo.tawa.reminding
 import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
+import hu.repassylaszlo.tawa.core.ioDispatcher
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
@@ -15,7 +16,6 @@ import hu.repassylaszlo.tawa.tracking.TodaySnapshot
 import hu.repassylaszlo.tawa.tracking.buildTodayPracticeRow
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -98,7 +98,7 @@ class SittingRecorder @Suppress("LongParameterList") constructor(
     @Suppress("InjectDispatcher")
     fun keepNote(sitting: SittingOutcome, note: String) {
         val kept = note.trim().ifEmpty { null }
-        CoroutineScope(Dispatchers.IO).launch {
+        CoroutineScope(ioDispatcher).launch {
             mutex.withLock {
                 // What was typed just before it was counted in arrives after that.
                 val counted = mutableOutcome.value
@@ -118,7 +118,7 @@ class SittingRecorder @Suppress("LongParameterList") constructor(
      */
     @Suppress("InjectDispatcher")
     fun countIn(sitting: SittingOutcome) {
-        CoroutineScope(Dispatchers.IO).launch {
+        CoroutineScope(ioDispatcher).launch {
             mutex.withLock {
                 val shown = mutableOutcome.value?.takeIf { it.isSameEntry(sitting) && it.interrupted }
                     ?: return@withLock
@@ -139,7 +139,7 @@ class SittingRecorder @Suppress("LongParameterList") constructor(
     /** Adds the [extra] minutes sat after the end to the entry of [sitting], once. Outlives the screen. */
     @Suppress("InjectDispatcher")
     fun addOvertime(sitting: SittingOutcome, extra: Int) {
-        CoroutineScope(Dispatchers.IO).launch {
+        CoroutineScope(ioDispatcher).launch {
             mutex.withLock {
                 val shown = mutableOutcome.value?.takeIf { it.isSameEntry(sitting) && it.overtimeSince != null }
                     ?: return@withLock
@@ -153,7 +153,7 @@ class SittingRecorder @Suppress("LongParameterList") constructor(
     /** [settle] for a caller that is about to go away, such as a closing screen. */
     @Suppress("InjectDispatcher")
     fun settleSoon() {
-        CoroutineScope(Dispatchers.IO).launch { settle() }
+        CoroutineScope(ioDispatcher).launch { settle() }
     }
 
     /**
