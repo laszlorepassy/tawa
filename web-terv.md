@@ -320,6 +320,23 @@ Ezzel Androidon a *Nem* egy koppintással több, és a válaszhoz mindig meg kel
 - **Nincs ellenőrizve:** web–Android, web–Windows; az éles relay (`tawa-sync.repassylaszlo.hu`); elrejtett lapon, hogy tényleg nem érkezik-e adat (csak a megjelenéskor látszott); a 45 másodperces szöveges életben tartás hatása hosszú kapcsolaton; a kód beillesztése (Chrome-ban a beillesztés gondja ismert); iPhone.
 - **Még nyitva:** a kamerás beolvasás (nincs a weben, az első kiadásban sincs); a szinkron-képernyő az iPhone-os próbában; a 6. lépés teljes tesztsora.
 
+## Windows-hiány felmérés (2026-12-27)
+
+Az asztali app (`desktop/`) funkcióit vetettük össze a webes appal. A teljes lista a `gap-list.md` jegyzet (nem a repóban); itt a lényeg.
+
+- **Megvan a weben, azonosan:** nyelv, téma, az időmérő kezdő és záró jelzése, a hang és a hangminták, a mentés letöltése és visszatöltése, a figyelmeztetés 14 nap után, a szinkron, az ülés újraindítás utáni folytatása, a mantra-számlálás, a Vissza gomb.
+- **Pótolva ebben a körben:**
+  - **Esc** a legfelső képernyőt zárja, mint az asztalon (`Main.kt`, a gyökér fókuszálható).
+  - **Emlékeztetők nyitott lapnál:** a közös figyelő ciklus 10 másodpercenként fut, a megadott időben a közös kérdés jön (Igen, Nem, Később; malaszámlálás is). Ez az 1c webes „nyitott appnál” pontja, de rendszerértesítés nélkül (lásd lent). A kérdés középen jelenik meg, nem a jobb alsó sarokban (`WebReminders.kt`).
+  - **Emlékeztető hangja** és **szüneteltetés** kapcsoló a Mai képernyő három pontjában, és a szünetet jelző sáv (`windows_reminder_gong`, `windows_reminders_paused`, ugyanazok a kulcsnevek, mint az asztalon).
+  - **Import visszavonható:** az import előtti másolat a böngésző helyi tárolójába kerül (`BrowserSafetyCopies.kt`). Eddig a weben az import minden olyan esetben elakadt, ahol már volt adat, mert nem volt hova menteni.
+- **Még hiányzik, és miért:**
+  - **Heti automatikus mentés mappába** és az importnál a mappába írt másolat: nagy munka. A `BackupFolder` felületet `suspend`-essé kellene tenni (Android és asztal is használja), és a böngészőben a File System Access API kell (csak Chrome). A web most a heti mentés sorát nem mutatja.
+  - **Rendszerértesítés** zárt vagy háttérbe tett lapnál: a böngésző értesítési engedélye és a service worker kell hozzá; ez az 1c két pontja, most nem készült el.
+  - **Emlékeztető zárt lapnál:** nincs (László döntése, 2026-12-26).
+  - **Tálca, automatikus indulás, frissítő telepítő, kilépés sor, fullscreen-észlelés, fájl útvonalak:** böngészőben nem lehetséges.
+- **Ellenőrzés:** `web-proba/gradle.sh :web:compileKotlinWasmJs :web:wasmJsBrowserDistribution :web:siteWithServiceWorker :shared:compileKotlinWasmJs :shared:desktopTest --tests '*SyncSampleTest' :shared:testAndroidHostTest :desktop:compileKotlin :desktop:test --tests '*Screens*' --tests '*Settings*' --tests '*Reminder*' --continue`: BUILD SUCCESSFUL; `shared` 132 teszt (SyncSampleTest 4 és az Android host 128), `desktop` 30 teszt a szűrőre, hiba nélkül. A webnek nincs egységtesztje. Chrome (headless, friss profil, helyi statikus szerver): az app betöltődik, a konzolban és az oldalon hiba nincs. **Nincs ellenőrizve böngészőben:** az emlékeztető-kérdés megjelenése, a szüneteltetés és a hang kapcsoló, az Esc a megnyitott képernyőn, az import visszavonása; iPhone-on egyik sem.
+
 ## 6. Ellenőrzés, merge, kiadás
 
 - [ ] Teljes tesztsor: `./dev.sh build :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :domain:test :desktop:test` (a `:domain:test` neve az átalakítással változhat), és a webes tesztek.
