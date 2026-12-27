@@ -26,9 +26,12 @@ class LocalStorageOwnFolder : OwnBackupFolder {
 
 /** The keys of the local storage, which have no line break in them. */
 private fun storedKeys(): List<String> {
-    val joined: String = js("Object.keys(localStorage).join('\\n')")
+    val joined = joinedStoredKeys()
     return if (joined.isEmpty()) emptyList() else joined.split('\n')
 }
+
+/** The keys joined with line breaks, as one expression for the JS call. */
+private fun joinedStoredKeys(): String = js("Object.keys(localStorage).join('\\n')")
 
 /** `false` when the browser has no room for the text, instead of an error. */
 private fun storeTextIfRoom(key: String, text: String): Boolean =
