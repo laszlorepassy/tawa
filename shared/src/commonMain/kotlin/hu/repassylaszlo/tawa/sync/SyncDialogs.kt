@@ -1,8 +1,10 @@
 package hu.repassylaszlo.tawa.sync
 
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -15,24 +17,20 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.qrcode.QRCodeWriter
 import hu.repassylaszlo.tawa.core.ui.platform.rememberTextSharing
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import io.github.alexzhirkevich.qrose.options.QrBrush
+import io.github.alexzhirkevich.qrose.options.solid
+import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 
 /**
  * The code as a picture for a phone, and as a text for a PC, which cannot scan. While it [isWaiting] for the first
@@ -69,19 +67,12 @@ internal fun CodeDialog(code: String, onDismiss: () -> Unit, isWaiting: Boolean 
 /** White around it in a dark window too, or the readers would not find it. */
 @Composable
 private fun QrCode(text: String) {
-    val squares = remember(text) { QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0) }
     val description = stringResource(Str.sync_code_image)
-    Canvas(Modifier.size(240.dp).semantics { contentDescription = description }) {
-        drawRect(Color.White)
-        // Whole pixels, so that no light lines show between the squares.
-        val side = (size.minDimension / squares.width).toInt().coerceAtLeast(1).toFloat()
-        val edge = ((size.minDimension - side * squares.width) / 2).toInt()
-        for (y in 0 until squares.height) {
-            for (x in 0 until squares.width) {
-                if (squares[x, y]) drawRect(Color.Black, Offset(edge + x * side, edge + y * side), Size(side, side))
-            }
-        }
-    }
+    Image(
+        painter = rememberQrCodePainter(text) { colors { dark = QrBrush.solid(Color.Black) } },
+        contentDescription = description,
+        modifier = Modifier.size(240.dp).background(Color.White).padding(16.dp),
+    )
 }
 
 @Composable
