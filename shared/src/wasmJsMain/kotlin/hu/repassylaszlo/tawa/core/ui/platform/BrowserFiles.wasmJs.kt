@@ -11,20 +11,27 @@ import kotlin.js.Promise
 import kotlin.js.toBoolean
 import kotlinx.coroutines.await
 
-/** The download of a text: the browser saves it under [name], where it decides. */
-internal class DownloadFile(private val name: String, private val mimeType: String) : PickedFile {
+/**
+ * The download of a text: the browser saves it under [name], where it decides. A backup the user asked for by hand is
+ * [isManualBackup]: the download is then the only trace of it in the browser, which the 14-day reminder counts from.
+ * A download that the browser may have blocked, such as the weekly one, is not a trace of a backup and says nothing.
+ */
+internal class DownloadFile(
+    private val name: String,
+    private val mimeType: String,
+    private val isManualBackup: Boolean = false,
+) : PickedFile {
     // A download cannot be read back.
     override suspend fun read(): String? = null
 
     override suspend fun write(text: String): Boolean {
         val saved = saveTextFile(name, mimeType, text)
-        // The web's backup reminder counts from the last backup; the download is the only trace of one in the browser.
-        if (saved && mimeType == BACKUP_JSON_MIME_TYPE) noteBackupSaved(LAST_BACKUP_KEY)
+        if (saved && isManualBackup) noteBackupSaved(LAST_BACKUP_KEY)
         return saved
     }
 }
 
-/** The local storage key of the time (epoch milliseconds) the last backup file was downloaded. */
+/** The local storage key of the time (epoch milliseconds) the last backup was downloaded by hand. */
 const val LAST_BACKUP_KEY = "tawa.last-backup"
 
 private fun noteBackupSaved(key: String): Unit = js("localStorage.setItem(key, String(Date.now()))")

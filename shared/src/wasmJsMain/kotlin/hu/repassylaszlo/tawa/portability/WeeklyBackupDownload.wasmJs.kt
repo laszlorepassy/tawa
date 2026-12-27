@@ -15,6 +15,12 @@ import kotlinx.coroutines.flow.asStateFlow
 /** The local storage key of the weekly download's switch: "off" when it is turned off, nothing while it is on. */
 private const val WEEKLY_SWITCH_KEY = "tawa.weekly-backup"
 
+/**
+ * The local storage key of the time (epoch milliseconds) the weekly download last tried to download a backup, whether the
+ * browser let it through or not. It is kept apart from [LAST_BACKUP_KEY], which only a backup by hand sets.
+ */
+private const val WEEKLY_ATTEMPT_KEY = "tawa.weekly-backup-attempt"
+
 /** Whether the weekly backup is downloaded by itself. It is on until it is turned off. */
 fun weeklyBackupOn(): Boolean = storedText(WEEKLY_SWITCH_KEY)?.toString() != "off"
 
@@ -24,13 +30,14 @@ fun setWeeklyBackupOn(on: Boolean) {
 
 /**
  * The weekly backup in the browser, which has no folder: a backup file is downloaded when a week has passed since the
- * last backup, whether it was downloaded by hand or by this. The download is a plain click that the browser may block,
- * and [downloaded] tells the page to say so and to offer the download by hand.
+ * last backup made by hand or tried by this. The download is a plain click that the browser may block, and the page
+ * cannot tell; [downloaded] tells the page that the download was started, and the page says so and offers the download
+ * by hand. A try that did not arrive is not repeated until the next week.
  */
 class WeeklyBackupDownload(private val exporter: BackupExporter, private val timeProvider: TimeProvider) {
     private val mutableDownloaded = MutableStateFlow(false)
 
-    /** Set when a file was downloaded by itself; the page says so until [dismiss]. */
+    /** Set when a download was started by itself; the page says so until [dismiss]. */
     val downloaded: StateFlow<Boolean> = mutableDownloaded.asStateFlow()
 
     fun dismiss() {
@@ -46,14 +53,24 @@ class WeeklyBackupDownload(private val exporter: BackupExporter, private val tim
             return
         }
         val now = timeProvider.now().toEpochMilliseconds()
-        if (!weeklyBackupDue(now, lastBackupMillis(), hasData = backup.practices.isNotEmpty())) return
-        val saved = DownloadFile(exporter.fileName(), BACKUP_JSON_MIME_TYPE).write(exporter.serialize(backup))
-        if (saved) mutableDownloaded.value = true
+        when (weeklyDownloadStep(now, lastBackupMillis(), hasData = backup.practices.isNotEmpty())) {
+            WeeklyDownload.WAIT -> return
+            // A new user's week starts now, and the first backup comes a week later.
+            WeeklyDownload.START_COUNT -> storeText(WEEKLY_ATTEMPT_KEY, now.toString())
+            WeeklyDownload.DOWNLOAD -> {
+                storeText(WEEKLY_ATTEMPT_KEY, now.toString())
+                val saved = DownloadFile(exporter.fileName(), BACKUP_JSON_MIME_TYPE).write(exporter.serialize(backup))
+                if (saved) mutableDownloaded.value = true
+            }
+        }
     }
 }
 
-/** When the last backup was downloaded, in epoch milliseconds; `null` when none was. */
-private fun lastBackupMillis(): Long? = storedText(LAST_BACKUP_KEY)?.toString()?.toLongOrNull()
+/** When a backup was last made by hand or tried by the weekly download, in epoch milliseconds; `null` when neither was. */
+private fun lastBackupMillis(): Long? =
+    listOfNotNull(storedMillis(LAST_BACKUP_KEY), storedMillis(WEEKLY_ATTEMPT_KEY)).maxOrNull()
+
+private fun storedMillis(key: String): Long? = storedText(key)?.toString()?.toLongOrNull()
 
 private fun storedText(key: String): JsString? = js("localStorage.getItem(key)")
 

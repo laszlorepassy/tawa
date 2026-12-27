@@ -7,6 +7,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
+import hu.repassylaszlo.tawa.portability.BACKUP_JSON_MIME_TYPE
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlinx.coroutines.launch
 
@@ -58,7 +59,7 @@ actual fun rememberTextCopying(message: String): (String) -> Unit {
 @Composable
 actual fun rememberSavePicker(mimeType: String, onPicked: (PickedFile) -> Unit): (String) -> Unit {
     val latest by rememberUpdatedState(onPicked)
-    return { name -> latest(DownloadFile(name, mimeType)) }
+    return { name -> latest(DownloadFile(name, mimeType, isManualBackup = mimeType == BACKUP_JSON_MIME_TYPE)) }
 }
 
 @Composable

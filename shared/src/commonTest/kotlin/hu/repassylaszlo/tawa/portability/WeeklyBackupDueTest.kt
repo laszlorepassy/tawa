@@ -1,6 +1,7 @@
 package hu.repassylaszlo.tawa.portability
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -39,5 +40,22 @@ class WeeklyBackupDueTest {
     @Test
     fun aBackupInTheFutureAfterTheClockWasSetBackIsDue() {
         assertTrue(weeklyBackupDue(NOW, lastSavedMillis = NOW + DAY, hasData = true))
+    }
+
+    @Test
+    fun aNewUserWithDataIsNotDownloadedAtOnceButCountsTheWeekFromNow() {
+        assertEquals(WeeklyDownload.START_COUNT, weeklyDownloadStep(NOW, lastMillis = null, hasData = true))
+    }
+
+    @Test
+    fun withoutDataNothingIsCountedOrDownloaded() {
+        assertEquals(WeeklyDownload.WAIT, weeklyDownloadStep(NOW, lastMillis = null, hasData = false))
+    }
+
+    @Test
+    fun aWeekAfterTheStartTheBackupIsDownloadedAndNotBefore() {
+        assertEquals(WeeklyDownload.WAIT, weeklyDownloadStep(NOW, lastMillis = NOW - 6 * DAY, hasData = true))
+        assertEquals(WeeklyDownload.WAIT, weeklyDownloadStep(NOW, lastMillis = NOW - 7 * DAY, hasData = true))
+        assertEquals(WeeklyDownload.DOWNLOAD, weeklyDownloadStep(NOW, lastMillis = NOW - 7 * DAY - 1, hasData = true))
     }
 }

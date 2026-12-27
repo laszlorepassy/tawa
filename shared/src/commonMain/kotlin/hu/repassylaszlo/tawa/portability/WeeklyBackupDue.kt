@@ -15,3 +15,17 @@ fun weeklyBackupDue(nowMillis: Long, lastSavedMillis: Long?, hasData: Boolean): 
     if (nowMillis < last) return true
     return nowMillis - last > WEEK_MILLIS
 }
+
+/** What a check of the weekly download does: nothing, start counting the week, or download the backup. */
+enum class WeeklyDownload { WAIT, START_COUNT, DOWNLOAD }
+
+/**
+ * What a check of the weekly download does. A new user is not downloaded at once: when there is data and no backup was
+ * made or tried before ([lastMillis] is `null`), the week is counted from this check.
+ */
+fun weeklyDownloadStep(nowMillis: Long, lastMillis: Long?, hasData: Boolean): WeeklyDownload = when {
+    !hasData -> WeeklyDownload.WAIT
+    lastMillis == null -> WeeklyDownload.START_COUNT
+    weeklyBackupDue(nowMillis, lastMillis, hasData = true) -> WeeklyDownload.DOWNLOAD
+    else -> WeeklyDownload.WAIT
+}
