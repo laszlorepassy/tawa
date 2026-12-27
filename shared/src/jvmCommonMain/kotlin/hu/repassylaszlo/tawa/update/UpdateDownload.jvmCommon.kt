@@ -16,28 +16,35 @@ private const val TIMEOUT_MINUTES = 9L
 private const val BUFFER_BYTES = 64 * 1024
 
 /** Keeps the downloaded file of one release in [folder], which is the updates' own. */
-class UpdateDownload(private val folder: File) {
+class UpdateDownload(private val folder: File) : UpdateStorage {
     private val client by lazy { OkHttpClient.Builder().callTimeout(TIMEOUT_MINUTES, TimeUnit.MINUTES).build() }
 
     /** The checksum is in its name, so that a file put on the release again under the same name is another one. */
     private fun place(file: ReleaseFile) = folder.resolve("${file.sha256}.${file.name.substringAfterLast('.')}")
 
-    /** The file if it is here and whole. */
-    fun find(file: ReleaseFile): File? = place(file).takeIf { it.isFile && it.sha256() == file.sha256 }
+    override fun find(file: ReleaseFile): String? = try {
+        place(file).takeIf { it.isFile && it.sha256() == file.sha256 }?.path
+    } catch (_: IOException) {
+        null
+    }
 
-    /** Downloads [file] in place of any earlier one; `null` if that failed or it is not what the release promises. */
-    suspend fun fetch(file: ReleaseFile): File? {
+    override suspend fun fetch(file: ReleaseFile): String? {
         clear()
         folder.mkdirs()
         val part = folder.resolve("download.part")
-        if (!save(file.url, part) || part.sha256() != file.sha256) {
+        val whole = try {
+            save(file.url, part) && part.sha256() == file.sha256
+        } catch (_: IOException) {
+            false
+        }
+        if (!whole) {
             part.delete()
             return null
         }
-        return place(file).takeIf { part.renameTo(it) }
+        return place(file).takeIf { part.renameTo(it) }?.path
     }
 
-    fun clear() {
+    override fun clear() {
         folder.listFiles()?.forEach { it.delete() }
     }
 

@@ -183,7 +183,6 @@ kotlin {
             api(libs.androidx.room.runtime)
             // Only the annotations: the Android app still injects these classes with Hilt.
             implementation(libs.javax.inject)
-            implementation(libs.okhttp)
             implementation(libs.qrose)
             implementation(libs.cryptography.core)
             implementation(libs.ktor.client.core)
@@ -195,6 +194,7 @@ kotlin {
             implementation(libs.androidx.core.ktx)
         }
         getByName("jvmCommonMain").dependencies {
+            implementation(libs.okhttp)
             implementation(libs.ktor.client.cio)
         }
         getByName("desktopMain").dependencies {

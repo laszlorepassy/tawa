@@ -83,10 +83,11 @@ private class DesktopInstaller(
     override fun askToAllow() = Unit
 
     @Suppress("InjectDispatcher")
-    override suspend fun install(file: File, byUser: Boolean): InstallResult = runInterruptible(Dispatchers.IO) {
+    override suspend fun install(file: String, byUser: Boolean): InstallResult = runInterruptible(Dispatchers.IO) {
+        val setup = File(file)
         try {
-            ProcessBuilder(command(file, byUser))
-                .directory(file.parentFile)
+            ProcessBuilder(command(setup, byUser))
+                .directory(setup.parentFile)
                 .redirectOutput(ProcessBuilder.Redirect.DISCARD)
                 .redirectError(ProcessBuilder.Redirect.DISCARD)
                 .start()

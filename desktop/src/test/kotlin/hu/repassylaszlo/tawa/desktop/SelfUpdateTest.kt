@@ -52,8 +52,8 @@ class FakeInstaller(
         asked++
     }
 
-    override suspend fun install(file: File, byUser: Boolean): InstallResult {
-        installed += "${file.readText()}, ${if (byUser) "asked for" else "by itself"}"
+    override suspend fun install(file: String, byUser: Boolean): InstallResult {
+        installed += "${File(file).readText()}, ${if (byUser) "asked for" else "by itself"}"
         return result
     }
 }

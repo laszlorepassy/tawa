@@ -2,8 +2,6 @@ package hu.repassylaszlo.tawa.update
 
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.AppBuild
-import java.io.File
-import java.io.IOException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -42,8 +40,10 @@ interface UpdateInstaller {
 
     fun askToAllow()
 
-    /** [byUser]: at the push of the button, so the system may ask something. */
-    suspend fun install(file: File, byUser: Boolean): InstallResult
+    /**
+     * [file]: the path of the downloaded file. [byUser]: at the push of the button, so the system may ask something.
+     */
+    suspend fun install(file: String, byUser: Boolean): InstallResult
 }
 
 /** For the copies of the app that are replaced by hand. */
@@ -57,7 +57,7 @@ object NoInstaller : UpdateInstaller {
 
     override fun askToAllow() = Unit
 
-    override suspend fun install(file: File, byUser: Boolean) = InstallResult.FAILED
+    override suspend fun install(file: String, byUser: Boolean) = InstallResult.FAILED
 }
 
 enum class UpdateStep {
@@ -81,7 +81,7 @@ enum class UpdateStep {
 class SelfUpdate(
     private val updates: Updates,
     private val installer: UpdateInstaller,
-    private val download: UpdateDownload,
+    private val download: UpdateStorage,
     private val timeProvider: TimeProvider,
 ) {
     private val lock = Mutex()
@@ -198,13 +198,7 @@ class SelfUpdate(
         }
     }
 
-    /** `null` too if the disk is full or the folder cannot be written. */
+    /** The storage answers `null` where the disk is full or the folder cannot be written. */
     @Suppress("InjectDispatcher") // The checksum of a whole installer takes a while.
-    private suspend fun <T> onDisk(work: suspend () -> T?): T? = withContext(Dispatchers.IO) {
-        try {
-            work()
-        } catch (_: IOException) {
-            null
-        }
-    }
+    private suspend fun <T> onDisk(work: suspend () -> T): T = withContext(Dispatchers.IO) { work() }
 }

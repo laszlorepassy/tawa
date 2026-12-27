@@ -56,7 +56,7 @@ A fájlok a `shared/src/commonMain/kotlin/hu/repassylaszlo/tawa/` mappában vann
 4. **`portability/BackupFolder.kt`:** a `DiskBackupFolder` a közös Java-részbe, a közös kódban felület marad (`BackupPlaces.own` és a `SafetyCopies` is ezt használja). Megőrzendő: előbb `.part` fájlba ír, utána nevez át.
 5. **`PickedFile.read`/`write` → `suspend`:** megvalósítja `ContentFile` (Android), `DiskFile` (asztali), `CopyFile` (`SafetyCopies.kt`), `TextFile` (`UndoImportTest`); használja a `MarkdownExport`, a `DataPortabilityViewModel` és a `DataPortabilityScreen`.
 6. **Apróságok:** `String.format` (`Fingerprint`, `CustomColorDialog`, `PracticeColorPicker`, `Countdown`), `Dispatchers.IO` (`SittingRecorder`, `AutoBackup`), `AtomicLong` (`SittingTimer`), `@Synchronized` (`SittingStore`), `@Volatile` (`Sync`), `getResourceAsStream` (`LicencesScreen`), `floorDiv` (`FormerCounts`), `UUID` (`PairingStore`: kötőjelek nélkül; `Journal`), `java.io.IOException` (`Sync`, `Relay`, `Invitation`).
-7. **`update/`** → `jvmCommonMain`; előbb nézd meg, mi hivatkozik rá a közös kódból.
+7. **`update/`** → `jvmCommonMain`; előbb nézd meg, mi hivatkozik rá a közös kódból. **[kész]** A `GitHubRelease` és az `UpdateDownload` a `jvmCommonMain`-be került; a közös `UpdateStorage` felület és a `UpdateInstaller.install` szöveges úton (`String`) kapja a fájlt.
 8. **`javax.inject`** kivétele: az 1b közös `AppGraph`-jával együtt érdemes.
 9. Ellenőrzés: ne maradjon `java.`, `javax.`, `okhttp3` vagy `com.google.zxing` a `commonMain`-ben.
 
@@ -148,7 +148,7 @@ Az androidos és az asztali app működése nem változhat.
 - [ ] A táblázat többi sora (lásd „Átadás”).
 - [x] A böngésző titkosítása aszinkron, ezért a `SyncSecret` `room`, `seal` és `open` tagja `suspend` lesz, a hívóikkal együtt.
 - [x] A `PickedFile.read` és `write` is `suspend` lesz.
-- [ ] Az `update` csomag a közös Java-részbe kerül, webre nem fordul.
+- [x] Az `update` csomag a közös Java-részbe kerül, webre nem fordul.
 
 ### 1b. További közös részek
 
