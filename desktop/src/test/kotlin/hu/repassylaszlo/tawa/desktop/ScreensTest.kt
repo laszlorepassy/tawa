@@ -287,7 +287,7 @@ class ScreensTest {
 
                 // At its reminder.
                 open(MainScreen.REMINDERS)
-                answerByHand("Taichi", Str.today_answer_yes)
+                answerByHand("Taichi", Str.today_answer_done_sentence)
                 onNodeWithText("Jóga").assertDoesNotExist()
                 await(texts.get(Str.practice_note_title))
                 // It is recorded already, whatever becomes of the question.
@@ -525,7 +525,7 @@ class ScreensTest {
                 setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 open(MainScreen.REMINDERS)
-                answerByHand("Mani", Str.today_answer_yes)
+                answerByHand("Mani", Str.today_answer_done_sentence)
                 onAllNodes(hasSetTextAction())[0].performTextInput("2")
                 onAllNodes(hasSetTextAction())[1].performTextInput("A stúpánál")
                 picture("mala-note")
