@@ -10,13 +10,6 @@ import androidx.compose.runtime.getValue
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlinx.coroutines.launch
 
-/**
- * Not wired yet: the browser's own Back leaves the page, and Esc does nothing. The history API can take this later
- * (step 4 or after); until then the screens that use it simply stay where they are.
- */
-@Composable
-actual fun BackHandler(enabled: Boolean, onBack: () -> Unit) = Unit
-
 /** Keeps the screen on while it is composed, by the browser's wake lock; where there is none, nothing happens. */
 @Composable
 actual fun KeepScreenOn() {
