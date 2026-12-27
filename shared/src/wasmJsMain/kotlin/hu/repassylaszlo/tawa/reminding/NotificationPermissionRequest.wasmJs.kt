@@ -1,11 +1,11 @@
 package hu.repassylaszlo.tawa.reminding
 
 import androidx.compose.runtime.Composable
-import hu.repassylaszlo.tawa.core.notYetOnWeb
+
+// The browser's notification permission is not asked for yet (the notice states say "not applicable" on the web), so
+// the notices that would use these are never shown.
+@Composable
+actual fun rememberNotificationPermissionRequest(onAnswered: () -> Unit): () -> Unit = {}
 
 @Composable
-actual fun rememberNotificationPermissionRequest(onAnswered: () -> Unit): () -> Unit =
-    notYetOnWeb("rememberNotificationPermissionRequest")
-
-@Composable
-actual fun rememberNotificationSettingsOpener(): () -> Unit = notYetOnWeb("rememberNotificationSettingsOpener")
+actual fun rememberNotificationSettingsOpener(): () -> Unit = {}

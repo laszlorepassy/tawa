@@ -247,6 +247,7 @@ kotlin {
 
     sourceSets {
         val jvmCommonMain = create("jvmCommonMain") { dependsOn(commonMain.get()) }
+        create("jvmCommonTest") { dependsOn(commonTest.get()) }
         androidMain.get().dependsOn(jvmCommonMain)
         getByName("desktopMain").dependsOn(jvmCommonMain)
 
@@ -296,12 +297,19 @@ kotlin {
             implementation(libs.ktor.client.js)
             implementation(libs.androidx.sqlite.web)
         }
+        // Common tests use only kotlin.test, so the browser test configuration resolves. JUnit and MockK, which have
+        // no browser variant, are for the JVM tests in jvmCommonTest.
         commonTest.dependencies {
+            implementation(kotlin("test"))
+            implementation(libs.kotlinx.coroutines.test)
+        }
+        getByName("jvmCommonTest").dependencies {
             implementation(kotlin("test-junit"))
             implementation(libs.junit)
             implementation(libs.mockk)
-            implementation(libs.kotlinx.coroutines.test)
         }
+        getByName("desktopTest").dependsOn(getByName("jvmCommonTest"))
+        getByName("androidHostTest").dependsOn(getByName("jvmCommonTest"))
     }
 }
 

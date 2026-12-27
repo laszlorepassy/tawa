@@ -17,6 +17,12 @@ val copyGongSounds = tasks.register<Sync>("copyGongSounds") {
     into(layout.buildDirectory.dir("generated/gongSounds"))
 }
 
+// The licences, under the same /tawa/ path as in the other apps; the licence screen reads them from the page's folder.
+val copyLicences = tasks.register<Sync>("copyLicences") {
+    from("$rootDir/NOTICE.md", "$rootDir/LICENSE", "$rootDir/THIRD_PARTY_NOTICES.md")
+    into(layout.buildDirectory.dir("generated/licences/tawa"))
+}
+
 kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
@@ -30,6 +36,7 @@ kotlin {
     sourceSets {
         wasmJsMain {
             resources.srcDir(layout.buildDirectory.dir("generated/gongSounds"))
+            resources.srcDir(layout.buildDirectory.dir("generated/licences"))
         }
         wasmJsMain.dependencies {
             implementation(project(":shared"))
@@ -46,5 +53,5 @@ kotlin {
 
 // The sounds have to be copied before the page's resources are processed.
 tasks.matching { it.name.startsWith("wasmJs") && it.name.endsWith("ProcessResources") }.configureEach {
-    dependsOn(copyGongSounds)
+    dependsOn(copyGongSounds, copyLicences)
 }

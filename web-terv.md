@@ -254,6 +254,12 @@ Ezzel Androidon a *Nem* egy koppintással több, és a válaszhoz mindig meg kel
 
 **Még nem készült el (szándékosan, nem a 3c-hez tartozik):** `BackHandler`, `is24HourClock`, `appVersion`, `installedBuild`, `bundledText`, az `AppLocale` hat függvénye (`Intl`), a `gzip`/`gunzip` (5), a két értesítési függvény (3c-ben, de a 3c listáján nem szerepelt), a `BackupPlaces`, a beállítások képernyő és a gong a 3d-hez.
 
+**3d állapot (2026-12-27):** a böngészős megvalósítások megvannak, a `:web:wasmJsBrowserDistribution` lefordul (0 hiba).
+- **Kicserélt stubok:** `BackHandler` (üres: a böngésző vissza gombja kilép az oldalról; a history API később), `is24HourClock` (Intl `hourCycle`), `appVersion` (üres), `installedBuild` (`null`, mint a forrásból futó appnál; a verziót a 4. lépés adja), `bundledText` (szinkron XHR a `tawa/` fájlokra, amelyeket a `web/build.gradle.kts` másol), az `AppLocale` hat függvénye (Intl), `gzip`/`gunzip` (CompressionStream/DecompressionStream), a két értesítési függvény (üres, mint asztalon). A `NotYetOnWeb.kt` törölve.
+- **Build-javítások:** (1) a `commonTest` JUnit/mockk-függőségei akadályozták a wasm npm-telepítést: hat tesztfájl a `jvmCommonTest`-be került, a `commonTest` csak `kotlin("test")`-et használ; a JVM-tesztek változatlanok (desktop `SyncSampleTest` 4/4, Android host 128/128 zöld). (2) A `settings.gradle.kts` `repositoriesMode`-ja `FAIL_ON_PROJECT_REPOS` → `PREFER_PROJECT`, mert a Kotlin Node-letöltője projektszintű tárolót ad hozzá; más modul nem deklarál tárolót. Ezt a változást érdemes átnézni.
+- **Böngészős ellenőrzés: nem sikerült.** A lap betölt, de az app nem indul: a `browserPreferences` (`web/…/BrowserPreferences.kt`) hívja a `DataStoreFactory.create`-et, ami `NotImplementedError`-t dob (konzol: „Not yet implemented”; a fejlesztői build verme szerint a `DataStoreFactory.create` dobja). Ez a 3b-kód hibája, nem a stubok; a `LocalStorageStorage` útvonalát kell átgondolni (vagy a beállításokat más, azonos kulcsnevű tárolóval megvalósítani), és utána újra ellenőrizni.
+- **Még nyitva:** a `BackHandler` history API-val, a beállítás-képernyő (`screen = {}`), a `BackupPlaces` (`NoBackupPlaces`), a `wasmJsTest` futtatása; a szinkron, a frissítés és a mentés stubjai (`LatestRelease`, `NoInstaller`, `NoUpdateStorage`) a 4. és 5. lépésben.
+
 **Kész, ha** a gyakorlatok, az időmérő, a malaszámláló, a statisztika és a mentés Chrome-ban és Firefoxban működik.
 
 ## 4. Telepíthető app

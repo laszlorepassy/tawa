@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalWasmJsInterop::class)
+
 package hu.repassylaszlo.tawa.core.ui.platform
 
 import androidx.compose.runtime.Composable
@@ -5,11 +7,15 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
-import hu.repassylaszlo.tawa.core.notYetOnWeb
+import kotlin.js.ExperimentalWasmJsInterop
 import kotlinx.coroutines.launch
 
+/**
+ * Not wired yet: the browser's own Back leaves the page, and Esc does nothing. The history API can take this later
+ * (step 4 or after); until then the screens that use it simply stay where they are.
+ */
 @Composable
-actual fun BackHandler(enabled: Boolean, onBack: () -> Unit): Unit = notYetOnWeb("BackHandler")
+actual fun BackHandler(enabled: Boolean, onBack: () -> Unit) = Unit
 
 /** Keeps the screen on while it is composed, by the browser's wake lock; where there is none, nothing happens. */
 @Composable
@@ -26,11 +32,20 @@ actual fun VolumeButtons(onPress: () -> Unit) = Unit
 
 actual val hasVolumeButtons: Boolean = false
 
+/** The browser's own hour setting for its language: 24-hour clocks use the `h23` or `h24` cycle. */
 @Composable
-actual fun is24HourClock(): Boolean = notYetOnWeb("is24HourClock")
+actual fun is24HourClock(): Boolean = browserUses24HourClock()
 
+/** The web app has no version yet (it is set in step 4); empty, as on a run from the source of the other apps. */
 @Composable
-actual fun appVersion(): String = notYetOnWeb("appVersion")
+actual fun appVersion(): String = ""
+
+private fun browserUses24HourClock(): Boolean = js(
+    """(() => {
+        const cycle = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle;
+        return cycle === 'h23' || cycle === 'h24';
+    })()""",
+)
 
 @Composable
 actual fun rememberMessageBar(): (String) -> Unit = LocalMessageBar.current

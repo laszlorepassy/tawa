@@ -18,7 +18,9 @@ plugins {
 }
 
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    // PREFER_PROJECT: the Kotlin/Wasm plugin adds its Node.js download repository in the project; no module declares
+    // repositories of its own, so only that one is added.
+    repositoriesMode.set(RepositoriesMode.PREFER_PROJECT)
     repositories {
         google()
         mavenCentral()
