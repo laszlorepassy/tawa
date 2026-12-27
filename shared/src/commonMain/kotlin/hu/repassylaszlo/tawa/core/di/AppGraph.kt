@@ -139,8 +139,8 @@ class AppGraph(
         SettingsBackup(dataStore, SittingSettingsStore.KEYS + parts.settingKeys + Updates.KEYS)
     val exporter = BackupExporter(daos, timeProvider, settingsBackup)
     val importer = BackupImporter(daos, database, alarms, planner, settingsBackup)
-    val safetyCopies = SafetyCopies(parts.backupPlaces)
     val autoBackup = AutoBackup(dataStore, parts.backupPlaces, exporter, timeProvider)
+    val safetyCopies = SafetyCopies(parts.backupPlaces) { autoBackup.chosenFolder() }
     val presetCreator =
         PresetCreator(repository, database.practiceDao(), database, timeProvider, PresetNames(texts))
     val reminderSettings = ReminderSettingsStore(dataStore)

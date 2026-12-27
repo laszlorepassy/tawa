@@ -21,6 +21,13 @@ interface BackupPlaces {
     /** In the app's own data, for the copies made before an import. */
     val own: OwnBackupFolder
 
+    /**
+     * Whether the copies made before an import go into the folder chosen for the weekly backup as well, when there is
+     * one. Only the browser does: there the folder is the copy the user keeps, and the browser's own storage stays too.
+     * Android and the desktop keep those copies in their own data only.
+     */
+    val importCopyInChosenFolder: Boolean get() = false
+
     /** The folder picker gave this [address]. */
     fun open(address: String): BackupFolder
 

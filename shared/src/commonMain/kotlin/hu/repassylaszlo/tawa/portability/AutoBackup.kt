@@ -70,6 +70,9 @@ class AutoBackup(
         save(address)
     }
 
+    /** The folder the weekly backup goes into, `null` when it is off. */
+    suspend fun chosenFolder(): BackupFolder? = dataStore.data.first()[FOLDER_KEY]?.let { places.open(it) }
+
     /** The backups already made stay where they are. */
     suspend fun turnOff() = mutex.withLock { forget(dataStore.data.first()[FOLDER_KEY]) }
 

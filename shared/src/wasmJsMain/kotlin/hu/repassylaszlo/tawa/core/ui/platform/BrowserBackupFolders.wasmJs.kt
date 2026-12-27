@@ -19,6 +19,9 @@ fun browserCanPickFolder(): Boolean = js("typeof window.showDirectoryPicker === 
  * session, in which case the backup fails and says so. The copies before an import stay in [own].
  */
 class BrowserBackupPlaces(override val own: OwnBackupFolder) : BackupPlaces {
+    // A deliberate difference from the other platforms: the copy before an import goes into the chosen folder too.
+    override val importCopyInChosenFolder: Boolean get() = true
+
     override fun open(address: String): BackupFolder = BrowserFolder(address)
 
     override suspend fun nameOf(address: String): String = folderName(address).await<JsString?>()?.toString() ?: address
