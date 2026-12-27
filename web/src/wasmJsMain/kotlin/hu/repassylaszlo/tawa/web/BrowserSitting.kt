@@ -21,6 +21,11 @@ class LocalStorageSittingDisk : SittingDisk {
 
     override fun write(key: String, value: String?) {
         if (value == null) removeText(SITTING_PREFIX + key) else storeText(SITTING_PREFIX + key, value)
+        // A sitting that starts is signed at once, and one that ends has no sign left: a sign of an earlier sitting
+        // must never be taken for the last sign of this one.
+        if (SITTING_PREFIX + key == RUNNING_KEY) {
+            if (value == null) removeText(LAST_SIGN_KEY) else storeText(LAST_SIGN_KEY, wallClockMillis().toString())
+        }
     }
 }
 
@@ -48,6 +53,7 @@ fun recoverAbandonedSitting(nowMillis: Long) {
     val outcome = sittingAfterGap(running, lastSign, nowMillis)
     if (outcome is SittingAfterGap.EndedAtLastSign) {
         removeText(RUNNING_KEY)
+        removeText(LAST_SIGN_KEY)
         outcome.kept?.let { storeText(INTERRUPTED_KEY, SITTING_FORMAT.encodeToString(Sitting.serializer(), it)) }
     }
 }
@@ -56,6 +62,11 @@ fun recoverAbandonedSitting(nowMillis: Long) {
 fun signSittingAlive(nowMillis: Long) {
     if (storedText(RUNNING_KEY) != null) storeText(LAST_SIGN_KEY, nowMillis.toString())
 }
+
+/** The wall clock now, in epoch milliseconds. */
+private fun wallClockMillis(): Long = clockNow().toLong()
+
+private fun clockNow(): Double = js("Date.now()")
 
 /** The last sign when the page is hidden or closed, which may be the last one there is. */
 fun signSittingOnHide(): Unit = js(

@@ -55,6 +55,28 @@ class SittingGapTest {
     }
 
     @Test
+    fun aSignFromBeforeThisSittingBeganIsNotItsLastSign() {
+        // The sitting began at START; the sign is of an earlier sitting, five minutes before it.
+        val running = sitting(minutes = 25)
+        val staleSign = START - 5 * MINUTE
+
+        val outcome = sittingAfterGap(running, staleSign, nowMillis = staleSign + 10 * MINUTE)
+
+        // The stale sign does not end the sitting: it is not taken as the moment it stopped, so nothing is recorded as sat.
+        assertEquals(SittingAfterGap.Resume, outcome)
+    }
+
+    @Test
+    fun aSignAtTheStartOfTheSittingIsItsLastSign() {
+        val running = sitting(minutes = 25)
+        val sign = START
+
+        val outcome = sittingAfterGap(running, sign, nowMillis = sign + 10 * MINUTE)
+
+        assertEquals(SittingAfterGap.EndedAtLastSign(null), outcome)
+    }
+
+    @Test
     fun aFreeTimerIsEndedButNothingIsRecorded() {
         val running = sitting(isFree = true)
         val lastSign = START + 10 * MINUTE

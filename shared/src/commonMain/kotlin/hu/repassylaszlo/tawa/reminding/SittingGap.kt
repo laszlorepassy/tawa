@@ -31,6 +31,9 @@ fun sittingAfterGap(
     if (nowMillis - lastSignMillis <= graceMillis) return SittingAfterGap.Resume
     // Its end came before the page went away: it is over, and it is recorded in full as any sitting that ends.
     if (lastSignMillis >= running.endAt) return SittingAfterGap.Resume
+    // A sign from before this sitting began belongs to an earlier one, and says nothing of this one's last moment.
+    val startAt = running.endAt - running.minutes * MILLIS_PER_MINUTE
+    if (!running.isFree && lastSignMillis < startAt) return SittingAfterGap.Resume
     if (running.isFree) return SittingAfterGap.EndedAtLastSign(null)
     val left = running.endAt - lastSignMillis
     val sat = ((running.minutes * MILLIS_PER_MINUTE - left) / MILLIS_PER_MINUTE).toInt()
