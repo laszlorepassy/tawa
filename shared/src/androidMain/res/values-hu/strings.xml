@@ -332,7 +332,7 @@
     <string name="web_backup_dismiss">Rendben</string>
     <string name="web_backup_open">Mentés</string>
     <string name="web_weekly_title">Heti mentés letöltése</string>
-    <string name="web_weekly_downloaded_text">Letöltődött egy mentésfájl: egy hét telt el az utolsó mentés óta. Ha a böngésző letiltotta, készíts kézzel mentést.</string>
+    <string name="web_weekly_downloaded_text">Egy mentésfájl letöltése indult, mert egy hét telt el az utolsó mentés óta. Ha nem érkezett meg, lehet, hogy a böngésző letiltotta: készíts kézzel mentést.</string>
     <string name="web_notifications_off">Értesítések: kikapcsolva. A böngészős változatban még nincsenek.</string>
     <string name="web_reminders_pause">Szüneteltetés</string>
     <string name="web_reminders_sound">Hang</string>

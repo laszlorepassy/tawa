@@ -413,7 +413,7 @@
     <string name="web_backup_dismiss">OK</string>
     <string name="web_backup_open">Back up</string>
     <string name="web_weekly_title">Weekly backup download</string>
-    <string name="web_weekly_downloaded_text">A backup file was downloaded: a week had passed since the last one. If the browser blocked it, back up by hand.</string>
+    <string name="web_weekly_downloaded_text">A backup file was offered for download, because a week had passed since the last backup. If it did not arrive, the browser may have blocked it: back up by hand.</string>
     <string name="web_notifications_off">Notifications: off. The browser version does not have them yet.</string>
     <!-- The switches behind the three dots of the Reminders screen, in the browser. -->
     <string name="web_reminders_pause">Pause</string>

@@ -116,12 +116,12 @@ Linuxon néhány dolog az asztali környezettől függ:
 
 ## A webes app
 
-A Tawa böngészőben is fut, és iPhone főképernyőjére is felteheted (Megosztás, majd *Főképernyőhöz adás*). Még készül, nincs közzétéve, ezért címe sincs. Az adataidat a készülék böngészője tárolja, a szinkronizálás pedig ugyanúgy működik, mint az appoknál. Az emlékeztetői másképp működnek, mert egy weboldal csak akkor tud szólni, ha nyitva van:
+A Tawa böngészőben is fut, és iPhone főképernyőjére is felteheted (Megosztás, majd *Főképernyőhöz adás*). Még készül, nincs közzétéve; címe: https://tawa.repassylaszlo.hu lesz. Az adataidat a készülék böngészője tárolja, a szinkronizálás pedig ugyanúgy működik, mint az appoknál. Az emlékeztetői másképp működnek, mert egy weboldal csak akkor tud szólni, ha nyitva van:
 
 - Amíg az oldal elöl van, az emlékeztető felugrik *Igen*, *Nem* és *Később* gombbal. A webes app még nem küld rendszerértesítést: az engedélyt sem kérheti hozzá.
 - Amíg az oldal be van zárva, nem jön emlékeztető. Háttérben lévő lapon az emlékeztető időben esedékessé válik, és ott vár, amíg a lap ismét elöl nem lesz. Újbóli megnyitáskor csak a bezárt idő alatt érkezett legutolsót kérdezi meg, ha legfeljebb egy órás; a többi nyitva marad a *Ma* képernyőn, és nem kérdezi meg. A *Később* után az emlékeztetőt nem kérdezi újra.
 - Ha az oldal bezárásakor ülés fut, az a bezárás pillanatáig számít: csak a ténylegesen ült idő kerül be. Újratöltés vagy gyors újranyitás után az ülés folytatódik.
-- Hetente, amíg az oldal nyitva van, letöltődik egy mentésfájl, ha egy hét telt el az utolsó mentés óta. A *Heti mentés letöltése* kapcsoló a *Beállítások* képernyőn kikapcsolja. A böngésző letilthatja a letöltést; ilyenkor az értesítés ezt jelzi, és az *Adatok exportálása* gombbal kézzel készíthetsz mentést. A böngészőnek nincs mappa a mentésekhez, ezért ezek csak letöltések.
+- Hetente, amíg az oldal nyitva van, letöltődik egy mentésfájl, ha egy hét telt el az utolsó kézi mentés vagy az utolsó próbálkozás óta. Új felhasználónál a hét az első adatokkal kezdődik, így az első letöltés csak egy hét múlva jön. A *Heti mentés letöltése* kapcsoló a *Beállítások* képernyőn kikapcsolja. A böngésző letilthatja a letöltést, és az oldal ezt nem látja: az értesítés csak azt mondja, hogy a letöltés elindult. Ha a fájl nem érkezik meg, az *Adatok exportálása* gombbal kézzel készíthetsz mentést. A böngészőnek nincs mappa a mentésekhez, ezért ezek csak letöltések.
 - Időnként készíts mentést az *Adatok exportálása* gombbal; a webes app akkor emlékeztet rá, ha 14 napja nem készült mentés, vagy ha 14 napja elrejtetted ezt az emlékeztetőt.
 
 ## Szinkronizálás

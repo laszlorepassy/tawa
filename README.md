@@ -116,12 +116,12 @@ On Linux a few things depend on the desktop:
 
 ## The web app
 
-Tawa also runs in a browser, and can be added to the home screen of an iPhone (Share, then *Add to Home Screen*). It is still in preparation and not published yet, so there is no address here. Its records are kept by the browser of the device, and it syncs with the other devices like the apps do. Its reminders work differently, because a web page can only speak while it is open:
+Tawa also runs in a browser, and can be added to the home screen of an iPhone (Share, then *Add to Home Screen*). It is still in preparation and not published yet; it will be at https://tawa.repassylaszlo.hu. Its records are kept by the browser of the device, and it syncs with the other devices like the apps do. Its reminders work differently, because a web page can only speak while it is open:
 
 - While the page is in front, a reminder pops up with *Yes*, *No* and *Later*. The web app does not send notifications to the system yet: it cannot ask for permission to.
 - While the page is closed, no reminder comes. In a background tab, a reminder falls due on time and waits there until the tab is in front again. When you open the page, only the latest of the reminders that came while it was closed is asked about, if it is not more than an hour old; the others stay open on Today, unasked. After *Later*, a reminder is not asked about again.
 - A sitting that is running when the page is closed is recorded up to the moment the page went away: only the time actually sat counts. A reload, or a quick reopen, goes on with the sitting.
-- Once a week, while the page is open, a backup file is downloaded if a week has passed since the last backup. *Weekly backup download* in *Settings* turns this off. The browser may block the download; the note then says so, and *Export data* makes the file by hand. The browser keeps no folder for the backups, so they are only downloads.
+- Once a week, while the page is open, a backup file is downloaded if a week has passed since the last backup by hand or the last try. A new user's week starts with the first data, so the first download comes a week later. *Weekly backup download* in *Settings* turns this off. The browser may block the download, and the page cannot see that: the note only says that a download was started. If the file does not arrive, *Export data* makes it by hand. The browser keeps no folder for the backups, so they are only downloads.
 - Back up now and then with *Export data*; the web app shows a note when 14 days have passed since the last backup, or since you last dismissed that note.
 
 ## Sync
