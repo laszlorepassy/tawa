@@ -27,6 +27,7 @@ import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.platform.appVersion
 import hu.repassylaszlo.tawa.core.ui.platform.rememberTextCopying
+import hu.repassylaszlo.tawa.core.ui.text.AppLocale
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
@@ -38,6 +39,13 @@ const val FEEDBACK_URL = "$REPOSITORY_URL/issues/new/choose"
 const val PRAYER_URL = "https://lamalenateachings.com/drukpa-kargyu-lineage-prayer/"
 const val COOKIE_URL = "https://paypal.me/repassyl"
 
+const val WEBSITE_URL_HUNGARIAN = "https://repassylaszlo.hu/tawa/"
+const val WEBSITE_URL_ENGLISH = "https://repassylaszlo.hu/en/tawa/"
+
+/** The website in the language the app is shown in; English on any other language, as the texts are. */
+fun websiteUrl(locale: AppLocale): String =
+    if (locale.language == AppLanguage.HUNGARIAN.tag) WEBSITE_URL_HUNGARIAN else WEBSITE_URL_ENGLISH
+
 /** The version, where the source is, where to write about the app, the licences and who made it. */
 @Composable
 fun AboutScreen(version: String = appVersion(), builtFrom: String = BUILT_FROM) {
@@ -47,6 +55,7 @@ fun AboutScreen(version: String = appVersion(), builtFrom: String = BUILT_FROM) 
         return
     }
     val links = LocalUriHandler.current
+    val website = websiteUrl(appLocale())
     Scaffold(topBar = { MenuTopBar(stringResource(Str.menu_about)) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
             VersionFact(versionLine(version, builtFrom), commitUrl(builtFrom))
@@ -72,6 +81,12 @@ fun AboutScreen(version: String = appVersion(), builtFrom: String = BUILT_FROM) 
             SettingsNavigationRow(
                 title = stringResource(Str.about_prayers),
                 onClick = { links.openUri(PRAYER_URL) },
+            )
+            SettingsRowDivider()
+            SettingsNavigationRow(
+                title = stringResource(Str.about_website),
+                subtitle = website.removePrefix("https://"),
+                onClick = { links.openUri(website) },
             )
             SettingsRowDivider()
             Fact(stringResource(Str.about_author), stringResource(Str.about_author_name))
