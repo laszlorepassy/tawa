@@ -56,7 +56,8 @@ fun MainNavigation(
     onMore: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    val entries = MainScreen.entries.filterNot { it.isUnderMore }.map { screen ->
+    val pages = MainScreen.entries.filterNot { it.isUnderMore }
+    val entries = pages.map { screen ->
         NavigationEntry(screen.label, screen.icon, screen == selected) { onSelect(screen) }
     } + NavigationEntry(Str.menu_more, TawaIcons.More, selected == null || selected.isUnderMore, onMore)
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -69,12 +70,19 @@ fun MainNavigation(
         // The content keeps its place, and so its state, when the bar goes away or the window becomes wide.
         Row {
             if (isWide) SideRail(entries)
+            // A sideways swipe turns to the next screen of the bar; the others are reached from "More" only.
+            val page = selected?.takeIf { it in pages }
             Scaffold(
                 modifier = Modifier.weight(1f).consumeWindowInsets(besideRail),
                 bottomBar = { if (!isWide) BottomBar(entries) },
                 contentWindowInsets = WindowInsets(0),
             ) { padding ->
-                Box(Modifier.padding(padding).consumeWindowInsets(padding)) { content() }
+                val swipe = if (!isWide && page != null) {
+                    Modifier.pageSwipe { step -> pages.getOrNull(pages.indexOf(page) + step)?.let(onSelect) }
+                } else {
+                    Modifier
+                }
+                Box(Modifier.padding(padding).consumeWindowInsets(padding).then(swipe)) { content() }
             }
         }
     }
