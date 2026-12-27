@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.data.dao.MantraDao
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.domain.at
-import javax.inject.Inject
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,7 +18,7 @@ import kotlinx.datetime.LocalDate
 private const val STOP_TIMEOUT_MILLIS = 5000L
 
 /** The mantras with what was said of them, and all that counts more. */
-class MantrasViewModel @Inject constructor(
+class MantrasViewModel(
     private val mantraDao: MantraDao,
     private val counter: MantraCounter,
     private val log: MalaLog,

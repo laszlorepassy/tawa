@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlin.uuid.Uuid
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -25,7 +24,7 @@ data class Pairing(val code: String, val isConfirmed: Boolean, val device: Strin
 internal fun newDeviceName(): String = Uuid.random().toHexString()
 
 /** Remembers whom this device is in sync with. */
-class PairingStore @Inject constructor(private val dataStore: DataStore<Preferences>) {
+class PairingStore(private val dataStore: DataStore<Preferences>) {
     val pairing: Flow<Pairing?> = dataStore.data
         .map { stored ->
             val device = stored[DEVICE]

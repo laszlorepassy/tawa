@@ -10,7 +10,6 @@ import hu.repassylaszlo.tawa.portability.SettingKeys
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import javax.inject.Inject
 
 /** Off until asked for: it needs a system permission the app otherwise never mentions. */
 const val DEFAULT_DO_NOT_DISTURB_ENABLED = false
@@ -20,7 +19,7 @@ const val DEFAULT_DO_NOT_DISTURB_ENABLED = false
  * the app's shared store: in general, and for the practices that were set up on the timer. Of this device only: it is
  * not synced, but is in the backups.
  */
-class SittingSettingsStore @Inject constructor(
+class SittingSettingsStore(
     private val dataStore: DataStore<Preferences>,
 ) {
     val doNotDisturb: Flow<Boolean> =

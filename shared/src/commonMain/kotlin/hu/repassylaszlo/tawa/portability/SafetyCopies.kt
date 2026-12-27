@@ -1,7 +1,6 @@
 package hu.repassylaszlo.tawa.portability
 
 import hu.repassylaszlo.tawa.core.ui.platform.PickedFile
-import javax.inject.Inject
 import kotlinx.datetime.LocalDateTime
 
 private const val KEPT_COPIES = 3
@@ -10,7 +9,7 @@ private const val KEPT_COPIES = 3
 class SafetyCopy(val savedAt: LocalDateTime, val file: PickedFile)
 
 /** Copies of the data as it was before each import. An import can be undone with them even much later. */
-class SafetyCopies @Inject constructor(places: BackupPlaces) {
+class SafetyCopies(places: BackupPlaces) {
     private val folder = places.own
 
     /** `false` if it could not be written. */

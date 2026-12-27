@@ -2,8 +2,6 @@ package hu.repassylaszlo.tawa.reminding
 
 import hu.repassylaszlo.tawa.core.Lock
 import hu.repassylaszlo.tawa.core.time.elapsedMillis
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -104,8 +102,7 @@ interface SittingDisk {
  * minutes are recorded. All are on disk, so a sitting outlives the screen and the process, and is recorded
  * by whoever sees its end first.
  */
-@Singleton
-class SittingStore @Inject constructor(private val disk: SittingDisk) {
+class SittingStore(private val disk: SittingDisk) {
     val boot: Int = disk.boot
 
     /** The reminder list is changed from more than one thread, as before. */

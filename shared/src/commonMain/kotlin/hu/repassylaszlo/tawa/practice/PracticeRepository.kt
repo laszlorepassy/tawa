@@ -16,12 +16,11 @@ import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 
-class PracticeRepository @Inject constructor(
+class PracticeRepository(
     private val daos: Daos,
     private val database: AppDatabase,
     private val occurrencePlanner: OccurrencePlanner,

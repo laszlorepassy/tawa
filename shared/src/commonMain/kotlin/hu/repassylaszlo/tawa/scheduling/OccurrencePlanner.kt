@@ -6,10 +6,8 @@ import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
-import hu.repassylaszlo.tawa.core.di.ResolveDeadlineHours
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.plusDays
-import javax.inject.Inject
 import kotlin.time.Duration.Companion.hours
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -38,11 +36,11 @@ private class AnsweredSlots(private val entryDao: EntryDao, private val practice
  * Plans the reminders of the next days from `practices` and `reminder_slots` into `reminder_occurrences`, and arms or
  * cancels their alarms. Safe to run at any time; every edit and every event that upsets alarms ends here.
  */
-class OccurrencePlanner @Inject constructor(
+class OccurrencePlanner(
     private val daos: Daos,
     private val alarms: ReminderAlarms,
     private val timeProvider: TimeProvider,
-    @ResolveDeadlineHours private val resolveDeadlineHours: Long,
+    private val resolveDeadlineHours: Long,
 ) {
     suspend fun replanAll() {
         val today = timeProvider.today()

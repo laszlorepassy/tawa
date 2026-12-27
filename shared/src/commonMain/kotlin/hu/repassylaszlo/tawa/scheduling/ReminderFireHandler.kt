@@ -10,7 +10,6 @@ import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.model.DailyGoal
 import hu.repassylaszlo.tawa.domain.progressOn
 import hu.repassylaszlo.tawa.reminding.SittingStore
-import javax.inject.Inject
 import kotlinx.datetime.LocalDate
 
 /** A reminder later than this, as after a phone that was off, only waits on Today. */
@@ -24,7 +23,7 @@ private const val MAX_WAIT_MS = 180 * 60 * 1000L
  * met. It is then `SUPPRESSED`. One that comes due during a sitting stays armed, and is fired again after it: see
  * [hu.repassylaszlo.tawa.reminding.WaitingReminders].
  */
-class ReminderFireHandler @Inject constructor(
+class ReminderFireHandler(
     private val daos: Daos,
     private val notices: ReminderNotices,
     private val timeProvider: TimeProvider,

@@ -8,8 +8,6 @@ import io.ktor.websocket.CloseReason
 import io.ktor.websocket.Frame
 import io.ktor.websocket.WebSocketSession
 import io.ktor.websocket.close
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -79,8 +77,7 @@ internal class RelayConnection(
 }
 
 /** The client of the relay in the `relay` folder. */
-@Singleton
-class Relay @Inject constructor(private val address: RelayAddress) {
+class Relay(private val address: RelayAddress) {
     private val client by lazy {
         HttpClient(relayEngine) { install(WebSockets) { pingIntervalMillis = PING_INTERVAL.inWholeMilliseconds } }
     }

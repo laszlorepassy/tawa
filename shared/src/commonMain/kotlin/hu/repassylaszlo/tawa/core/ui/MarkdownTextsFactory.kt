@@ -6,11 +6,10 @@ import hu.repassylaszlo.tawa.core.ui.text.TextSource
 import hu.repassylaszlo.tawa.core.ui.text.Texts
 import hu.repassylaszlo.tawa.core.ui.text.datePattern
 import hu.repassylaszlo.tawa.domain.MarkdownTexts
-import javax.inject.Inject
 import kotlinx.datetime.LocalDate
 
 /** Makes the [MarkdownTexts] of each document anew, since the language can change while the app runs. */
-class MarkdownTextsFactory @Inject constructor(private val texts: TextSource) {
+class MarkdownTextsFactory(private val texts: TextSource) {
     fun create(): MarkdownTexts = LocalizedMarkdownTexts(texts.current())
 }
 

@@ -3,9 +3,7 @@ package hu.repassylaszlo.tawa.scheduling
 import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
-import hu.repassylaszlo.tawa.core.di.ResolveDeadlineHours
 import hu.repassylaszlo.tawa.domain.minusDays
-import javax.inject.Inject
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -14,10 +12,10 @@ private const val SECONDS_PER_HOUR = 3600L
 /** How long a closed occurrence is kept. */
 private const val KEPT_DAYS = 30L
 
-class OccurrenceResolver @Inject constructor(
+class OccurrenceResolver(
     private val daos: Daos,
     private val alarms: ReminderAlarms,
-    @ResolveDeadlineHours private val resolveDeadlineHours: Long,
+    private val resolveDeadlineHours: Long,
 ) {
     /**
      * Closes the occurrence after its deadline. Before that, one whose alarm should have fired is armed for now, and

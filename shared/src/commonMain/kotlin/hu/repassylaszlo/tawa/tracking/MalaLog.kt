@@ -10,7 +10,6 @@ import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.inTransaction
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
-import javax.inject.Inject
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -44,7 +43,7 @@ data class MalaRecord(
  * When the last malas were recorded, so that one can see that nothing was counted twice. The malas themselves belong to
  * a day (see `malaTime`): this is of this device only, and is in no backup and not in the sync.
  */
-class MalaLog @Inject constructor(
+class MalaLog(
     private val database: AppDatabase,
     private val dataStore: DataStore<Preferences>,
     private val timeProvider: TimeProvider,

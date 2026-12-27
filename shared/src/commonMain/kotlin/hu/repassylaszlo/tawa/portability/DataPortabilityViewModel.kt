@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.sqlite.SQLiteException
 import hu.repassylaszlo.tawa.core.ui.platform.PickedFile
-import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -38,7 +37,7 @@ sealed interface PortabilityResult {
     data class ImportFailed(val failure: ImportFailure, override val canUndo: Boolean = false) : PortabilityResult
 }
 
-class DataPortabilityViewModel @Inject constructor(
+class DataPortabilityViewModel(
     private val exporter: BackupExporter,
     private val importer: BackupImporter,
     private val safetyCopies: SafetyCopies,

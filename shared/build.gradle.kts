@@ -181,8 +181,6 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.serialization.json)
             api(libs.androidx.room.runtime)
-            // Only the annotations: the Android app still injects these classes with Hilt.
-            implementation(libs.javax.inject)
             implementation(libs.qrose)
             implementation(libs.cryptography.core)
             implementation(libs.ktor.client.core)

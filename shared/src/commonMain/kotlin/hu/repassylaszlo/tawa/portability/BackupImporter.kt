@@ -7,7 +7,6 @@ import hu.repassylaszlo.tawa.core.data.inTransaction
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
-import javax.inject.Inject
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerializationException
@@ -34,7 +33,7 @@ sealed interface ImportFailure {
 class BackupException(val failure: ImportFailure, cause: Throwable? = null) :
     Exception("Backup rejected: $failure", cause)
 
-class BackupImporter @Inject constructor(
+class BackupImporter(
     private val daos: Daos,
     private val database: AppDatabase,
     private val alarms: ReminderAlarms,

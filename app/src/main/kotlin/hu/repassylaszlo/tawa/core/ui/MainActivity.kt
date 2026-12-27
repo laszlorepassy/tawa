@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
@@ -35,7 +36,7 @@ import javax.inject.Inject
 class MainActivity : ComponentActivity(), VolumeKeysOwner {
     @Inject lateinit var replanOnResumeObserver: ReplanOnResumeObserver
 
-    @Inject lateinit var viewModelFactory: HiltViewModelFactory
+    @Inject lateinit var viewModelFactory: ViewModelProvider.Factory
 
     @Inject lateinit var sync: Sync
 

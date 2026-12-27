@@ -13,8 +13,6 @@ import hu.repassylaszlo.tawa.tracking.TodayPracticeRow
 import hu.repassylaszlo.tawa.tracking.TodaySlot
 import hu.repassylaszlo.tawa.tracking.TodaySnapshot
 import hu.repassylaszlo.tawa.tracking.buildTodayPracticeRow
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -69,9 +67,8 @@ data class SittingOutcome(
  * Records finished sittings. The end alarm, the open screen and the next app start may all report the same
  * end; [settle] runs one at a time and takes the sitting away, so it is recorded once.
  */
-@Singleton
 @Suppress("TooManyFunctions")
-class SittingRecorder @Inject @Suppress("LongParameterList") constructor(
+class SittingRecorder @Suppress("LongParameterList") constructor(
     private val store: SittingStore,
     private val practiceRepository: PracticeRepository,
     private val entryDao: EntryDao,

@@ -48,7 +48,9 @@ import hu.repassylaszlo.tawa.reminding.SlotSittings
 import hu.repassylaszlo.tawa.reminding.SoundPreview
 import hu.repassylaszlo.tawa.reminding.WaitingReminders
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
+import hu.repassylaszlo.tawa.scheduling.OccurrenceResolver
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
+import hu.repassylaszlo.tawa.scheduling.ReminderFireHandler
 import hu.repassylaszlo.tawa.scheduling.ReminderNotices
 import hu.repassylaszlo.tawa.sync.PairingStore
 import hu.repassylaszlo.tawa.sync.Relay
@@ -117,7 +119,7 @@ class AppGraph(
     val database: AppDatabase = parts.database
     private val dataStore = parts.dataStore
     val texts: TextSource = parts.texts
-    private val dates = SelfReschedulingCurrentDateSource(timeProvider)
+    val dates = SelfReschedulingCurrentDateSource(timeProvider)
     private val access = parts.notificationAccess
 
     private val alarms = parts.alarms
@@ -150,13 +152,17 @@ class AppGraph(
 
     val slotSittings = SlotSittings(repository, openPractice, sittingSettings)
 
+    /** What a reminder that came due does. The platform posts it; the reminder work calls this. */
+    val fireHandler = ReminderFireHandler(daos, parts.notices, timeProvider, sittingStore)
+    val resolver = OccurrenceResolver(daos, alarms, RESOLVE_DEADLINE_HOURS)
+
     val syncTables = SyncTables(
         database, daos, SyncReminders(alarms, planner), timeProvider, PresetNames(texts), malaLog,
     )
     val sync = Sync(Relay(parts.relay), PairingStore(dataStore), syncTables, database)
 
     val updates = Updates(dataStore, parts.release, timeProvider)
-    private val selfUpdate = SelfUpdate(updates, parts.installer, parts.updateStorage, timeProvider)
+    val selfUpdate = SelfUpdate(updates, parts.installer, parts.updateStorage, timeProvider)
 
     private var day: LocalDate? = null
 

@@ -40,7 +40,6 @@ import hu.repassylaszlo.tawa.tracking.TodayViewModel
 import hu.repassylaszlo.tawa.update.LookForUpdates
 import hu.repassylaszlo.tawa.update.UpdateNotice
 import hu.repassylaszlo.tawa.update.UpdateViewModel
-import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -279,7 +278,7 @@ private fun OpenTodayEffect(signal: Int, onLandOnToday: () -> Unit) {
     }
 }
 
-class FirstRunGateViewModel @Inject constructor(
+class FirstRunGateViewModel(
     private val settingsStore: ReminderSettingsStore,
     private val dates: CurrentDateSource,
 ) : ViewModel() {

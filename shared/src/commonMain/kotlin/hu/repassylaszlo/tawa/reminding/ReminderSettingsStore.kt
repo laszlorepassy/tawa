@@ -4,13 +4,12 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** Whether notifications were ever asked for (see [NotificationPermission]), and whether onboarding is finished. */
-class ReminderSettingsStore @Inject constructor(
+class ReminderSettingsStore(
     private val dataStore: DataStore<Preferences>,
 ) {
     val onboardingDone: Flow<Boolean> = dataStore.data.map { it[ONBOARDING_DONE_KEY] ?: false }

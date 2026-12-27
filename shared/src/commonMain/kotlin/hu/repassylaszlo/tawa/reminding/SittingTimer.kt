@@ -5,8 +5,6 @@ import hu.repassylaszlo.tawa.core.time.elapsedMillis
 import hu.repassylaszlo.tawa.domain.at
 import hu.repassylaszlo.tawa.domain.minuteOfDay
 import hu.repassylaszlo.tawa.core.Lock
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
@@ -22,8 +20,7 @@ private const val MAX_MARK_DELAY_MILLIS = 60_000L
  * "Yes", a reminder time on Today, or the Timer screen. The start is signalled here, the end is
  * [SittingSignals]', and Do Not Disturb lasts as long as the sitting if the owner asked for it.
  */
-@Singleton
-class SittingTimer @Inject constructor(
+class SittingTimer(
     private val signals: SittingSignals,
     private val store: SittingStore,
     private val settings: SittingSettingsStore,

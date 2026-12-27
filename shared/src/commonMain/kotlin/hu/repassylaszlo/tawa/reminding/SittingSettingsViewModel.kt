@@ -2,14 +2,13 @@ package hu.repassylaszlo.tawa.reminding
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** The Settings side of [SittingSettingsStore]. */
-class SittingSettingsViewModel @Inject constructor(
+class SittingSettingsViewModel(
     private val settingsStore: SittingSettingsStore,
     private val soundPreview: SoundPreview,
 ) : ViewModel() {

@@ -2,7 +2,6 @@ package hu.repassylaszlo.tawa.core.time
 
 import hu.repassylaszlo.tawa.domain.at
 import hu.repassylaszlo.tawa.domain.plusDays
-import javax.inject.Inject
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
@@ -16,7 +15,7 @@ interface TimeProvider {
     fun zone(): TimeZone
 }
 
-class SystemTimeProvider @Inject constructor() : TimeProvider {
+class SystemTimeProvider() : TimeProvider {
     override fun now(): Instant = Clock.System.now()
     override fun today(): LocalDate = now().at(zone()).date
     override fun zone(): TimeZone = TimeZone.currentSystemDefault()

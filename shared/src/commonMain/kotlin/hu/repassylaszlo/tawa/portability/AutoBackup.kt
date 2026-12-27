@@ -9,8 +9,6 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.sqlite.SQLiteException
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.at
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -39,8 +37,7 @@ data class AutoBackupState(
 )
 
 /** Saves everything into a folder the user chose, once a week. The setting belongs to this device. */
-@Singleton
-class AutoBackup @Inject constructor(
+class AutoBackup(
     private val dataStore: DataStore<Preferences>,
     private val places: BackupPlaces,
     private val exporter: BackupExporter,

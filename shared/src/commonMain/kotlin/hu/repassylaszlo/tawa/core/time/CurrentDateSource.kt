@@ -1,6 +1,5 @@
 package hu.repassylaszlo.tawa.core.time
 
-import javax.inject.Inject
 import kotlin.time.Instant
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -34,7 +33,7 @@ interface CurrentDateSource {
  * Every emission is [TimeProvider.today] read at that moment, and every delay is computed anew, so a changed clock or
  * zone, or a day of 23 or 25 hours, cannot shift the days.
  */
-class SelfReschedulingCurrentDateSource @Inject constructor(
+class SelfReschedulingCurrentDateSource(
     private val timeProvider: TimeProvider,
 ) : CurrentDateSource {
     private val refreshes = MutableStateFlow(0)

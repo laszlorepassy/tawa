@@ -11,7 +11,6 @@ import hu.repassylaszlo.tawa.core.ui.platform.Storable
 import hu.repassylaszlo.tawa.domain.RangeMarkdown
 import hu.repassylaszlo.tawa.domain.RangePractice
 import hu.repassylaszlo.tawa.practice.PracticeRepository
-import javax.inject.Inject
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
@@ -22,7 +21,7 @@ data class ExportRange(val from: LocalDate, val to: LocalDate) : Storable {
 }
 
 /** Everything done in a range of days, archived practices included, as [RangeMarkdown] tables. */
-class MarkdownExporter @Inject constructor(
+class MarkdownExporter(
     private val practiceRepository: PracticeRepository,
     private val entryDao: EntryDao,
     private val texts: MarkdownTextsFactory,
@@ -36,7 +35,7 @@ class MarkdownExporter @Inject constructor(
     }
 }
 
-class MarkdownExportViewModel @Inject constructor(
+class MarkdownExportViewModel(
     private val exporter: MarkdownExporter,
     private val timeProvider: TimeProvider,
 ) : ViewModel() {

@@ -14,16 +14,15 @@ import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import hu.repassylaszlo.tawa.scheduling.answerSlot
 import hu.repassylaszlo.tawa.tracking.MalaLog
-import javax.inject.Inject
 
 /** What makes the reminders follow the tables. */
-data class SyncReminders @Inject constructor(
+data class SyncReminders(
     val alarms: ReminderAlarms,
     val planner: OccurrencePlanner,
 )
 
 /** The tables of this device, as the state the others can be told, and the other way round. */
-class SyncTables @Inject constructor(
+class SyncTables(
     private val database: AppDatabase,
     private val daos: Daos,
     private val reminders: SyncReminders,

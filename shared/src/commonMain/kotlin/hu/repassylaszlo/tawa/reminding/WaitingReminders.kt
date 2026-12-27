@@ -4,10 +4,9 @@ import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
-import javax.inject.Inject
 
 /** The reminders that came due during a sitting: they come after it, unless the sitting answered them. */
-class WaitingReminders @Inject constructor(
+class WaitingReminders(
     private val store: SittingStore,
     private val reminderOccurrenceDao: ReminderOccurrenceDao,
     private val alarms: ReminderAlarms,

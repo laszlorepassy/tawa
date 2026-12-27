@@ -14,7 +14,6 @@ import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
 import hu.repassylaszlo.tawa.sync.knowsDefaultPractice
 import hu.repassylaszlo.tawa.sync.nameDefaultPractice
-import javax.inject.Inject
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalTime
@@ -149,7 +148,7 @@ private fun ngondro(nameRes: Str, color: PracticeColor) = PresetPractice(
 )
 
 /** The names of the presets' practices, which become the user's own text once the practice is created. */
-class PresetNames @Inject constructor(private val texts: TextSource) {
+class PresetNames(private val texts: TextSource) {
     /** In the language the app is shown in. */
     fun current(practice: PresetPractice): String = texts.current().get(practice.nameRes)
 
@@ -171,7 +170,7 @@ class PresetNames @Inject constructor(private val texts: TextSource) {
 }
 
 /** Creates practices from [PracticePreset]s, with their reminders planned as if they had been added in the editor. */
-class PresetCreator @Inject constructor(
+class PresetCreator(
     private val practiceRepository: PracticeRepository,
     private val practiceDao: PracticeDao,
     private val database: AppDatabase,

@@ -9,13 +9,12 @@ import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import hu.repassylaszlo.tawa.sync.findOpenPracticeRow
 import kotlinx.coroutines.flow.first
-import javax.inject.Inject
 
 /**
  * The practice an earlier version recorded its open sittings to, those begun without choosing one. None are begun any
  * more, and the practice is like any other; it is only looked for to finish what that version left behind.
  */
-class OpenPractice @Inject constructor(
+class OpenPractice(
     private val store: SittingStore,
     private val practiceRepository: PracticeRepository,
     private val database: AppDatabase,

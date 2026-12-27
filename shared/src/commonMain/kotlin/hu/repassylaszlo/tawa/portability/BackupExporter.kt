@@ -3,7 +3,6 @@ package hu.repassylaszlo.tawa.portability
 import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.at
-import javax.inject.Inject
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.char
@@ -31,7 +30,7 @@ internal fun backupTime(fileName: String): LocalDateTime? = try {
     null
 }
 
-class BackupExporter @Inject constructor(
+class BackupExporter(
     private val daos: Daos,
     private val timeProvider: TimeProvider,
     private val settings: SettingsBackup,

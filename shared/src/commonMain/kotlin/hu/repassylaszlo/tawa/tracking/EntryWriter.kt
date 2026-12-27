@@ -13,7 +13,6 @@ import hu.repassylaszlo.tawa.domain.model.Entry
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import hu.repassylaszlo.tawa.scheduling.ReminderNotices
-import javax.inject.Inject
 import kotlinx.datetime.LocalDate
 
 private const val ENTRY_SOURCE_NOTIFICATION = "NOTIFICATION"
@@ -41,7 +40,7 @@ private data class Answer(
     val minutes: Int? = null,
 )
 
-class EntryWriter @Inject constructor(
+class EntryWriter(
     private val entryDao: EntryDao,
     private val reminderOccurrenceDao: ReminderOccurrenceDao,
     private val alarms: ReminderAlarms,

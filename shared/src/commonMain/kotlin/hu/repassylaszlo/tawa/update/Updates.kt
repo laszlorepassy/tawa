@@ -13,7 +13,6 @@ import hu.repassylaszlo.tawa.domain.UpdateCheck
 import hu.repassylaszlo.tawa.domain.buildOf
 import hu.repassylaszlo.tawa.domain.releasedBuild
 import hu.repassylaszlo.tawa.portability.SettingKeys
-import javax.inject.Inject
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -26,7 +25,7 @@ import kotlinx.serialization.json.Json
  * Looks for newer versions of the app, and keeps what it found in the app's shared store. [SelfUpdate] installs
  * them.
  */
-class Updates @Inject constructor(
+class Updates(
     private val dataStore: DataStore<Preferences>,
     private val release: LatestRelease,
     private val timeProvider: TimeProvider,

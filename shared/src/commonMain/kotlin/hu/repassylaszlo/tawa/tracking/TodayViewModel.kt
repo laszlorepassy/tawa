@@ -16,7 +16,6 @@ import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
-import javax.inject.Inject
 import kotlin.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +40,7 @@ private data class PermissionBanners(
 )
 
 @Suppress("LongParameterList")
-class TodayViewModel @Inject constructor(
+class TodayViewModel(
     private val practiceRepository: PracticeRepository,
     private val entryDao: EntryDao,
     private val reminderOccurrenceDao: ReminderOccurrenceDao,

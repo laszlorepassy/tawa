@@ -2,8 +2,6 @@ package hu.repassylaszlo.tawa.sync
 
 import kotlin.concurrent.Volatile
 import hu.repassylaszlo.tawa.core.data.AppDatabase
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.Dispatchers
@@ -50,8 +48,7 @@ enum class JoinResult { JOINED, NOT_A_CODE, NO_ANSWER }
  * Keeps the records of any number of devices the same. It only works between those that are connected to the relay at
  * the same time, which passes their messages on and keeps nothing.
  */
-@Singleton
-class Sync @Inject constructor(
+class Sync(
     private val relay: Relay,
     private val pairings: PairingStore,
     private val tables: SyncTables,
