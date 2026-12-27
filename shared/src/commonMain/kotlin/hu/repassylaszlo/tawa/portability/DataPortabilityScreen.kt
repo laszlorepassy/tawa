@@ -27,8 +27,12 @@ import kotlinx.datetime.LocalDate
 
 internal const val BACKUP_JSON_MIME_TYPE = "application/json"
 
+/** [showsAutoBackup]: the weekly backup to a folder, which the browser does not have yet. */
 @Composable
-fun DataPortabilitySection(viewModel: DataPortabilityViewModel = tawaViewModel()) {
+fun DataPortabilitySection(
+    viewModel: DataPortabilityViewModel = tawaViewModel(),
+    showsAutoBackup: Boolean = true,
+) {
     var pendingImport by remember { mutableStateOf<PickedFile?>(null) }
     var restores by rememberSaveable { mutableStateOf(false) }
     val result by viewModel.result.collectAsState()
@@ -43,7 +47,7 @@ fun DataPortabilitySection(viewModel: DataPortabilityViewModel = tawaViewModel()
         onDismissResult = viewModel::dismissResult,
         more = {
             safetyCopy?.let { copy -> RestoreRow(copy.savedAt.date, onClick = { restores = true }) }
-            AutoBackupRow()
+            if (showsAutoBackup) AutoBackupRow()
         },
     )
 
