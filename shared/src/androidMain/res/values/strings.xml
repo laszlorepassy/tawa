@@ -294,6 +294,12 @@
     <string name="auto_backup_body">Once a week, Tawa saves all your data into the folder you chose, and keeps the last %1$d backups there. “Import data” can read them back.</string>
     <string name="auto_backup_change">Another folder</string>
     <string name="auto_backup_turn_off">Turn off</string>
+    <!-- The copies made before an import, in the folder of the weekly backup (browser only). %1$d: how many are kept -->
+    <string name="portability_copies_title">Copies in the backup folder</string>
+    <string name="portability_copies_supporting">The data from before each import. The newest %1$d are kept.</string>
+    <string name="portability_copy_delete">Delete</string>
+    <string name="portability_copy_delete_title">Delete this copy?</string>
+    <string name="portability_copy_delete_body">The file is removed from the folder and cannot be brought back. The other files in the folder are not touched.</string>
 
     <!-- The export to a Markdown file, and the words inside it. -->
     <string name="markdown_export_title">Export to Markdown</string>

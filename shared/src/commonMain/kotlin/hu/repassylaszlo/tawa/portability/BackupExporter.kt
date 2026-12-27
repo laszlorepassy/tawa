@@ -20,7 +20,7 @@ private val FILENAME_TIMESTAMP = LocalDateTime.Format {
     minute()
     second()
 }
-private const val FILENAME_START = "tawa-backup-"
+internal const val FILENAME_START = "tawa-backup-"
 private const val FILENAME_END = ".json"
 
 /** When the file was made that [BackupExporter.fileName] named so; `null` for any other name. */

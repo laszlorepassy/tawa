@@ -6,6 +6,9 @@ interface BackupFolder {
     suspend fun write(name: String, text: String): String?
 
     suspend fun delete(id: String)
+
+    /** The names of the files in the folder, in no particular order; none where the platform cannot list them. */
+    suspend fun list(): List<String> = emptyList()
 }
 
 /** The app's own copies, which it also reads back, for example to undo an import. */

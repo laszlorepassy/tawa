@@ -226,6 +226,12 @@
     <string name="auto_backup_body">A Tawa hetente egyszer elmenti az összes adatodat a választott mappába, és ott az utolsó %1$d mentést tartja meg. Az „Adatok importálása” vissza tudja olvasni őket.</string>
     <string name="auto_backup_change">Másik mappa</string>
     <string name="auto_backup_turn_off">Kikapcsolás</string>
+    <!-- Az importálás előtti másolatok a heti mentés mappájában (csak böngésző). %1$d: hány marad meg -->
+    <string name="portability_copies_title">Másolatok a mentési mappában</string>
+    <string name="portability_copies_supporting">Az adatok minden importálás előtt. A legutóbbi %1$d marad meg.</string>
+    <string name="portability_copy_delete">Törlés</string>
+    <string name="portability_copy_delete_title">Törlöd ezt a másolatot?</string>
+    <string name="portability_copy_delete_body">A fájl törlődik a mappából, és nem hozható vissza. A mappa többi fájlja nem változik.</string>
     <string name="markdown_export_title">Exportálás Markdownba</string>
     <string name="markdown_export_supporting">A választott napok gyakorlásai táblázatban.</string>
     <string name="markdown_export_from">Ettől</string>

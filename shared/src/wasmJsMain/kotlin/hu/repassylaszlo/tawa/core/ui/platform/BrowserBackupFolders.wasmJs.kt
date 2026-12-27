@@ -41,6 +41,9 @@ private class BrowserFolder(private val key: String) : BackupFolder {
     override suspend fun delete(id: String) {
         folderRemove(key, id).await<JsString?>()
     }
+
+    override suspend fun list(): List<String> =
+        folderList(key).await<JsString?>()?.toString()?.split('\n')?.filter(String::isNotEmpty) ?: emptyList()
 }
 
 /** The browser's folder dialog, which opens at once so that it stays within the click; gives the address, or `null`. */
@@ -53,6 +56,9 @@ private fun folderForget(key: String): Promise<JsString?> = folderCall("forget",
 private fun folderWrite(key: String, file: String, text: String): Promise<JsString?> = folderCall("write", key, file, text)
 
 private fun folderRemove(key: String, file: String): Promise<JsString?> = folderCall("remove", key, file)
+
+/** The names of the files of the folder, joined with line breaks; empty when they cannot be read. */
+private fun folderList(key: String): Promise<JsString?> = folderCall("list", key, "")
 
 /**
  * Calls one of the folder helpers, which are made once per page (the handles are kept in IndexedDB). Everything is in
@@ -102,6 +108,16 @@ private fun folderCall(operation: String, key: String, file: String, text: Strin
                 await writable.close();
                 return file;
             }).catch(() => null);
+        },
+        list(key) {
+            return this.handle(key).then(async (h) => {
+                if (!h || (await h.queryPermission({ mode: 'readwrite' })) !== 'granted') return '';
+                const names = [];
+                for await (const entry of h.values()) {
+                    if (entry.kind === 'file') names.push(entry.name);
+                }
+                return names.join('\n');
+            }).catch(() => '');
         },
         remove(key, file) {
             return this.handle(key).then((h) => (h ? h.removeEntry(file) : null)).catch(() => {});

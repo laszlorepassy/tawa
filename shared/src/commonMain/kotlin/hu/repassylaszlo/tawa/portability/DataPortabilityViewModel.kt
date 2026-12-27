@@ -50,11 +50,32 @@ class DataPortabilityViewModel(
     /** The data from before the last import, also after this screen was left. */
     val safetyCopy: StateFlow<SafetyCopy?> = mutableSafetyCopy.asStateFlow()
 
+    private val mutableChosenCopies = MutableStateFlow<List<ChosenCopy>>(emptyList())
+
+    /** The copies in the folder of the weekly backup, newest first; empty where the browser does not keep them there. */
+    val chosenCopies: StateFlow<List<ChosenCopy>> = mutableChosenCopies.asStateFlow()
+
     /** What the last import replaced, as long as this screen lives. */
     private var replaced: String? = null
     private var undoing: Job? = null
 
+    init {
+        refreshChosenCopies()
+    }
+
     fun suggestedFileName(): String = exporter.fileName()
+
+    /** Deletes the copy from the folder of the weekly backup; the list is read again after it. */
+    fun deleteChosenCopy(copy: ChosenCopy) {
+        viewModelScope.launch {
+            safetyCopies.deleteChosen(copy.name)
+            refreshChosenCopies()
+        }
+    }
+
+    private fun refreshChosenCopies() {
+        viewModelScope.launch { mutableChosenCopies.value = safetyCopies.chosenCopies() }
+    }
 
     fun export(file: PickedFile) {
         viewModelScope.launch {
@@ -78,6 +99,7 @@ class DataPortabilityViewModel(
             }
             if (mutableResult.value == PortabilityResult.Imported) replaced = presentText
             mutableSafetyCopy.value = safetyCopies.latest()
+            refreshChosenCopies()
         }
     }
 
