@@ -71,15 +71,18 @@ class NotificationPoster @Inject constructor(
         )
     }
 
+    /** [onlyAlertOnce] is for a notification that is already in the area: posted again, it does not sound or pop up. */
     private fun buildNotification(
         ctx: Context,
         occurrenceId: Long,
         practiceName: String,
+        onlyAlertOnce: Boolean = false,
     ): Notification =
         NotificationCompat.Builder(ctx, REMINDER_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_reminder)
             .setContentTitle(practiceName)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setOnlyAlertOnce(onlyAlertOnce)
             .setAutoCancel(false)
             .setContentIntent(contentIntent(ctx, occurrenceId))
             .build()
@@ -98,7 +101,8 @@ class NotificationPoster @Inject constructor(
 
     /**
      * Posts the reminders still in the notification area again, which an earlier version had with buttons. Those
-     * buttons led to screens that no longer exist; posted again, the notification has none.
+     * buttons led to screens that no longer exist; posted again, the notification has none. This runs at every start,
+     * so it is silent: the reminder already in the area does not sound again.
      */
     fun refreshOldNotifications() {
         val ctx = context.localized()
@@ -108,7 +112,7 @@ class NotificationPoster @Inject constructor(
             .forEach { old ->
                 val title = old.notification.extras.getCharSequence(Notification.EXTRA_TITLE) ?: return@forEach
                 val id = old.id.toLong()
-                manager.notify(old.tag, old.id, buildNotification(ctx, id, title.toString()))
+                manager.notify(old.tag, old.id, buildNotification(ctx, id, title.toString(), onlyAlertOnce = true))
             }
     }
 }
