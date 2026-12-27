@@ -3,13 +3,6 @@
 package hu.repassylaszlo.tawa.web
 
 import androidx.datastore.core.DataStore
-import androidx.datastore.core.DataStoreFactory
-import androidx.datastore.core.InterProcessCoordinator
-import androidx.datastore.core.ReadScope
-import androidx.datastore.core.Storage
-import androidx.datastore.core.StorageConnection
-import androidx.datastore.core.WriteScope
-import androidx.datastore.core.createSingleProcessCoordinator
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
@@ -21,7 +14,8 @@ import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlin.js.ExperimentalWasmJsInterop
-import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -43,45 +37,41 @@ private const val SETTINGS_KEY = "tawa.settings"
 
 /**
  * The settings, as a DataStore of preferences. The keys and their names are the same as on the other platforms, so the
- * settings and backups made with them still apply. The browser has no file system for DataStore's own file, so the
- * preferences are kept as JSON in the local storage of the page's origin.
+ * settings and backups made with them still apply.
+ *
+ * DataStore's own storage needs a file, and the browser has none here; and `DataStoreFactory.create` with a custom
+ * storage is not implemented on wasm (it throws at once). So this is a small DataStore of its own: the preferences are
+ * kept in memory, read from and written as JSON to the local storage of the page's origin, one write at a time.
  */
-fun browserPreferences(scope: CoroutineScope): DataStore<Preferences> =
-    DataStoreFactory.create(storage = LocalStorageStorage(SETTINGS_KEY), scope = scope)
+fun browserPreferences(): DataStore<Preferences> = LocalStorageDataStore(SETTINGS_KEY)
 
-private class LocalStorageStorage(private val key: String) : Storage<Preferences> {
-    override fun createConnection(): StorageConnection<Preferences> = LocalStorageConnection(key)
-}
+private class LocalStorageDataStore(private val key: String) : DataStore<Preferences> {
+    private val current = MutableStateFlow(readStored(key))
 
-private class LocalStorageConnection(private val key: String) : StorageConnection<Preferences> {
-    // One writer at a time, as DataStore expects. The page is one process, so the coordinator only works in it.
+    // One writer at a time, as DataStore expects. The page is one process, and the Web Lock keeps it one tab.
     private val writing = Mutex()
 
-    override val coordinator: InterProcessCoordinator = createSingleProcessCoordinator(key)
+    override val data: StateFlow<Preferences> get() = current
 
-    override suspend fun <R> readScope(block: suspend ReadScope<Preferences>.(locked: Boolean) -> R): R =
-        Reader(key).block(false)
+    override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
+        writing.withLock {
+            val before = current.value
+            val after = transform(before)
+            if (after != before) {
+                storeText(key, encode(after))
+                current.value = after
+            }
+            after
+        }
+}
 
-    override suspend fun writeScope(block: suspend WriteScope<Preferences>.() -> Unit) {
-        writing.withLock { Writer(key).block() }
+/** The stored settings; a missing or unreadable value gives empty settings, as a new DataStore does. */
+private fun readStored(key: String): Preferences =
+    try {
+        decode(storedText(key))
+    } catch (e: IllegalArgumentException) {
+        emptyPreferences()
     }
-
-    override fun close() = Unit
-}
-
-private class Reader(private val key: String) : ReadScope<Preferences> {
-    override suspend fun readData(): Preferences = decode(storedText(key))
-
-    override fun close() = Unit
-}
-
-private class Writer(private val key: String) : WriteScope<Preferences> {
-    override suspend fun readData(): Preferences = decode(storedText(key))
-
-    override suspend fun writeData(value: Preferences) = storeText(key, encode(value))
-
-    override fun close() = Unit
-}
 
 // Each value is [type, value]: the type tells what its key is.
 private fun encode(preferences: Preferences): String = JsonObject(

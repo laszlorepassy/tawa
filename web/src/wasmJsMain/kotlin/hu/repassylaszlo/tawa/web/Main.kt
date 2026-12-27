@@ -50,7 +50,7 @@ fun main() {
         }
         askForPersistentStorage()
         val scope = MainScope()
-        val dataStore = browserPreferences(scope)
+        val dataStore = browserPreferences()
         val settings = WebSettings(dataStore, scope, first = dataStore.data.first())
         val texts = WebTexts(settings)
         val database = AppDatabase.open(databaseWorker())
