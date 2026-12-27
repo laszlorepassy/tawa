@@ -15,6 +15,7 @@ import hu.repassylaszlo.tawa.domain.plusDays
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
+import hu.repassylaszlo.tawa.reminding.ReminderAnswering
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
 import io.mockk.coEvery
@@ -660,6 +661,7 @@ class TodayViewModelTest {
         return TodayViewModel(
             practiceRepository, entryDao, occurrenceDao, entryWriter, alarmScheduler,
             notificationPermission, reminderSettingsStore, currentDateSource,
+            mockk<ReminderAnswering>(relaxed = true),
         )
     }
 }

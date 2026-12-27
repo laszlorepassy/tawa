@@ -214,7 +214,7 @@ class AppGraph(
         TodayViewModel::class to {
             TodayViewModel(
                 repository, database.entryDao(), database.reminderOccurrenceDao(), entryWriter, alarms, access,
-                reminderSettings, dates,
+                reminderSettings, dates, reminderAnswers,
             )
         },
         PracticeListViewModel::class to {

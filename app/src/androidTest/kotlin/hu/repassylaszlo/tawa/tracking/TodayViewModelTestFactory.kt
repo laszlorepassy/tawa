@@ -8,6 +8,7 @@ import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPoster
+import hu.repassylaszlo.tawa.reminding.ReminderAnswering
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.scheduling.AlarmScheduler
 import io.mockk.every
@@ -26,6 +27,7 @@ fun PracticeRepositoryTestFixture.todayViewModel(
         practiceRepository, database.entryDao(), database.reminderOccurrenceDao(),
         entryWriter, alarmScheduler, notificationPermission, reminderSettingsStore,
         SelfReschedulingCurrentDateSource(timeProvider),
+        mockk<ReminderAnswering>(relaxed = true),
     ),
 )
 

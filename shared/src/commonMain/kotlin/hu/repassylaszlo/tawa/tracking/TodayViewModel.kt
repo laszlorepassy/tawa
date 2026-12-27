@@ -13,7 +13,10 @@ import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.plusDays
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
+import hu.repassylaszlo.tawa.reminding.Notice
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
+import hu.repassylaszlo.tawa.reminding.ReminderAnswering
+import hu.repassylaszlo.tawa.reminding.ReminderQuestion
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import kotlin.time.Instant
@@ -49,6 +52,7 @@ class TodayViewModel(
     private val notificationAccess: NotificationAccess,
     private val reminderSettingsStore: ReminderSettingsStore,
     private val currentDateSource: CurrentDateSource,
+    private val reminderAnswers: ReminderAnswering,
 ) : ViewModel() {
     private data class TodayDate(val clock: LocalDate, val navigated: LocalDate? = null) {
         val viewed: LocalDate get() = navigated ?: clock
@@ -155,6 +159,17 @@ class TodayViewModel(
             entryWriter.answerInApp(practiceId, date, slot.slotId, status, slot.occurrenceId, done?.value, minutes)
             // The malas and the words about them are given together.
             if (done?.value != null) keepNote(PracticeNote(practiceId, date, slot.slotId, slot.note.orEmpty()))
+        }
+    }
+
+    /**
+     * "Begin" of a timed time whose occurrence is open: the same answer as "Begin" on a reminder, so the timer starts.
+     * The timer shows by itself while a sitting runs.
+     */
+    fun startSitting(practiceId: Long, practiceName: String, slot: TodaySlot) {
+        val occurrenceId = slot.occurrenceId ?: return
+        viewModelScope.launch {
+            ReminderQuestion(reminderAnswers) {}.yes(Notice(occurrenceId, practiceName, PracticeType.TIMED))
         }
     }
 

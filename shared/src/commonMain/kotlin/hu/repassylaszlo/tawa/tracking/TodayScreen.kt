@@ -72,6 +72,7 @@ fun TodayRoute(
         reminders = reminders,
         onOpenPractice = onOpenPractice,
         onAddReminder = { choosesPractice = true },
+        onStartSitting = viewModel::startSitting,
     )
 }
 
@@ -103,6 +104,7 @@ fun TodayScreen(
     reminders: ReminderControls? = null,
     onOpenPractice: (Long) -> Unit = {},
     onAddReminder: () -> Unit = {},
+    onStartSitting: (Long, String, TodaySlot) -> Unit = { _, _, _ -> },
 ) {
     val dialogs = remember { TodayDialogState() }
     val answer: (ChangeDialogTarget, InAppEntryStatus) -> Unit = { target, status ->
@@ -126,7 +128,7 @@ fun TodayScreen(
         onNextDay = onNextDay,
         onToday = onToday,
     )
-    ChangeDialog(dialogs, state.isPastDay, answer, onClearAnswer)
+    ChangeDialog(dialogs, state.isPastDay, answer, onClearAnswer, onStartSitting)
     AmountDialogs(dialogs, onAnswer)
     NoteDialog(dialogs, state.date, onNote)
     Scaffold(
@@ -178,13 +180,21 @@ private fun ChangeDialog(
     isPastDay: Boolean,
     onAnswer: (ChangeDialogTarget, InAppEntryStatus) -> Unit,
     onClearAnswer: (Long, TodaySlot) -> Unit,
+    onStartSitting: (Long, String, TodaySlot) -> Unit,
 ) {
     val target = dialogs.change ?: return
     val wasSat = target.type == PracticeType.TIMED && target.slot.status == EntryStatus.COMPLETED
+    // Only an open time of a timed practice can be begun: the occurrence is what the sitting answers.
+    val canBegin = target.type == PracticeType.TIMED && !isPastDay &&
+        target.slot.occurrenceId != null && target.slot.status == EntryStatus.UNKNOWN
     ChangeAnswerDialog(
         practiceName = target.practiceName,
         current = target.slot.status,
         showNotAnsweredOption = !isPastDay && target.slot.status != EntryStatus.UNKNOWN,
+        onBegin = {
+            onStartSitting(target.practiceId, target.practiceName, target.slot)
+            dialogs.change = null
+        }.takeIf { canBegin },
         onSelect = { status ->
             onAnswer(target, status)
             dialogs.change = null

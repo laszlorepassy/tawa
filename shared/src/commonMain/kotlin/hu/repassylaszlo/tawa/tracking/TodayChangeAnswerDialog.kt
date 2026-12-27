@@ -29,12 +29,18 @@ fun ChangeAnswerDialog(
     onClear: () -> Unit,
     onDismiss: () -> Unit,
     onChangeMinutes: (() -> Unit)? = null,
+    onBegin: (() -> Unit)? = null,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(practiceName) },
         text = {
             Column {
+                onBegin?.let {
+                    TextButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(Str.timer_begin))
+                    }
+                }
                 ChangeAnswerOption(
                     label = stringResource(Str.today_answer_yes),
                     selected = current == EntryStatus.COMPLETED,
