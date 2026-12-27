@@ -8,8 +8,6 @@ import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.mapper.toDomain
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.practice.PracticeRepositoryTestFixture
-import hu.repassylaszlo.tawa.reminding.AnswerResponder
-import hu.repassylaszlo.tawa.reminding.AnswerWorker
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -51,7 +49,7 @@ class EntryWriteParityTest {
         val (notifyPractice, notifySlot, notifyOcc) = armPractice("Notified")
         val (inAppPractice, inAppSlot, inAppOcc) = armPractice("Answered in app")
 
-        AnswerResponder(entryWriter).answer(notifyOcc, AnswerWorker.STATUS_COMPLETED)
+        entryWriter.answerOccurrence(notifyOcc, NotificationEntryStatus.COMPLETED)
 
         entryWriter.answerInApp(
             practiceId = inAppPractice,

@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import hu.repassylaszlo.tawa.domain.model.PracticeType
+import hu.repassylaszlo.tawa.reminding.AfterYes
 import hu.repassylaszlo.tawa.reminding.Notice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -49,7 +50,7 @@ class DesktopState(private val reminders: DesktopReminders, private val scope: C
 
     fun recordMalas(notice: Notice, malas: Int) {
         asking = null
-        scope.launch { reminders.answers.recordMalas(notice.occurrenceId, malas) }
+        scope.launch { reminders.question.malas(notice, malas) }
     }
 
     /** The reminder stays on screen, so that it can still be answered. */
@@ -58,6 +59,7 @@ class DesktopState(private val reminders: DesktopReminders, private val scope: C
     }
 
     private fun accept(notice: Notice) {
+        // Asked at once, so that the malas question is up before the next click.
         if (notice.practiceType == PracticeType.COUNT) {
             asking = notice
             openWindow()
@@ -66,21 +68,17 @@ class DesktopState(private val reminders: DesktopReminders, private val scope: C
         // At once, so that a second click cannot start it again.
         reminders.notices.cancel(notice.occurrenceId)
         scope.launch {
-            if (notice.practiceType == PracticeType.UNTIMED) {
-                reminders.answers.complete(notice.occurrenceId)
-                return@launch
+            if (reminders.question.yes(notice) == AfterYes.SITTING_STARTED) {
+                timerSignal++
+                openWindow()
             }
-            reminders.answers.startSitting(notice.occurrenceId)
-            timerSignal++
-            openWindow()
         }
     }
 
     private fun decline(notice: Notice) {
-        reminders.notices.cancel(notice.occurrenceId)
-        scope.launch { reminders.answers.decline(notice.occurrenceId) }
+        scope.launch { reminders.question.no(notice) }
     }
 
     /** It waits on the Reminders screen. */
-    private fun postpone(notice: Notice) = reminders.notices.cancel(notice.occurrenceId)
+    private fun postpone(notice: Notice) = reminders.question.later(notice)
 }

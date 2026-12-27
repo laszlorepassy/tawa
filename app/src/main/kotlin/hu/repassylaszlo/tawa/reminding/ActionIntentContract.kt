@@ -2,15 +2,8 @@ package hu.repassylaszlo.tawa.reminding
 
 import android.content.Intent
 
+/** The extras of the reminder intents. */
 object ActionIntentContract {
-    const val ACTION_RECEIVER_CLASS = "hu.repassylaszlo.tawa.reminding.ActionReceiver"
-
-    const val ACTION_YES = "hu.repassylaszlo.tawa.action.YES"
-    const val ACTION_NO = "hu.repassylaszlo.tawa.action.NO"
-
-    /** Takes the notification down and leaves the reminder unanswered. */
-    const val ACTION_LATER = "hu.repassylaszlo.tawa.action.LATER"
-
     /** The id of a reminder occurrence, in the intents of the notifications and of the alarms. */
     const val EXTRA_OCCURRENCE_ID = "occurrenceId"
 

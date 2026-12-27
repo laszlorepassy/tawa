@@ -65,19 +65,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Countdown opened by the reminder's "Yes" action. -->
-        <activity
-            android:name=".reminding.TimerActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:theme="@style/Theme.Tawa" />
-
-        <activity
-            android:name=".reminding.MalaCountActivity"
-            android:exported="false"
-            android:launchMode="singleTop"
-            android:theme="@style/Theme.Tawa" />
-
         <receiver
             android:name=".reminding.TimerEndReceiver"
             android:exported="false" />
@@ -129,10 +116,6 @@
             android:name=".scheduling.ReminderFireReceiver"
             android:exported="false" />
 
-
-        <receiver
-            android:name=".reminding.ActionReceiver"
-            android:exported="false" />
 
     </application>
 

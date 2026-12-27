@@ -115,6 +115,19 @@ class ReminderLoop(
     }
 }
 
+/** What the answers of a reminder write, as [ReminderQuestion] needs them. [ReminderAnswers] does it for real. */
+interface ReminderAnswering {
+    /** Records the "Yes" of a practice that is only done or not. */
+    suspend fun complete(occurrenceId: Long)
+
+    /** Starts the sitting, which answers the reminder at its end. */
+    suspend fun startSitting(occurrenceId: Long)
+
+    suspend fun recordMalas(occurrenceId: Long, malas: Int)
+
+    suspend fun decline(occurrenceId: Long)
+}
+
 /** What the buttons of a reminder do, the same on every platform. */
 class ReminderAnswers(
     private val daos: Daos,
@@ -122,13 +135,12 @@ class ReminderAnswers(
     private val timer: SittingTimer,
     private val recorder: SittingRecorder,
     private val slotSittings: SlotSittings,
-) {
-    /** Records the "Yes" of a practice that is only done or not. */
-    suspend fun complete(occurrenceId: Long) =
+) : ReminderAnswering {
+    override suspend fun complete(occurrenceId: Long) {
         entryWriter.answerOccurrence(occurrenceId, NotificationEntryStatus.COMPLETED)
+    }
 
-    /** Starts the sitting, which answers the reminder at its end. */
-    suspend fun startSitting(occurrenceId: Long) {
+    override suspend fun startSitting(occurrenceId: Long) {
         val occurrence = daos.reminderOccurrenceDao.findById(occurrenceId) ?: return
         val plan = slotSittings.plan(occurrence.sittingSlot()) ?: return
         // One that has just run out must not be lost to this one.
@@ -137,9 +149,11 @@ class ReminderAnswers(
         timer.start(plan.copy(date = occurrence.scheduledDate))
     }
 
-    suspend fun recordMalas(occurrenceId: Long, malas: Int) =
+    override suspend fun recordMalas(occurrenceId: Long, malas: Int) {
         entryWriter.answerOccurrence(occurrenceId, NotificationEntryStatus.COMPLETED, malas)
+    }
 
-    suspend fun decline(occurrenceId: Long) =
+    override suspend fun decline(occurrenceId: Long) {
         entryWriter.answerOccurrence(occurrenceId, NotificationEntryStatus.MISSED)
+    }
 }

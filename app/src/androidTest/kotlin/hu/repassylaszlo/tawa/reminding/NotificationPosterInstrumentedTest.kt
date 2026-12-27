@@ -27,7 +27,6 @@ import org.junit.runner.RunWith
 private const val OCCURRENCE_ID = 9001L
 
 private const val HUNGARIAN_OCCURRENCE_ID = 9_417L
-private const val EXPECTED_ACTION_COUNT = 3
 private const val GRANT_TIMEOUT_MS = 5_000L
 private const val GRANT_POLL_INTERVAL_MS = 50L
 
@@ -51,7 +50,7 @@ class NotificationPosterInstrumentedTest {
     }
 
     @Test
-    fun postsAVisibleNotificationWithBothActionsWhenEnabled() = runBlocking {
+    fun postsAVisibleNotificationWithoutButtonsWhenEnabled() = runBlocking {
         assertTrue(
             "POST_NOTIFICATIONS was granted in @Before, so notifications must be enabled here",
             NotificationManagerCompat.from(context).areNotificationsEnabled(),
@@ -63,7 +62,7 @@ class NotificationPosterInstrumentedTest {
         )
 
         val posted = awaitPosted(OCCURRENCE_ID)
-        assertEquals(EXPECTED_ACTION_COUNT, posted.notification.actions?.size)
+        assertTrue("No buttons: the question is in the app", posted.notification.actions.isNullOrEmpty())
         assertEquals("Meditate", posted.notification.title())
         assertNull("A reminder says the practice's name and nothing else", posted.notification.text())
         assertTrue(
@@ -83,7 +82,7 @@ class NotificationPosterInstrumentedTest {
 
         val posted = awaitPosted(HUNGARIAN_OCCURRENCE_ID).notification
         assertEquals("TAWA", posted.title())
-        assertEquals(listOf("Később", "Nem", "Kezdem"), posted.actions.map { it.title.toString() })
+        assertTrue("The reminder has no buttons, in any language", posted.actions.isNullOrEmpty())
     }
 
     @Test
@@ -129,11 +128,12 @@ class NotificationPosterInstrumentedTest {
     /** An `Intent` can only be inspected on a device: the unit tests' `android.jar` has no method bodies. */
     @Test
     fun reminderTapIntentTargetsMainActivitySingleTopWithTheMarkerExtra() {
-        val intent = reminderTapIntent(context)
+        val intent = reminderTapIntent(context, OCCURRENCE_ID)
 
         assertEquals(MainActivity::class.java.name, intent.component?.className)
         assertEquals(Intent.FLAG_ACTIVITY_SINGLE_TOP, intent.flags)
         assertTrue(intent.getBooleanExtra(MainActivity.EXTRA_FROM_REMINDER_NOTIFICATION, false))
+        assertEquals(OCCURRENCE_ID, intent.occurrenceId)
     }
 
     /** A posted notification is not visible in `activeNotifications` at once. */

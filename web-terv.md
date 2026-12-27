@@ -180,16 +180,18 @@ Az 1b és az 1c pontjai külön commitok, hogy hiba esetén egyenként visszavon
 
 Az emlékeztetőre mindenhol ugyanaz a közös képernyőelem kérdez rá: *Igen* (időre végzett gyakorlatnál *Kezdem*), *Nem*, *Később*.
 
-- [ ] **Közös kérdés** a `shared` modulban, a közös `ReminderAnswers`-szel. *Igen*: a közös időmérő indul, a közös málakérdés jön, vagy feljegyzi, hogy megvolt. *Nem*: elengedi az időpontot. *Később*: nyitva hagyja az *Emlékeztetők* képernyőn.
-- [ ] **Android:** az értesítésen csak a gyakorlat neve van, gombok nélkül. Koppintásra a `MainActivity` nyílik meg az adott időpont kérdésével. A *Később* leveszi az értesítést; az elhúzás ugyanúgy nyitva hagyja az időpontot.
-- [ ] Ha az időpontra közben máshol válaszoltak, vagy a gyakorlatot törölték, nincs kérdés, csak az *Emlékeztetők* képernyő. Több nyitott értesítésnél mindig a megkoppintott kérdése jelenik meg.
-- [ ] Androidon megszűnik: `TimerActivity`, `MalaCountActivity`, `ActionReceiver`, `AnswerWorker` (kb. 350 sor). Az első három az `AndroidManifest.xml`-ből is kikerül. Az `ActionIntentContract` időpont-azonosítói maradnak, mert az `AlarmScheduler` és a `ReminderFire…` osztályok használják őket.
-- [ ] Frissítés után egy régi, még kint lévő gombos értesítés nem okozhat hibát.
-- [ ] A válasz utáni rövid szinkron megmarad (a `MainActivity` bezáráskor már ma is elindítja).
-- [ ] **Asztali gép:** a jobb alsó felugró ablak marad, mert a válaszig kint van, de a közös kérdést mutatja a saját gombsora helyett.
+- [x] **Közös kérdés** a `shared` modulban, a közös `ReminderAnswers`-szel. (`reminding/ReminderQuestion.kt`: `ReminderQuestion`, `ReminderAnswerRow`, `ReminderQuestionDialog`; teszt: `ReminderQuestionTest` 6/6 a `commonTest`-ben.) *Igen*: a közös időmérő indul, a közös málakérdés jön, vagy feljegyzi, hogy megvolt. *Nem*: elengedi az időpontot. *Később*: nyitva hagyja az *Emlékeztetők* képernyőn.
+- [x] **Android:** az értesítésen csak a gyakorlat neve van, gombok nélkül. Koppintásra a `MainActivity` nyílik meg az adott időpont kérdésével. A *Később* leveszi az értesítést; az elhúzás ugyanúgy nyitva hagyja az időpontot.
+- [x] Ha az időpontra közben máshol válaszoltak, vagy a gyakorlatot törölték, nincs kérdés, csak az *Emlékeztetők* képernyő. Több nyitott értesítésnél mindig a megkoppintott kérdése jelenik meg.
+- [x] Androidon megszűnik: `TimerActivity`, `MalaCountActivity`, `ActionReceiver`, `AnswerWorker` (kb. 350 sor). Az első három az `AndroidManifest.xml`-ből is kikerül. Az `ActionIntentContract` időpont-azonosítói maradnak, mert az `AlarmScheduler` és a `ReminderFire…` osztályok használják őket.
+- [x] Frissítés után egy régi, még kint lévő gombos értesítés nem okozhat hibát. (A megnyitáskor a `NotificationPoster.refreshOldNotifications` a gombos értesítéseket gomb nélkül posztolja újra; nincs eszközön próbálva.)
+- [x] A válasz utáni rövid szinkron megmarad (a `MainActivity` bezáráskor már ma is elindítja).
+- [x] **Asztali gép:** a jobb alsó felugró ablak marad, mert a válaszig kint van, de a közös kérdést mutatja a saját gombsora helyett.
 - [ ] **Web, nyitott appnál:** a megadott időben megjelenik a közös kérdés, és az app megpróbál rendszerértesítést is küldeni a gyakorlat nevével, a service workeren át. Koppintásra az adott időpont kérdése jön elő. Az engedélyt csak akkor kéri, amikor a felhasználó bekapcsolja az értesítéseket. Engedély nélkül vagy hibánál a kérdés akkor is megjelenik.
 - [ ] **Web, bezárt vagy háttérben felfüggesztett appnál:** nincs értesítés. Megnyitáskor és az appba visszatérve a figyelő ciklus újraszámol, és a közös kérdés jelenik meg a már esedékes, megválaszolatlan mai időpontokra, egymás után; a *Később* után ugyanarra aznap nem kérdez rá újra magától. A beállításnál rövid szöveg mondja el, hogy az app csak nyitva tud szólni.
-- [ ] Az érintett androidos és asztali tesztek átírása; a kérdés tesztjei `commonTest`-be kerülnek.
+- [x] Az érintett androidos és asztali tesztek átírása; a kérdés tesztjei `commonTest`-be kerülnek. (Az androidos műszeres tesztek csak lefordultak, eszközön nem futottak; a `CoreFlowE2ETest` sitting-végi ellenőrzése még nincs átírva, ezt a `TODO` jelöli.)
+
+**1c állapot (2026-12-27):** az asztali és közös részek kész, a webes pontok (nyitott és bezárt app) a 3. lépésben vannak, ezért nyitva. Ellenőrizve: `:shared:desktopTest --tests '*SyncSampleTest' --tests '*ReminderQuestionTest'` (4 + 6 zöld), `:shared:testAndroidHostTest` (128, mind zöld), `:desktop:test --tests '*Reminder*' --tests '*Screens*'` (ReminderLoopTest 11, ScreensTest 12, UpdateScreensTest 2, mind zöld), `:app:compileDebugKotlin`, `:app:compileDebugUnitTestKotlin`, `:app:compileDebugAndroidTestKotlin` (mind lefordul). **Nincs eszközön próbálva:** zárolt telefon, értesítés megjelenése, koppintás, a régi gombos értesítés, az elhúzás. A `Kész, ha` feltétele a 6. lépésig nincs igazolva.
 
 Ezzel Androidon a *Nem* egy koppintással több, és a válaszhoz mindig meg kell nyitni az appot.
 

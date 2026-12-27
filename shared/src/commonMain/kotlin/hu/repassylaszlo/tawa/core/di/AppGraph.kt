@@ -35,6 +35,7 @@ import hu.repassylaszlo.tawa.practice.PresetCreator
 import hu.repassylaszlo.tawa.practice.PresetNames
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.OpenPractice
+import hu.repassylaszlo.tawa.reminding.ReminderAnswers
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
 import hu.repassylaszlo.tawa.reminding.SittingDisk
 import hu.repassylaszlo.tawa.reminding.SittingRecorder
@@ -151,6 +152,9 @@ class AppGraph(
     val timer = SittingTimer(parts.signals, sittingStore, sittingSettings, timeProvider, recorder)
 
     val slotSittings = SlotSittings(repository, openPractice, sittingSettings)
+
+    /** What the answers of a reminder write. Each platform wraps them in its own `ReminderQuestion`. */
+    val reminderAnswers = ReminderAnswers(daos, entryWriter, timer, recorder, slotSittings)
 
     /** What a reminder that came due does. The platform posts it; the reminder work calls this. */
     val fireHandler = ReminderFireHandler(daos, parts.notices, timeProvider, sittingStore)

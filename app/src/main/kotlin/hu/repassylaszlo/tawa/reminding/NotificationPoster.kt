@@ -18,7 +18,6 @@ import hu.repassylaszlo.tawa.scheduling.ReminderNotices
 import javax.inject.Inject
 
 private const val REMINDER_CHANNEL_ID = "reminders"
-private const val NO_ACTION_ICON = 0
 
 /** Posts every reminder notification. */
 class NotificationPoster @Inject constructor(
@@ -36,7 +35,7 @@ class NotificationPoster @Inject constructor(
         practiceType: PracticeType,
     ): Boolean {
         if (!canPost()) return false
-        postToSystem(occurrenceId, buildNotification(context.localized(), occurrenceId, practiceName, practiceType))
+        postToSystem(occurrenceId, buildNotification(context.localized(), occurrenceId, practiceName))
         return true
     }
 
@@ -76,7 +75,6 @@ class NotificationPoster @Inject constructor(
         ctx: Context,
         occurrenceId: Long,
         practiceName: String,
-        practiceType: PracticeType,
     ): Notification =
         NotificationCompat.Builder(ctx, REMINDER_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification_reminder)
@@ -84,63 +82,42 @@ class NotificationPoster @Inject constructor(
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(false)
             .setContentIntent(contentIntent(ctx, occurrenceId))
-            .addAction(action(ctx, occurrenceId, ActionIntentContract.ACTION_LATER, R.string.notification_action_later))
-            .addAction(action(ctx, occurrenceId, ActionIntentContract.ACTION_NO, R.string.notification_action_no))
-            .addAction(yesAction(ctx, occurrenceId, practiceType))
             .build()
 
     /**
-     * A tap on the notification opens Today and leaves the notification where it is; an open [MainActivity] is reused.
+     * A tap on the notification opens the app at this time's question; an open [MainActivity] is reused. There are no
+     * buttons: the answers are in the question.
      */
     private fun contentIntent(ctx: Context, occurrenceId: Long): PendingIntent =
         PendingIntent.getActivity(
             ctx,
             occurrenceId.toInt(),
-            reminderTapIntent(ctx),
+            reminderTapIntent(ctx, occurrenceId),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-    private fun action(
-        ctx: Context,
-        occurrenceId: Long,
-        actionString: String,
-        labelRes: Int,
-    ): NotificationCompat.Action {
-        // Not chained: in unit tests the stubbed `Intent` methods return null.
-        val intent = Intent(actionString)
-        intent.setClassName(ctx.packageName, ActionIntentContract.ACTION_RECEIVER_CLASS)
-        intent.putExtra(ActionIntentContract.EXTRA_OCCURRENCE_ID, occurrenceId)
-        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        val pendingIntent = PendingIntent.getBroadcast(ctx, occurrenceId.toInt(), intent, flags)
-        return NotificationCompat.Action(NO_ACTION_ICON, ctx.getString(labelRes), pendingIntent)
-    }
-
     /**
-     * "Yes" opens its screen directly: Android 12+ forbids starting an Activity from a notification action's
-     * BroadcastReceiver, so [TimerActivity] and [MalaCountActivity] see to the answer themselves.
-     * What is only done or not needs no screen.
+     * Posts the reminders still in the notification area again, which an earlier version had with buttons. Those
+     * buttons led to screens that no longer exist; posted again, the notification has none.
      */
-    private fun yesAction(ctx: Context, occurrenceId: Long, practiceType: PracticeType): NotificationCompat.Action {
-        val screen = when (practiceType) {
-            PracticeType.TIMED -> TimerActivity::class.java
-            PracticeType.COUNT -> MalaCountActivity::class.java
-            PracticeType.UNTIMED ->
-                return action(ctx, occurrenceId, ActionIntentContract.ACTION_YES, R.string.notification_action_yes)
-        }
-        val title = if (practiceType == PracticeType.TIMED) R.string.timer_begin else R.string.notification_action_yes
-        val intent = Intent(ActionIntentContract.ACTION_YES)
-        intent.setClass(ctx, screen)
-        intent.putExtra(ActionIntentContract.EXTRA_OCCURRENCE_ID, occurrenceId)
-        val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        val pendingIntent = PendingIntent.getActivity(ctx, occurrenceId.toInt(), intent, flags)
-        return NotificationCompat.Action(NO_ACTION_ICON, ctx.getString(title), pendingIntent)
+    fun refreshOldNotifications() {
+        val ctx = context.localized()
+        val system = context.getSystemService(NotificationManager::class.java) ?: return
+        system.activeNotifications
+            .filter { it.notification.channelId == REMINDER_CHANNEL_ID }
+            .forEach { old ->
+                val title = old.notification.extras.getCharSequence(Notification.EXTRA_TITLE) ?: return@forEach
+                val id = old.id.toLong()
+                manager.notify(old.tag, old.id, buildNotification(ctx, id, title.toString()))
+            }
     }
 }
 
-/** What [NotificationPoster.contentIntent] opens; on its own for the test. */
-internal fun reminderTapIntent(ctx: Context): Intent {
+/** What [NotificationPoster.contentIntent] opens: the app at [occurrenceId]'s question; on its own for the test. */
+internal fun reminderTapIntent(ctx: Context, occurrenceId: Long): Intent {
     val intent = Intent(ctx, MainActivity::class.java)
     intent.flags = Intent.FLAG_ACTIVITY_SINGLE_TOP
     intent.putExtra(MainActivity.EXTRA_FROM_REMINDER_NOTIFICATION, true)
+    intent.putExtra(ActionIntentContract.EXTRA_OCCURRENCE_ID, occurrenceId)
     return intent
 }

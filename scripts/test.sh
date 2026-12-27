@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 
 PACKAGE=hu.repassylaszlo.tawa.
 CLASSES=-Pandroid.testInstrumentationRunnerArguments.class=
-QUICK="core.data.MigrationTest e2e.CoreFlowE2ETest portability.BackupRoundTripTest reminding.AnswerWorkerTest
+QUICK="core.data.MigrationTest e2e.CoreFlowE2ETest portability.BackupRoundTripTest
 reminding.SittingRecorderTest scheduling.ReconcileWorkerTest scheduling.ReminderFireWorkerTest tracking.MantrasScreenTest"
 SCREENS="core.ui.ScreensRealRenderTest"
 
