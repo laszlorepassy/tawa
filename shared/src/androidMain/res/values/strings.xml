@@ -198,6 +198,7 @@
 
     <string name="today_answer_yes">Yes</string>
     <string name="today_answer_no">No</string>
+    <string name="today_answer_begin_sentence">I\'m practicing now</string>
     <string name="today_answer_done_sentence">I did it</string>
     <string name="today_answer_not_done_sentence">I did not do it</string>
     <!-- For screen readers, which would otherwise read the same "Yes" for every practice. -->

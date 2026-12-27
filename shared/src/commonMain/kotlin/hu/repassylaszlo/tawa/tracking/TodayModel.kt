@@ -6,6 +6,7 @@ import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.mapper.toDomain
 import hu.repassylaszlo.tawa.domain.model.DailyGoal
 import hu.repassylaszlo.tawa.domain.model.DayStatus
+import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
@@ -159,6 +160,13 @@ private fun TodayPracticeRow.placement(today: LocalDate, zone: TimeZone, now: In
 }
 
 private fun TodaySlot.isAnswered(): Boolean = status != EntryStatus.UNKNOWN
+
+/**
+ * Whether "Begin" is offered for this time: an open time of a timed practice, of today. Whether a reminder occurrence
+ * is open does not matter: without one the sitting answers the time directly.
+ */
+fun TodaySlot.canBeginSitting(type: PracticeType, isPastDay: Boolean): Boolean =
+    type == PracticeType.TIMED && !isPastDay && status == EntryStatus.UNKNOWN
 
 /** `null` without a reminder time. */
 private fun TodaySlot.actionableInstant(today: LocalDate, zone: TimeZone): Instant? =

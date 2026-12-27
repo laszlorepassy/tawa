@@ -184,9 +184,7 @@ private fun ChangeDialog(
 ) {
     val target = dialogs.change ?: return
     val wasSat = target.type == PracticeType.TIMED && target.slot.status == EntryStatus.COMPLETED
-    // Only an open time of a timed practice can be begun: the occurrence is what the sitting answers.
-    val canBegin = target.type == PracticeType.TIMED && !isPastDay &&
-        target.slot.occurrenceId != null && target.slot.status == EntryStatus.UNKNOWN
+    val canBegin = target.slot.canBeginSitting(target.type, isPastDay)
     ChangeAnswerDialog(
         practiceName = target.practiceName,
         current = target.slot.status,

@@ -18,6 +18,7 @@ import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.ReminderAnswering
 import hu.repassylaszlo.tawa.reminding.ReminderQuestion
 import hu.repassylaszlo.tawa.reminding.ReminderSettingsStore
+import hu.repassylaszlo.tawa.reminding.SittingSlot
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import kotlin.time.Instant
 import kotlinx.coroutines.delay
@@ -163,13 +164,19 @@ class TodayViewModel(
     }
 
     /**
-     * "Begin" of a timed time whose occurrence is open: the same answer as "Begin" on a reminder, so the timer starts.
-     * The timer shows by itself while a sitting runs.
+     * "Begin" of a timed time of today: the same answer as "Begin" on a reminder, so the timer starts. A time with no
+     * open occurrence starts its sitting directly, and its end answers the time. The timer shows by itself while a
+     * sitting runs.
      */
     fun startSitting(practiceId: Long, practiceName: String, slot: TodaySlot) {
-        val occurrenceId = slot.occurrenceId ?: return
+        val occurrenceId = slot.occurrenceId
+        val date = uiState.value.date.toString()
         viewModelScope.launch {
-            ReminderQuestion(reminderAnswers) {}.yes(Notice(occurrenceId, practiceName, PracticeType.TIMED))
+            if (occurrenceId != null) {
+                ReminderQuestion(reminderAnswers) {}.yes(Notice(occurrenceId, practiceName, PracticeType.TIMED))
+            } else {
+                reminderAnswers.startSittingAt(SittingSlot(practiceId, slot.slotId), date)
+            }
         }
     }
 

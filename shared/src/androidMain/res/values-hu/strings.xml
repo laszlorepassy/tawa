@@ -149,6 +149,7 @@
     <string name="today_slot_skipped">Kihagyva</string>
     <string name="today_answer_yes">Igen</string>
     <string name="today_answer_no">Nem</string>
+    <string name="today_answer_begin_sentence">Most gyakorolok</string>
     <string name="today_answer_done_sentence">Megcsináltam</string>
     <string name="today_answer_not_done_sentence">Nem csináltam meg</string>
     <string name="today_answer_not_answered">Nincs válasz</string>

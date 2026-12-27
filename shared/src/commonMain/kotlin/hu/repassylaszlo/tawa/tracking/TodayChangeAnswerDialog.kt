@@ -38,7 +38,7 @@ fun ChangeAnswerDialog(
             Column {
                 onBegin?.let {
                     TextButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
-                        Text(stringResource(Str.timer_begin))
+                        Text(stringResource(Str.today_answer_begin_sentence))
                     }
                 }
                 ChangeAnswerOption(

@@ -17,6 +17,10 @@ class ReminderQuestionTest {
             calls += "startSitting $occurrenceId"
         }
 
+        override suspend fun startSittingAt(slot: SittingSlot, date: String) {
+            calls += "startSittingAt ${slot.practiceId} ${slot.slotId} $date"
+        }
+
         override suspend fun recordMalas(occurrenceId: Long, malas: Int) {
             calls += "recordMalas $occurrenceId $malas"
         }
