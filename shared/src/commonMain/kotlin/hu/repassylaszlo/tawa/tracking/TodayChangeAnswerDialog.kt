@@ -53,7 +53,7 @@ fun ChangeAnswerDialog(
                     onClick = { onSelect(InAppEntryStatus.MISSED) },
                 )
                 ChangeAnswerOption(
-                    label = stringResource(Str.notification_action_later),
+                    label = stringResource(Str.today_answer_later_sentence),
                     selected = current == EntryStatus.SKIPPED,
                     onClick = { onSelect(InAppEntryStatus.SKIPPED) },
                 )
