@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,7 +38,7 @@ fun ChangeAnswerDialog(
         text = {
             Column {
                 onBegin?.let {
-                    TextButton(onClick = it, modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = it, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(Str.today_answer_begin_sentence))
                     }
                 }
