@@ -34,7 +34,9 @@ import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.theme.ChosenTheme
 import kotlin.js.ExperimentalWasmJsInterop
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.w3c.dom.Worker
@@ -58,9 +60,26 @@ fun main() {
         val settings = WebSettings(dataStore, scope, first = dataStore.data.first())
         val texts = WebTexts(settings)
         val database = AppDatabase.open(databaseWorker())
-        val graph = AppGraph(WebParts(database, dataStore, texts, scope), scope)
+        val parts = WebParts(database, dataStore, texts, settings, scope)
+        val graph = AppGraph(parts, scope)
+        val reminders = WebReminders(graph, parts)
         syncWhileVisible(graph.sync, scope)
-        ComposeViewport(VIEWPORT) { WebApp(graph, settings, texts) }
+        runReminders(graph, reminders, settings, scope)
+        ComposeViewport(VIEWPORT) { WebApp(graph, settings, texts, reminders) }
+    }
+}
+
+/** As often as the desktop checks its reminders: often enough to be on time. */
+private const val REMINDER_TICK_MILLIS = 10_000L
+
+/** Runs the reminders for as long as the page is open, and the periodic work of the app with them. */
+private fun runReminders(graph: AppGraph, reminders: WebReminders, settings: WebSettings, scope: CoroutineScope) {
+    scope.launch {
+        while (true) {
+            graph.tick()
+            reminders.tick(paused = settings.choices.value.paused)
+            delay(REMINDER_TICK_MILLIS)
+        }
     }
 }
 
@@ -86,7 +105,7 @@ private fun OtherTabNotice() {
 
 /** The app in the page: its language and theme, then the shared frame. */
 @Composable
-private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts) {
+private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts, reminders: WebReminders) {
     val choices by settings.choices.collectAsState()
     // The backup screen opens over the app, from the settings and from the reminder; it is not a route of the app.
     var backupOpen by remember { mutableStateOf(false) }
@@ -100,11 +119,13 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts) {
                     // Only the notification status is here; the other settings come with the settings screen (see web-terv.md).
                     screen = { WebSettingsScreen(settings, onBackup = { backupOpen = true }) },
                     signal = webSignal(),
+                    reminders = webReminderControls(settings),
                 ),
                 openTimerSignal = 0,
                 overlay = {
                     WebNotices(backupOpen, onBackup = { backupOpen = true })
                     if (backupOpen) BackupOverlay(onClose = { backupOpen = false })
+                    WebReminderQuestion(reminders)
                 },
             )
         }

@@ -328,6 +328,8 @@
     <string name="web_backup_dismiss">Rendben</string>
     <string name="web_backup_open">Mentés</string>
     <string name="web_notifications_off">Értesítések: kikapcsolva. A böngészős változatban még nincsenek.</string>
+    <string name="web_reminders_pause">Szüneteltetés</string>
+    <string name="web_reminders_sound">Hang</string>
     <string name="menu_more">Több</string>
     <string name="menu_statistics">Statisztika</string>
     <string name="menu_settings">Beállítások</string>

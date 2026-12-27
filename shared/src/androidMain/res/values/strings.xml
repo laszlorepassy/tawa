@@ -409,6 +409,9 @@
     <string name="web_backup_dismiss">OK</string>
     <string name="web_backup_open">Back up</string>
     <string name="web_notifications_off">Notifications: off. The browser version does not have them yet.</string>
+    <!-- The switches behind the three dots of the Reminders screen, in the browser. -->
+    <string name="web_reminders_pause">Pause</string>
+    <string name="web_reminders_sound">Sound</string>
     <string name="menu_more">More</string>
     <string name="menu_statistics">Statistics</string>
     <string name="menu_settings">Settings</string>

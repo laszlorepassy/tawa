@@ -12,6 +12,7 @@ import hu.repassylaszlo.tawa.portability.BackupPlaces
 import hu.repassylaszlo.tawa.portability.OwnBackupFolder
 import hu.repassylaszlo.tawa.portability.SettingKeys
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
+import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.OpenAppSittingSignals
 import hu.repassylaszlo.tawa.reminding.PopupNotices
@@ -38,13 +39,17 @@ class WebParts(
     override val database: AppDatabase,
     override val dataStore: DataStore<Preferences>,
     override val texts: TextSource,
+    private val settings: WebSettings,
     scope: CoroutineScope,
 ) : AppParts {
     private val gong = BrowserGong()
 
     override val settingKeys: SettingKeys = AppChoices.KEYS
 
-    override val notices = PopupNotices {}
+    /** A reminder is heard too, when the sound switch is on; the pause is checked by the reminder loop. */
+    override val notices = PopupNotices {
+        if (settings.choices.value.reminderGong) gong.play(GongSound.SMALL_BOWL)
+    }
     override val alarms: ReminderAlarms = LoopAlarms(notices)
 
     // The browser has no permission to ask for yet; the banners of the notifications stay hidden, as on the desktop.
