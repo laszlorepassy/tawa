@@ -54,8 +54,10 @@ class WebParts(
     // The browser has no permission to ask for yet; the banners of the notifications stay hidden, as on the desktop.
     override val notificationAccess = NotificationAccess { NotificationPermissionDecision.NOT_APPLICABLE }
 
-    // The screen is kept on by KeepScreenOn while the timer is shown; the gong sounds once a tap has enabled it.
-    override val signals: SittingSignals = ChimeSignals(OpenAppSittingSignals(gong, scope, keepAwake = {}))
+    // The screen is kept on by KeepScreenOn while the timer is shown, and by WakeWhileSitting for the whole sitting; the
+    // gong sounds once a tap has enabled it.
+    override val signals: SittingSignals =
+        WakeWhileSitting(ChimeSignals(OpenAppSittingSignals(gong, scope, keepAwake = {})), scope)
 
     override val sittingDisk: SittingDisk = LocalStorageSittingDisk()
 
