@@ -72,12 +72,6 @@ actual fun rememberOpenPicker(mimeType: String, onPicked: (PickedFile) -> Unit):
     }
 }
 
+// The browser has no folder for the weekly backup: it is a download instead (see WeeklyBackupDownload). Nothing is picked.
 @Composable
-actual fun rememberFolderPicker(onPicked: (String) -> Unit): () -> Unit {
-    val latest by rememberUpdatedState(onPicked)
-    val scope = rememberCoroutineScope()
-    return {
-        val chosen = chooseFolder()
-        scope.launch { awaitFolderName(chosen)?.let { latest(it) } }
-    }
-}
+actual fun rememberFolderPicker(onPicked: (String) -> Unit): () -> Unit = {}

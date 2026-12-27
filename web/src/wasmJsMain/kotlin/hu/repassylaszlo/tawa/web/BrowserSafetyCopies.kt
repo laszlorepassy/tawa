@@ -1,6 +1,29 @@
 package hu.repassylaszlo.tawa.web
 
+import hu.repassylaszlo.tawa.portability.BackupFolder
+import hu.repassylaszlo.tawa.portability.BackupPlaces
 import hu.repassylaszlo.tawa.portability.OwnBackupFolder
+
+/**
+ * The places of the browser: its own storage for the copies before an import, and no folders. The browser cannot give
+ * the app a folder that it keeps, so the weekly backup is a download (see WeeklyBackupDownload).
+ */
+class LocalStorageBackupPlaces(override val own: OwnBackupFolder) : BackupPlaces {
+    override fun open(address: String): BackupFolder = NoFolder
+
+    override suspend fun nameOf(address: String): String = address
+
+    override suspend fun keep(address: String) = Unit
+
+    override suspend fun forget(address: String) = Unit
+}
+
+/** A folder that is never there: every write fails and nothing is listed. */
+private object NoFolder : BackupFolder {
+    override suspend fun write(name: String, text: String): String? = null
+
+    override suspend fun delete(id: String) = Unit
+}
 
 /** The prefix of the copies in the local storage: each copy is one entry, named after its backup file. */
 private const val COPY_PREFIX = "tawa.copy."

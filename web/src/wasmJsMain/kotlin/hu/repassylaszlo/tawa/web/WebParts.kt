@@ -5,7 +5,6 @@ import androidx.datastore.preferences.core.Preferences
 import hu.repassylaszlo.tawa.core.data.AppDatabase
 import hu.repassylaszlo.tawa.core.di.AppParts
 import hu.repassylaszlo.tawa.core.ui.AppChoices
-import hu.repassylaszlo.tawa.core.ui.platform.BrowserBackupPlaces
 import hu.repassylaszlo.tawa.core.ui.text.TextSource
 import hu.repassylaszlo.tawa.domain.AppBuild
 import hu.repassylaszlo.tawa.portability.BackupPlaces
@@ -61,8 +60,9 @@ class WebParts(
 
     override val sittingDisk: SittingDisk = LocalStorageSittingDisk()
 
-    // The copies before an import are in the browser's storage; the weekly backup goes to a folder where the browser has one.
-    override val backupPlaces: BackupPlaces = BrowserBackupPlaces(LocalStorageOwnFolder())
+    // The copies before an import are in the browser's storage. The browser has no folders for the backups: the weekly
+    // backup is a download.
+    override val backupPlaces: BackupPlaces = LocalStorageBackupPlaces(LocalStorageOwnFolder())
     override val release = LatestRelease { null }
     override val installer: UpdateInstaller = NoInstaller
     override val updateStorage: UpdateStorage = NoUpdateStorage

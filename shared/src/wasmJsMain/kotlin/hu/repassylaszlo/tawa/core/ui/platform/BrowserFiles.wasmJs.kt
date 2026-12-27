@@ -49,14 +49,8 @@ internal fun shareText(title: String, text: String): Unit = shareOrCopy(title, t
 /** The file the user chose; `null` if none was. */
 internal suspend fun awaitFile(chosen: Promise<JsAny?>): JsAny? = chosen.await<JsAny?>()
 
-/** The address of the folder the user chose (its key in IndexedDB); `null` if none was. */
-internal suspend fun awaitFolderName(chosen: Promise<JsString?>): String? = chosen.await<JsString?>()?.toString()
-
 /** The browser's file dialog. It opens at once, so that it stays within the click that asked for it. */
 internal fun chooseFile(accept: String): Promise<JsAny?> = pickFile(accept)
-
-/** The browser's folder dialog, where there is one; it gives the address of the folder (see [BrowserBackupPlaces]). */
-internal fun chooseFolder(): Promise<JsString?> = folderPick()
 
 private fun saveTextFile(name: String, mimeType: String, text: String): Boolean = js(
     """(() => {

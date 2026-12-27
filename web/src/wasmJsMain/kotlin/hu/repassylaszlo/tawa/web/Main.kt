@@ -30,8 +30,8 @@ import hu.repassylaszlo.tawa.core.ui.AppFrame
 import hu.repassylaszlo.tawa.core.ui.AppSettings
 import hu.repassylaszlo.tawa.core.ui.LocalBackToMore
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
-import hu.repassylaszlo.tawa.core.ui.platform.browserCanPickFolder
 import hu.repassylaszlo.tawa.portability.BackupRoute
+import hu.repassylaszlo.tawa.portability.WeeklyBackupDownload
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.Str
@@ -67,9 +67,10 @@ fun main() {
         val parts = WebParts(database, dataStore, texts, settings, scope)
         val graph = AppGraph(parts, scope, pause = { sleepInBackground(it) })
         val reminders = WebReminders(graph, parts)
+        val weekly = WeeklyBackupDownload(graph.exporter, graph.timeProvider)
         syncWhileVisible(graph.sync, scope)
-        runReminders(graph, reminders, settings, scope)
-        ComposeViewport(VIEWPORT) { WebApp(graph, settings, texts, reminders) }
+        runReminders(graph, reminders, weekly, settings, scope)
+        ComposeViewport(VIEWPORT) { WebApp(graph, settings, texts, reminders, weekly) }
     }
 }
 
@@ -78,17 +79,36 @@ private const val REMINDER_TICK_MILLIS = 10_000L
 
 /**
  * Runs the reminders for as long as the page is open, and the periodic work of the app with them. The periodic work
- * (among it the weekly backup to a folder) runs only while the page is in front; the reminders run in the background too.
+ * (among it the weekly backup download) runs only while the page is in front; the reminders run in the background too.
  */
-private fun runReminders(graph: AppGraph, reminders: WebReminders, settings: WebSettings, scope: CoroutineScope) {
+private fun runReminders(
+    graph: AppGraph,
+    reminders: WebReminders,
+    weekly: WeeklyBackupDownload,
+    settings: WebSettings,
+    scope: CoroutineScope,
+) {
     scope.launch {
+        var nextBackupCheck = 0.0
         while (true) {
-            if (isPageInFront()) graph.tick()
+            if (isPageInFront()) {
+                graph.tick()
+                // At the start, and then every so often: a week's backup is due once in a week, the check is cheap.
+                if (nowMillis() >= nextBackupCheck) {
+                    nextBackupCheck = nowMillis() + BACKUP_CHECK_MILLIS
+                    weekly.checkDue()
+                }
+            }
             reminders.tick(paused = settings.choices.value.paused)
             sleepInBackground(REMINDER_TICK_MILLIS)
         }
     }
 }
+
+/** How often an open page checks whether the weekly backup is due. */
+private const val BACKUP_CHECK_MILLIS = 10 * 60 * 1000.0
+
+private fun nowMillis(): Double = js("Date.now()")
 
 /** Whether the page is the one the user looks at; a hidden tab is not. */
 private fun isPageInFront(): Boolean = js("document.visibilityState === 'visible'")
@@ -115,7 +135,13 @@ private fun OtherTabNotice() {
 
 /** The app in the page: its language and theme, then the shared frame. */
 @Composable
-private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts, reminders: WebReminders) {
+private fun WebApp(
+    graph: AppGraph,
+    settings: WebSettings,
+    texts: WebTexts,
+    reminders: WebReminders,
+    weekly: WeeklyBackupDownload,
+) {
     val choices by settings.choices.collectAsState()
     // The backup screen opens over the app, from the settings and from the reminder; it is not a route of the app.
     var backupOpen by remember { mutableStateOf(false) }
@@ -140,7 +166,7 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts, remi
                     ),
                     openTimerSignal = timerSignal.intValue,
                     overlay = {
-                        WebNotices(backupOpen, onBackup = { backupOpen = true })
+                        WebNotices(backupOpen, weekly, onBackup = { backupOpen = true })
                         if (backupOpen) BackupOverlay(onClose = { backupOpen = false })
                         WebReminderQuestion(reminders, answers) { timerSignal.intValue++ }
                     },
@@ -155,8 +181,8 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts, remi
 private fun BackupOverlay(onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     CompositionLocalProvider(LocalBackToMore provides onClose) {
-        // The weekly backup to a folder needs the browser's folder picker (Chrome and Edge); elsewhere the row stays hidden.
-        Surface(Modifier.fillMaxSize()) { BackupRoute(showsAutoBackup = remember { browserCanPickFolder() }) }
+        // The browser keeps no backup folder: the backups are downloads, so the screen has no folder row.
+        Surface(Modifier.fillMaxSize()) { BackupRoute(showsAutoBackup = false) }
     }
 }
 

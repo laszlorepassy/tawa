@@ -28,10 +28,14 @@ import hu.repassylaszlo.tawa.core.ui.ThemeRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
+import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
 import hu.repassylaszlo.tawa.core.ui.platform.LAST_BACKUP_KEY
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
+import hu.repassylaszlo.tawa.portability.WeeklyBackupDownload
+import hu.repassylaszlo.tawa.portability.setWeeklyBackupOn
+import hu.repassylaszlo.tawa.portability.weeklyBackupOn
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsString
@@ -56,12 +60,13 @@ private const val MILLIS_PER_DAY = 24.0 * 60 * 60 * 1000
  * ([onBackup]) and one that hides it. Neither blocks the app underneath.
  *
  * [backupOpen] tells whether the backup screen is open; when it closes, the reminder is checked again, as a backup
- * made there clears it.
+ * made there clears it. [weekly] tells that a backup file was downloaded by itself, which the notice says.
  */
 @Composable
-fun WebNotices(backupOpen: Boolean, onBackup: () -> Unit) {
+fun WebNotices(backupOpen: Boolean, weekly: WeeklyBackupDownload, onBackup: () -> Unit) {
     var installShown by remember { mutableStateOf(installGuideDue()) }
     var backupShown by remember { mutableStateOf(backupReminderDue()) }
+    val downloaded by weekly.downloaded.collectAsState()
     LaunchedEffect(backupOpen) {
         if (!backupOpen) backupShown = backupReminderDue()
     }
@@ -72,6 +77,14 @@ fun WebNotices(backupOpen: Boolean, onBackup: () -> Unit) {
                     storeNotice(INSTALL_DISMISSED_KEY, "1")
                     installShown = false
                 })
+            }
+            if (downloaded) {
+                Notice(
+                    text = stringResource(Str.web_weekly_downloaded_text),
+                    action = stringResource(Str.web_backup_dismiss),
+                    onAction = weekly::dismiss,
+                    extra = { TextButton(onClick = onBackup) { Text(stringResource(Str.web_backup_open)) } },
+                )
             }
             if (backupShown && !backupOpen) {
                 Notice(
@@ -105,6 +118,17 @@ fun WebSettingsScreen(settings: WebSettings, onBackup: () -> Unit) {
                     title = stringResource(Str.export_title),
                     subtitle = stringResource(Str.portability_export_supporting),
                     onClick = onBackup,
+                    icon = TawaIcons.Export,
+                )
+                SettingsRowDivider()
+                var weeklyOn by remember { mutableStateOf(weeklyBackupOn()) }
+                SettingsSwitchRow(
+                    title = stringResource(Str.web_weekly_title),
+                    checked = weeklyOn,
+                    onCheckedChange = {
+                        setWeeklyBackupOn(it)
+                        weeklyOn = it
+                    },
                     icon = TawaIcons.Export,
                 )
                 SettingsRowDivider()

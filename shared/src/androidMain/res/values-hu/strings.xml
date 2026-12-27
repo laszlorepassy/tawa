@@ -230,12 +230,6 @@
     <string name="auto_backup_body">A Tawa hetente egyszer elmenti az összes adatodat a választott mappába, és ott az utolsó %1$d mentést tartja meg. Az „Adatok importálása” vissza tudja olvasni őket.</string>
     <string name="auto_backup_change">Másik mappa</string>
     <string name="auto_backup_turn_off">Kikapcsolás</string>
-    <!-- Az importálás előtti másolatok a heti mentés mappájában (csak böngésző). %1$d: hány marad meg -->
-    <string name="portability_copies_title">Másolatok a mentési mappában</string>
-    <string name="portability_copies_supporting">Az adatok minden importálás előtt. A legutóbbi %1$d marad meg.</string>
-    <string name="portability_copy_delete">Törlés</string>
-    <string name="portability_copy_delete_title">Törlöd ezt a másolatot?</string>
-    <string name="portability_copy_delete_body">A fájl törlődik a mappából, és nem hozható vissza. A mappa többi fájlja nem változik.</string>
     <string name="markdown_export_title">Exportálás Markdownba</string>
     <string name="markdown_export_supporting">A választott napok gyakorlásai táblázatban.</string>
     <string name="markdown_export_from">Ettől</string>
@@ -337,6 +331,8 @@
     <string name="web_backup_text">Több mint 14 napja nem készült biztonsági mentés. Készíts másolatot az adataidról.</string>
     <string name="web_backup_dismiss">Rendben</string>
     <string name="web_backup_open">Mentés</string>
+    <string name="web_weekly_title">Heti mentés letöltése</string>
+    <string name="web_weekly_downloaded_text">Letöltődött egy mentésfájl: egy hét telt el az utolsó mentés óta. Ha a böngésző letiltotta, készíts kézzel mentést.</string>
     <string name="web_notifications_off">Értesítések: kikapcsolva. A böngészős változatban még nincsenek.</string>
     <string name="web_reminders_pause">Szüneteltetés</string>
     <string name="web_reminders_sound">Hang</string>

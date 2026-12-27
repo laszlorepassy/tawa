@@ -120,6 +120,7 @@ A Tawa böngészőben is fut, és iPhone főképernyőjére is felteheted (Megos
 
 - Amíg az oldal elöl van, az emlékeztető felugrik *Igen*, *Nem* és *Később* gombbal. A webes app még nem küld rendszerértesítést: az engedélyt sem kérheti hozzá.
 - Amíg az oldal be van zárva, nem jön emlékeztető. Háttérben lévő lapon az emlékeztető időben esedékessé válik, és ott vár, amíg a lap ismét elöl nem lesz. Újbóli megnyitáskor csak a bezárt idő alatt érkezett legutolsót kérdezi meg, ha legfeljebb egy órás; a többi nyitva marad a *Ma* képernyőn, és nem kérdezi meg. A *Később* után az emlékeztetőt nem kérdezi újra.
+- Hetente, amíg az oldal nyitva van, letöltődik egy mentésfájl, ha egy hét telt el az utolsó mentés óta. A *Heti mentés letöltése* kapcsoló a *Beállítások* képernyőn kikapcsolja. A böngésző letilthatja a letöltést; ilyenkor az értesítés ezt jelzi, és az *Adatok exportálása* gombbal kézzel készíthetsz mentést. A böngészőnek nincs mappa a mentésekhez, ezért ezek csak letöltések.
 - Időnként készíts mentést az *Adatok exportálása* gombbal; a webes app akkor emlékeztet rá, ha 14 napja nem készült mentés, vagy ha 14 napja elrejtetted ezt az emlékeztetőt.
 
 ## Szinkronizálás
