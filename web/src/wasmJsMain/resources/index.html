@@ -3,14 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#16203A">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tawa">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
   <title>Tawa</title>
   <style>
+    /* With viewport-fit=cover the app is drawn under the status bar and the home indicator; the padding keeps it clear. */
+    html, body { background: #F2FCF5; }
     html, body, #app { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    #app {
+      box-sizing: border-box;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    @media (prefers-color-scheme: dark) { html, body { background: #0D150F; } }
+
+    /* The offer of a new version, at the bottom, over the app. It does not block the app. */
+    #update-offer {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: #16203A;
+      color: #F2FCF5;
+      font: 15px/1.3 system-ui, sans-serif;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      z-index: 10;
+    }
+    #update-offer[hidden] { display: none; }
+    #update-offer span { flex: 1; }
+    #update-offer button {
+      font: inherit;
+      font-weight: 600;
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: #D9A33C;
+      color: #16203A;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div id="app"></div>
+  <div id="update-offer" hidden role="status">
+    <span id="update-offer-text"></span>
+    <button id="update-offer-button" type="button"></button>
+  </div>
+  <script>
+    // The texts of the update offer; the app's own texts are in strings.xml, but this page is drawn before the app.
+    const UPDATE_TEXTS = {
+      hu: { offer: 'Elkészült a Tawa új verziója.', reload: 'Frissítés' },
+      en: { offer: 'A new version of Tawa is ready.', reload: 'Update' },
+    };
+
+    // The service worker keeps the app for offline use. A new version waits; the offer lets the user take it, and only
+    // then does the page reload. A first install (no page was controlled before) does not reload.
+    if ('serviceWorker' in navigator) {
+      const hadController = !!navigator.serviceWorker.controller;
+      let reloading = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadController && !reloading) {
+          reloading = true;
+          location.reload();
+        }
+      });
+
+      const offer = (worker) => {
+        const language = (navigator.language || 'en').startsWith('hu') ? 'hu' : 'en';
+        const texts = UPDATE_TEXTS[language];
+        document.getElementById('update-offer-text').textContent = texts.offer;
+        const button = document.getElementById('update-offer-button');
+        button.textContent = texts.reload;
+        button.onclick = () => worker.postMessage('activate');
+        document.getElementById('update-offer').hidden = false;
+      };
+
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').then((registration) => {
+          if (registration.waiting && hadController) offer(registration.waiting);
+          registration.addEventListener('updatefound', () => {
+            const worker = registration.installing;
+            worker.addEventListener('statechange', () => {
+              if (worker.state === 'installed' && navigator.serviceWorker.controller) offer(worker);
+            });
+          });
+        }).catch(() => {
+          // Without the service worker the app still works, only it cannot start offline.
+        });
+      });
+    }
+  </script>
   <script src="tawa.js"></script>
 </body>
 </html>

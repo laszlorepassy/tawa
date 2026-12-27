@@ -403,6 +403,11 @@
     <string name="settings_sitting_dnd_toggle_supporting">Only alarms get through, the end signal among them. Needs Do Not Disturb access.</string>
     <string name="menu_reminders">Reminders</string>
     <string name="web_other_tab">Tawa is already open in another tab. Close that tab, then reload this one.</string>
+    <string name="web_install_text">To install Tawa on an iPhone: tap the Share button in Safari, then “Add to Home Screen”. Safari may remove the data of a page that is not installed, so install it before you enter anything.</string>
+    <string name="web_install_dismiss">Got it</string>
+    <string name="web_backup_text">It has been more than 14 days since your last backup. Keep a copy of your data.</string>
+    <string name="web_backup_dismiss">OK</string>
+    <string name="web_notifications_off">Notifications: off. The browser version does not have them yet.</string>
     <string name="menu_more">More</string>
     <string name="menu_statistics">Statistics</string>
     <string name="menu_settings">Settings</string>

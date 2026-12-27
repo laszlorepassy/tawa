@@ -322,6 +322,11 @@
     <string name="settings_sitting_dnd_toggle_supporting">Csak az ébresztések szólnak, köztük a záró jelzés. A „Ne zavarjanak” hozzáférés szükséges hozzá.</string>
     <string name="menu_reminders">Emlékeztetők</string>
     <string name="web_other_tab">A Tawa már meg van nyitva egy másik lapon. Zárd be azt a lapot, majd töltsd újra ezt.</string>
+    <string name="web_install_text">A Tawa iPhone-ra telepítéséhez koppints a Safari Megosztás gombjára, majd a „Főképernyőhöz adás” pontra. A Safari törölheti a nem telepített oldal adatait, ezért telepítsd, mielőtt bármit rögzítesz.</string>
+    <string name="web_install_dismiss">Rendben</string>
+    <string name="web_backup_text">Több mint 14 napja nem készült biztonsági mentés. Készíts másolatot az adataidról.</string>
+    <string name="web_backup_dismiss">Rendben</string>
+    <string name="web_notifications_off">Értesítések: kikapcsolva. A böngészős változatban még nincsenek.</string>
     <string name="menu_more">Több</string>
     <string name="menu_statistics">Statisztika</string>
     <string name="menu_settings">Beállítások</string>

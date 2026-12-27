@@ -2,6 +2,7 @@
 
 package hu.repassylaszlo.tawa.core.ui.platform
 
+import hu.repassylaszlo.tawa.portability.BACKUP_JSON_MIME_TYPE
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsAny
 import kotlin.js.JsBoolean
@@ -15,8 +16,18 @@ internal class DownloadFile(private val name: String, private val mimeType: Stri
     // A download cannot be read back.
     override suspend fun read(): String? = null
 
-    override suspend fun write(text: String): Boolean = saveTextFile(name, mimeType, text)
+    override suspend fun write(text: String): Boolean {
+        val saved = saveTextFile(name, mimeType, text)
+        // The web's backup reminder counts from the last backup; the download is the only trace of one in the browser.
+        if (saved && mimeType == BACKUP_JSON_MIME_TYPE) noteBackupSaved(LAST_BACKUP_KEY)
+        return saved
+    }
 }
+
+/** The local storage key of the time (epoch milliseconds) the last backup file was downloaded. */
+const val LAST_BACKUP_KEY = "tawa.last-backup"
+
+private fun noteBackupSaved(key: String): Unit = js("localStorage.setItem(key, String(Date.now()))")
 
 /** A file the user chose with the browser's own dialog. It can be read, but not written back. */
 internal class ChosenFile(private val file: JsAny) : PickedFile {

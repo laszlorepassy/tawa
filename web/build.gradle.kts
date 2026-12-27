@@ -1,3 +1,5 @@
+import java.io.File
+import java.security.MessageDigest
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 // The web app: the shared app of :shared in the browser. The database runs in the SQLite worker of worker/ (an npm
@@ -21,6 +23,38 @@ val copyGongSounds = tasks.register<Sync>("copyGongSounds") {
 val copyLicences = tasks.register<Sync>("copyLicences") {
     from("$rootDir/NOTICE.md", "$rootDir/LICENSE", "$rootDir/THIRD_PARTY_NOTICES.md")
     into(layout.buildDirectory.dir("generated/licences/tawa"))
+}
+
+// The site the browser loads: the build's files, the page's own files (manifest, icons), and the service worker. The
+// service worker is the template site/sw.js with two things put in: the list of the files, and a cache name made of the
+// hash of those files, so that a new build is a new cache and an unchanged one keeps the old.
+val siteWithServiceWorker = tasks.register<Sync>("siteWithServiceWorker") {
+    dependsOn("wasmJsBrowserDistribution")
+    from(layout.buildDirectory.dir("dist/wasmJs/productionExecutable"))
+    from("site") { exclude("sw.js") }
+    into(layout.buildDirectory.dir("site"))
+    inputs.file(file("site/sw.js"))
+    doLast {
+        val folder = destinationDir
+        // The source maps are not for the browser to keep offline.
+        val files = folder.walkTopDown()
+            .filter { it.isFile && it.name != "sw.js" && it.extension != "map" }
+            .map { it.relativeTo(folder).invariantSeparatorsPath }
+            .sorted()
+            .toList()
+        val digest = MessageDigest.getInstance("SHA-256")
+        files.forEach { name ->
+            digest.update(name.toByteArray())
+            digest.update(File(folder, name).readBytes())
+        }
+        val version = digest.digest().joinToString("") { "%02x".format(it) }.take(12)
+        val list = files.joinToString(",\n  ", prefix = "[\n  ", postfix = "\n]") { "'$it'" }
+        File(folder, "sw.js").writeText(
+            file("site/sw.js").readText()
+                .replace("__TAWA_CACHE__", "tawa-$version")
+                .replace("__TAWA_FILES__", list),
+        )
+    }
 }
 
 kotlin {

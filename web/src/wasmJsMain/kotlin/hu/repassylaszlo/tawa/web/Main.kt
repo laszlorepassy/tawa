@@ -90,11 +90,12 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts) {
                 handlers = remember { BackHandlers() },
                 links = LocalUriHandler.current,
                 settings = AppSettings(
-                    // The settings screen and the gong come with steps 3c and 3d.
-                    screen = {},
+                    // Only the notification status is here; the other settings come with the settings screen (see web-terv.md).
+                    screen = { WebSettingsScreen() },
                     signal = SignalSettings(chosen = { null }, rows = {}),
                 ),
                 openTimerSignal = 0,
+                overlay = { WebNotices() },
             )
         }
     }

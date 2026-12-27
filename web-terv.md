@@ -264,14 +264,26 @@ Ezzel Androidon a *Nem* egy koppintással több, és a válaszhoz mindig meg kel
 
 ## 4. Telepíthető app
 
-- [ ] Manifest, ikonok, teljes képernyő, kijelzőkivágás kezelése.
-- [ ] Service worker: internet nélkül is indul; új verziónál frissítést ajánl.
-- [ ] Telepítési útmutató iPhone-ra (Megosztás → Főképernyőhöz adás), **még az első adatbevitel előtt**: a Safari törölheti a nem telepített oldal adatait.
-- [ ] Időnként figyelmeztetés kézi mentésre.
-- [ ] Az értesítések be- és kikapcsolása látszik, a pontos ébresztések beállításai nem.
-- [ ] Rejtve: Ne zavarjanak, hangerőgombos számlálás, automatikus mentés, saját frissítő.
+- [x] Manifest, ikonok, teljes képernyő, kijelzőkivágás kezelése. (**4. állapot**: kész, iPhone-on nincs kipróbálva.)
+- [x] Service worker: internet nélkül is indul; új verziónál frissítést ajánl. (**4. állapot**: Chrome-ban ellenőrizve, repülőgép módot nem.)
+- [x] Telepítési útmutató iPhone-ra (Megosztás → Főképernyőhöz adás), **még az első adatbevitel előtt**: a Safari törölheti a nem telepített oldal adatait. (**4. állapot**: szöveg kész, telepítést nem próbálták.)
+- [x] Időnként figyelmeztetés kézi mentésre. (**4. állapot**: 14 nap.)
+- [x] Az értesítések be- és kikapcsolása látszik, a pontos ébresztések beállításai nem. (**4. állapot**: csak olvasható sor a beállításokban; a webes beállítás-képernyő többi része hiányzik, lásd 3c.)
+- [x] Rejtve: Ne zavarjanak, hangerőgombos számlálás, automatikus mentés, saját frissítő. (**4. állapot**: nincs megvalósítva, és a weben nem látszik.)
 
-**Kész, ha** telepítve, repülőgép módban is elindul, és frissítéskor megmaradnak az adatok.
+**Kész, ha** telepítve, repülőgép módban is elindul, és frissítéskor megmaradnak az adatok. **Nincs ellenőrizve:** a telepítés és a repülőgép mód valódi eszközön, az adatmegmaradás frissítés után.
+
+**4. állapot (2026-12-27):** a telepíthető réteg elkészült. A webes fordítás és a Chrome-os ellenőrzés zöld; iPhone-on és valódi eszközön nincs kipróbálva.
+- **Manifest és ikonok:** `web/site/manifest.webmanifest` („Tawa”, `standalone`, színek: a `window_background` és az indítóikon háttere). Az ikonok (`web/site/icons/`: 192, 512, 180 px) a meglévő indítóikonból (`app/src/main/res/drawable/ic_launcher_foreground.xml`) készültek, nem helyőrzők. Az iOS-meta címkék, a `viewport-fit=cover` és az `env(safe-area-inset-*)` margó az `index.html`-ben van; a kijelzőkivágást a böngésző ebből kezeli.
+- **Service worker:** `web/site/sw.js` sablon; a `web/build.gradle.kts` `siteWithServiceWorker` feladata a `web/build/site` mappába teszi a build fájljait, az ikonokat és a sablonból a `sw.js`-t. A gyorsítótár neve `tawa-<hash>`, a fájlok tartalmából; új build új gyorsítótár. Az új verzió várakozik; csak az `index.html` ajánlatának „Frissítés” gombjára aktiválódik, utána a lap egyszer újratölt. Nem kerül a gyorsítótárba a `.map` fájl.
+- **Telepítési útmutató:** `web/…/WebNotices.kt`, a szöveg a `strings.xml`-ben (`web_install_text`, magyarul és angolul). Látszik, amíg az oldal nincs telepítve (`display-mode: standalone` és iOS-nél `navigator.standalone` nem igaz), és amíg a „Rendben” gombbal el nem rejtik (`tawa.install-guide-dismissed`).
+- **Mentési figyelmeztetés, N = 14 nap:** a közös kódban nincs „utolsó mentés” érték (az automatikus mentés 3c előtt nincs a weben), ezért a webes minimum: a letöltött mentés ideje a `tawa.last-backup` kulcsban (`shared/…/BrowserFiles.wasmJs.kt`). A figyelmeztetés akkor jelenik meg, ha az utolsó mentés, az első ellenőrzés vagy az utolsó elrejtés óta legalább 14 nap telt el (`tawa.backup-reminder`). Az első ellenőrzés indítja a számlálót, így új felhasználót nem zavar azonnal. A mentés képernyő a weben még nincs a beállításokban, ezért a figyelmeztetésnek nincs közvetlen gombja.
+- **Értesítés-állapot:** a `WebSettingsScreen` egy sor: „Értesítések: kikapcsolva”. Nincs értesítés-kapcsoló a weben (3c és 3d nem kötötte be).
+- **Rejtett elemek, ellenőrizve olvasással:** Ne zavarjanak (`SignalSettings.doNotDisturb` = `null`, így nem jelenik meg); hangerőgomb (`hasVolumeButtons = false`, a mantra-képernyő a koppintásos szöveget mutatja); automatikus mentés (`AutoBackupRow` csak a mentés képernyőn van, az a weben még nincs elérhető); saját frissítő (`LatestRelease { null }`, nincs frissítés-sáv).
+- **Érintett közös kód:** a hat új szöveg a `shared/src/androidMain/res/values*/strings.xml`-ben (a `Str` enumot generálja); a `BrowserFiles.wasmJs.kt` írja a `tawa.last-backup` kulcsot. Kulcsok, adatbázis és Android/asztali viselkedés nem változott.
+- **Ellenőrzés, ami lefutott:** `web-proba/gradle.sh :web:compileKotlinWasmJs :web:wasmJsBrowserDistribution :web:siteWithServiceWorker :shared:compileKotlinWasmJs :shared:desktopTest --tests '*SyncSampleTest' :shared:testAndroidHostTest :app:compileDebugKotlin --continue`: BUILD SUCCESSFUL; a `SyncSampleTest` 4/4, az Android host tesztek 128/128 zöldek (friss eredmény). Chrome (headless): a service worker aktív, 22 fájl a gyorsítótárban; a szerver leállítása után újratöltés, az app elindul; új verziónál az ajánlat megjelenik, a frissítés után egy újratöltés; 15 napos szimulációnál a mentési figyelmeztetés megjelenik.
+- **Ellenőrzés, ami nincs meg:** iPhone-on telepítés, repülőgép mód valódi eszközön, adatmegmaradás frissítés után, a beállítás-képernyő megjelenése böngészőben (csak fordítva), értesítés (a weben nincs). A beépített böngészőpanel nem engedi a service worker regisztrálását, ezért a teszt Chrome-mal, headless módban történt, ideiglenes szkriptekkel (nincs a repóban).
+- **Nyitva a 4. után:** a webes beállítás-képernyő többi része (nyelv, téma, mentés, értesítések valódi bekapcsolása), a mappaválasztás a mentéshez (3c), és a 6. lépés iPhone-os próbája.
 
 ## 5. Szinkron
 

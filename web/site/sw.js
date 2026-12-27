@@ -1,0 +1,40 @@
+// The service worker of Tawa on the web. It keeps the app's files in the browser, so the app starts without a network.
+// This file is a template: web/build.gradle.kts (task siteWithServiceWorker) puts the cache name, which is made of the
+// hash of the build's files, and the list of those files in place of the two markers below.
+//
+// A new version is installed in the background and waits. It takes over only when the page asks for it ('activate',
+// sent after the user taps the offer in index.html); the page then reloads once.
+
+const CACHE = '__TAWA_CACHE__';
+const FILES = __TAWA_FILES__;
+const INDEX = new URL('index.html', self.location.href).href;
+
+self.addEventListener('install', event => {
+  // No skipWaiting here: the new version waits for the user's answer to the offer.
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES.map(f => new URL(f, self.location.href).href))));
+});
+
+self.addEventListener('message', event => {
+  if (event.data === 'activate') self.skipWaiting();
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil(
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(key => key.startsWith('tawa-') && key !== CACHE).map(key => caches.delete(key))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+// Only the files of this build are answered from the cache; anything else goes to the network as usual. A page
+// address that is not in the cache gets the app's page, so that the app opens offline too.
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  event.respondWith(
+    caches.open(CACHE).then(async cache => {
+      const cached = await cache.match(request.mode === 'navigate' ? INDEX : request.url);
+      return cached || fetch(request);
+    }),
+  );
+});
