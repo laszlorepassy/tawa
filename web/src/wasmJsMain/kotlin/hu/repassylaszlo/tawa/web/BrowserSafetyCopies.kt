@@ -32,7 +32,3 @@ private fun storedKeys(): List<String> {
 
 /** The keys joined with line breaks, as one expression for the JS call. */
 private fun joinedStoredKeys(): String = js("Object.keys(localStorage).join('\\n')")
-
-/** `false` when the browser has no room for the text, instead of an error. */
-private fun storeTextIfRoom(key: String, text: String): Boolean =
-    js("(() => { try { localStorage.setItem(key, text); return true; } catch (e) { return false; } })()")

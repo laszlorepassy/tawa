@@ -57,13 +57,18 @@ private class LocalStorageDataStore(private val key: String) : DataStore<Prefere
         writing.withLock {
             val before = current.value
             val after = transform(before)
-            if (after != before) {
-                storeText(key, encode(after))
-                current.value = after
-            }
+            if (after == before) return@withLock after
+            // Where the browser has no room, the change does not happen: the settings stay as they were, and no error
+            // is thrown into the screen that changed them.
+            if (!storeTextIfRoom(key, encode(after))) return@withLock before
+            current.value = after
             after
         }
 }
+
+/** `false` when the browser has no room for the text, instead of an error. */
+internal fun storeTextIfRoom(key: String, text: String): Boolean =
+    js("(() => { try { localStorage.setItem(key, text); return true; } catch (e) { return false; } })()")
 
 /** The stored settings; a missing or unreadable value gives empty settings, as a new DataStore does. */
 private fun readStored(key: String): Preferences =
