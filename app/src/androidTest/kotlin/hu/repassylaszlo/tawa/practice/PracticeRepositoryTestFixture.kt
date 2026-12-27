@@ -6,11 +6,11 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room.Room
-import androidx.room.withTransaction
+import androidx.room3.Room
 import hu.repassylaszlo.tawa.core.data.AppDatabase
 import hu.repassylaszlo.tawa.core.data.daos
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
+import hu.repassylaszlo.tawa.core.data.inTransaction
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.core.ui.AndroidTextSource
 import hu.repassylaszlo.tawa.core.ui.LanguageLocale
@@ -77,7 +77,7 @@ class PracticeRepositoryTestFixture(internal val context: Context) {
     suspend fun seedPracticeWithEnabledSlot(
         name: String = "Meditate",
         minuteOfDay: Int = MORNING_MINUTE_OF_DAY,
-    ): SeededPractice = database.withTransaction {
+    ): SeededPractice = database.inTransaction {
         val practiceId = database.insertPractice(name = name)
         SeededPractice(practiceId = practiceId, slotId = insertEnabledSlot(practiceId, minuteOfDay))
     }

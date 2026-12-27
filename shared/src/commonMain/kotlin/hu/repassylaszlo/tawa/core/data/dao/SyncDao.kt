@@ -1,10 +1,10 @@
 package hu.repassylaszlo.tawa.core.data.dao
 
-import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
-import androidx.room.Query
+import androidx.room3.Dao
+import androidx.room3.Delete
+import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
+import androidx.room3.Query
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity

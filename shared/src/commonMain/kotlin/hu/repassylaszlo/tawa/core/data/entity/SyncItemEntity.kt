@@ -1,6 +1,6 @@
 package hu.repassylaszlo.tawa.core.data.entity
 
-import androidx.room.Entity
+import androidx.room3.Entity
 
 /**
  * What the other devices were told of one practice, reminder time, entry or mala count, under a name all of them use.

@@ -1,7 +1,7 @@
 package hu.repassylaszlo.tawa.core.data.dao
 
-import androidx.room.Dao
-import androidx.room.Query
+import androidx.room3.Dao
+import androidx.room3.Query
 import kotlinx.coroutines.flow.Flow
 
 /**

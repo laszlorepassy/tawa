@@ -1,7 +1,7 @@
 package hu.repassylaszlo.tawa.portability
 
 import android.content.Context
-import androidx.room.Room
+import androidx.room3.Room
 import hu.repassylaszlo.tawa.core.data.AppDatabase
 import hu.repassylaszlo.tawa.core.data.daos
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity

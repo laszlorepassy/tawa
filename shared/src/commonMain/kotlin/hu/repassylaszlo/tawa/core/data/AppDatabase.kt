@@ -1,10 +1,10 @@
 package hu.repassylaszlo.tawa.core.data
 
-import androidx.room.ConstructedBy
-import androidx.room.Database
-import androidx.room.RoomDatabase
-import androidx.room.RoomDatabaseConstructor
-import androidx.room.migration.Migration
+import androidx.room3.ConstructedBy
+import androidx.room3.Database
+import androidx.room3.RoomDatabase
+import androidx.room3.RoomDatabaseConstructor
+import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 import hu.repassylaszlo.tawa.core.data.dao.EntryDao
@@ -61,7 +61,7 @@ internal fun RoomDatabase.Builder<AppDatabase>.addAllMigrations(): RoomDatabase.
  * times, the length of their sittings.
  */
 private val MIGRATION_1_2 = object : Migration(1, 2) {
-    override fun migrate(connection: SQLiteConnection) {
+    override suspend fun migrate(connection: SQLiteConnection) {
         connection.execSQL("ALTER TABLE practices ADD COLUMN mantraOrder INTEGER")
         connection.execSQL("ALTER TABLE practices ADD COLUMN looseMantras INTEGER NOT NULL DEFAULT 0")
         connection.execSQL("ALTER TABLE reminder_slots ADD COLUMN timerMinutes INTEGER")
@@ -80,7 +80,7 @@ private const val SAME_DAY = "other.practiceId = entries.practiceId AND other.da
  * one row for those of a day without a reminder, and no time in any of them.
  */
 private val MIGRATION_2_3 = object : Migration(2, WITH_SYNC) {
-    override fun migrate(connection: SQLiteConnection) {
+    override suspend fun migrate(connection: SQLiteConnection) {
         connection.execSQL(
             "CREATE TABLE IF NOT EXISTS `sync_items` (`kind` TEXT NOT NULL, `practice` TEXT NOT NULL, " +
                 "`uid` TEXT NOT NULL, `atEpochMs` INTEGER NOT NULL, `content` TEXT, `aliasOf` TEXT, " +
@@ -103,7 +103,7 @@ private val MIGRATION_2_3 = object : Migration(2, WITH_SYNC) {
 
 /** The goal of all the mantras of a practice. */
 private val MIGRATION_3_4 = object : Migration(WITH_SYNC, WITH_MANTRA_GOAL) {
-    override fun migrate(connection: SQLiteConnection) {
+    override suspend fun migrate(connection: SQLiteConnection) {
         connection.execSQL("ALTER TABLE practices ADD COLUMN mantraGoal INTEGER")
     }
 }

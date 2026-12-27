@@ -199,12 +199,18 @@ Ezzel Androidon a *Nem* egy koppintással több, és a válaszhoz mindig meg kel
 
 ## 2. Room 3
 
-- [ ] Átállás Room 2.8.4-ről (`androidx.room3`); a táblák szerkezete nem változik, új migráció nem kell.
-- [ ] Az `inTransaction` egyetlen közös függvény lesz (ma Androidon `withTransaction`, asztali gépen `immediateTransaction`); platformonként csak az adatbázis megnyitása és a meghajtó marad.
-- [ ] Teszt mind a négy adatbázis-verzióról (1–4).
-- [ ] Próba valódi androidos és windowsos adatbázis **másolatával**.
+- [x] Átállás Room 2.8.4-ről (`androidx.room3`); a táblák szerkezete nem változik, új migráció nem kell.
+  - Room 3.0.3 a Google Mavenről jön (`dl.google.com/dl/android/maven2`), nem a Maven Centralról: a `repo1.maven.org/maven2/androidx/room3/` 404-et ad, ez így várható. Kotlin 2.4.10 és KSP 2.3.11 mellett lefordul (a `web-proba` is ezt használja).
+  - Változott: `gradle/libs.versions.toml` (`room3`, `androidx-room3-*`, `room3` plugin), a `shared`, `app` és gyökér Gradle-fájl, a `room3 { schemaDirectory }`. A `room-ktx` megszűnt (a Room 3-ban nincs külön `room3-ktx`).
+  - A `shared/schemas/*.json` fájlok nem változtak: az exportált séma és az identitáshash (`844cc760…`) azonos a régivel.
+  - Az `inTransaction` egyetlen közös függvénye miatt a `Transaction.android.kt` és a `Transaction.desktop.kt` törölve.
+- [x] Az `inTransaction` egyetlen közös függvény lesz (`commonMain/…/core/data/Transaction.kt`, `useWriterConnection` + `immediateTransaction`); platformonként csak az adatbázis megnyitása marad.
+  - **Viselkedésváltozás Androidon:** ott eddig `withTransaction` volt, most `immediateTransaction` (az írászár már a tranzakció elején foglalódik). Asztali gépen nincs változás.
+  - A `withTransaction` a Room 3-ban nincs meg, ezért az androidos teszt-előkészítő (`PracticeRepositoryTestFixture`) már az `inTransaction`-t használja.
+- [x] Teszt mind a négy adatbázis-verzióról (1–4): `shared/src/desktopTest/…/core/data/DesktopDatabaseTest.kt`. Az 1–3-as tesztek már a régi kódban is megvoltak (a sémát a `shared/schemas` JSON-jából építik, a migrációk lefutnak). Ehhez került a 4-es verzió adatteszt és a „friss adatbázis identitáshasha = a 4-es séma exportált hasha” teszt. **Csak asztali gépen futott le**, és nincs külön teszt, amely a régi adatbázis-fájlt olvassa; a `MigrationTest` (`app/src/androidTest`) nem futott.
+- [ ] Próba valódi androidos és windowsos adatbázis **másolatával**. **Nincs elvégezve:** ezt a gépen nem lehet megcsinálni, sem emulátor, sem valódi telefon vagy Windows-os régi `tawa.db` nélkül. Amíg ez nincs, nem állítható, hogy a régi felhasználói adatbázisok megnyílnak.
 
-**Kész, ha** minden régi adatbázis adatvesztés nélkül megnyílik. **Ez a legkockázatosabb lépés a mostani felhasználóknak.**
+**Kész, ha** minden régi adatbázis adatvesztés nélkül megnyílik. **Ez a legkockázatosabb lépés a mostani felhasználóknak.** Az asztali részt a fenti tesztek fedik; az Android és a valódi másolatok ellenőrzése nyitva.
 
 ## 3. Webes célplatform
 

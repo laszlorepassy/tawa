@@ -1,6 +1,6 @@
 package hu.repassylaszlo.tawa.core.data
 
-import androidx.room.Room
+import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import java.io.File
 
