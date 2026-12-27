@@ -5,13 +5,11 @@ package hu.repassylaszlo.tawa.web
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,13 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeViewport
@@ -38,7 +29,6 @@ import hu.repassylaszlo.tawa.core.ui.AppSettings
 import hu.repassylaszlo.tawa.core.ui.LocalBackToMore
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.browserCanPickFolder
-import hu.repassylaszlo.tawa.core.ui.platform.closeTopBrowserScreen
 import hu.repassylaszlo.tawa.portability.BackupRoute
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
@@ -127,19 +117,11 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts, remi
     val choices by settings.choices.collectAsState()
     // The backup screen opens over the app, from the settings and from the reminder; it is not a route of the app.
     var backupOpen by remember { mutableStateOf(false) }
+    // The screens of the app use the BackHandler of the browser (see BrowserBack): Escape closes the screen on top there.
     val handlers = remember { BackHandlers() }
-    val focus = remember { FocusRequester() }
-    // Escape closes the screen on top, as on the desktop. Key presses reach the page only while it has the focus.
-    LaunchedEffect(Unit) { focus.requestFocus() }
     CompositionLocalProvider(LocalTexts provides texts.of(choices.language)) {
         ChosenTheme(theme = choices.theme) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .focusRequester(focus)
-                    .focusable()
-                    .onKeyEvent { it.type == KeyEventType.KeyDown && it.key == Key.Escape && (handlers.back() || closeTopBrowserScreen()) },
-            ) {
+            Box(Modifier.fillMaxSize()) {
                 AppFrame(
                     graph = graph,
                     handlers = handlers,
