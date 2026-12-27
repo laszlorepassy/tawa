@@ -89,7 +89,7 @@ class ScreensTest {
         show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
             app.parts.settings.setLanguage(AppLanguage.HUNGARIAN)
             val state = DesktopState(app.reminders, app.scope, inTray = false)
-            setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+            setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
 
             finishOnboarding()
             runBlocking {
@@ -159,7 +159,7 @@ class ScreensTest {
                 app.tick(LocalTime(20, 10))
             }
             val state = DesktopState(app.reminders, app.scope, inTray = false)
-            setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+            setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
             finishOnboarding()
             runBlocking { app.graph.sittingSettings.change(null, SetupChoices(opening = true, dedication = true)) }
             state.actions.onYes(app.reminders.notices.shown.value.single())
@@ -262,7 +262,7 @@ class ScreensTest {
                 app.time.time = LocalTime(20, 1)
                 val plain = runBlocking { app.addPractice("Jóga", type = "UNTIMED") }
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 val done = hasContentDescription(texts.get(Str.today_slot_completed))
                 fun isTicked() = onAllNodes(done).fetchSemanticsNodes().isNotEmpty()
@@ -325,7 +325,7 @@ class ScreensTest {
         show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
             app.parts.settings.setLanguage(AppLanguage.HUNGARIAN)
             val state = DesktopState(app.reminders, app.scope, inTray = false)
-            setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+            setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
             finishOnboarding()
             runBlocking { app.graph.presetCreator.create(PracticePreset.AVALOKITESHVARA) }
             openPractice(texts.get(Str.preset_avalokiteshvara))
@@ -387,7 +387,7 @@ class ScreensTest {
             val release = Release("Tawa $TODAY", "Build time: 2026-12-23T11:00:00Z")
             show(TestApp(folder.root, now = LocalTime(20, 0), release = { release })) { app ->
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 runBlocking { app.graph.presetCreator.create(PracticePreset.TAWA) }
                 await(texts.get(Str.update_banner_same_version, TODAY.toString()))
@@ -404,7 +404,7 @@ class ScreensTest {
             show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 app.parts.settings.setLanguage(AppLanguage.HUNGARIAN)
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 val sitting = runBlocking { app.addPractice("Shiné") }
                 val key = checkNotNull(runBlocking { app.graph.repository.findById(sitting) }).setupKey
@@ -480,7 +480,7 @@ class ScreensTest {
                 runBlocking { app.addPractice("Shiné") }
                 val id = runBlocking { app.addPractice("Tonglen") }
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 picture("practices-timed")
                 openPractice("Tonglen")
@@ -522,7 +522,7 @@ class ScreensTest {
             show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 val id = runBlocking { app.addPractice("Mani", LocalTime(20, 30), type = "COUNT") }
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 open(MainScreen.REMINDERS)
                 answerByHand("Mani", Str.today_answer_yes)
@@ -566,7 +566,7 @@ class ScreensTest {
     fun `the code to connect a device can be scanned`() = runDesktopComposeUiTest(width = 460, height = 780) {
         show(TestApp(folder.root, now = LocalTime(20, 0), relay = "ws://localhost:1")) { app ->
             val state = DesktopState(app.reminders, app.scope, inTray = false)
-            setContent { Themed(dark = true) { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+            setContent { Themed(dark = true) { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
             finishOnboarding()
             runBlocking { app.graph.presetCreator.create(PracticePreset.TAWA) }
             openMore()

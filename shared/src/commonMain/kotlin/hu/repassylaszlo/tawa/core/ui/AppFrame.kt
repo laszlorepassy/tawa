@@ -26,6 +26,7 @@ import kotlinx.coroutines.launch
 /**
  * What is in a window of the app, the same on every platform with one: the app itself, the Back handlers, the message
  * bar and the ViewModels. [links] opens the addresses; [overlay] is drawn over the app, for what a platform asks for.
+ * [owner] keeps the ViewModels; a test passes its own, so it can clear them before it closes the database.
  */
 @Composable
 fun AppFrame(
@@ -34,9 +35,9 @@ fun AppFrame(
     links: UriHandler,
     settings: AppSettings,
     openTimerSignal: Int,
+    owner: ViewModelStoreOwner = rememberAppViewModels(),
     overlay: @Composable () -> Unit = {},
 ) {
-    val owner = remember { AppViewModels() }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     CompositionLocalProvider(
@@ -56,7 +57,12 @@ fun AppFrame(
     }
 }
 
-/** The ViewModels live as long as the window: it may be hidden, but it is not closed. */
+/** The ViewModels of a window. They live as long as the window: it may be hidden, but it is not closed. */
+fun appViewModels(): ViewModelStoreOwner = AppViewModels()
+
+@Composable
+fun rememberAppViewModels(): ViewModelStoreOwner = remember { appViewModels() }
+
 private class AppViewModels : ViewModelStoreOwner {
     override val viewModelStore = ViewModelStore()
 }

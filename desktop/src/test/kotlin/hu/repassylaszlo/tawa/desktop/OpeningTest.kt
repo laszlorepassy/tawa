@@ -40,7 +40,7 @@ class OpeningTest {
             show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 runBlocking { app.addMeditation() }
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 fun sit(start: () -> Unit) {
                     start()
@@ -65,7 +65,7 @@ class OpeningTest {
             show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 var state by mutableStateOf(DesktopState(app.reminders, app.scope, inTray = false))
                 val handlers = BackHandlers()
-                setContent { key(state) { Themed { WindowContent(app.graph, app.parts, state, handlers) } } }
+                setContent { key(state) { Themed { WindowContent(app.graph, app.parts, state, handlers, app.viewModels) } } }
                 finishOnboarding()
                 openMore()
                 picture("more")
@@ -95,7 +95,7 @@ class OpeningTest {
                 runBlocking { app.addPractice(name, LocalTime(21, minute), type = type) }
             }
             val state = DesktopState(app.reminders, app.scope, inTray = false)
-            setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+            setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
             finishOnboarding()
             val more = onNodeWithText(texts.get(Str.menu_more)).getBoundsInRoot()
             assertTrue(more.right < 200.dp && more.bottom < 500.dp)
@@ -114,7 +114,7 @@ class OpeningTest {
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 await(texts.get(Str.practice_editor_name_label))
                 picture("first-practice")
                 finishOnboarding()
@@ -139,7 +139,7 @@ class OpeningTest {
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime(20, 0), relay = "ws://localhost:1")) { app ->
                 var state by mutableStateOf(DesktopState(app.reminders, app.scope, inTray = false))
-                setContent { key(state) { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } } }
+                setContent { key(state) { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } } }
                 await(texts.get(Str.start_title))
                 picture("start")
                 click(texts.get(Str.start_later))

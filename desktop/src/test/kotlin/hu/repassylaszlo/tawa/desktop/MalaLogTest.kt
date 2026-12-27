@@ -125,7 +125,7 @@ class MalaLogTest : SyncDevices() {
             show(TestApp(folder.root, now = LocalTime(7, 5))) { app ->
                 val practice = runBlocking { app.addPractice("Tara", type = "COUNT", goal = 3) }
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 openPractice("Tara")
                 assert(isGone(texts.get(Str.mala_records)))

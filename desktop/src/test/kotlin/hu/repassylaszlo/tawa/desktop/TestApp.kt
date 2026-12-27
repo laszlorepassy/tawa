@@ -1,10 +1,12 @@
 package hu.repassylaszlo.tawa.desktop
 
+import androidx.lifecycle.ViewModelStoreOwner
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
 import hu.repassylaszlo.tawa.core.di.AppGraph
 import hu.repassylaszlo.tawa.core.time.TimeProvider
+import hu.repassylaszlo.tawa.core.ui.appViewModels
 import hu.repassylaszlo.tawa.sync.RelayAddress
 import hu.repassylaszlo.tawa.update.LatestRelease
 import hu.repassylaszlo.tawa.update.NoInstaller
@@ -41,6 +43,8 @@ class TestApp(
     installer: UpdateInstaller = NoInstaller,
 ) : AutoCloseable {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    /** The ViewModels of the windows a test shows; [close] clears them before the database closes. */
+    val viewModels: ViewModelStoreOwner = appViewModels()
     val time = FakeTime(time = now)
     val parts = DesktopParts(
         DataFolder(folder, isTrial = true), scope, release = release, installer = installer,
@@ -79,6 +83,7 @@ class TestApp(
     }
 
     override fun close() {
+        viewModels.viewModelStore.clear()
         scope.cancel()
         graph.database.close()
     }

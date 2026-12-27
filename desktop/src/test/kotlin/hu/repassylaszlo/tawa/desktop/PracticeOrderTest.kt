@@ -1,6 +1,7 @@
 package hu.repassylaszlo.tawa.desktop
 
-import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.lifecycle.ViewModelProvider
+import hu.repassylaszlo.tawa.core.ui.appViewModels
 import hu.repassylaszlo.tawa.practice.PracticeListViewModel
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,15 +14,21 @@ class PracticeOrderTest : SyncDevices() {
 
     @Test
     fun `the arranged order is kept, and a new practice is the last`() = pair { one, _ ->
-        one.add("Mani", type = "COUNT")
-        one.add("Shiné")
-        one.add("Jóga", type = "UNTIMED")
-        val list = one.graph.create(PracticeListViewModel::class, CreationExtras.Empty)
-        assertEquals(listOf("Jóga", "Mani", "Shiné"), list.names(3))
-        val ids = one.practices().associate { it.name to it.id }
-        list.arrange(listOf("Shiné", "Jóga", "Mani").map(ids::getValue))
-        list.uiState.first { it.items.first().practice.name == "Shiné" }
-        one.add("Csend")
-        assertEquals(listOf("Shiné", "Jóga", "Mani", "Csend"), list.names(4))
+        // The list keeps running until its owner is cleared, so it is cleared before the database closes.
+        val windows = appViewModels()
+        try {
+            one.add("Mani", type = "COUNT")
+            one.add("Shiné")
+            one.add("Jóga", type = "UNTIMED")
+            val list = ViewModelProvider.create(windows, one.graph)[PracticeListViewModel::class]
+            assertEquals(listOf("Jóga", "Mani", "Shiné"), list.names(3))
+            val ids = one.practices().associate { it.name to it.id }
+            list.arrange(listOf("Shiné", "Jóga", "Mani").map(ids::getValue))
+            list.uiState.first { it.items.first().practice.name == "Shiné" }
+            one.add("Csend")
+            assertEquals(listOf("Shiné", "Jóga", "Mani", "Csend"), list.names(4))
+        } finally {
+            windows.viewModelStore.clear()
+        }
     }
 }

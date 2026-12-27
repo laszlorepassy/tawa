@@ -49,7 +49,7 @@ class QuickSettingsTest {
             show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 val id = runBlocking { app.addPractice("Shiné") }
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 openPractice("Shiné")
                 val interval = texts.get(Str.settings_sitting_interval)
@@ -80,7 +80,7 @@ class QuickSettingsTest {
                 app.time.time = LocalTime(20, 1)
                 runBlocking { app.addPractice("Shiné") }
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 openPractice("Tonglen")
                 click("5:00")

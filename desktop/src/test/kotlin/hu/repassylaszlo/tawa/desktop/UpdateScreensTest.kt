@@ -38,7 +38,7 @@ class UpdateScreensTest {
                 val folder = folder.root
                 show(TestApp(folder, LocalTime(20, 0), release = { release }, installer = installer)) { app ->
                     val state = DesktopState(app.reminders, app.scope, inTray = false)
-                    setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                    setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                     finishOnboarding()
                     runBlocking { app.graph.presetCreator.create(PracticePreset.TAWA) }
                     await(texts.get(Str.update_banner, TODAY.toString()))
@@ -67,7 +67,7 @@ class UpdateScreensTest {
         try {
             show(TestApp(folder.root, now = LocalTime(20, 0), release = { Release("Tawa $TODAY") })) { app ->
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 runBlocking { app.graph.presetCreator.create(PracticePreset.TAWA) }
                 val notice = texts.get(Str.update_banner, TODAY.toString())

@@ -46,7 +46,7 @@ class PlacesTest {
             show(TestApp(folder.newFolder(), now = LocalTime(20, 0))) { app ->
                 runBlocking { app.addPractice(MANTRA, LocalTime(20, 30), type = "COUNT") }
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
-                setContent { Themed(dark) { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed(dark) { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 test(app)
             }

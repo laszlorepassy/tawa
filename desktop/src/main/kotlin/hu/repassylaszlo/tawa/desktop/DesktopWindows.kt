@@ -27,11 +27,13 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.isTraySupported
 import androidx.compose.ui.window.rememberWindowState
+import androidx.lifecycle.ViewModelStoreOwner
 import hu.repassylaszlo.tawa.core.di.AppGraph
 import hu.repassylaszlo.tawa.core.time.SystemTimeProvider
 import hu.repassylaszlo.tawa.core.ui.AppFrame
 import hu.repassylaszlo.tawa.core.ui.AppSettings
 import hu.repassylaszlo.tawa.core.ui.ThemeChoice
+import hu.repassylaszlo.tawa.core.ui.rememberAppViewModels
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.platform.isLinux
 import hu.repassylaszlo.tawa.core.ui.text.AppLocale
@@ -210,10 +212,17 @@ private fun MainWindow(graph: AppGraph, parts: DesktopParts, state: DesktopState
 
 /** What is in the main window: the app, and the question of a mantra reminder over it. */
 @Composable
-fun WindowContent(graph: AppGraph, parts: DesktopParts, state: DesktopState, handlers: BackHandlers) {
+fun WindowContent(
+    graph: AppGraph,
+    parts: DesktopParts,
+    state: DesktopState,
+    handlers: BackHandlers,
+    owner: ViewModelStoreOwner = rememberAppViewModels(),
+) {
     AppFrame(
         graph = graph,
         handlers = handlers,
+        owner = owner,
         links = if (isLinux) XdgUriHandler else LocalUriHandler.current,
         settings = AppSettings(
             screen = { WindowsSettingsScreen(parts.settings, parts.autostart, state.quit) },

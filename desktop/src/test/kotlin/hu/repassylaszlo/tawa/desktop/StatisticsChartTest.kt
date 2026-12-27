@@ -46,7 +46,7 @@ class StatisticsChartTest {
                 val mantra = runBlocking { app.addPractice("Tara", type = "COUNT") }
                 runBlocking { app.graph.counter.add(mantra, TODAY, 3) }
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 open(MainScreen.STATISTICS)
                 await(texts.get(Str.stats_chart_malas))

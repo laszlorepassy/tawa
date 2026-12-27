@@ -70,7 +70,7 @@ class FreeTimerTest {
             show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 val state = DesktopState(app.reminders, app.scope, inTray = false)
                 var dark by mutableStateOf(false)
-                setContent { Themed(dark) { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
+                setContent { Themed(dark) { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
                 finishOnboarding()
                 await("+ ${texts.get(Str.practice_list_add_practice)}")
                 picture("free-timer-empty-list")
