@@ -5,11 +5,10 @@ import androidx.datastore.preferences.core.Preferences
 import hu.repassylaszlo.tawa.core.data.AppDatabase
 import hu.repassylaszlo.tawa.core.di.AppParts
 import hu.repassylaszlo.tawa.core.ui.AppChoices
+import hu.repassylaszlo.tawa.core.ui.platform.BrowserBackupPlaces
 import hu.repassylaszlo.tawa.core.ui.text.TextSource
 import hu.repassylaszlo.tawa.domain.AppBuild
-import hu.repassylaszlo.tawa.portability.BackupFolder
 import hu.repassylaszlo.tawa.portability.BackupPlaces
-import hu.repassylaszlo.tawa.portability.OwnBackupFolder
 import hu.repassylaszlo.tawa.portability.SettingKeys
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.GongSound
@@ -60,7 +59,8 @@ class WebParts(
 
     override val sittingDisk: SittingDisk = LocalStorageSittingDisk()
 
-    override val backupPlaces: BackupPlaces = BrowserBackupPlaces
+    // The copies before an import are in the browser's storage; the weekly backup goes to a folder where the browser has one.
+    override val backupPlaces: BackupPlaces = BrowserBackupPlaces(LocalStorageOwnFolder())
     override val release = LatestRelease { null }
     override val installer: UpdateInstaller = NoInstaller
     override val updateStorage: UpdateStorage = NoUpdateStorage
@@ -71,32 +71,6 @@ class WebParts(
     override fun hasOpenNotices(): Boolean = notices.shown.value.isNotEmpty()
 
     override fun appBuild(): AppBuild? = null
-}
-
-private object NoOwnFolder : OwnBackupFolder {
-    override fun names(): List<String> = emptyList()
-
-    override fun read(name: String): String? = null
-
-    override fun write(name: String, text: String): String? = null
-
-    override fun delete(id: String) = Unit
-}
-
-/**
- * The copies before an import are kept in the browser's storage. A folder for the weekly backup is not in the browser
- * yet (step 3c): nothing is written there, and the folder is not offered.
- */
-private object BrowserBackupPlaces : BackupPlaces {
-    override val own: OwnBackupFolder = LocalStorageOwnFolder()
-
-    override fun open(address: String): BackupFolder = NoOwnFolder
-
-    override fun nameOf(address: String): String = address
-
-    override fun keep(address: String) = Unit
-
-    override fun forget(address: String) = Unit
 }
 
 private object NoUpdateStorage : UpdateStorage {

@@ -45,7 +45,6 @@ import hu.repassylaszlo.tawa.core.ui.theme.ChosenTheme
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.w3c.dom.Worker
@@ -81,16 +80,22 @@ fun main() {
 /** As often as the desktop checks its reminders: often enough to be on time. */
 private const val REMINDER_TICK_MILLIS = 10_000L
 
-/** Runs the reminders for as long as the page is open, and the periodic work of the app with them. */
+/**
+ * Runs the reminders for as long as the page is open, and the periodic work of the app with them. The periodic work
+ * (among it the weekly backup to a folder) runs only while the page is in front; the reminders run in the background too.
+ */
 private fun runReminders(graph: AppGraph, reminders: WebReminders, settings: WebSettings, scope: CoroutineScope) {
     scope.launch {
         while (true) {
-            graph.tick()
+            if (isPageInFront()) graph.tick()
             reminders.tick(paused = settings.choices.value.paused)
-            delay(REMINDER_TICK_MILLIS)
+            sleepInBackground(REMINDER_TICK_MILLIS)
         }
     }
 }
+
+/** Whether the page is the one the user looks at; a hidden tab is not. */
+private fun isPageInFront(): Boolean = js("document.visibilityState === 'visible'")
 
 /** The database runs in its own worker, so that its file is written off the page's thread. */
 private fun databaseWorker(): Worker =
@@ -158,7 +163,7 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts, remi
 private fun BackupOverlay(onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     CompositionLocalProvider(LocalBackToMore provides onClose) {
-        // The weekly backup to a folder is not in the browser yet (see web-terv.md, step 3c).
-        Surface(Modifier.fillMaxSize()) { BackupRoute(showsAutoBackup = false) }
+        // The weekly backup to a folder needs the browser's folder picker (Chrome and Edge); elsewhere the row stays hidden.
+        Surface(Modifier.fillMaxSize()) { BackupRoute(showsAutoBackup = remember { browserCanPickFolder() }) }
     }
 }

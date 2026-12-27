@@ -18,10 +18,10 @@ class LocalStorageOwnFolder : OwnBackupFolder {
 
     override fun read(name: String): String? = storedText(COPY_PREFIX + name)
 
-    override fun write(name: String, text: String): String? =
+    override suspend fun write(name: String, text: String): String? =
         if (storeTextIfRoom(COPY_PREFIX + name, text)) name else null
 
-    override fun delete(id: String) = removeText(COPY_PREFIX + id)
+    override suspend fun delete(id: String) = removeText(COPY_PREFIX + id)
 }
 
 /** The keys of the local storage, which have no line break in them. */
