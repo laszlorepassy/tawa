@@ -1,6 +1,7 @@
 package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.core.data.inTransaction
+import hu.repassylaszlo.tawa.core.ui.ThemeChoice
 import hu.repassylaszlo.tawa.reminding.IntervalGong
 import hu.repassylaszlo.tawa.reminding.SetupChoices
 import hu.repassylaszlo.tawa.reminding.SittingSetup

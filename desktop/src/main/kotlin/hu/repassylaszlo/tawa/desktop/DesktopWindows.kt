@@ -39,6 +39,7 @@ import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import hu.repassylaszlo.tawa.core.time.SystemTimeProvider
 import hu.repassylaszlo.tawa.core.ui.AppSettings
+import hu.repassylaszlo.tawa.core.ui.ThemeChoice
 import hu.repassylaszlo.tawa.core.ui.TawaApp
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.platform.LocalBackHandlers

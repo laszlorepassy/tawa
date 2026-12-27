@@ -154,6 +154,8 @@ Az androidos és az asztali app működése nem változhat.
 
 - [ ] **Összeállítás:** az asztali `AppGraph.kt` platformfüggetlen része közös `AppGraph` lesz; a platformok csak a saját részeiket adják át neki. Az asztali és a webes app közvetlenül ezt használja. Androidon a Hilt marad az activityk és a háttérmunkák miatt, de a közös objektumokat ettől az `AppGraph`-tól kapja.
 - [ ] **Beállítások:** a `DesktopSettings` nyelv- és témaválasztása, valamint a hozzá tartozó sorok a `WindowsSettings.kt`-ből közösbe kerülnek. A tárolt kulcsok (`windows_language`, `windows_theme`) neve nem változik, hogy a mostani beállítások és mentések megmaradjanak. Az első olvasás `runBlocking` helyett `suspend`.
+  - **Félkész (2026-12-27):** a `ThemeChoice`, a nyelv- és témakulcsok, az olvasásuk és a mentési kulcsok közösek (`core/ui/AppChoices.kt`, teszt: `AppChoicesTest`, commonTest). A `DesktopSettings` ezt használja; a `paused` és a `reminderGong` asztali marad.
+  - **Nyitva:** a `DesktopSettings.choices` még `runBlocking`-gal olvas induláskor (`AppGraph` nem `suspend`); a sorok (`ThemeRow`, `themeLabel`) a `WindowsSettings.kt`-ben maradtak, mert a szövegeik az „Asztali szövegek” pontból még az `OwnTexts`-ben vannak.
 - [ ] **Az app kerete:** a `DesktopWindows.kt` `WindowContent` része, a vissza-kezelés (`BackHandlers`) és a téma közösbe kerül.
 - [ ] **Szövegek:** a két `strings.xml`-ből fordításkor készülő Kotlin-kódot az asztali és a webes app is használja; a Java XML-olvasót használó `XmlTexts` megszűnik.
 - [ ] **Emlékeztetők:** a `Reminders.kt` platformfüggetlen része (`LoopAlarms`, `ReminderLoop`, `ReminderAnswers`) közösbe kerül. Az asztali és a webes app ugyanazt a figyelő ciklust használja, csak a megjelenítés más.

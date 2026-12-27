@@ -4,8 +4,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import androidx.datastore.preferences.core.stringPreferencesKey
+import hu.repassylaszlo.tawa.core.ui.AppChoices
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
+import hu.repassylaszlo.tawa.core.ui.ThemeChoice
 import hu.repassylaszlo.tawa.portability.SettingKeys
 import hu.repassylaszlo.tawa.reminding.SittingSettingsStore
 import kotlinx.coroutines.CoroutineScope
@@ -16,8 +17,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-
-enum class ThemeChoice { SYSTEM, LIGHT, DARK }
 
 data class DesktopChoices(
     val language: AppLanguage = AppLanguage.SYSTEM,
@@ -35,9 +34,9 @@ class DesktopSettings(private val dataStore: DataStore<Preferences>, private val
         dataStore.data.map(::choicesOf).stateIn(scope, SharingStarted.Eagerly, choicesOf(first))
     }
 
-    fun setLanguage(language: AppLanguage) = write(LANGUAGE, language.name)
+    fun setLanguage(language: AppLanguage) = write(AppChoices.LANGUAGE, language.name)
 
-    fun setTheme(theme: ThemeChoice) = write(THEME, theme.name)
+    fun setTheme(theme: ThemeChoice) = write(AppChoices.THEME, theme.name)
 
     fun setReminderGong(on: Boolean) = write(REMINDER_GONG, on)
 
@@ -48,22 +47,19 @@ class DesktopSettings(private val dataStore: DataStore<Preferences>, private val
     }
 
     companion object {
-        private val LANGUAGE = stringPreferencesKey("windows_language")
-        private val THEME = stringPreferencesKey("windows_theme")
         private val REMINDER_GONG = booleanPreferencesKey("windows_reminder_gong")
         private val PAUSED = booleanPreferencesKey("windows_reminders_paused")
 
         /** For the backups. Not the pause: an old backup must not silence the reminders. */
-        val KEYS = SettingKeys(
+        val KEYS = AppChoices.KEYS + SettingKeys(
             switches = listOf(REMINDER_GONG, SittingSettingsStore.PC_SOUND_KEY),
-            texts = listOf(LANGUAGE, THEME),
         )
 
         private fun choicesOf(stored: Preferences): DesktopChoices {
             val standard = DesktopChoices()
             return DesktopChoices(
-                language = AppLanguage.entries.find { it.name == stored[LANGUAGE] } ?: standard.language,
-                theme = ThemeChoice.entries.find { it.name == stored[THEME] } ?: standard.theme,
+                language = AppChoices.languageOf(stored),
+                theme = AppChoices.themeOf(stored),
                 reminderGong = stored[REMINDER_GONG] ?: standard.reminderGong,
                 paused = stored[PAUSED] ?: standard.paused,
             )
