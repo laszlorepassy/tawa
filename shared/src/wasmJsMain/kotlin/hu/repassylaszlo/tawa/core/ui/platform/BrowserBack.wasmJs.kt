@@ -135,3 +135,14 @@ private fun nextPopPress(): Promise<JsAny?> = js(
         counter.wake = () => { counter.pending--; resolve(null); };
     })""",
 )
+
+/**
+ * Closes the screen that was composed last, as the browser's Back does; `false` when no screen takes it. Escape uses it
+ * too: the browser's screens take Back through their history entries, not through [BackHandlers], so Escape has to ask
+ * them here.
+ */
+fun closeTopBrowserScreen(): Boolean {
+    val top = entries.lastOrNull() ?: return false
+    top.onBack()
+    return true
+}

@@ -38,6 +38,7 @@ import hu.repassylaszlo.tawa.core.ui.AppSettings
 import hu.repassylaszlo.tawa.core.ui.LocalBackToMore
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.browserCanPickFolder
+import hu.repassylaszlo.tawa.core.ui.platform.closeTopBrowserScreen
 import hu.repassylaszlo.tawa.portability.BackupRoute
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
@@ -137,7 +138,7 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts, remi
                     .fillMaxSize()
                     .focusRequester(focus)
                     .focusable()
-                    .onKeyEvent { it.type == KeyEventType.KeyDown && it.key == Key.Escape && handlers.back() },
+                    .onKeyEvent { it.type == KeyEventType.KeyDown && it.key == Key.Escape && (handlers.back() || closeTopBrowserScreen()) },
             ) {
                 AppFrame(
                     graph = graph,
