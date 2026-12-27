@@ -25,8 +25,8 @@ class SafetyCopies @Inject constructor(places: BackupPlaces) {
     }
 
     private inner class CopyFile(private val name: String) : PickedFile {
-        override fun read(): String? = folder.read(name)
+        override suspend fun read(): String? = folder.read(name)
 
-        override fun write(text: String): Boolean = folder.write(name, text) != null
+        override suspend fun write(text: String): Boolean = folder.write(name, text) != null
     }
 }

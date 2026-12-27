@@ -43,10 +43,10 @@ expect fun rememberTextCopying(message: String): (String) -> Unit
 /** A file the user picked. */
 interface PickedFile {
     /** `null` if it cannot be read. */
-    fun read(): String?
+    suspend fun read(): String?
 
     /** Replaces what is in it; `false` if that failed. */
-    fun write(text: String): Boolean
+    suspend fun write(text: String): Boolean
 }
 
 /** The system's "save as" dialog; the returned function opens it with a file name. */

@@ -25,9 +25,9 @@ class UndoImportTest {
     val folder = TemporaryFolder()
 
     private class TextFile(private val text: String?) : PickedFile {
-        override fun read(): String? = text
+        override suspend fun read(): String? = text
 
-        override fun write(text: String): Boolean = false
+        override suspend fun write(text: String): Boolean = false
     }
 
     private suspend fun DataPortabilityViewModel.await(expected: PortabilityResult) {

@@ -22,6 +22,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import java.io.IOException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 actual fun BackHandler(enabled: Boolean, onBack: () -> Unit) = androidx.activity.compose.BackHandler(enabled, onBack)
@@ -111,21 +113,25 @@ actual fun rememberFolderPicker(onPicked: (String) -> Unit): () -> Unit {
 
 /** A document provider may refuse with either exception, long after the file was picked. */
 private class ContentFile(private val content: ContentResolver, private val uri: Uri) : PickedFile {
-    override fun read(): String? = try {
-        content.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-    } catch (_: IOException) {
-        null
-    } catch (_: SecurityException) {
-        null
+    override suspend fun read(): String? = withContext(Dispatchers.IO) {
+        try {
+            content.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+        } catch (_: IOException) {
+            null
+        } catch (_: SecurityException) {
+            null
+        }
     }
 
     /** `"wt"`: overwriting a longer file must not leave its end behind. */
-    override fun write(text: String): Boolean = try {
-        content.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } != null
-    } catch (_: IOException) {
-        false
-    } catch (_: SecurityException) {
-        false
+    override suspend fun write(text: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            content.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } != null
+        } catch (_: IOException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
     }
 }
 

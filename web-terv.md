@@ -147,7 +147,7 @@ Az androidos és az asztali app működése nem változhat.
 - [x] `java.time`, `Locale`, `Collator`, `NumberFormat` kiváltása a `shared` közös kódjában.
 - [ ] A táblázat többi sora (lásd „Átadás”).
 - [x] A böngésző titkosítása aszinkron, ezért a `SyncSecret` `room`, `seal` és `open` tagja `suspend` lesz, a hívóikkal együtt.
-- [ ] A `PickedFile.read` és `write` is `suspend` lesz.
+- [x] A `PickedFile.read` és `write` is `suspend` lesz.
 - [ ] Az `update` csomag a közös Java-részbe kerül, webre nem fordul.
 
 ### 1b. További közös részek

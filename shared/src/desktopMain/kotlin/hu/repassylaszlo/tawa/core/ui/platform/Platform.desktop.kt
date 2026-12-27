@@ -16,6 +16,8 @@ import java.io.File
 import java.io.IOException
 import javax.swing.JFileChooser
 import javax.swing.UIManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** The desktop app runs on Windows and on Linux. */
 val isLinux: Boolean = System.getProperty("os.name") == "Linux"
@@ -93,16 +95,20 @@ private fun pickFolder(onPicked: (String) -> Unit) = EventQueue.invokeLater {
 }
 
 private class DiskFile(private val file: File) : PickedFile {
-    override fun read(): String? = try {
-        file.readText()
-    } catch (_: IOException) {
-        null
+    override suspend fun read(): String? = withContext(Dispatchers.IO) {
+        try {
+            file.readText()
+        } catch (_: IOException) {
+            null
+        }
     }
 
-    override fun write(text: String): Boolean = try {
-        file.writeText(text)
-        true
-    } catch (_: IOException) {
-        false
+    override suspend fun write(text: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            file.writeText(text)
+            true
+        } catch (_: IOException) {
+            false
+        }
     }
 }
