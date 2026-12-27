@@ -1,6 +1,5 @@
 package hu.repassylaszlo.tawa.sync
 
-import java.io.IOException
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -16,7 +15,7 @@ internal suspend fun Relay.invite(guest: SyncSecret, code: String): Boolean = tr
             true
         }
     } ?: false
-} catch (_: IOException) {
+} catch (_: RelayFailure) {
     false
 }
 

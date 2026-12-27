@@ -1,7 +1,6 @@
 package hu.repassylaszlo.tawa.sync
 
 import hu.repassylaszlo.tawa.core.data.AppDatabase
-import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.minutes
@@ -141,7 +140,7 @@ class Sync @Inject constructor(
     private suspend fun attempt(connect: suspend () -> Unit): Boolean {
         try {
             connect()
-        } catch (_: IOException) {
+        } catch (_: RelayFailure) {
             // No network: the next attempt may succeed.
         }
         return mutableStatus.value != SyncStatus.OFFLINE

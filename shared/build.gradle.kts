@@ -186,11 +186,16 @@ kotlin {
             implementation(libs.okhttp)
             implementation(libs.zxing.core)
             implementation(libs.cryptography.core)
+            implementation(libs.ktor.client.core)
+            implementation(libs.ktor.client.websockets)
             implementation(libs.cryptography.provider.optimal)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.core.ktx)
+        }
+        getByName("jvmCommonMain").dependencies {
+            implementation(libs.ktor.client.cio)
         }
         getByName("desktopMain").dependencies {
             implementation(libs.androidx.sqlite.bundled)

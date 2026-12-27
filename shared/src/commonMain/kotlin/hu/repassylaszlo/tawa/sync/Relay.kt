@@ -1,26 +1,29 @@
 package hu.repassylaszlo.tawa.sync
 
-import java.io.IOException
-import java.util.concurrent.TimeUnit
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngineFactory
+import io.ktor.client.plugins.websocket.WebSockets
+import io.ktor.client.plugins.websocket.webSocketSession
+import io.ktor.websocket.CloseReason
+import io.ktor.websocket.Frame
+import io.ktor.websocket.WebSocketSession
+import io.ktor.websocket.close
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.Response
-import okhttp3.WebSocket
-import okhttp3.WebSocketListener
-import okio.ByteString
-import okio.ByteString.Companion.toByteString
 
-/** Often enough for the routers on the way not to drop a silent connection. */
-private const val PING_SECONDS = 45L
-private const val CLOSE_NORMAL = 1000
-private const val CLOSE_WAIT_MILLIS = 3_000L
+/** Often enough for the routers on the way not to drop a silent connection. Browsers do not send pings. */
+private val PING_INTERVAL = 45.seconds
+private val CLOSE_WAIT = 3.seconds
 
 /** What the relay itself says; the messages of the other devices are binary. */
 private const val PEER_HERE = "here"
@@ -39,15 +42,18 @@ internal sealed interface SyncEvent {
     data object LocalChange : SyncEvent
 }
 
+/** The relay could not be reached, or the connection to it broke. The sync waits, and tries again later. */
+internal class RelayFailure(cause: Throwable? = null) : Exception("The connection to the relay failed", cause)
+
 /** Where the relay runs. [url] is blank in a build made without one, which has no sync. */
 data class RelayAddress(val url: String) {
     val isSet: Boolean get() = url.isNotBlank()
 }
 
-/** One connection to the relay. [events] fails with an [IOException] when it breaks. */
+/** One connection to the relay. [events] fails with a [RelayFailure] when it breaks. */
 internal class RelayConnection(
     val events: Channel<SyncEvent>,
-    private val socket: WebSocket,
+    private val session: WebSocketSession,
     private val secret: SyncSecret,
 ) {
     /** `null` if it is not from one of the devices, or from a version of the app this one does not know. */
@@ -55,69 +61,87 @@ internal class RelayConnection(
         secret.openMessage(received.sealed)
     } catch (_: UnreadableMessage) {
         null
-    } catch (_: IOException) {
-        null
     } catch (_: IllegalArgumentException) {
         // SerializationException is one of these.
         null
     }
 
     suspend fun send(message: SyncMessage) {
-        val isSent = socket.send(secret.seal(message).toByteString())
-        if (!isSent) throw IOException("The connection to the relay is closed")
+        val frame = Frame.Binary(true, secret.seal(message))
+        try {
+            session.send(frame)
+        } catch (failure: CancellationException) {
+            throw failure
+        } catch (failure: Exception) {
+            throw RelayFailure(failure)
+        }
     }
 }
 
 /** The client of the relay in the `relay` folder. */
 @Singleton
 class Relay @Inject constructor(private val address: RelayAddress) {
-    private val client by lazy { OkHttpClient.Builder().pingInterval(PING_SECONDS, TimeUnit.SECONDS).build() }
+    private val client by lazy {
+        HttpClient(relayEngine) { install(WebSockets) { pingIntervalMillis = PING_INTERVAL.inWholeMilliseconds } }
+    }
 
     val isSet: Boolean get() = address.isSet
 
-    /** Runs [block] on a new connection of [device] to those with [secret], and closes it when that is done. */
-    internal suspend fun <T> connect(secret: SyncSecret, device: String, block: suspend (RelayConnection) -> T): T {
-        val events = Channel<SyncEvent>(Channel.UNLIMITED)
-        val closed = CompletableDeferred<Unit>()
-        val request = Request.Builder().url("${address.url.trimEnd('/')}/room/${secret.room()}/$device").build()
-        val socket = client.newWebSocket(request, Listener(events, closed))
-        try {
-            return block(RelayConnection(events, socket, secret))
-        } finally {
-            // Sends what is still waiting first.
-            socket.close(CLOSE_NORMAL, null)
-            withContext(NonCancellable) { withTimeoutOrNull(CLOSE_WAIT_MILLIS) { closed.await() } }
-            socket.cancel()
+    /**
+     * Runs [block] on a new connection of [device] to those with [secret], and closes it when that is done.
+     * Throws [RelayFailure] if the relay cannot be reached.
+     */
+    internal suspend fun <T> connect(secret: SyncSecret, device: String, block: suspend (RelayConnection) -> T): T =
+        coroutineScope {
+            val events = Channel<SyncEvent>(Channel.UNLIMITED)
+            val url = "${address.url.trimEnd('/')}/room/${secret.room()}/$device"
+            val session = try {
+                client.webSocketSession(url)
+            } catch (failure: CancellationException) {
+                throw failure
+            } catch (failure: Exception) {
+                throw RelayFailure(failure)
+            }
+            val reader = launch { read(session, events) }
+            try {
+                block(RelayConnection(events, session, secret))
+            } finally {
+                withContext(NonCancellable) {
+                    // Sends what is still waiting first, and waits a little for the relay to answer.
+                    try {
+                        session.close(CloseReason(CloseReason.Codes.NORMAL, ""))
+                    } catch (_: Exception) {
+                        // Already closed: nothing to send.
+                    }
+                    withTimeoutOrNull(CLOSE_WAIT) { reader.join() }
+                    reader.cancel()
+                    session.cancel()
+                }
+            }
         }
+
+    /** Passes what the relay sends on to [events], until the connection ends. */
+    private suspend fun read(session: WebSocketSession, events: Channel<SyncEvent>) {
+        val ending = try {
+            for (frame in session.incoming) {
+                when (frame) {
+                    is Frame.Binary -> events.trySend(SyncEvent.Received(frame.data))
+                    is Frame.Text -> when (frame.data.decodeToString()) {
+                        PEER_HERE -> events.trySend(SyncEvent.PeerHere)
+                        PEER_GONE -> events.trySend(SyncEvent.PeerGone)
+                    }
+                    else -> Unit
+                }
+            }
+            RelayFailure()
+        } catch (failure: CancellationException) {
+            throw failure
+        } catch (failure: Exception) {
+            RelayFailure(failure)
+        }
+        events.close(ending)
     }
 }
 
-private class Listener(
-    private val events: Channel<SyncEvent>,
-    private val closed: CompletableDeferred<Unit>,
-) : WebSocketListener() {
-    override fun onMessage(webSocket: WebSocket, text: String) {
-        when (text) {
-            PEER_HERE -> events.trySend(SyncEvent.PeerHere)
-            PEER_GONE -> events.trySend(SyncEvent.PeerGone)
-        }
-    }
-
-    override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-        events.trySend(SyncEvent.Received(bytes.toByteArray()))
-    }
-
-    override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-        webSocket.close(CLOSE_NORMAL, null)
-        end(IOException("The relay closed the connection: $code"))
-    }
-
-    override fun onClosed(webSocket: WebSocket, code: Int, reason: String) = end(IOException("Closed: $code"))
-
-    override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) = end(IOException(t))
-
-    private fun end(cause: IOException) {
-        events.close(cause)
-        closed.complete(Unit)
-    }
-}
+/** The engine of the platform: the client of the relay needs one, and the browser has its own. */
+internal expect val relayEngine: HttpClientEngineFactory<*>
