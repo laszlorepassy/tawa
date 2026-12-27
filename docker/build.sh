@@ -26,4 +26,9 @@ if [ -d desktop/build/screens ]; then
   rm -rf /out/desktopScreens
   cp -r desktop/build/screens /out/desktopScreens
 fi
+# The web app's site, only when this build made it (:web:siteWithServiceWorker).
+if [ -d web/build/site ]; then
+  rm -rf /out/web
+  cp -r web/build/site /out/web
+fi
 exit $status

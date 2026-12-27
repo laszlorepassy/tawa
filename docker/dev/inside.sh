@@ -6,6 +6,7 @@ case $command in
   build) script=build ;;
   windows) script=build_windows ;;
   linux) script=build_linux ;;
+  web) script=build_web ;;
   test) script=test ;;
   key) script=make_release_key ;;
   chime) script=make_chime ;;
