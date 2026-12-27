@@ -44,7 +44,7 @@ class ReminderLoopTest {
         app.tick(NOON)
         assertEquals(listOf("Shiné"), app.shown)
 
-        app.graph.notices.cancel(app.graph.notices.shown.value.single().occurrenceId)
+        app.reminders.notices.cancel(app.reminders.notices.shown.value.single().occurrenceId)
         app.tick(LocalTime(12, 0, 10))
         assertEquals(emptyList(), app.shown)
     }
@@ -168,7 +168,7 @@ class ReminderLoopTest {
         val id = app.addPractice("Mantra", NOON, ONE, type = "COUNT")
         app.tick()
         app.tick(NOON)
-        app.graph.answers.recordMalas(app.graph.notices.shown.value.single().occurrenceId, malas = 1)
+        app.reminders.answers.recordMalas(app.reminders.notices.shown.value.single().occurrenceId, malas = 1)
         assertEquals(1, app.entries(id).single().value)
 
         app.tick(ONE)
@@ -180,7 +180,7 @@ class ReminderLoopTest {
         val id = app.addPractice("Shiné", NOON)
         app.tick()
         app.tick(NOON)
-        app.graph.answers.decline(app.graph.notices.shown.value.single().occurrenceId)
+        app.reminders.answers.decline(app.reminders.notices.shown.value.single().occurrenceId)
         assertEquals("MISSED", app.entries(id).single().status)
         assertEquals(emptyList(), app.shown)
     }

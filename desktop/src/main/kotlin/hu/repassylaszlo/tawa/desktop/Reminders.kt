@@ -2,6 +2,8 @@ package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
+import hu.repassylaszlo.tawa.core.di.AppGraph
+import hu.repassylaszlo.tawa.core.di.RESOLVE_DEADLINE_HOURS
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.reminding.SittingRecorder
@@ -143,4 +145,26 @@ class ReminderAnswers(
 
     suspend fun decline(occurrenceId: Long) =
         entryWriter.answerOccurrence(occurrenceId, NotificationEntryStatus.MISSED)
+}
+
+/**
+ * The reminders of the desktop, which still live here: the loop that shows them and the answers of their buttons.
+ * [AppGraph] has the rest of them.
+ */
+class DesktopReminders(private val graph: AppGraph, parts: DesktopParts) {
+    val notices: PopupNotices = parts.notices
+
+    private val loop = ReminderLoop(
+        graph.daos,
+        graph.planner,
+        OccurrenceResolver(graph.daos, parts.alarms, RESOLVE_DEADLINE_HOURS),
+        ReminderFireHandler(graph.daos, notices, graph.timeProvider, graph.sittingStore),
+        notices,
+        graph.timeProvider,
+    )
+
+    val answers = ReminderAnswers(graph.daos, graph.entryWriter, graph.timer, graph.recorder, graph.slotSittings)
+
+    /** Called every few seconds, as [AppGraph.tick]. */
+    suspend fun tick(paused: Boolean, presenting: Boolean) = loop.tick(paused, presenting)
 }

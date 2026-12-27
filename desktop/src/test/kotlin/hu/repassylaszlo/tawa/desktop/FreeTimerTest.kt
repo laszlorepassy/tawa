@@ -68,9 +68,9 @@ class FreeTimerTest {
     fun `it is under the practices, also without any, and remembers its length`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
-                val state = DesktopState(app.graph, app.scope, inTray = false)
+                val state = DesktopState(app.reminders, app.scope, inTray = false)
                 var dark by mutableStateOf(false)
-                setContent { Themed(dark) { WindowContent(app.graph, state, BackHandlers()) } }
+                setContent { Themed(dark) { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
                 finishOnboarding()
                 await("+ ${texts.get(Str.practice_list_add_practice)}")
                 picture("free-timer-empty-list")

@@ -39,8 +39,8 @@ class OpeningTest {
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 runBlocking { app.addMeditation() }
-                val state = DesktopState(app.graph, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                val state = DesktopState(app.reminders, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
                 finishOnboarding()
                 fun sit(start: () -> Unit) {
                     start()
@@ -63,9 +63,9 @@ class OpeningTest {
     fun `a screen under More leads back to it, and the next start is on the practices`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
-                var state by mutableStateOf(DesktopState(app.graph, app.scope, inTray = false))
+                var state by mutableStateOf(DesktopState(app.reminders, app.scope, inTray = false))
                 val handlers = BackHandlers()
-                setContent { key(state) { Themed { WindowContent(app.graph, state, handlers) } } }
+                setContent { key(state) { Themed { WindowContent(app.graph, app.parts, state, handlers) } } }
                 finishOnboarding()
                 openMore()
                 picture("more")
@@ -80,7 +80,7 @@ class OpeningTest {
                 onNodeWithContentDescription(texts.get(Str.action_back)).assertDoesNotExist()
 
                 runBlocking { app.addMeditation() }
-                state = DesktopState(app.graph, app.scope, inTray = false)
+                state = DesktopState(app.reminders, app.scope, inTray = false)
                 finishOnboarding()
                 await("Meditáció")
             }
@@ -94,8 +94,8 @@ class OpeningTest {
                 app.time.time = LocalTime(20, minute)
                 runBlocking { app.addPractice(name, LocalTime(21, minute), type = type) }
             }
-            val state = DesktopState(app.graph, app.scope, inTray = false)
-            setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+            val state = DesktopState(app.reminders, app.scope, inTray = false)
+            setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
             finishOnboarding()
             val more = onNodeWithText(texts.get(Str.menu_more)).getBoundsInRoot()
             assertTrue(more.right < 200.dp && more.bottom < 500.dp)
@@ -113,8 +113,8 @@ class OpeningTest {
     fun `an app without a practice begins with a new one, and only once`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
-                val state = DesktopState(app.graph, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                val state = DesktopState(app.reminders, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
                 await(texts.get(Str.practice_editor_name_label))
                 picture("first-practice")
                 finishOnboarding()
@@ -138,8 +138,8 @@ class OpeningTest {
     fun `the first page can be put off, and does not come back at the next start`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime(20, 0), relay = "ws://localhost:1")) { app ->
-                var state by mutableStateOf(DesktopState(app.graph, app.scope, inTray = false))
-                setContent { key(state) { Themed { WindowContent(app.graph, state, BackHandlers()) } } }
+                var state by mutableStateOf(DesktopState(app.reminders, app.scope, inTray = false))
+                setContent { key(state) { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } } }
                 await(texts.get(Str.start_title))
                 picture("start")
                 click(texts.get(Str.start_later))
@@ -148,7 +148,7 @@ class OpeningTest {
                 await(texts.get(Str.free_timer_supporting))
                 runBlocking { app.graph.reminderSettings.startPutOff.first { it } }
 
-                state = DesktopState(app.graph, app.scope, inTray = false)
+                state = DesktopState(app.reminders, app.scope, inTray = false)
                 await(texts.get(Str.practice_list_empty_active))
                 waitForIdle()
                 assertTrue(isGone(texts.get(Str.start_title)))

@@ -27,7 +27,7 @@ class BackupTest {
             app.addPractice("Mantra", LocalTime(10, 0), NOON, type = "COUNT", goal = 3)
             app.tick()
             app.tick(LocalTime(10, 0))
-            app.graph.answers.recordMalas(app.graph.notices.shown.value.single().occurrenceId, malas = 1)
+            app.reminders.answers.recordMalas(app.reminders.notices.shown.value.single().occurrenceId, malas = 1)
             app.graph.exporter.serialize(app.graph.exporter.buildBackup())
         }
         TestApp(folder.newFolder(), now = LocalTime(11, 0)).use { app ->
@@ -69,9 +69,9 @@ class BackupTest {
             app.graph.sittingSettings.setWording(SittingText.OPENING, "Om")
             app.graph.sittingSettings.change(null, SetupChoices(opening = true, isHeardOnPc = false))
             app.graph.sittingSettings.change("a", morning)
-            app.graph.settings.setTheme(ThemeChoice.DARK)
-            app.graph.settings.setPaused(true)
-            app.graph.settings.choices.first { it.paused && it.theme == ThemeChoice.DARK }
+            app.parts.settings.setTheme(ThemeChoice.DARK)
+            app.parts.settings.setPaused(true)
+            app.parts.settings.choices.first { it.paused && it.theme == ThemeChoice.DARK }
             app.graph.exporter.serialize(app.graph.exporter.buildBackup())
         }
         assertTrue("onboarding" !in json && "paused" !in json, json)
@@ -84,7 +84,7 @@ class BackupTest {
             assertEquals(mapOf(SittingText.OPENING to "Om"), sittings.wordings.first())
             val general = SittingSetup(opening = true, isHeardOnPc = false)
             assertEquals(SittingSetups(general, mapOf("a" to morning)), sittings.setups.first())
-            assertEquals(false, app.graph.settings.choices.first { it.theme == ThemeChoice.DARK }.paused)
+            assertEquals(false, app.parts.settings.choices.first { it.theme == ThemeChoice.DARK }.paused)
         }
     }
 

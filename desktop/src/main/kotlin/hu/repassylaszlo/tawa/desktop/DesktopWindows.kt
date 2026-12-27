@@ -37,6 +37,7 @@ import androidx.compose.ui.window.rememberWindowState
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import hu.repassylaszlo.tawa.core.di.AppGraph
 import hu.repassylaszlo.tawa.core.time.SystemTimeProvider
 import hu.repassylaszlo.tawa.core.ui.AppSettings
 import hu.repassylaszlo.tawa.core.ui.ThemeChoice
@@ -87,11 +88,13 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
     // the desktop finds the icon. The picture above comes first: with it Skiko sets the scale of the screen.
     if (isLinux) Toolkit.getDefaultToolkit()
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    val graph = AppGraph(folder, scope)
-    graph.autostart.refresh()
+    val parts = DesktopParts(folder, scope)
+    val graph = AppGraph(parts, scope)
+    val reminders = DesktopReminders(graph, parts)
+    parts.autostart.refresh()
     // Before the first window is drawn.
     if (isLinux) LinuxTheme.refresh()
-    val state = DesktopState(graph, scope, inTray)
+    val state = DesktopState(reminders, scope, inTray)
     // Not after quit(), which leaves nothing running to keep.
     Runtime.getRuntime().addShutdownHook(Thread { graph.keepSitting() })
     application {
@@ -119,21 +122,21 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
                 delay(TICK_MILLIS.milliseconds)
             }
         }
-        val presenting = watchReminders(graph)
+        val presenting = watchReminders(graph, reminders, parts.settings)
 
-        val choices by graph.settings.choices.collectAsState()
-        val texts = graph.texts.of(choices.language)
+        val choices by parts.settings.choices.collectAsState()
+        val texts = parts.texts.of(choices.language)
         // For the date and time fields of the libraries.
         remember(texts) { Locale.setDefault(texts.locale.toJava()) }
         CompositionLocalProvider(LocalTexts provides texts) {
             val hasTray = rememberHasTray()
             SideEffect { state.quit = quit.takeUnless { hasTray } }
             if (hasTray) {
-                val actions = TrayMenuActions(state::openWindow, graph.settings::setPaused, quit)
+                val actions = TrayMenuActions(state::openWindow, parts.settings::setPaused, quit)
                 TawaTray(icon, choices.paused, actions) { content -> ChosenTheme(choices.theme, content) }
             }
-            if (state.hasWindow) MainWindow(graph, state, icon, choices.theme)
-            val notices by graph.notices.shown.collectAsState()
+            if (state.hasWindow) MainWindow(graph, parts, state, icon, choices.theme)
+            val notices by reminders.notices.shown.collectAsState()
             if (isLinux) {
                 LaunchedEffect(state.frontSignal, notices.isEmpty()) {
                     withContext(Dispatchers.IO) { LinuxTheme.refresh() }
@@ -149,13 +152,14 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
 /** Runs the reminders for as long as the app runs; `true` while something is shown full screen. */
 @Suppress("InjectDispatcher")
 @Composable
-private fun watchReminders(graph: AppGraph): Boolean {
+private fun watchReminders(graph: AppGraph, reminders: DesktopReminders, settings: DesktopSettings): Boolean {
     var presenting by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val time = SystemTimeProvider()
         while (true) {
             presenting = withContext(Dispatchers.Default) { isPresenting() }
-            graph.tick(graph.settings.choices.value.paused, presenting)
+            graph.tick()
+            reminders.tick(settings.choices.value.paused, presenting)
             // The reminders are set to whole minutes, so one of the looks falls just after each.
             val toNextMinute = MINUTE_MILLIS - time.now().toEpochMilliseconds() % MINUTE_MILLIS
             delay(minOf(TICK_MILLIS, toNextMinute + 1).milliseconds)
@@ -194,7 +198,7 @@ private class AppViewModels : ViewModelStoreOwner {
 }
 
 @Composable
-private fun MainWindow(graph: AppGraph, state: DesktopState, icon: Painter, theme: ThemeChoice) {
+private fun MainWindow(graph: AppGraph, parts: DesktopParts, state: DesktopState, icon: Painter, theme: ThemeChoice) {
     val free = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
     val windowState = rememberWindowState(
         placement = WindowPlacement.Maximized,
@@ -219,13 +223,13 @@ private fun MainWindow(graph: AppGraph, state: DesktopState, icon: Painter, them
             window.toFront()
             window.requestFocus()
         }
-        ChosenTheme(theme) { WindowContent(graph, state, handlers) }
+        ChosenTheme(theme) { WindowContent(graph, parts, state, handlers) }
     }
 }
 
 /** What is in the main window: the screens of Android, and the question of a mantra reminder over them. */
 @Composable
-fun WindowContent(graph: AppGraph, state: DesktopState, handlers: BackHandlers) {
+fun WindowContent(graph: AppGraph, parts: DesktopParts, state: DesktopState, handlers: BackHandlers) {
     val owner = remember { AppViewModels() }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -241,9 +245,9 @@ fun WindowContent(graph: AppGraph, state: DesktopState, handlers: BackHandlers) 
             Box {
                 TawaApp(
                     settings = AppSettings(
-                        screen = { WindowsSettingsScreen(graph.settings, graph.autostart, state.quit) },
+                        screen = { WindowsSettingsScreen(parts.settings, parts.autostart, state.quit) },
                         signal = gongSettings(),
-                        reminders = reminderControls(graph.settings),
+                        reminders = reminderControls(parts.settings),
                     ),
                     openTimerSignal = state.timerSignal,
                 )

@@ -72,7 +72,7 @@ class SettingsUpgradeTest {
             )
             assertEquals(
                 DesktopChoices(AppLanguage.HUNGARIAN, ThemeChoice.DARK, paused = true),
-                app.graph.settings.choices.value,
+                app.parts.settings.choices.value,
             )
         }
     }
@@ -83,7 +83,7 @@ class SettingsUpgradeTest {
             assertEquals(false, app.graph.sittingSettings.doNotDisturb.first())
             val setup = SittingSetup(isHeardOnPc = false)
             assertEquals(SittingSetups(setup), app.graph.sittingSettings.setups.first())
-            assertEquals(DesktopChoices(reminderGong = false), app.graph.settings.choices.value)
+            assertEquals(DesktopChoices(reminderGong = false), app.parts.settings.choices.value)
         }
     }
 
@@ -94,7 +94,7 @@ class SettingsUpgradeTest {
             assertEquals(false, sittings.doNotDisturb.first())
             assertEquals(SittingSetups(), sittings.setups.first())
             assertEquals(emptyMap(), sittings.wordings.first())
-            assertEquals(DesktopChoices(), app.graph.settings.choices.value)
+            assertEquals(DesktopChoices(), app.parts.settings.choices.value)
         }
     }
 

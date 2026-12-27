@@ -124,8 +124,8 @@ class MalaLogTest : SyncDevices() {
         runDesktopComposeUiTest(width = 1100, height = 1000) {
             show(TestApp(folder.root, now = LocalTime(7, 5))) { app ->
                 val practice = runBlocking { app.addPractice("Tara", type = "COUNT", goal = 3) }
-                val state = DesktopState(app.graph, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                val state = DesktopState(app.reminders, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
                 finishOnboarding()
                 openPractice("Tara")
                 assert(isGone(texts.get(Str.mala_records)))

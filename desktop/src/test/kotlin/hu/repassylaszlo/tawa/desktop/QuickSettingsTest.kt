@@ -48,8 +48,8 @@ class QuickSettingsTest {
         runDesktopComposeUiTest(width = 460, height = 780) {
             show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 val id = runBlocking { app.addPractice("Shiné") }
-                val state = DesktopState(app.graph, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                val state = DesktopState(app.reminders, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
                 finishOnboarding()
                 openPractice("Shiné")
                 val interval = texts.get(Str.settings_sitting_interval)
@@ -79,8 +79,8 @@ class QuickSettingsTest {
                 val id = runBlocking { app.addPractice("Tonglen", LocalTime(20, 10)) }
                 app.time.time = LocalTime(20, 1)
                 runBlocking { app.addPractice("Shiné") }
-                val state = DesktopState(app.graph, app.scope, inTray = false)
-                setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+                val state = DesktopState(app.reminders, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
                 finishOnboarding()
                 openPractice("Tonglen")
                 click("5:00")
@@ -105,7 +105,7 @@ class QuickSettingsTest {
                     app.tick()
                     app.tick(LocalTime(20, 10))
                 }
-                state.actions.onYes(app.graph.notices.shown.value.single())
+                state.actions.onYes(app.reminders.notices.shown.value.single())
                 await(texts.get(Str.sitting_opening_default))
                 val sitting = checkNotNull(app.graph.sittingStore.running.value)
                 assertEquals(20 to true, sitting.minutes to sitting.setup?.opening)

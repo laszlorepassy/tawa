@@ -45,8 +45,8 @@ class PlacesTest {
         runDesktopComposeUiTest(width = width, height = 780) {
             show(TestApp(folder.newFolder(), now = LocalTime(20, 0))) { app ->
                 runBlocking { app.addPractice(MANTRA, LocalTime(20, 30), type = "COUNT") }
-                val state = DesktopState(app.graph, app.scope, inTray = false)
-                setContent { Themed(dark) { WindowContent(app.graph, state, BackHandlers()) } }
+                val state = DesktopState(app.reminders, app.scope, inTray = false)
+                setContent { Themed(dark) { WindowContent(app.graph, app.parts, state, BackHandlers()) } }
                 finishOnboarding()
                 test(app)
             }
@@ -143,11 +143,11 @@ class PlacesTest {
     fun `a tap on the bar of paused reminders resumes them`() = inWindow(NARROW) { app ->
         open(MainScreen.REMINDERS)
         assertTrue(isGone(texts.get(Str.today_paused)))
-        app.graph.settings.setPaused(true)
+        app.parts.settings.setPaused(true)
         await(texts.get(Str.today_paused))
         picture("paused-$NARROW")
         click(texts.get(Str.today_paused))
-        waitUntil(timeoutMillis = SCREEN_WAIT) { !app.graph.settings.choices.value.paused }
+        waitUntil(timeoutMillis = SCREEN_WAIT) { !app.parts.settings.choices.value.paused }
         waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.today_paused)) }
     }
 }

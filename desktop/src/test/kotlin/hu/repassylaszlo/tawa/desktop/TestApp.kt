@@ -3,6 +3,7 @@ package hu.repassylaszlo.tawa.desktop
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
+import hu.repassylaszlo.tawa.core.di.AppGraph
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.sync.RelayAddress
 import hu.repassylaszlo.tawa.update.LatestRelease
@@ -41,12 +42,14 @@ class TestApp(
 ) : AutoCloseable {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val time = FakeTime(time = now)
-    val graph = AppGraph(
-        DataFolder(folder, isTrial = true), scope, time, keepAwake = {}, relay = RelayAddress(relay),
-        release = release, installer = installer,
+    val parts = DesktopParts(
+        DataFolder(folder, isTrial = true), scope, release = release, installer = installer,
+        relay = RelayAddress(relay), keepAwake = {},
     )
+    val graph = AppGraph(parts, scope, time)
+    val reminders = DesktopReminders(graph, parts)
 
-    val shown: List<String> get() = graph.notices.shown.value.map { it.practiceName }
+    val shown: List<String> get() = reminders.notices.shown.value.map { it.practiceName }
 
     suspend fun addPractice(name: String, vararg times: LocalTime, type: String = "TIMED", goal: Int = 1): Long {
         val practice = PracticeEntity(
@@ -71,7 +74,8 @@ class TestApp(
 
     suspend fun tick(now: LocalTime = time.time, paused: Boolean = false, presenting: Boolean = false) {
         time.time = now
-        graph.tick(paused, presenting)
+        graph.tick()
+        reminders.tick(paused, presenting)
     }
 
     override fun close() {

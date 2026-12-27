@@ -9,7 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** What is on screen, and what the tray, the pop-ups and a second start of the app do to it. For the main thread. */
-class DesktopState(private val graph: AppGraph, private val scope: CoroutineScope, inTray: Boolean) {
+class DesktopState(private val reminders: DesktopReminders, private val scope: CoroutineScope, inTray: Boolean) {
     var isWindowOpen by mutableStateOf(!inTray)
         private set
 
@@ -48,7 +48,7 @@ class DesktopState(private val graph: AppGraph, private val scope: CoroutineScop
 
     fun recordMalas(notice: Notice, malas: Int) {
         asking = null
-        scope.launch { graph.answers.recordMalas(notice.occurrenceId, malas) }
+        scope.launch { reminders.answers.recordMalas(notice.occurrenceId, malas) }
     }
 
     /** The reminder stays on screen, so that it can still be answered. */
@@ -63,23 +63,23 @@ class DesktopState(private val graph: AppGraph, private val scope: CoroutineScop
             return
         }
         // At once, so that a second click cannot start it again.
-        graph.notices.cancel(notice.occurrenceId)
+        reminders.notices.cancel(notice.occurrenceId)
         scope.launch {
             if (notice.practiceType == PracticeType.UNTIMED) {
-                graph.answers.complete(notice.occurrenceId)
+                reminders.answers.complete(notice.occurrenceId)
                 return@launch
             }
-            graph.answers.startSitting(notice.occurrenceId)
+            reminders.answers.startSitting(notice.occurrenceId)
             timerSignal++
             openWindow()
         }
     }
 
     private fun decline(notice: Notice) {
-        graph.notices.cancel(notice.occurrenceId)
-        scope.launch { graph.answers.decline(notice.occurrenceId) }
+        reminders.notices.cancel(notice.occurrenceId)
+        scope.launch { reminders.answers.decline(notice.occurrenceId) }
     }
 
     /** It waits on the Reminders screen. */
-    private fun postpone(notice: Notice) = graph.notices.cancel(notice.occurrenceId)
+    private fun postpone(notice: Notice) = reminders.notices.cancel(notice.occurrenceId)
 }
