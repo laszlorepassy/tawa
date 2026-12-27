@@ -176,6 +176,19 @@ class ReminderLoopTest {
     }
 
     @Test
+    fun `a yes to an overdue timed reminder starts its sitting`() = runBlocking {
+        app.addPractice("Shiné", NOON)
+        app.tick()
+        // Late, but not so late that it is not shown any more.
+        app.tick(LocalTime(12, 10))
+        val notice = app.reminders.notices.shown.value.single()
+        DesktopState(app.reminders, app.scope, inTray = false).actions.onYes(notice)
+        until { app.graph.sittingStore.running.value != null }
+        assertEquals("Shiné", app.graph.sittingStore.running.value?.name)
+        assertEquals(emptyList(), app.shown)
+    }
+
+    @Test
     fun `an answer takes the reminder down, and No is recorded`() = runBlocking {
         val id = app.addPractice("Shiné", NOON)
         app.tick()
