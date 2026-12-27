@@ -29,6 +29,9 @@ private class BackEntry(val onBack: () -> Unit) {
     /** Whether the history still has the entry of this handler. */
     var hasHistory = false
 
+    /** The id of that history entry, while [hasHistory]: the state the entry was pushed with. */
+    var historyId = 0
+
     /** Counts the presses of the browser's Back that went to this entry; read by composition, so a screen still there is listed again. */
     val pops = mutableIntStateOf(0)
 }
@@ -36,7 +39,7 @@ private class BackEntry(val onBack: () -> Unit) {
 /** The listed handlers, the last one composed is the last here. */
 private val entries = mutableListOf<BackEntry>()
 
-/** The history entries that our own `history.back()` removes: their `popstate` is not a press of Back. */
+/** The history entries that our own `history.back()` or `history.go()` makes: their `popstate` is not a press of Back. */
 private var ignoredPops = 0
 
 /**
@@ -45,6 +48,17 @@ private var ignoredPops = 0
  * went one step too far (to about:blank). So the history is changed one step at a time.
  */
 private val waitingPushes = mutableListOf<BackEntry>()
+
+/**
+ * The ids of the history entries of this page, oldest first; each entry's state holds its id, and ids only grow, so
+ * the order of the ids is the order of the entries. [historyPos] is the one shown. It follows every `popstate`, so it
+ * matches the browser's own history, forward entries included.
+ */
+private val historyIds = mutableListOf<Int>()
+private var historyPos = 0
+
+/** The last id given out. */
+private var lastHistoryId = 0
 
 private var listening = false
 
@@ -86,7 +100,7 @@ private fun BackEntry.unlist() {
     if (hasHistory) {
         hasHistory = false
         ignoredPops++
-        goBackInHistory()
+        goHistoryBy(-1)
     }
 }
 
@@ -95,9 +109,18 @@ private fun BackEntry.pushWhenIdle() {
     if (ignoredPops > 0) waitingPushes += this else pushNow()
 }
 
+/**
+ * A new history entry, with a new id. The browser drops the entries ahead of the one shown, and so does the mirror
+ * [historyIds]: the history never keeps a forward entry of a screen that was closed.
+ */
 private fun BackEntry.pushNow() {
     if (!isListed || hasHistory) return
-    pushHistoryEntry()
+    lastHistoryId++
+    while (historyIds.size > historyPos + 1) historyIds.removeAt(historyIds.lastIndex)
+    historyIds += lastHistoryId
+    historyPos = historyIds.lastIndex
+    pushHistoryEntry(lastHistoryId)
+    historyId = lastHistoryId
     hasHistory = true
 }
 
@@ -108,31 +131,53 @@ private fun flushWaitingPushes() {
     waiting.forEach { it.pushNow() }
 }
 
-private fun onPopState() {
+/**
+ * The browser moved to the entry with [id]. Back closes the screens whose entries were passed, the one composed last
+ * first. Forward goes to an entry whose screen was closed by a Back: that screen cannot be opened again from here (its
+ * handler has no way to reopen it), so the page shows no screen for it. It does not step back either: a step back
+ * from the entry the app opened on would leave the app for the address before it.
+ */
+private fun onPopState(id: Int) {
+    val oldPos = historyPos
+    var newPos = historyIds.indexOf(id)
+    if (newPos < 0) {
+        // Not an entry of this page's history (the page was reloaded, say): the history starts over at this entry.
+        historyIds.clear()
+        historyIds += id
+        newPos = 0
+    }
+    historyPos = newPos
     if (ignoredPops > 0) {
         ignoredPops--
         flushWaitingPushes()
         return
     }
-    // The browser has already taken its entry; the handler composed last is the one that is closed.
-    val top = entries.lastOrNull() ?: return
-    entries.removeAt(entries.lastIndex)
-    top.isListed = false
-    top.hasHistory = false
-    top.pops.intValue++
-    top.onBack()
+    if (newPos > oldPos) return
+    // The browser has already taken its entries; the screens above the entry it went to are closed, the last first.
+    while (true) {
+        val top = entries.lastOrNull() ?: break
+        if (top.historyId <= id) break
+        entries.removeAt(entries.lastIndex)
+        top.isListed = false
+        top.hasHistory = false
+        top.pops.intValue++
+        top.onBack()
+    }
 }
 
 private fun listen() {
     if (listening) return
     listening = true
+    historyIds.clear()
+    historyIds += currentHistoryId()
+    historyPos = 0
+    lastHistoryId = historyIds[0]
     installPopCounter()
     installEscapeCounter()
     // Each press is taken in turn; the counter keeps the presses that come while the loop is busy.
     popScope.launch {
         while (true) {
-            nextPopPress().await<JsAny?>()
-            onPopState()
+            onPopState(historyIdOf(nextPopPress().await<JsAny?>()))
         }
     }
     // Escape closes the screen on top. A window listener, not a key handler of the page: the keys go where the focus is,
@@ -167,29 +212,40 @@ private fun nextEscapePress(): Promise<JsAny?> = js(
     })""",
 )
 
-/** A new entry with the same address, so that the Back takes it first. */
-private fun pushHistoryEntry(): Unit = js("history.pushState(null, '')")
+/** A new entry with the address of the page, whose state is the [id] of the entry, so that the Back takes it first. */
+private fun pushHistoryEntry(id: Int): Unit = js("history.pushState({ tawaId: id }, '')")
 
-private fun goBackInHistory(): Unit = js("history.back()")
+/** The id in the state of the entry the browser shows; `0` for the page's first entry, which has no state. */
+private fun currentHistoryId(): Int =
+    js("(history.state && typeof history.state.tawaId === 'number') ? history.state.tawaId : 0")
 
-/** One listener for the page: it counts the presses of Back, and wakes the waiting loop. */
+/** The id that a `popstate` carried, as the loop took it from the page's counter. */
+private fun historyIdOf(id: JsAny?): Int = js("(id ?? 0)")
+
+/** Moves the browser through its history by [steps]: negative is back. */
+private fun goHistoryBy(steps: Int): Unit = js("history.go(steps)")
+
+/**
+ * One listener for the page: it counts the presses of Back, and keeps the id of each in order; it wakes the waiting
+ * loop.
+ */
 private fun installPopCounter(): Unit = js(
     """(() => {
         if (window.tawaPops) return;
-        const counter = window.tawaPops = { pending: 0, wake: null };
-        window.addEventListener('popstate', () => {
-            counter.pending++;
+        const counter = window.tawaPops = { ids: [], wake: null };
+        window.addEventListener('popstate', (e) => {
+            counter.ids.push(e.state && typeof e.state.tawaId === 'number' ? e.state.tawaId : 0);
             if (counter.wake) { const wake = counter.wake; counter.wake = null; wake(); }
         });
     })()""",
 )
 
-/** Resolves at the next press of Back, at once if one was counted and not taken yet. */
+/** Resolves with the id of the next press of Back, at once if one was counted and not taken yet. */
 private fun nextPopPress(): Promise<JsAny?> = js(
     """new Promise((resolve) => {
         const counter = window.tawaPops;
-        if (counter.pending > 0) { counter.pending--; resolve(null); return; }
-        counter.wake = () => { counter.pending--; resolve(null); };
+        if (counter.ids.length > 0) { resolve(counter.ids.shift()); return; }
+        counter.wake = () => resolve(counter.ids.shift());
     })""",
 )
 
