@@ -324,7 +324,7 @@
     <string name="settings_dedication">Az érdemek felajánlása az ülés végén</string>
     <string name="settings_dedication_supporting">Az utolsó percben magától kinyílik, és a véget ért ülés képernyőjén is ott van.</string>
     <string name="settings_dedication_text">A felajánlás szövege</string>
-    <string name="sitting_dedication_default">Géva di ji\nnyur du da\ncsejcse szala\ngö par sog\n\nEz érdem által mielőbb\nérjem el a megvilágosodást,\nés vezessek el minden lényt\nugyanebbe az állapotba.</string>
+    <string name="sitting_dedication_default">Géva di ji\nnyur du da\ncsejcse szala\ngö par sog\n\nEz érdem által mielőbb\nérjem el a felébredést,\nés vezessek el minden lényt\nugyanebbe az állapotba.</string>
     <string name="settings_text_restore">Eredeti szöveg</string>
     <string name="settings_off">Ki</string>
     <string name="settings_on">Be</string>
