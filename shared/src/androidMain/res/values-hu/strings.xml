@@ -149,6 +149,8 @@
     <string name="today_slot_skipped">Kihagyva</string>
     <string name="today_answer_yes">Igen</string>
     <string name="today_answer_no">Nem</string>
+    <string name="today_answer_done_sentence">Megcsináltam</string>
+    <string name="today_answer_not_done_sentence">Nem csináltam meg</string>
     <string name="today_answer_not_answered">Nincs válasz</string>
     <string name="today_slot_change_a11y">Válasz módosítása: %1$s, %2$s</string>
     <string name="today_exact_alarm_banner">Ezen a készüléken az emlékeztetők és a záró hang néhány percet késhetnek.</string>

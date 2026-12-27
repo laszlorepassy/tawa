@@ -42,17 +42,17 @@ fun ChangeAnswerDialog(
                     }
                 }
                 ChangeAnswerOption(
-                    label = stringResource(Str.today_answer_yes),
+                    label = stringResource(Str.today_answer_done_sentence),
                     selected = current == EntryStatus.COMPLETED,
                     onClick = { onSelect(InAppEntryStatus.COMPLETED) },
                 )
                 ChangeAnswerOption(
-                    label = stringResource(Str.today_answer_no),
+                    label = stringResource(Str.today_answer_not_done_sentence),
                     selected = current == EntryStatus.MISSED,
                     onClick = { onSelect(InAppEntryStatus.MISSED) },
                 )
                 ChangeAnswerOption(
-                    label = stringResource(Str.today_slot_skipped),
+                    label = stringResource(Str.notification_action_later),
                     selected = current == EntryStatus.SKIPPED,
                     onClick = { onSelect(InAppEntryStatus.SKIPPED) },
                 )
