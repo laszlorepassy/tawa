@@ -214,10 +214,10 @@ Ezzel Androidon a *Nem* egy koppintással több, és a válaszhoz mindig meg kel
 
 ## 3. Webes célplatform
 
-- [ ] `wasmJs` a `shared` és a `domain` modulban (**3a kész**: mindkettő lefordul); új, vékony `web` modul, amely a közös `AppGraph`-ot és keretet indítja el (**3b**).
+- [x] `wasmJs` a `shared` és a `domain` modulban (**3a kész**: mindkettő lefordul); új, vékony `web` modul, amely a közös `AppGraph`-ot és keretet indítja el (**3b kész**, csak fordítva; lásd lent).
 - [ ] A `Platform.kt` és a többi `expect` webes megvalósítása (**3a**: minden `expect`-nek van `wasmJsMain` megvalósítása, de a legtöbb még csak `notYetOnWeb` hibát ad; lásd lent).
-- [ ] Adatbázis: `WebWorkerSQLiteDriver`, OPFS. Beállítások: DataStore, tartós tárhellyel. Tartós tárhely kérése (`navigator.storage.persist`).
-- [ ] Egyszerre csak egy lap használhatja az adatokat (Web Locks); a második lap ezt kiírja.
+- [x] Adatbázis: `WebWorkerSQLiteDriver`, OPFS. Beállítások: DataStore, tartós tárhellyel. Tartós tárhely kérése (`navigator.storage.persist`). (**3b**: fordul; böngészőben még nem próbálták.)
+- [x] Egyszerre csak egy lap használhatja az adatokat (Web Locks); a második lap ezt kiírja. (**3b**: fordul; böngészőben még nem próbálták.)
 - [ ] Az időmérő valós órából számol, hogy háttérből visszatérve is pontos legyen. A futó ülés adatai is megmaradnak (`SittingDisk`).
 - [ ] Gong a meglévő hangfájlokból; az első érintés engedélyezi a hangot.
 - [ ] Ébren tartott képernyő, fájlmentés és -megnyitás, megosztás, vágólap.
@@ -226,7 +226,24 @@ Ezzel Androidon a *Nem* egy koppintással több, és a válaszhoz mindig meg kel
 - A közös kódban a JVM-only részek kiestek: `MutableMap.merge` → `addTo` (`core/MutableMaps.kt`; `ExtraScan`, `MalaCounts`); `toSortedMap` → rendezés kulcs szerint (`PracticePeriod.kt`, ugyanaz a sorrend); `Dispatchers.IO` → `ioDispatcher` (`core/IoDispatcher.kt`: JVM `Dispatchers.IO`, a `jvmCommonMain`-ben; web `Dispatchers.Default`, `wasmJsMain`-ben). Az Androidon és asztalon ez nem változik.
 - **Valódi web-megvalósítás már van:** `Lock` (egy szál), `elapsedMillis` (falióra, mint asztalon), `Storable`, `formatText` (a szövegekben csak `%n$s` és `%n$d` van), `currentTexts` (`LocalTexts`, mint asztalon), a relay-motor (`Js`), és az üres pontos-ébresztési elemek (mint asztalon: `OnboardingExactAlarmAction`, `ExactAlarmNotice`, `ExactAlarmBanner`), `VolumeButtons` (nincs hangerőgomb-számlálás a weben), `hasVolumeButtons = false`.
 - **Még csak `notYetOnWeb` (`core/NotYetOnWeb.kt`) hibát dob, a hiba neve megmondja, mi hiányzik:** `BackHandler`, `KeepScreenOn` (3b), `is24HourClock`, `appVersion`, `rememberMessageBar`, `rememberTextSharing`, `rememberTextCopying`, a három fájlválasztó (3b/3c), `installedBuild`, `bundledText` (licencszöveg, 3b), az `AppLocale` hat függvénye (`Intl`, 3c), a `gzip`/`gunzip` (`CompressionStream`, 3c; a szinkronhoz kell, 5), `rememberNotificationPermissionRequest` és `rememberNotificationSettingsOpener` (3c, az értesítések bekapcsolásakor).
-- **Nincs még:** a `commonTest` `kotlin("test-junit")` függősége JVM-only, így `:shared:wasmJsTest` nem fordul (a webes tesztek a 3b-ben jönnek, előbb ezt kell kicserélni). A `WebWorkerSQLiteDriver` (`sqlite-web`) és a `DataStore` webes beállítása a 3b/3c része; a `shared` `wasmJsMain`-ben az adatbázis-megnyitás még nincs.
+- **Nincs még:** a `commonTest` `kotlin("test-junit")` függősége JVM-only, így `:shared:wasmJsTest` nem fordul (a webes tesztek a 3b-ben jönnek, előbb ezt kell kicserélni). A `WebWorkerSQLiteDriver` (`sqlite-web`) és az adatbázis-megnyitás a 3b-ben elkészült (`shared/…/core/data/WebDatabase.kt`); a webes DataStore is (lásd a 3b állapotot).
+
+**3b állapot (2026-12-27):** a `web` modul (`web/build.gradle.kts`; a `settings.gradle.kts`-ben csak az `include(":web")` került be) a közös `AppGraph`-ot építi `WebParts`-szal, és az `AppFrame`-et rakja a `ComposeViewport`-ba. A `:web:compileKotlinWasmJs` és a `:shared:compileKotlinWasmJs` lefordul. **Csak fordítva, böngészőben nem próbálva:**
+- Adatbázis: `AppDatabase.open(worker)` (`shared/…/core/data/WebDatabase.kt`), `WebWorkerSQLiteDriver`, a worker a `web/worker/` npm-csomag (`tawa-worker`, `opfs-sahpool`). A fájl neve (`tawa.db`), a séma és a migrációk változatlanok.
+- Egy lap: `web/…/DataLock.kt`, Web Lock `tawa-data`. A második lap a `web_other_tab` szöveget mutatja (`strings.xml`, magyarul és angolul). Lock nélküli (nem biztonságos) lapon beengedi.
+- Beállítások: DataStore, a kulcsok neve változatlan (`windows_language`, `windows_theme`). Tárolás a `localStorage`-ban JSON-ként (`web/…/BrowserPreferences.kt`), mert a DataStore böngészős fájlrendszere nincs. A `navigator.storage.persist()` indulásnál kérődik, eredményét nem várja meg.
+- Nyelv és téma: `WebSettings` (a közös `AppChoices`), a szövegek `WebTexts`.
+
+**Még hátravan a 3b után (szándékosan nem készült el):**
+- **Futó ülés:** a `SittingDisk` memóriában van (`MemorySittingDisk`), újratöltéskor elvész. → a 3. lista 4. pontja (`SittingDisk`).
+- **Gong:** csendes (`SilentSound`), az ülés jelzése nem szól. → 3d.
+- **Beállítások képernyő:** üres (`AppSettings.screen = {}`), nincs nyelv- és témaválasztó sor. → 3c.
+- **Emlékeztető-ciklus:** a `graph.tick()` és a figyelő ciklus nem fut, így az 1c webes pontjai (nyitott és bezárt app) nincsenek kész. Az értesítési engedély `NOT_APPLICABLE`, a sávok nem jelennek meg. → 1c, 3c.
+- **Mentés:** `NoBackupPlaces` (nem ír, nem olvas). → fájlmentés (3c).
+- **Frissítés:** `LatestRelease` nincs, `NoInstaller`. → 4.
+- **Szinkron:** `sync.run()` nincs hívva. → 5.
+- **Megmaradt stubok** (`notYetOnWeb`, változatlanok): `BackHandler`, `KeepScreenOn`, `is24HourClock`, `appVersion`, `rememberMessageBar`, `rememberTextSharing`, `rememberTextCopying`, a három fájlválasztó, `installedBuild`, `bundledText`, az `AppLocale` hat függvénye, `gzip`/`gunzip`, a két értesítési függvény. A képernyők megjelenítésekor ezek hibát dobhatnak, ezért a teljes app a böngészőben még nem használható (3c, 3d).
+- **Nincs ellenőrizve:** a `tawa-worker` webpack-csomagolása (`wasmJsBrowserDistribution` nem futott), a második lap üzenete, az adatmegmaradás és a `localStorage`-os DataStore futás közben, a tárhely-kérés.
 
 **Kész, ha** a gyakorlatok, az időmérő, a malaszámláló, a statisztika és a mentés Chrome-ban és Firefoxban működik.
 

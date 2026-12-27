@@ -1,0 +1,101 @@
+@file:OptIn(ExperimentalWasmJsInterop::class, ExperimentalComposeUiApi::class)
+
+package hu.repassylaszlo.tawa.web
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.ComposeViewport
+import androidx.datastore.preferences.core.Preferences
+import hu.repassylaszlo.tawa.core.data.AppDatabase
+import hu.repassylaszlo.tawa.core.data.open
+import hu.repassylaszlo.tawa.core.di.AppGraph
+import hu.repassylaszlo.tawa.core.ui.AppFrame
+import hu.repassylaszlo.tawa.core.ui.AppSettings
+import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
+import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
+import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.core.ui.theme.ChosenTheme
+import hu.repassylaszlo.tawa.reminding.SignalSettings
+import kotlin.js.ExperimentalWasmJsInterop
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.w3c.dom.Worker
+
+/** The element of index.html that the app is drawn in. */
+private const val VIEWPORT = "app"
+
+/**
+ * Starts the app in the browser. A page that cannot have the data, because another tab has it, only says so. The
+ * settings are read before the first frame, so that the page does not change its look at once.
+ */
+fun main() {
+    MainScope().launch {
+        if (!acquireDataLock()) {
+            ComposeViewport(VIEWPORT) { OtherTabNotice() }
+            return@launch
+        }
+        askForPersistentStorage()
+        val scope = MainScope()
+        val dataStore = browserPreferences(scope)
+        val settings = WebSettings(dataStore, scope, first = dataStore.data.first())
+        val texts = WebTexts(settings)
+        val database = AppDatabase.open(databaseWorker())
+        val graph = AppGraph(WebParts(database, dataStore, texts, scope), scope)
+        ComposeViewport(VIEWPORT) { WebApp(graph, settings, texts) }
+    }
+}
+
+/** The database runs in its own worker, so that its file is written off the page's thread. */
+private fun databaseWorker(): Worker =
+    js("""new Worker(new URL("tawa-worker/worker.js", import.meta.url), { type: "module" })""")
+
+/**
+ * Asks the browser to keep the data when it runs short of space. Not waited for: the browser decides, and the answer is
+ * only a yes or a no.
+ */
+private fun askForPersistentStorage(): Unit =
+    js("void (navigator.storage && navigator.storage.persist && navigator.storage.persist())")
+
+@Composable
+private fun OtherTabNotice() {
+    Surface(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+            Text(browserTexts().get(Str.web_other_tab))
+        }
+    }
+}
+
+/** The app in the page: its language and theme, then the shared frame. */
+@Composable
+private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts) {
+    val choices by settings.choices.collectAsState()
+    CompositionLocalProvider(LocalTexts provides texts.of(choices.language)) {
+        ChosenTheme(theme = choices.theme) {
+            AppFrame(
+                graph = graph,
+                handlers = remember { BackHandlers() },
+                links = LocalUriHandler.current,
+                settings = AppSettings(
+                    // The settings screen and the gong come with steps 3c and 3d.
+                    screen = {},
+                    signal = SignalSettings(chosen = { null }, rows = {}),
+                ),
+                openTimerSignal = 0,
+            )
+        }
+    }
+}

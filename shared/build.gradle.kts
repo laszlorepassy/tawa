@@ -294,6 +294,7 @@ kotlin {
         }
         getByName("wasmJsMain").dependencies {
             implementation(libs.ktor.client.js)
+            implementation(libs.androidx.sqlite.web)
         }
         commonTest.dependencies {
             implementation(kotlin("test-junit"))
