@@ -16,14 +16,16 @@ import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.domain.minusDays
 import hu.repassylaszlo.tawa.tracking.MANTRAS_PER_MALA
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import java.io.File
-import java.time.Duration
-import java.time.LocalTime
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.atStartOfDayIn
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
@@ -72,7 +74,7 @@ class GuideTest {
         ANSWERED.forEachIndexed { i, count ->
             val day = TODAY.minusDays(ANSWERED.lastIndex - i.toLong())
             slots.take(count).forEach {
-                val at = day.atStartOfDay(time.zone()).plusMinutes(it.minuteOfDay.toLong()).toInstant()
+                val at = day.atStartOfDayIn(time.zone()) + it.minuteOfDay.minutes
                 graph.database.entryDao().insert(
                     EntryEntity(
                         practiceId = practice.id, date = "$day", slotId = it.id, status = "COMPLETED", value = null,
@@ -103,10 +105,10 @@ class GuideTest {
     }
 
     private fun DesktopComposeUiTest.film() {
-        show(TestApp(folder.root, now = LocalTime.of(9, 0), relay = "ws://localhost:1")) { app ->
+        show(TestApp(folder.root, now = LocalTime(9, 0), relay = "ws://localhost:1")) { app ->
             runBlocking { app.fill() }
-            val state = DesktopState(app.graph, app.scope, inTray = false)
-            setContent { Themed { WindowContent(app.graph, state, BackHandlers()) } }
+            val state = DesktopState(app.reminders, app.scope, inTray = false)
+            setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
             finishOnboarding()
             tap("practices", entry(MainScreen.REMINDERS))
             tap("reminders", entry(MainScreen.STATISTICS))
@@ -120,10 +122,10 @@ class GuideTest {
             picture("guide-sitting-start")
             val store = app.graph.sittingStore
             val running = checkNotNull(store.running.value)
-            store.setRunning(running.copy(endAt = running.endAt - Duration.ofMinutes(10).toMillis()))
+            store.setRunning(running.copy(endAt = running.endAt - 10.minutes.inWholeMilliseconds))
             await("15:00")
             picture("guide-sitting-middle")
-            store.setRunning(running.copy(endAt = running.endAt - running.minutes * Duration.ofMinutes(1).toMillis()))
+            store.setRunning(running.copy(endAt = running.endAt - running.minutes * 1.minutes.inWholeMilliseconds))
             val done = hasContentDescription(texts.get(Str.sitting_done))
             waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(done).fetchSemanticsNodes().isNotEmpty() }
             tap("sitting-done", button(Str.timer_close))
