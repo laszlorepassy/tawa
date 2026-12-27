@@ -8,7 +8,7 @@ let nextId = 1;
 
 const pool = sqlite3InitModule().then(async (sqlite3) => ({
   sqlite3,
-  storage: await sqlite3.installOpfsSAHPoolVfs({ name: 'proba' }),
+  storage: await sqlite3.installOpfsSAHPoolVfs({ name: 'tawa' }),
 }));
 
 const find = (map, id) => {
