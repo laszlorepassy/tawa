@@ -9,16 +9,21 @@ class ReminderQuestionTest {
     private class FakeAnswers : ReminderAnswering {
         val calls = mutableListOf<String>()
 
+        /** Whether a sitting can be started, as when its reminder or its time is gone. */
+        var canStart = true
+
         override suspend fun complete(occurrenceId: Long) {
             calls += "complete $occurrenceId"
         }
 
-        override suspend fun startSitting(occurrenceId: Long) {
+        override suspend fun startSitting(occurrenceId: Long): Boolean {
             calls += "startSitting $occurrenceId"
+            return canStart
         }
 
-        override suspend fun startSittingAt(slot: SittingSlot, date: String) {
+        override suspend fun startSittingAt(slot: SittingSlot, date: String): Boolean {
             calls += "startSittingAt ${slot.practiceId} ${slot.slotId} $date"
+            return canStart
         }
 
         override suspend fun recordMalas(occurrenceId: Long, malas: Int) {
@@ -43,6 +48,18 @@ class ReminderQuestionTest {
         val after = question(answers, taken).yes(notice(PracticeType.TIMED))
 
         assertEquals(AfterYes.SITTING_STARTED, after)
+        assertEquals(listOf(7L), taken)
+        assertEquals(listOf("startSitting 7"), answers.calls)
+    }
+
+    @Test
+    fun `yes whose sitting cannot start takes the reminder down but reports no started sitting`() = runTest {
+        val answers = FakeAnswers().apply { canStart = false }
+        val taken = mutableListOf<Long>()
+
+        val after = question(answers, taken).yes(notice(PracticeType.TIMED))
+
+        assertEquals(AfterYes.NOT_STARTED, after)
         assertEquals(listOf(7L), taken)
         assertEquals(listOf("startSitting 7"), answers.calls)
     }

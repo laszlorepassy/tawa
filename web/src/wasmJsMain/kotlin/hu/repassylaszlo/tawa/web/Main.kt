@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -120,6 +121,8 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts, remi
     var backupOpen by remember { mutableStateOf(false) }
     // Counts the sittings begun from a reminder: each opens the timer, as on the desktop.
     val timerSignal = remember { mutableIntStateOf(0) }
+    // The answers of the reminders run here, not in the question's dialog, which leaves the composition on its answer.
+    val answers = rememberCoroutineScope()
     // The screens of the app use the BackHandler of the browser (see BrowserBack): Escape closes the screen on top there.
     val handlers = remember { BackHandlers() }
     CompositionLocalProvider(LocalTexts provides texts.of(choices.language)) {
@@ -139,7 +142,7 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts, remi
                     overlay = {
                         WebNotices(backupOpen, onBackup = { backupOpen = true })
                         if (backupOpen) BackupOverlay(onClose = { backupOpen = false })
-                        WebReminderQuestion(reminders, onSitting = { timerSignal.intValue++ })
+                        WebReminderQuestion(reminders, answers) { timerSignal.intValue++ }
                     },
                 )
             }

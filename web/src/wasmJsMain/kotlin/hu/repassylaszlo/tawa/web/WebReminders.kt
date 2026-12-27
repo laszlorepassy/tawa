@@ -17,6 +17,7 @@ import hu.repassylaszlo.tawa.reminding.ReminderQuestionDialog
 import hu.repassylaszlo.tawa.scheduling.OccurrenceResolver
 import hu.repassylaszlo.tawa.scheduling.ReminderFireHandler
 import hu.repassylaszlo.tawa.tracking.ReminderControls
+import kotlinx.coroutines.CoroutineScope
 
 /**
  * The reminders of the browser, with the shared loop and question that the desktop uses. The page shows them while it is
@@ -70,10 +71,11 @@ private fun WebReminderSwitches(settings: WebSettings) {
 
 /**
  * The first reminder on screen, asked over the app; the next one comes when it is answered. A "Yes" that starts a
- * sitting calls [onSitting], which opens its timer.
+ * sitting calls [onSitting], which opens its timer. [scope] outlives the question: the answer takes the reminder off
+ * the screen at once, which leaves this function without a dialog, and a scope of the dialog would stop there.
  */
 @Composable
-fun WebReminderQuestion(reminders: WebReminders, onSitting: () -> Unit) {
+fun WebReminderQuestion(reminders: WebReminders, scope: CoroutineScope, onSitting: () -> Unit) {
     val shown by reminders.notices.shown.collectAsState()
     val notice = shown.firstOrNull() ?: return
     ReminderQuestionDialog(
@@ -82,5 +84,6 @@ fun WebReminderQuestion(reminders: WebReminders, onSitting: () -> Unit) {
         onAnswered = {},
         onClosed = { reminders.question.later(notice) },
         onSitting = onSitting,
+        scope = scope,
     )
 }

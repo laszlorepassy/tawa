@@ -2,12 +2,14 @@ package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.core.time.elapsedMillis
 import hu.repassylaszlo.tawa.domain.plusDays
+import hu.repassylaszlo.tawa.reminding.AfterYes
 import hu.repassylaszlo.tawa.reminding.Sitting
 import hu.repassylaszlo.tawa.reminding.SittingSlot
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -186,6 +188,19 @@ class ReminderLoopTest {
         until { app.graph.sittingStore.running.value != null }
         assertEquals("Shiné", app.graph.sittingStore.running.value?.name)
         assertEquals(emptyList(), app.shown)
+    }
+
+    @Test
+    fun `a yes whose reminder is gone starts no sitting and does not say it did`() = runBlocking {
+        app.addPractice("Shiné", NOON)
+        app.tick()
+        app.tick(NOON)
+        val notice = app.reminders.notices.shown.value.single()
+        // Gone between the pop-up and the answer, before the loop looks again.
+        app.graph.database.reminderOccurrenceDao().deleteById(notice.occurrenceId)
+
+        assertEquals(AfterYes.NOT_STARTED, app.reminders.question.yes(notice))
+        assertNull(app.graph.sittingStore.running.value)
     }
 
     @Test

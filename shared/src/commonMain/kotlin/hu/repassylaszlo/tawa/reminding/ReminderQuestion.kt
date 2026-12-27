@@ -20,10 +20,18 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.tracking.MalaCountDialog
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 /** What the platform shows after a "Yes": the timer, the malas question, or nothing more. */
-enum class AfterYes { SITTING_STARTED, ASK_MALAS, COMPLETED }
+enum class AfterYes {
+    SITTING_STARTED,
+    ASK_MALAS,
+    COMPLETED,
+
+    /** The "Yes" took the reminder down, but its sitting could not be started: the reminder is gone, nothing began. */
+    NOT_STARTED,
+}
 
 /**
  * The question of one reminder, and what its three answers do; the same on every platform. [takeDown] takes the
@@ -44,9 +52,10 @@ class ReminderQuestion(
         return if (notice.practiceType == PracticeType.UNTIMED) {
             answers.complete(notice.occurrenceId)
             AfterYes.COMPLETED
-        } else {
-            answers.startSitting(notice.occurrenceId)
+        } else if (answers.startSitting(notice.occurrenceId)) {
             AfterYes.SITTING_STARTED
+        } else {
+            AfterYes.NOT_STARTED
         }
     }
 
@@ -94,6 +103,10 @@ fun ReminderAnswerRow(
  * The question of one reminder, over the app. After a "Yes" of a mantra practice it asks for the malas. [onAnswered]
  * after an answer that takes the reminder away; [onSitting] before it after a "Yes" that started a sitting, so that its
  * timer can be opened; [onClosed] when it is only closed, which leaves the reminder open.
+ *
+ * The answer runs in [scope], which must outlive this dialog: an answer takes the reminder off the screen at once, and
+ * the caller may then leave this dialog out of the composition, which would cancel a scope of its own and stop the
+ * sitting before it starts.
  */
 @Composable
 fun ReminderQuestionDialog(
@@ -102,8 +115,8 @@ fun ReminderQuestionDialog(
     onAnswered: () -> Unit,
     onClosed: () -> Unit,
     onSitting: () -> Unit = {},
+    scope: CoroutineScope = rememberCoroutineScope(),
 ) {
-    val scope = rememberCoroutineScope()
     var asksMalas by remember(notice.occurrenceId) { mutableStateOf(false) }
     if (asksMalas) {
         MalaCountDialog(
@@ -127,7 +140,7 @@ fun ReminderQuestionDialog(
                                     onSitting()
                                     onAnswered()
                                 }
-                                AfterYes.COMPLETED -> onAnswered()
+                                AfterYes.COMPLETED, AfterYes.NOT_STARTED -> onAnswered()
                             }
                         }
                     },

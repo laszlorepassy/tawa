@@ -120,14 +120,14 @@ interface ReminderAnswering {
     /** Records the "Yes" of a practice that is only done or not. */
     suspend fun complete(occurrenceId: Long)
 
-    /** Starts the sitting, which answers the reminder at its end. */
-    suspend fun startSitting(occurrenceId: Long)
+    /** Starts the sitting, which answers the reminder at its end. `false` if it could not be started. */
+    suspend fun startSitting(occurrenceId: Long): Boolean
 
     /**
      * Starts the sitting of a time of [date] that has no open reminder occurrence, as a "Begin" on Today does. Its
-     * end answers the time directly.
+     * end answers the time directly. `false` if it could not be started.
      */
-    suspend fun startSittingAt(slot: SittingSlot, date: String)
+    suspend fun startSittingAt(slot: SittingSlot, date: String): Boolean
 
     suspend fun recordMalas(occurrenceId: Long, malas: Int)
 
@@ -146,17 +146,18 @@ class ReminderAnswers(
         entryWriter.answerOccurrence(occurrenceId, NotificationEntryStatus.COMPLETED)
     }
 
-    override suspend fun startSitting(occurrenceId: Long) {
-        val occurrence = daos.reminderOccurrenceDao.findById(occurrenceId) ?: return
-        startSittingAt(occurrence.sittingSlot(), occurrence.scheduledDate)
+    override suspend fun startSitting(occurrenceId: Long): Boolean {
+        val occurrence = daos.reminderOccurrenceDao.findById(occurrenceId) ?: return false
+        return startSittingAt(occurrence.sittingSlot(), occurrence.scheduledDate)
     }
 
-    override suspend fun startSittingAt(slot: SittingSlot, date: String) {
-        val plan = slotSittings.plan(slot) ?: return
+    override suspend fun startSittingAt(slot: SittingSlot, date: String): Boolean {
+        val plan = slotSittings.plan(slot) ?: return false
         // One that has just run out must not be lost to this one.
         recorder.settle()
         recorder.forgetOutcome()
         timer.start(plan.copy(date = date))
+        return true
     }
 
     override suspend fun recordMalas(occurrenceId: Long, malas: Int) {
