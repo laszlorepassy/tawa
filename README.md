@@ -120,6 +120,7 @@ Tawa also runs in a browser, and can be added to the home screen of an iPhone (S
 
 - While the page is in front, a reminder pops up with *Yes*, *No* and *Later*. The web app does not send notifications to the system yet: it cannot ask for permission to.
 - While the page is closed, no reminder comes. In a background tab, a reminder falls due on time and waits there until the tab is in front again. When you open the page, only the latest of the reminders that came while it was closed is asked about, if it is not more than an hour old; the others stay open on Today, unasked. After *Later*, a reminder is not asked about again.
+- A sitting that is running when the page is closed is recorded up to the moment the page went away: only the time actually sat counts. A reload, or a quick reopen, goes on with the sitting.
 - Once a week, while the page is open, a backup file is downloaded if a week has passed since the last backup. *Weekly backup download* in *Settings* turns this off. The browser may block the download; the note then says so, and *Export data* makes the file by hand. The browser keeps no folder for the backups, so they are only downloads.
 - Back up now and then with *Export data*; the web app shows a note when 14 days have passed since the last backup, or since you last dismissed that note.
 

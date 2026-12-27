@@ -65,6 +65,9 @@ fun main() {
         val texts = WebTexts(settings)
         val database = AppDatabase.open(databaseWorker())
         val parts = WebParts(database, dataStore, texts, settings, scope)
+        // Before the app reads the disk: a sitting whose page went away is recorded to its last sign, not to its length.
+        recoverAbandonedSitting(nowMillis().toLong())
+        signSittingOnHide()
         val graph = AppGraph(parts, scope, pause = { sleepInBackground(it) })
         val reminders = WebReminders(graph, parts)
         val weekly = WeeklyBackupDownload(graph.exporter, graph.timeProvider)
@@ -100,6 +103,8 @@ private fun runReminders(
                 }
             }
             reminders.tick(paused = settings.choices.value.paused)
+            // Also in the background: the worker's timer keeps it going, so a running sitting's last sign stays recent.
+            signSittingAlive(nowMillis().toLong())
             sleepInBackground(REMINDER_TICK_MILLIS)
         }
     }
