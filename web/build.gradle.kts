@@ -43,12 +43,17 @@ val siteWithServiceWorker = tasks.register<Sync>("siteWithServiceWorker") {
             .sorted()
             .toList()
         val digest = MessageDigest.getInstance("SHA-256")
+        // The template is in the hash too: a change of the worker's own code is a new cache, as a change of a file is.
+        digest.update(file("site/sw.js").readBytes())
         files.forEach { name ->
             digest.update(name.toByteArray())
             digest.update(File(folder, name).readBytes())
         }
         val version = digest.digest().joinToString("") { "%02x".format(it) }.take(12)
-        val list = files.joinToString(",\n  ", prefix = "[\n  ", postfix = "\n]") { "'$it'" }
+        // The page is cached and answered as its folder: the redirect of /index.html is not used by the browser.
+        val list = files.joinToString(",\n  ", prefix = "[\n  ", postfix = "\n]") {
+            if (it == "index.html") "'./'" else "'$it'"
+        }
         File(folder, "sw.js").writeText(
             file("site/sw.js").readText()
                 .replace("__TAWA_CACHE__", "tawa-$version")

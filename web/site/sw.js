@@ -6,8 +6,10 @@
 // sent after the user taps the offer in index.html); the page then reloads once.
 
 const CACHE = '__TAWA_CACHE__';
+// The page is listed as its folder ('./'), not as 'index.html': the site redirects /index.html to /, and a redirected
+// response is refused when it answers a page load.
 const FILES = __TAWA_FILES__;
-const INDEX = new URL('index.html', self.location.href).href;
+const PAGE = new URL('./', self.location.href).href;
 
 self.addEventListener('install', event => {
   // No skipWaiting here: the new version waits for the user's answer to the offer.
@@ -33,7 +35,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(
     caches.open(CACHE).then(async cache => {
-      const cached = await cache.match(request.mode === 'navigate' ? INDEX : request.url);
+      const cached = await cache.match(request.mode === 'navigate' ? PAGE : request.url);
       return cached || fetch(request);
     }),
   );
