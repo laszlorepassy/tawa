@@ -37,6 +37,7 @@ import hu.repassylaszlo.tawa.core.ui.AppFrame
 import hu.repassylaszlo.tawa.core.ui.AppSettings
 import hu.repassylaszlo.tawa.core.ui.LocalBackToMore
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
+import hu.repassylaszlo.tawa.core.ui.platform.browserCanPickFolder
 import hu.repassylaszlo.tawa.portability.BackupRoute
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
