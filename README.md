@@ -114,6 +114,14 @@ On Linux a few things depend on the desktop:
 - Some, such as GNOME without an extension, have no place for the icon. Tawa then still runs after its window is closed: start it again to open the window, and quit it with *Quit* in *Settings*, under *Linux*.
 - Under Wayland, Tawa only notices full screen windows of programs that run through X11. For slides or films in others, use *Pause reminders*. The desktop may also place the reminders elsewhere than in the corner.
 
+## The web app
+
+Tawa also runs in a browser, and can be added to the home screen of an iPhone (Share, then *Add to Home Screen*). It is still in preparation and not published yet, so there is no address here. Its records are kept by the browser of the device, and it syncs with the other devices like the apps do. Its reminders work differently, because a web page can only speak while it is open:
+
+- While the page is in front, a reminder pops up with *Yes*, *No* and *Later*. If you allowed notifications, it also tries to send one to the system.
+- While the page is closed or in the background, no reminder comes. When you open it again, the reminders of that day that are due and still unanswered are asked about one after another. After *Later*, it does not ask about the same one again that day.
+- Back up now and then with *Export data*; the web app reminds you every 14 days.
+
 ## Sync
 
 Any mix of phones and PCs can share their records. On one of them choose *More*, *Sync*, *Connect another device*: it shows a QR code, and the same code as text. On the other choose *Scan a code* (phones only) or *Enter a code*, and paste the text. It does not matter which one shows the code, nor which you have used so far: what they have is put together, not replaced. Add a further device in the same way with any device that is already connected; the new one then syncs with all of them. Two devices that are each already connected to others cannot be joined: disconnect one of them first.

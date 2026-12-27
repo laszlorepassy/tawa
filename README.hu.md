@@ -114,6 +114,14 @@ Linuxon néhány dolog az asztali környezettől függ:
 - Némelyikben, például a kiegészítő nélküli GNOME-ban, nincs helye az ikonnak. A Tawa az ablak bezárása után ilyenkor is fut: az ablak megnyitásához indítsd el újra, kilépni pedig a *Beállítások* képernyő *Linux* részében, a *Kilépés* sorral tudsz.
 - Wayland alatt a Tawa csak azoknak a programoknak a teljes képernyős ablakát veszi észre, amelyek X11-en át futnak. Ha mással vetítesz vagy nézel filmet, használd az *Emlékeztetők szüneteltetése* kapcsolót. Az is lehet, hogy az asztali környezet nem a sarokba teszi az emlékeztetőket.
 
+## A webes app
+
+A Tawa böngészőben is fut, és iPhone főképernyőjére is felteheted (Megosztás, majd *Főképernyőhöz adás*). Még készül, nincs közzétéve, ezért címe sincs. Az adataidat a készülék böngészője tárolja, a szinkronizálás pedig ugyanúgy működik, mint az appoknál. Az emlékeztetői másképp működnek, mert egy weboldal csak akkor tud szólni, ha nyitva van:
+
+- Amíg az oldal elöl van, az emlékeztető felugrik *Igen*, *Nem* és *Később* gombbal. Ha engedélyezted az értesítéseket, rendszerértesítést is próbál küldeni.
+- Amíg az oldal be van zárva vagy a háttérben van, nem jön emlékeztető. Újbóli megnyitáskor a napi, már esedékes és még meg nem válaszolt emlékeztetőket egymás után kérdezi. A *Később* után aznap nem kérdezi újra ugyanazt.
+- Időnként készíts mentést az *Adatok exportálása* gombbal; a webes app 14 naponként emlékeztet rá.
+
 ## Szinkronizálás
 
 Telefonok és számítógépek tetszőleges összeállításban megoszthatják egymással a bejegyzéseiket. Az egyiken válaszd a *Több*, *Szinkronizálás* oldalon a *Másik eszköz csatlakoztatása* sort: megjelenik egy QR-kód, és ugyanaz a kód szövegként is. A másikon válaszd a *Kód beolvasása* (csak telefonon) vagy a *Kód beírása* sort, és az utóbbinál illeszd be a szöveget. Mindegy, melyik mutatja a kódot, és az is, melyiket használtad eddig: az adataik összeadódnak, egyik sem írja felül a másikat. További eszközt ugyanígy csatlakoztathatsz, bármelyik már csatlakoztatott eszközzel; az új ezután mindegyikkel szinkronizál. Két olyan eszköz, amely már külön-külön másokkal van összekapcsolva, nem kapcsolható össze: előbb válaszd le az egyiket.
