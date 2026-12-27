@@ -118,9 +118,9 @@ On Linux a few things depend on the desktop:
 
 Tawa also runs in a browser, and can be added to the home screen of an iPhone (Share, then *Add to Home Screen*). It is still in preparation and not published yet, so there is no address here. Its records are kept by the browser of the device, and it syncs with the other devices like the apps do. Its reminders work differently, because a web page can only speak while it is open:
 
-- While the page is in front, a reminder pops up with *Yes*, *No* and *Later*. If you allowed notifications, it also tries to send one to the system.
-- While the page is closed or in the background, no reminder comes. When you open it again, the reminders of that day that are due and still unanswered are asked about one after another. After *Later*, it does not ask about the same one again that day.
-- Back up now and then with *Export data*; the web app reminds you every 14 days.
+- While the page is in front, a reminder pops up with *Yes*, *No* and *Later*. The web app does not send notifications to the system yet: it cannot ask for permission to.
+- While the page is closed, no reminder comes. In a background tab, a reminder falls due on time and waits there until the tab is in front again. When you open the page, only the latest of the reminders that came while it was closed is asked about, if it is not more than an hour old; the others stay open on Today, unasked. After *Later*, a reminder is not asked about again.
+- Back up now and then with *Export data*; the web app shows a note when 14 days have passed since the last backup, or since you last dismissed that note.
 
 ## Sync
 
