@@ -6,7 +6,6 @@ import hu.repassylaszlo.tawa.portability.BackupFolder
 import hu.repassylaszlo.tawa.portability.BackupPlaces
 import hu.repassylaszlo.tawa.portability.OwnBackupFolder
 import kotlin.js.ExperimentalWasmJsInterop
-import kotlin.js.JsAny
 import kotlin.js.JsString
 import kotlin.js.Promise
 import kotlinx.coroutines.await
@@ -28,7 +27,7 @@ class BrowserBackupPlaces(override val own: OwnBackupFolder) : BackupPlaces {
     override suspend fun keep(address: String) = Unit
 
     override suspend fun forget(address: String) {
-        folderForget(address).await<JsAny?>()
+        folderForget(address).await<JsString?>()
     }
 }
 
@@ -37,39 +36,27 @@ private class BrowserFolder(private val key: String) : BackupFolder {
         folderWrite(key, name, text).await<JsString?>()?.toString()
 
     override suspend fun delete(id: String) {
-        folderRemove(key, id).await<JsAny?>()
+        folderRemove(key, id).await<JsString?>()
     }
 }
 
 /** The browser's folder dialog, which opens at once so that it stays within the click; gives the address, or `null`. */
-internal fun folderPick(): Promise<JsString?> {
-    installFolders()
-    return js("window.tawaFolders.pick()")
-}
+internal fun folderPick(): Promise<JsString?> = folderCall("pick", "", "")
 
-private fun folderName(key: String): Promise<JsString?> {
-    installFolders()
-    return js("window.tawaFolders.name(key)")
-}
+private fun folderName(key: String): Promise<JsString?> = folderCall("name", key, "")
 
-private fun folderForget(key: String): Promise<JsAny?> {
-    installFolders()
-    return js("window.tawaFolders.forget(key)")
-}
+private fun folderForget(key: String): Promise<JsString?> = folderCall("forget", key, "")
 
-private fun folderWrite(key: String, file: String, text: String): Promise<JsString?> {
-    installFolders()
-    return js("window.tawaFolders.write(key, file, text)")
-}
+private fun folderWrite(key: String, file: String, text: String): Promise<JsString?> = folderCall("write", key, file, text)
 
-private fun folderRemove(key: String, file: String): Promise<JsAny?> {
-    installFolders()
-    return js("window.tawaFolders.remove(key, file)")
-}
+private fun folderRemove(key: String, file: String): Promise<JsString?> = folderCall("remove", key, file)
 
-/** The helper of the folders, once per page: the handles in IndexedDB, and the calls that use them. */
-private fun installFolders(): Unit = js(
-    """void (window.tawaFolders ??= {
+/**
+ * Calls one of the folder helpers, which are made once per page (the handles are kept in IndexedDB). Everything is in
+ * one expression, as the JS call must be; `pick` is called at once, within the click.
+ */
+private fun folderCall(operation: String, key: String, file: String, text: String = ""): Promise<JsString?> = js(
+    """(window.tawaFolders ??= {
         open() {
             return this.db ??= new Promise((resolve, reject) => {
                 const request = indexedDB.open('tawa-folders', 1);
@@ -116,5 +103,5 @@ private fun installFolders(): Unit = js(
         remove(key, file) {
             return this.handle(key).then((h) => (h ? h.removeEntry(file) : null)).catch(() => {});
         },
-    })""",
+    })[operation](key, file, text)""",
 )
