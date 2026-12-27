@@ -217,6 +217,10 @@
     <!-- Every language under its own name. -->
     <string name="settings_language_english" translatable="false">English</string>
     <string name="settings_language_hungarian" translatable="false">Magyar</string>
+    <string name="settings_theme">Appearance</string>
+    <string name="settings_theme_system">Same as the system</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
     <string name="settings_update_check">Look for new versions</string>
     <string name="settings_update_check_supporting">Asks GitHub at every start, then every two hours at most, and tells you if there is one.</string>
     <string name="settings_update_automatic">Update automatically</string>

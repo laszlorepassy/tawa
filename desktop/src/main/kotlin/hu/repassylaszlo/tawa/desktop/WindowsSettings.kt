@@ -7,12 +7,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import hu.repassylaszlo.tawa.core.ui.ThemeChoice
+import hu.repassylaszlo.tawa.core.ui.ThemeRow
 import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
-import hu.repassylaszlo.tawa.core.ui.component.SingleChoiceDialog
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
@@ -37,40 +36,13 @@ fun WindowsSettingsScreen(
         general = {
             Column {
                 GeneralSectionContent(choices.language, settings::setLanguage)
-                ThemeRow(choices.theme, settings::setTheme)
+                ThemeRow(choices.theme, systemLabel = ownTexts().themeSystem, onSelect = settings::setTheme)
                 UpdateCheckRow()
                 if (autostart.isAvailable) WindowsSection(autostart)
                 if (onQuit != null) QuitRow(onQuit)
             }
         },
     )
-}
-
-@Composable
-private fun ThemeRow(theme: ThemeChoice, onSelect: (ThemeChoice) -> Unit) {
-    var choosing by remember { mutableStateOf(false) }
-    val title = ownTexts().theme
-    SettingsNavigationRow(title = title, subtitle = themeLabel(theme), onClick = { choosing = true })
-    SettingsRowDivider()
-    if (choosing) {
-        SingleChoiceDialog(
-            title = title,
-            options = ThemeChoice.entries.map { it to themeLabel(it) },
-            selected = theme,
-            onSelect = {
-                choosing = false
-                onSelect(it)
-            },
-            onDismiss = { choosing = false },
-        )
-    }
-}
-
-@Composable
-private fun themeLabel(theme: ThemeChoice): String = when (theme) {
-    ThemeChoice.SYSTEM -> ownTexts().themeSystem
-    ThemeChoice.LIGHT -> ownTexts().themeLight
-    ThemeChoice.DARK -> ownTexts().themeDark
 }
 
 @Composable

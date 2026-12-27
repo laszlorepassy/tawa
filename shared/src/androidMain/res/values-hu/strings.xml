@@ -159,6 +159,10 @@
     <string name="settings_general_section_title">Általános</string>
     <string name="settings_language">Nyelv</string>
     <string name="settings_language_system">A rendszer nyelve</string>
+    <string name="settings_theme">Megjelenés</string>
+    <string name="settings_theme_system">Mint a rendszeré</string>
+    <string name="settings_theme_light">Világos</string>
+    <string name="settings_theme_dark">Sötét</string>
     <string name="settings_update_check">Új változat keresése</string>
     <string name="settings_update_check_supporting">Minden indításkor, azután legfeljebb kétóránként megnézi a GitHubon, és szól, ha van.</string>
     <string name="settings_update_automatic">Automatikus frissítés</string>

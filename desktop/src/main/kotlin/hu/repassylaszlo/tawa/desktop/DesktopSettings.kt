@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import hu.repassylaszlo.tawa.core.ui.AppChoices
+import hu.repassylaszlo.tawa.core.ui.AppChoicesStore
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
 import hu.repassylaszlo.tawa.core.ui.ThemeChoice
 import hu.repassylaszlo.tawa.portability.SettingKeys
@@ -34,9 +35,12 @@ class DesktopSettings(private val dataStore: DataStore<Preferences>, private val
         dataStore.data.map(::choicesOf).stateIn(scope, SharingStarted.Eagerly, choicesOf(first))
     }
 
-    fun setLanguage(language: AppLanguage) = write(AppChoices.LANGUAGE, language.name)
+    /** The language and the theme are the shared ones, in the same store. */
+    private val shared = AppChoicesStore(dataStore, scope)
 
-    fun setTheme(theme: ThemeChoice) = write(AppChoices.THEME, theme.name)
+    fun setLanguage(language: AppLanguage) = shared.setLanguage(language)
+
+    fun setTheme(theme: ThemeChoice) = shared.setTheme(theme)
 
     fun setReminderGong(on: Boolean) = write(REMINDER_GONG, on)
 

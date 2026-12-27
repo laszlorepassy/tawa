@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.staticCompositionLocalOf
 import hu.repassylaszlo.tawa.core.ui.text.currentTexts
 import java.awt.EventQueue
 import java.awt.FileDialog
@@ -21,11 +20,6 @@ import kotlinx.coroutines.withContext
 
 /** The desktop app runs on Windows and on Linux. */
 val isLinux: Boolean = System.getProperty("os.name") == "Linux"
-
-val LocalBackHandlers = staticCompositionLocalOf { BackHandlers() }
-
-/** Shows a message in the app's window; the window provides it. */
-val LocalMessageBar = staticCompositionLocalOf<(String) -> Unit> { {} }
 
 @Composable
 actual fun BackHandler(enabled: Boolean, onBack: () -> Unit) {

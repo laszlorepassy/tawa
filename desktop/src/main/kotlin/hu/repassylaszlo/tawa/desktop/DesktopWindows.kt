@@ -1,11 +1,6 @@
 package hu.repassylaszlo.tawa.desktop
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -14,10 +9,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toComposeImageBitmap
@@ -34,23 +27,17 @@ import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.isTraySupported
 import androidx.compose.ui.window.rememberWindowState
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
-import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import hu.repassylaszlo.tawa.core.di.AppGraph
 import hu.repassylaszlo.tawa.core.time.SystemTimeProvider
+import hu.repassylaszlo.tawa.core.ui.AppFrame
 import hu.repassylaszlo.tawa.core.ui.AppSettings
 import hu.repassylaszlo.tawa.core.ui.ThemeChoice
-import hu.repassylaszlo.tawa.core.ui.TawaApp
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
-import hu.repassylaszlo.tawa.core.ui.platform.LocalBackHandlers
-import hu.repassylaszlo.tawa.core.ui.platform.LocalMessageBar
-import hu.repassylaszlo.tawa.core.ui.platform.LocalViewModelFactory
 import hu.repassylaszlo.tawa.core.ui.platform.isLinux
 import hu.repassylaszlo.tawa.core.ui.text.AppLocale
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.toJava
-import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
+import hu.repassylaszlo.tawa.core.ui.theme.ChosenTheme
 import hu.repassylaszlo.tawa.tracking.MalaCountDialog
 import java.awt.Dimension
 import java.awt.EventQueue
@@ -64,7 +51,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
@@ -133,7 +119,7 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
             SideEffect { state.quit = quit.takeUnless { hasTray } }
             if (hasTray) {
                 val actions = TrayMenuActions(state::openWindow, parts.settings::setPaused, quit)
-                TawaTray(icon, choices.paused, actions) { content -> ChosenTheme(choices.theme, content) }
+                TawaTray(icon, choices.paused, actions) { content -> DesktopTheme(choices.theme, content) }
             }
             if (state.hasWindow) MainWindow(graph, parts, state, icon, choices.theme)
             val notices by reminders.notices.shown.collectAsState()
@@ -143,7 +129,7 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
                 }
             }
             if (notices.isNotEmpty() && !presenting) {
-                ReminderPopup(notices, state.actions) { content -> ChosenTheme(choices.theme, content) }
+                ReminderPopup(notices, state.actions) { content -> DesktopTheme(choices.theme, content) }
             }
         }
     }
@@ -192,11 +178,6 @@ private fun TawaTray(
     MenuTray(icon, tooltip, paused, actions, theme)
 }
 
-/** The ViewModels live as long as the app: the window is only hidden, not closed. */
-private class AppViewModels : ViewModelStoreOwner {
-    override val viewModelStore = ViewModelStore()
-}
-
 @Composable
 private fun MainWindow(graph: AppGraph, parts: DesktopParts, state: DesktopState, icon: Painter, theme: ThemeChoice) {
     val free = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
@@ -223,36 +204,24 @@ private fun MainWindow(graph: AppGraph, parts: DesktopParts, state: DesktopState
             window.toFront()
             window.requestFocus()
         }
-        ChosenTheme(theme) { WindowContent(graph, parts, state, handlers) }
+        DesktopTheme(theme) { WindowContent(graph, parts, state, handlers) }
     }
 }
 
-/** What is in the main window: the screens of Android, and the question of a mantra reminder over them. */
+/** What is in the main window: the app, and the question of a mantra reminder over it. */
 @Composable
 fun WindowContent(graph: AppGraph, parts: DesktopParts, state: DesktopState, handlers: BackHandlers) {
-    val owner = remember { AppViewModels() }
-    val snackbar = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-    val links = if (isLinux) XdgUriHandler else LocalUriHandler.current
-    CompositionLocalProvider(
-        LocalUriHandler provides links,
-        LocalViewModelStoreOwner provides owner,
-        LocalViewModelFactory provides graph,
-        LocalBackHandlers provides handlers,
-        LocalMessageBar provides { text -> scope.launch { snackbar.showSnackbar(text) } },
-    ) {
-        Surface(Modifier.fillMaxSize()) {
-            Box {
-                TawaApp(
-                    settings = AppSettings(
-                        screen = { WindowsSettingsScreen(parts.settings, parts.autostart, state.quit) },
-                        signal = gongSettings(),
-                        reminders = reminderControls(parts.settings),
-                    ),
-                    openTimerSignal = state.timerSignal,
-                )
-                SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
-            }
+    AppFrame(
+        graph = graph,
+        handlers = handlers,
+        links = if (isLinux) XdgUriHandler else LocalUriHandler.current,
+        settings = AppSettings(
+            screen = { WindowsSettingsScreen(parts.settings, parts.autostart, state.quit) },
+            signal = gongSettings(),
+            reminders = reminderControls(parts.settings),
+        ),
+        openTimerSignal = state.timerSignal,
+        overlay = {
             state.asking?.let { notice ->
                 MalaCountDialog(
                     practiceName = notice.practiceName,
@@ -261,16 +230,14 @@ fun WindowContent(graph: AppGraph, parts: DesktopParts, state: DesktopState, han
                     onDismiss = state::stopAsking,
                 )
             }
-        }
-    }
+        },
+    )
 }
 
+/** The chosen theme; on Linux the system's dark setting is asked of the desktop, which Java does not know. */
 @Composable
-private fun ChosenTheme(theme: ThemeChoice, content: @Composable () -> Unit) = TawaTheme(
-    darkTheme = when (theme) {
-        ThemeChoice.SYSTEM -> isSystemInDarkTheme() || LinuxTheme.isDark
-        ThemeChoice.LIGHT -> false
-        ThemeChoice.DARK -> true
-    },
+private fun DesktopTheme(theme: ThemeChoice, content: @Composable () -> Unit) = ChosenTheme(
+    theme = theme,
+    systemDark = isSystemInDarkTheme() || LinuxTheme.isDark,
     content = content,
 )
