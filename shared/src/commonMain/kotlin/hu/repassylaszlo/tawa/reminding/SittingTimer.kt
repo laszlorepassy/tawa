@@ -26,6 +26,11 @@ class SittingTimer(
     private val settings: SittingSettingsStore,
     private val timeProvider: TimeProvider,
     private val recorder: SittingRecorder,
+    /**
+     * The wait between two looks at the clock while a sitting runs. The default is an ordinary coroutine delay; the web
+     * passes a worker timer, because a hidden browser tab slows its own timers and the end gong would come late.
+     */
+    private val pause: suspend (Long) -> Unit = { delay(it) },
 ) {
     /** The gong before the end that was given last. */
     private val lock = Lock()
@@ -83,9 +88,8 @@ class SittingTimer(
         }
     }
 
-    @Suppress("RedundantSuspendModifier")
     private suspend fun waitUntil(at: Long) {
-        while (elapsedMillis() < at) delay((at - elapsedMillis()).coerceIn(1L, MAX_WAIT_MILLIS))
+        while (elapsedMillis() < at) pause((at - elapsedMillis()).coerceIn(1L, MAX_WAIT_MILLIS))
     }
 
     /**

@@ -76,6 +76,7 @@ import hu.repassylaszlo.tawa.update.UpdateViewModel
 import hu.repassylaszlo.tawa.update.Updates
 import kotlin.reflect.KClass
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 
@@ -116,6 +117,8 @@ class AppGraph(
     private val parts: AppParts,
     private val scope: CoroutineScope,
     val timeProvider: TimeProvider = SystemTimeProvider(),
+    /** The wait of the sitting timer, see [SittingTimer]: the web passes its worker timer. */
+    private val pause: suspend (Long) -> Unit = { delay(it) },
 ) : ViewModelProvider.Factory {
     val database: AppDatabase = parts.database
     private val dataStore = parts.dataStore
@@ -149,7 +152,7 @@ class AppGraph(
         WaitingReminders(sittingStore, daos.reminderOccurrenceDao, alarms, timeProvider), openPractice,
     )
     val sittingSettings = SittingSettingsStore(dataStore)
-    val timer = SittingTimer(parts.signals, sittingStore, sittingSettings, timeProvider, recorder)
+    val timer = SittingTimer(parts.signals, sittingStore, sittingSettings, timeProvider, recorder, pause)
 
     val slotSittings = SlotSittings(repository, openPractice, sittingSettings)
 

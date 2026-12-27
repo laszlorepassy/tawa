@@ -73,7 +73,7 @@ fun main() {
         val texts = WebTexts(settings)
         val database = AppDatabase.open(databaseWorker())
         val parts = WebParts(database, dataStore, texts, settings, scope)
-        val graph = AppGraph(parts, scope)
+        val graph = AppGraph(parts, scope, pause = { sleepInBackground(it) })
         val reminders = WebReminders(graph, parts)
         syncWhileVisible(graph.sync, scope)
         runReminders(graph, reminders, settings, scope)
