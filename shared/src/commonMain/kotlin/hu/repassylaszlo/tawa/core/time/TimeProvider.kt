@@ -15,7 +15,7 @@ interface TimeProvider {
     fun zone(): TimeZone
 }
 
-class SystemTimeProvider() : TimeProvider {
+class SystemTimeProvider : TimeProvider {
     override fun now(): Instant = Clock.System.now()
     override fun today(): LocalDate = now().at(zone()).date
     override fun zone(): TimeZone = TimeZone.currentSystemDefault()

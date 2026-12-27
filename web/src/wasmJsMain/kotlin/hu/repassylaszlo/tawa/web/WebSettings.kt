@@ -45,16 +45,17 @@ class WebTexts(private val settings: WebSettings) : TextSource {
 
     override fun everyLanguage(): List<Texts> = listOf(ValueTexts.ENGLISH, ValueTexts.HUNGARIAN)
 
-    fun of(language: AppLanguage): Texts =
-        if ((language.tag ?: browserLanguage()) == HUNGARIAN) ValueTexts.HUNGARIAN else ValueTexts.ENGLISH
-
-    private companion object {
-        const val HUNGARIAN = "hu"
-    }
+    fun of(language: AppLanguage): Texts = textsFor(language.tag)
 }
 
 /** The texts that are shown before the settings are read, in the browser's language. */
-fun browserTexts(): Texts = if (browserLanguage() == "hu") ValueTexts.HUNGARIAN else ValueTexts.ENGLISH
+fun browserTexts(): Texts = textsFor(null)
+
+/** Hungarian for the `hu` tag; a missing tag means the browser's language. Everything else is English. */
+private fun textsFor(tag: String?): Texts =
+    if ((tag ?: browserLanguage()) == HUNGARIAN) ValueTexts.HUNGARIAN else ValueTexts.ENGLISH
+
+private const val HUNGARIAN = "hu"
 
 /** The first part of the browser's language, such as `hu` for `hu-HU`. */
 private fun browserLanguage(): String = navigatorLanguage().substringBefore('-')

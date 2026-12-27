@@ -222,7 +222,7 @@ class TodayViewModel(
 
 private fun noteOrNull(typed: String): String? = typed.trim().ifEmpty { null }
 
-/** The Unix epoch, spelled out: `LocalDate.EPOCH` is API 34 and minSdk is 31 (lint `NewApi`). */
+/** The Unix epoch, as a placeholder until the real date is known. */
 private val PLACEHOLDER_DATE: LocalDate = LocalDate.fromEpochDays(0)
 
 data class TodayUiState(
