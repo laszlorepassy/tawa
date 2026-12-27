@@ -135,8 +135,12 @@ private fun Notice(
         }
     }
 }
-/** Shown while the page is not installed (not started from the home screen), until it is dismissed. */
-private fun installGuideDue(): Boolean = !isInstalled() && loadNotice(INSTALL_DISMISSED_KEY) == null
+/**
+ * Shown on an iPhone or iPod while the page is not installed (not started from the home screen), until it is dismissed.
+ * The guide is about adding the page to the iPhone's home screen, so other browsers do not get it.
+ */
+private fun installGuideDue(): Boolean =
+    isIphone() && !isInstalled() && loadNotice(INSTALL_DISMISSED_KEY) == null
 
 /**
  * Shown when the last backup, or the last time the reminder was checked or dismissed, is 14 days or more ago. The first
@@ -154,6 +158,9 @@ private fun isInstalled(): Boolean = js(
     """(() => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
         || window.navigator.standalone === true)()""",
 )
+
+/** Whether the browser is on an iPhone or iPod (any browser there, not only Safari), from the user agent. */
+private fun isIphone(): Boolean = js("/iPhone|iPod/.test(navigator.userAgent)")
 
 private fun nowMillis(): Double = js("Date.now()")
 
