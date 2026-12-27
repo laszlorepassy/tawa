@@ -33,7 +33,10 @@ class PageSwipeTest {
     }
 
     /** A phone-width window, where the screens of the bar are under the content. */
-    private fun swipeTest(block: DesktopComposeUiTest.(Harness) -> Unit) = runDesktopComposeUiTest(width = 400, height = 800) {
+    private fun swipeTest(
+        swipes: Boolean = true,
+        block: DesktopComposeUiTest.(Harness) -> Unit,
+    ) = runDesktopComposeUiTest(width = 400, height = 800) {
         val harness = Harness()
         setContent {
             MaterialTheme {
@@ -41,6 +44,7 @@ class PageSwipeTest {
                     selected = harness.selected,
                     onSelect = { harness.selected = it },
                     onMore = {},
+                    swipes = swipes,
                 ) {
                     // The top strip is a row that uses the drags over it, as a list or a swipe-to-delete row does.
                     Column(Modifier.fillMaxSize().testTag(PAGE_TAG)) {
@@ -71,6 +75,14 @@ class PageSwipeTest {
         onNodeWithTag(PAGE_TAG).performTouchInput { swipeRight() }
         onNodeWithTag(PAGE_TAG).performTouchInput { swipeRight() }
         // The first screen of the bar has no previous one.
+        assertEquals(MainScreen.PRACTICES, harness.selected)
+    }
+
+    @Test
+    fun `a practice or the free timer, which the bar only marks, is not turned by a swipe`() = swipeTest(swipes = false) { harness ->
+        onNodeWithTag(PAGE_TAG).performTouchInput { swipeLeft() }
+        assertEquals(MainScreen.PRACTICES, harness.selected)
+        onNodeWithTag(PAGE_TAG).performTouchInput { swipeRight() }
         assertEquals(MainScreen.PRACTICES, harness.selected)
     }
 

@@ -47,13 +47,15 @@ private class NavigationEntry(val label: Str, val icon: ImageVector, val isSelec
 
 /**
  * The navigation, always in sight: a bar under [content], or a rail beside it in a wide window. [selected] is `null` on
- * the page "More".
+ * the page "More". [swipes] is whether a sideways swipe turns to the next screen of the bar: it is off for a page that
+ * the bar only marks, such as a practice opened from the list.
  */
 @Composable
 fun MainNavigation(
     selected: MainScreen?,
     onSelect: (MainScreen) -> Unit,
     onMore: () -> Unit,
+    swipes: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val pages = MainScreen.entries.filterNot { it.isUnderMore }
@@ -71,7 +73,7 @@ fun MainNavigation(
         Row {
             if (isWide) SideRail(entries)
             // A sideways swipe turns to the next screen of the bar; the others are reached from "More" only.
-            val page = selected?.takeIf { it in pages }
+            val page = selected?.takeIf { swipes && it in pages }
             Scaffold(
                 modifier = Modifier.weight(1f).consumeWindowInsets(besideRail),
                 bottomBar = { if (!isWide) BottomBar(entries) },

@@ -155,7 +155,7 @@ private fun RouteContent(
             SyncScreen(settings.scanSyncCode, entersCode = true)
         }
 
-        is TawaRoute.Practice -> NavigationAndNotice(MainScreen.PRACTICES, updates, onRoute) {
+        is TawaRoute.Practice -> NavigationAndNotice(MainScreen.PRACTICES, updates, onRoute, swipes = false) {
             val exits = PracticePageExits(
                 onBack = { onRoute(route.from) },
                 onEdit = { onRoute(TawaRoute.PracticeEditor(route.practiceId, from = route)) },
@@ -163,7 +163,7 @@ private fun RouteContent(
             PracticePageRoute(route.practiceId, sittings, settings.signal, exits)
         }
 
-        is TawaRoute.FreeTimer -> NavigationAndNotice(MainScreen.PRACTICES, updates, onRoute) {
+        is TawaRoute.FreeTimer -> NavigationAndNotice(MainScreen.PRACTICES, updates, onRoute, swipes = false) {
             FreeTimerPage(sittings, settings.signal, onBack = { onRoute(HOME) })
         }
 
@@ -203,19 +203,23 @@ private fun BeginWhenEmpty(isHome: Boolean, gate: FirstRunGateViewModel = tawaVi
     }
 }
 
-/** [screen]: `null` on the page "More". */
+/**
+ * [screen]: `null` on the page "More". [swipes]: whether a sideways swipe turns the page of the bar; off where the page
+ * is a screen of the bar only in the navigation, such as a practice or the free timer.
+ */
 @Composable
 private fun NavigationAndNotice(
     screen: MainScreen?,
     updates: UpdateViewModel,
     onRoute: (TawaRoute) -> Unit,
+    swipes: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val onMore = { onRoute(TawaRoute.More) }
     val isUnderMore = screen?.isUnderMore == true
     // Before the content, whose own handlers come first.
     BackHandler(enabled = isUnderMore, onBack = onMore)
-    MainNavigation(screen, onSelect = { onRoute(TawaRoute.Main(it)) }, onMore) {
+    MainNavigation(screen, onSelect = { onRoute(TawaRoute.Main(it)) }, onMore, swipes = swipes) {
         val notice: @Composable () -> Unit = { UpdateNotice(updates) }
         CompositionLocalProvider(
             LocalNotice provides notice,
