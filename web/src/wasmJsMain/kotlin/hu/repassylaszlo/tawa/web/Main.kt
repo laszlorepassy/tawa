@@ -5,11 +5,13 @@ package hu.repassylaszlo.tawa.web
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +19,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.ComposeViewport
@@ -109,25 +118,37 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts, remi
     val choices by settings.choices.collectAsState()
     // The backup screen opens over the app, from the settings and from the reminder; it is not a route of the app.
     var backupOpen by remember { mutableStateOf(false) }
+    val handlers = remember { BackHandlers() }
+    val focus = remember { FocusRequester() }
+    // Escape closes the screen on top, as on the desktop. Key presses reach the page only while it has the focus.
+    LaunchedEffect(Unit) { focus.requestFocus() }
     CompositionLocalProvider(LocalTexts provides texts.of(choices.language)) {
         ChosenTheme(theme = choices.theme) {
-            AppFrame(
-                graph = graph,
-                handlers = remember { BackHandlers() },
-                links = LocalUriHandler.current,
-                settings = AppSettings(
-                    // Only the notification status is here; the other settings come with the settings screen (see web-terv.md).
-                    screen = { WebSettingsScreen(settings, onBackup = { backupOpen = true }) },
-                    signal = webSignal(),
-                    reminders = webReminderControls(settings),
-                ),
-                openTimerSignal = 0,
-                overlay = {
-                    WebNotices(backupOpen, onBackup = { backupOpen = true })
-                    if (backupOpen) BackupOverlay(onClose = { backupOpen = false })
-                    WebReminderQuestion(reminders)
-                },
-            )
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .focusRequester(focus)
+                    .focusable()
+                    .onKeyEvent { it.type == KeyEventType.KeyDown && it.key == Key.Escape && handlers.back() },
+            ) {
+                AppFrame(
+                    graph = graph,
+                    handlers = handlers,
+                    links = LocalUriHandler.current,
+                    settings = AppSettings(
+                        // Only the notification status is here; the other settings come with the settings screen (see web-terv.md).
+                        screen = { WebSettingsScreen(settings, onBackup = { backupOpen = true }) },
+                        signal = webSignal(),
+                        reminders = webReminderControls(settings),
+                    ),
+                    openTimerSignal = 0,
+                    overlay = {
+                        WebNotices(backupOpen, onBackup = { backupOpen = true })
+                        if (backupOpen) BackupOverlay(onClose = { backupOpen = false })
+                        WebReminderQuestion(reminders)
+                    },
+                )
+            }
         }
     }
 }
