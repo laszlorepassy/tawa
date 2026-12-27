@@ -92,7 +92,8 @@ fun ReminderAnswerRow(
 
 /**
  * The question of one reminder, over the app. After a "Yes" of a mantra practice it asks for the malas. [onAnswered]
- * after an answer that takes the reminder away; [onClosed] when it is only closed, which leaves the reminder open.
+ * after an answer that takes the reminder away; [onSitting] before it after a "Yes" that started a sitting, so that its
+ * timer can be opened; [onClosed] when it is only closed, which leaves the reminder open.
  */
 @Composable
 fun ReminderQuestionDialog(
@@ -100,6 +101,7 @@ fun ReminderQuestionDialog(
     question: ReminderQuestion,
     onAnswered: () -> Unit,
     onClosed: () -> Unit,
+    onSitting: () -> Unit = {},
 ) {
     val scope = rememberCoroutineScope()
     var asksMalas by remember(notice.occurrenceId) { mutableStateOf(false) }
@@ -119,7 +121,14 @@ fun ReminderQuestionDialog(
                     notice,
                     onYes = {
                         scope.launch {
-                            if (question.yes(notice) == AfterYes.ASK_MALAS) asksMalas = true else onAnswered()
+                            when (question.yes(notice)) {
+                                AfterYes.ASK_MALAS -> asksMalas = true
+                                AfterYes.SITTING_STARTED -> {
+                                    onSitting()
+                                    onAnswered()
+                                }
+                                AfterYes.COMPLETED -> onAnswered()
+                            }
                         }
                     },
                     onNo = { scope.launch { question.no(notice); onAnswered() } },

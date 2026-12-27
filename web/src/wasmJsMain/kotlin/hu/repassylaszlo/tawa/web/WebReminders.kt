@@ -68,9 +68,12 @@ private fun WebReminderSwitches(settings: WebSettings) {
     SettingsRowDivider()
 }
 
-/** The first reminder on screen, asked over the app; the next one comes when it is answered. */
+/**
+ * The first reminder on screen, asked over the app; the next one comes when it is answered. A "Yes" that starts a
+ * sitting calls [onSitting], which opens its timer.
+ */
 @Composable
-fun WebReminderQuestion(reminders: WebReminders) {
+fun WebReminderQuestion(reminders: WebReminders, onSitting: () -> Unit) {
     val shown by reminders.notices.shown.collectAsState()
     val notice = shown.firstOrNull() ?: return
     ReminderQuestionDialog(
@@ -78,5 +81,6 @@ fun WebReminderQuestion(reminders: WebReminders) {
         question = reminders.question,
         onAnswered = {},
         onClosed = { reminders.question.later(notice) },
+        onSitting = onSitting,
     )
 }

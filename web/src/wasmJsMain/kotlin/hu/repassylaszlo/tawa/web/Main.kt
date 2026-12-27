@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -117,6 +118,8 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts, remi
     val choices by settings.choices.collectAsState()
     // The backup screen opens over the app, from the settings and from the reminder; it is not a route of the app.
     var backupOpen by remember { mutableStateOf(false) }
+    // Counts the sittings begun from a reminder: each opens the timer, as on the desktop.
+    val timerSignal = remember { mutableIntStateOf(0) }
     // The screens of the app use the BackHandler of the browser (see BrowserBack): Escape closes the screen on top there.
     val handlers = remember { BackHandlers() }
     CompositionLocalProvider(LocalTexts provides texts.of(choices.language)) {
@@ -132,11 +135,11 @@ private fun WebApp(graph: AppGraph, settings: WebSettings, texts: WebTexts, remi
                         signal = webSignal(),
                         reminders = webReminderControls(settings),
                     ),
-                    openTimerSignal = 0,
+                    openTimerSignal = timerSignal.intValue,
                     overlay = {
                         WebNotices(backupOpen, onBackup = { backupOpen = true })
                         if (backupOpen) BackupOverlay(onClose = { backupOpen = false })
-                        WebReminderQuestion(reminders)
+                        WebReminderQuestion(reminders, onSitting = { timerSignal.intValue++ })
                     },
                 )
             }
