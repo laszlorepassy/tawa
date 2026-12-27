@@ -123,6 +123,8 @@ private fun pairOf(name: String, element: JsonElement): Preferences.Pair<*> {
     }
 }
 
-private fun storedText(key: String): String? = js("localStorage.getItem(key)")
+internal fun storedText(key: String): String? = js("localStorage.getItem(key)")
 
-private fun storeText(key: String, text: String): Unit = js("localStorage.setItem(key, text)")
+internal fun storeText(key: String, text: String): Unit = js("localStorage.setItem(key, text)")
+
+internal fun removeText(key: String): Unit = js("localStorage.removeItem(key)")

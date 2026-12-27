@@ -218,9 +218,9 @@ Ezzel Androidon a *Nem* egy koppintással több, és a válaszhoz mindig meg kel
 - [ ] A `Platform.kt` és a többi `expect` webes megvalósítása (**3a**: minden `expect`-nek van `wasmJsMain` megvalósítása, de a legtöbb még csak `notYetOnWeb` hibát ad; lásd lent).
 - [x] Adatbázis: `WebWorkerSQLiteDriver`, OPFS. Beállítások: DataStore, tartós tárhellyel. Tartós tárhely kérése (`navigator.storage.persist`). (**3b**: fordul; böngészőben még nem próbálták.)
 - [x] Egyszerre csak egy lap használhatja az adatokat (Web Locks); a második lap ezt kiírja. (**3b**: fordul; böngészőben még nem próbálták.)
-- [ ] Az időmérő valós órából számol, hogy háttérből visszatérve is pontos legyen. A futó ülés adatai is megmaradnak (`SittingDisk`).
-- [ ] Gong a meglévő hangfájlokból; az első érintés engedélyezi a hangot.
-- [ ] Ébren tartott képernyő, fájlmentés és -megnyitás, megosztás, vágólap.
+- [x] Az időmérő valós órából számol, hogy háttérből visszatérve is pontos legyen. A futó ülés adatai is megmaradnak (`SittingDisk`). (**3c**: fordul; böngészőben nem próbálták; lásd a 3c állapotot.)
+- [x] Gong a meglévő hangfájlokból; az első érintés engedélyezi a hangot. (**3c**: fordul; hangot még nem hallottak.)
+- [ ] Ébren tartott képernyő, fájlmentés és -megnyitás, megosztás, vágólap. (**3c**: mind megvan, kivéve a mappaválasztás mentéshez: a `BackupPlaces` még `NoBackupPlaces`; lásd a 3c állapotot.)
 
 **3a állapot (2026-12-27):** a `shared` `wasmJs` célra lefordul (`:shared:compileKotlinWasmJs` 0 hiba; `:domain:compileKotlinWasmJs` zöld). A `shared/build.gradle.kts`-ben a `wasmJs { browser() }`, a `kspWasmJs` és a `wasmJsMain` (`ktor-client-js`) került be; a `gradle/libs.versions.toml`-ben a `ktor-client-js`. Verziók változatlanok (Kotlin 2.4.10, Compose 1.12.0, Room 3.0.3).
 - A közös kódban a JVM-only részek kiestek: `MutableMap.merge` → `addTo` (`core/MutableMaps.kt`; `ExtraScan`, `MalaCounts`); `toSortedMap` → rendezés kulcs szerint (`PracticePeriod.kt`, ugyanaz a sorrend); `Dispatchers.IO` → `ioDispatcher` (`core/IoDispatcher.kt`: JVM `Dispatchers.IO`, a `jvmCommonMain`-ben; web `Dispatchers.Default`, `wasmJsMain`-ben). Az Androidon és asztalon ez nem változik.
@@ -244,6 +244,15 @@ Ezzel Androidon a *Nem* egy koppintással több, és a válaszhoz mindig meg kel
 - **Szinkron:** `sync.run()` nincs hívva. → 5.
 - **Megmaradt stubok** (`notYetOnWeb`, változatlanok): `BackHandler`, `KeepScreenOn`, `is24HourClock`, `appVersion`, `rememberMessageBar`, `rememberTextSharing`, `rememberTextCopying`, a három fájlválasztó, `installedBuild`, `bundledText`, az `AppLocale` hat függvénye, `gzip`/`gunzip`, a két értesítési függvény. A képernyők megjelenítésekor ezek hibát dobhatnak, ezért a teljes app a böngészőben még nem használható (3c, 3d).
 - **Nincs ellenőrizve:** a `tawa-worker` webpack-csomagolása (`wasmJsBrowserDistribution` nem futott), a második lap üzenete, az adatmegmaradás és a `localStorage`-os DataStore futás közben, a tárhely-kérés.
+
+**3c állapot (2026-12-27):** a webes megvalósítások elkészültek, a `:shared:compileKotlinWasmJs` és a `:web:compileKotlinWasmJs` 0 hibával lefordul, a `:web:wasmJsProcessResources` a hangfájlokat is kimásolja. **Csak fordítva és JVM-tesztekkel ellenőrizve, böngészőben nem próbálva.**
+- **Időmérő:** a `elapsedMillis` már a falióra volt (asztali módon). Az ülés adata a `LocalStorageSittingDisk`-ben van (`localStorage`, kulcs `tawa.sitting-<név>`), így újratöltés után megmarad. **Nincs ellenőrizve:** háttérfülön a figyelő ciklus lassulhat, így a vége jelzése később szólhat.
+- **Gong:** `web/…/BrowserGong.kt`, Web Audio API. A hangfájlokat a `web/build.gradle.kts` másolja az `app/src/main/res/raw` mappából. Az első koppintás vagy billentyű engedélyezi a hangot; addig, vagy ha a böngészőben nincs Web Audio, csendes marad. **Nincs hallva.**
+- **Ébren tartás:** `KeepScreenOn` a Screen Wake Lock API-val (`shared/…/BrowserScreen.wasmJs.kt`), a visszatéréskor újrakéri. Az ülés közbeni `keepAwake` (`WebParts`) üres: az időmérő képernyő a `KeepScreenOn`-nal tartja ébren. **Nincs ellenőrizve.**
+- **Fájlok, megosztás, vágólap:** mentés letöltésként (`Blob`-link, a böngésző dönti el a helyet), megnyitás `input type=file`-lal, megosztás a `navigator.share`-rel, ha nincs, vágólapra másolás; vágólap a `navigator.clipboard`-dal, az üzenet csak sikeres másolás után. A `rememberMessageBar` a közös `LocalMessageBar`. **Nincs ellenőrizve böngészőben.**
+- **Mappaválasztás:** `showDirectoryPicker` (csak Chrome-ban van), a mappa neve lesz a cím. A `BackupPlaces` még `NoBackupPlaces`: az automatikus mentés így nem ír mappába. Ez a fájlmentés hátralévő része (IndexedDB-ben kellene a mappa-hivatkozást tartani).
+
+**Még nem készült el (szándékosan, nem a 3c-hez tartozik):** `BackHandler`, `is24HourClock`, `appVersion`, `installedBuild`, `bundledText`, az `AppLocale` hat függvénye (`Intl`), a `gzip`/`gunzip` (5), a két értesítési függvény (3c-ben, de a 3c listáján nem szerepelt), a `BackupPlaces`, a beállítások képernyő és a gong a 3d-hez.
 
 **Kész, ha** a gyakorlatok, az időmérő, a malaszámláló, a statisztika és a mentés Chrome-ban és Firefoxban működik.
 

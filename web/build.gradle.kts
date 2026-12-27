@@ -8,6 +8,15 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// The gong sounds of the Android app, the same recordings as on the other platforms; the browser loads them by name
+// (chime.wav, gong.wav, ...) from the page's folder.
+val copyGongSounds = tasks.register<Sync>("copyGongSounds") {
+    from("$rootDir/app/src/main/res/raw") {
+        include("*.wav")
+    }
+    into(layout.buildDirectory.dir("generated/gongSounds"))
+}
+
 kotlin {
     @OptIn(ExperimentalWasmDsl::class)
     wasmJs {
@@ -19,6 +28,9 @@ kotlin {
     }
 
     sourceSets {
+        wasmJsMain {
+            resources.srcDir(layout.buildDirectory.dir("generated/gongSounds"))
+        }
         wasmJsMain.dependencies {
             implementation(project(":shared"))
             implementation(libs.compose.mp.runtime)
@@ -30,4 +42,9 @@ kotlin {
             implementation(npm("tawa-worker", file("worker")))
         }
     }
+}
+
+// The sounds have to be copied before the page's resources are processed.
+tasks.matching { it.name.startsWith("wasmJs") && it.name.endsWith("ProcessResources") }.configureEach {
+    dependsOn(copyGongSounds)
 }

@@ -11,7 +11,6 @@ import hu.repassylaszlo.tawa.portability.BackupFolder
 import hu.repassylaszlo.tawa.portability.BackupPlaces
 import hu.repassylaszlo.tawa.portability.OwnBackupFolder
 import hu.repassylaszlo.tawa.portability.SettingKeys
-import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
 import hu.repassylaszlo.tawa.reminding.OpenAppSittingSignals
@@ -41,7 +40,7 @@ class WebParts(
     override val texts: TextSource,
     scope: CoroutineScope,
 ) : AppParts {
-    private val silent = SilentSound
+    private val gong = BrowserGong()
 
     override val settingKeys: SettingKeys = AppChoices.KEYS
 
@@ -51,11 +50,10 @@ class WebParts(
     // The browser has no permission to ask for yet; the banners of the notifications stay hidden, as on the desktop.
     override val notificationAccess = NotificationAccess { NotificationPermissionDecision.NOT_APPLICABLE }
 
-    // Without the gong (step 3d) the browser's sitting is silent; the screen still runs.
-    override val signals: SittingSignals = OpenAppSittingSignals(silent, scope, keepAwake = {})
+    // The screen is kept on by KeepScreenOn while the timer is shown; the gong sounds once a tap has enabled it.
+    override val signals: SittingSignals = OpenAppSittingSignals(gong, scope, keepAwake = {})
 
-    // Kept in memory for now: a running sitting is lost when the page is reloaded (step 3, SittingDisk).
-    override val sittingDisk: SittingDisk = MemorySittingDisk()
+    override val sittingDisk: SittingDisk = LocalStorageSittingDisk()
 
     override val backupPlaces: BackupPlaces = NoBackupPlaces
     override val release = LatestRelease { null }
@@ -63,29 +61,11 @@ class WebParts(
     override val updateStorage: UpdateStorage = NoUpdateStorage
     override val relay = RelayAddress(RELAY_URL)
 
-    override fun newSoundPreview(): SoundPreview = silent
+    override fun newSoundPreview(): SoundPreview = gong
 
     override fun hasOpenNotices(): Boolean = notices.shown.value.isNotEmpty()
 
     override fun appBuild(): AppBuild? = null
-}
-
-private object SilentSound : SoundPreview {
-    override fun play(sound: GongSound) = Unit
-
-    override fun stop() = Unit
-}
-
-private class MemorySittingDisk : SittingDisk {
-    private val texts = mutableMapOf<String, String>()
-
-    override val boot: Int = 0
-
-    override fun read(key: String): String? = texts[key]
-
-    override fun write(key: String, value: String?) {
-        if (value == null) texts.remove(key) else texts[key] = value
-    }
 }
 
 private object NoOwnFolder : OwnBackupFolder {
