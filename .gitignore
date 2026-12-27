@@ -19,6 +19,7 @@ captures/
 /out/
 /relay/node_modules/
 /relay/.wrangler/
+/.wrangler/
 /.tawa-signing/
 
 # The download counts of the earlier releases, written by publish.sh
