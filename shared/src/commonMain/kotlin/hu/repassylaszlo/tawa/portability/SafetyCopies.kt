@@ -13,9 +13,9 @@ class SafetyCopies(places: BackupPlaces) {
     private val folder = places.own
 
     /** `false` if it could not be written. */
-    fun keep(name: String, backup: String): Boolean {
+    suspend fun keep(name: String, backup: String): Boolean {
         if (folder.write(name, backup) == null) return false
-        folder.names().dropLast(KEPT_COPIES).forEach(folder::delete)
+        folder.names().dropLast(KEPT_COPIES).forEach { folder.delete(it) }
         return true
     }
 

@@ -11,9 +11,9 @@ class DesktopBackupPlaces(folder: DataFolder) : BackupPlaces {
 
     override fun open(address: String): BackupFolder = DiskBackupFolder(File(address))
 
-    override fun nameOf(address: String): String = address
+    override suspend fun nameOf(address: String): String = address
 
-    override fun keep(address: String) = Unit
+    override suspend fun keep(address: String) = Unit
 
-    override fun forget(address: String) = Unit
+    override suspend fun forget(address: String) = Unit
 }

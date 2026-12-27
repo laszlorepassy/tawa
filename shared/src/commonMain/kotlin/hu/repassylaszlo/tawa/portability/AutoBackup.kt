@@ -121,11 +121,11 @@ class AutoBackup(
                 it[LAST_KEY] = now
             }
         }
-        onDisk { tooOld.forEach(folder::delete) }
+        onDisk { tooOld.forEach { folder.delete(it) } }
     }
 
     @Suppress("InjectDispatcher") // A folder in the cloud may be slow.
-    private suspend fun <T> onDisk(work: () -> T): T = withContext(ioDispatcher) { work() }
+    private suspend fun <T> onDisk(work: suspend () -> T): T = withContext(ioDispatcher) { work() }
 
     private companion object {
         val FOLDER_KEY = stringPreferencesKey("auto_backup_folder")

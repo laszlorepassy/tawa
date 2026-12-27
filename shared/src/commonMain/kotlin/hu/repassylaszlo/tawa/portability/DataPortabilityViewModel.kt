@@ -96,7 +96,7 @@ class DataPortabilityViewModel(
     }
 
     /** [putAway] is called when the file has proved good, and only if it returns `true` is anything replaced. */
-    private suspend fun import(text: String, putAway: () -> Boolean = { true }): PortabilityResult = try {
+    private suspend fun import(text: String, putAway: suspend () -> Boolean = { true }): PortabilityResult = try {
         val backup = importer.parseAndValidate(text)
         if (putAway()) {
             importer.replaceAll(backup)

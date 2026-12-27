@@ -18,7 +18,7 @@ class DiskBackupFolder(private val folder: File) : OwnBackupFolder {
     }
 
     /** Written beside it first, so a full disk leaves no half backup. */
-    override fun write(name: String, text: String): String? {
+    override suspend fun write(name: String, text: String): String? {
         val unfinished = folder.resolve(name + UNFINISHED)
         return try {
             Files.createDirectories(folder.toPath())
@@ -31,7 +31,7 @@ class DiskBackupFolder(private val folder: File) : OwnBackupFolder {
         }
     }
 
-    override fun delete(id: String) {
+    override suspend fun delete(id: String) {
         folder.resolve(id).delete()
     }
 }

@@ -3,9 +3,9 @@ package hu.repassylaszlo.tawa.portability
 /** A folder for backups. None of it throws: the folder may be gone, or no longer allowed. */
 interface BackupFolder {
     /** Writes a whole file, and returns what [delete] knows it by; `null` if that failed. */
-    fun write(name: String, text: String): String?
+    suspend fun write(name: String, text: String): String?
 
-    fun delete(id: String)
+    suspend fun delete(id: String)
 }
 
 /** The app's own copies, which it also reads back, for example to undo an import. */
@@ -25,10 +25,10 @@ interface BackupPlaces {
     fun open(address: String): BackupFolder
 
     /** What the user knows the folder by. */
-    fun nameOf(address: String): String
+    suspend fun nameOf(address: String): String
 
     /** Asks the system to let the app write there from now on; [forget] gives that back. */
-    fun keep(address: String)
+    suspend fun keep(address: String)
 
-    fun forget(address: String)
+    suspend fun forget(address: String)
 }

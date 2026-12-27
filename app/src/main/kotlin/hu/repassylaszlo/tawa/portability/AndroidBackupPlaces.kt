@@ -21,7 +21,7 @@ class AndroidBackupPlaces @Inject constructor(@ApplicationContext context: Conte
 
     override fun open(address: String): BackupFolder = DocumentFolder(content, address.toUri())
 
-    override fun nameOf(address: String): String {
+    override suspend fun nameOf(address: String): String {
         val folder = address.toUri()
         val name = orNull {
             content.query(documentOf(folder), arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)
@@ -30,17 +30,17 @@ class AndroidBackupPlaces @Inject constructor(@ApplicationContext context: Conte
         return name ?: folder.lastPathSegment.orEmpty().substringAfterLast('/').substringAfterLast(':')
     }
 
-    override fun keep(address: String) {
+    override suspend fun keep(address: String) {
         orNull { content.takePersistableUriPermission(address.toUri(), ACCESS) }
     }
 
-    override fun forget(address: String) {
+    override suspend fun forget(address: String) {
         orNull { content.releasePersistableUriPermission(address.toUri(), ACCESS) }
     }
 }
 
 private class DocumentFolder(private val content: ContentResolver, private val folder: Uri) : BackupFolder {
-    override fun write(name: String, text: String): String? {
+    override suspend fun write(name: String, text: String): String? {
         val file = orNull { DocumentsContract.createDocument(content, documentOf(folder), BACKUP_MIME_TYPE, name) }
             ?: return null
         val written = orNull { content.openOutputStream(file, "wt")?.use { it.write(text.toByteArray()) } }
@@ -48,7 +48,7 @@ private class DocumentFolder(private val content: ContentResolver, private val f
         return written?.let { file.toString() }
     }
 
-    override fun delete(id: String) {
+    override suspend fun delete(id: String) {
         orNull { DocumentsContract.deleteDocument(content, id.toUri()) }
     }
 }
