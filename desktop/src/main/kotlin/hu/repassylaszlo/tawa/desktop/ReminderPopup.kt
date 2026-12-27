@@ -24,6 +24,7 @@ import androidx.compose.ui.window.DialogWindow
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.domain.model.PracticeType
+import hu.repassylaszlo.tawa.reminding.Notice
 import java.awt.Dialog
 import java.awt.GraphicsEnvironment
 import java.awt.Rectangle

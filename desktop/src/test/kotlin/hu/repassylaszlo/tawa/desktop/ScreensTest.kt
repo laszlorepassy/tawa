@@ -51,6 +51,7 @@ import hu.repassylaszlo.tawa.practice.PRACTICE_COLOR_HUE_SLIDER_TEST_TAG
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.IntervalGong
+import hu.repassylaszlo.tawa.reminding.Notice
 import hu.repassylaszlo.tawa.reminding.SetupChoices
 import hu.repassylaszlo.tawa.reminding.SittingText
 import hu.repassylaszlo.tawa.reminding.TIMER_LENGTH_FIELD_TEST_TAG

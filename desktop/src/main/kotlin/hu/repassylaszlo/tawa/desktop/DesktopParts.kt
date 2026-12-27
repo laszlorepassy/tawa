@@ -9,7 +9,10 @@ import hu.repassylaszlo.tawa.domain.AppBuild
 import hu.repassylaszlo.tawa.portability.SettingKeys
 import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
+import hu.repassylaszlo.tawa.reminding.LoopAlarms
 import hu.repassylaszlo.tawa.reminding.NotificationPermissionDecision
+import hu.repassylaszlo.tawa.reminding.OpenAppSittingSignals
+import hu.repassylaszlo.tawa.reminding.PopupNotices
 import hu.repassylaszlo.tawa.reminding.SittingDisk
 import hu.repassylaszlo.tawa.reminding.SittingSignals
 import hu.repassylaszlo.tawa.reminding.SoundPreview
@@ -50,7 +53,7 @@ class DesktopParts(
     override val alarms: ReminderAlarms = LoopAlarms(notices)
     override val notificationAccess = NotificationAccess { NotificationPermissionDecision.NOT_APPLICABLE }
     override val settingKeys: SettingKeys = DesktopSettings.KEYS
-    override val signals: SittingSignals = DesktopSittingSignals(gong, scope, keepAwake)
+    override val signals: SittingSignals = OpenAppSittingSignals(gong, scope, keepAwake)
     override val sittingDisk: SittingDisk = FileSittingDisk(folder)
     override val backupPlaces = DesktopBackupPlaces(folder)
     override val updateStorage: UpdateStorage = UpdateDownload(folder.resolve("updates"))
