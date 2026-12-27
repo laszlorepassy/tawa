@@ -60,7 +60,7 @@ class WebParts(
 
     override val sittingDisk: SittingDisk = LocalStorageSittingDisk()
 
-    override val backupPlaces: BackupPlaces = NoBackupPlaces
+    override val backupPlaces: BackupPlaces = BrowserBackupPlaces
     override val release = LatestRelease { null }
     override val installer: UpdateInstaller = NoInstaller
     override val updateStorage: UpdateStorage = NoUpdateStorage
@@ -83,9 +83,12 @@ private object NoOwnFolder : OwnBackupFolder {
     override fun delete(id: String) = Unit
 }
 
-/** Backups have no folder in the browser yet (step 3c): nothing is written, and a copy that was not made says so. */
-private object NoBackupPlaces : BackupPlaces {
-    override val own: OwnBackupFolder = NoOwnFolder
+/**
+ * The copies before an import are kept in the browser's storage. A folder for the weekly backup is not in the browser
+ * yet (step 3c): nothing is written there, and the folder is not offered.
+ */
+private object BrowserBackupPlaces : BackupPlaces {
+    override val own: OwnBackupFolder = LocalStorageOwnFolder()
 
     override fun open(address: String): BackupFolder = NoOwnFolder
 
