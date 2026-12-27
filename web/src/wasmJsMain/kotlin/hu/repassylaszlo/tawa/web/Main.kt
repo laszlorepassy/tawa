@@ -59,9 +59,11 @@ private const val VIEWPORT = "app"
 fun main() {
     MainScope().launch {
         if (!acquireDataLock()) {
+            askOtherTabToRaise()
             ComposeViewport(VIEWPORT) { OtherTabNotice() }
             return@launch
         }
+        listenForRaise()
         askForPersistentStorage()
         val scope = MainScope()
         val dataStore = browserPreferences()
@@ -167,3 +169,20 @@ private fun BackupOverlay(onClose: () -> Unit) {
         Surface(Modifier.fillMaxSize()) { BackupRoute(showsAutoBackup = remember { browserCanPickFolder() }) }
     }
 }
+
+/**
+ * The second tab asks the first one, which holds the data, to come to the front. It is best-effort: a browser may keep
+ * the front for itself, and then the first tab is only a tab to switch to.
+ */
+private fun askOtherTabToRaise(): Unit = js(
+    """void (() => {
+        const channel = new BroadcastChannel('tawa-raise');
+        channel.postMessage('raise');
+        setTimeout(() => channel.close(), 1000);
+    })()""",
+)
+
+/** The first tab listens for that request, and asks the browser to show it (see [askOtherTabToRaise]). */
+private fun listenForRaise(): Unit = js(
+    """void (new BroadcastChannel('tawa-raise').onmessage = () => window.focus())""",
+)
