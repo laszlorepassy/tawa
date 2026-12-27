@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.reminding
 
+import hu.repassylaszlo.tawa.core.Lock
 import hu.repassylaszlo.tawa.core.time.elapsedMillis
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -107,6 +108,9 @@ interface SittingDisk {
 class SittingStore @Inject constructor(private val disk: SittingDisk) {
     val boot: Int = disk.boot
 
+    /** The reminder list is changed from more than one thread, as before. */
+    private val lock = Lock()
+
     private val mutableRunning = MutableStateFlow(read(KEY_RUNNING, ONE)?.takeIf { it.boot == boot })
     private val mutableUnassigned = MutableStateFlow(read(KEY_UNASSIGNED, WAITING).orEmpty())
     private val mutableOpenText = MutableStateFlow<SittingText?>(null)
@@ -150,16 +154,15 @@ class SittingStore @Inject constructor(private val disk: SittingDisk) {
     }
 
     /** The occurrences whose reminder came due during a sitting, and has not been dealt with since. */
-    @get:Synchronized
     var waitingReminders: List<Long> = read(KEY_WAITING_REMINDERS, OCCURRENCES).orEmpty()
+        get() = lock.withLock { field }
         private set
 
-    @Synchronized
-    fun hold(occurrenceId: Long) =
+    fun hold(occurrenceId: Long) = lock.withLock {
         setWaiting((waitingReminders - occurrenceId + occurrenceId).takeLast(MAX_WAITING_REMINDERS))
+    }
 
-    @Synchronized
-    fun forget(occurrenceId: Long) = setWaiting(waitingReminders - occurrenceId)
+    fun forget(occurrenceId: Long) = lock.withLock { setWaiting(waitingReminders - occurrenceId) }
 
     private fun setWaiting(occurrences: List<Long>) {
         if (occurrences == waitingReminders) return

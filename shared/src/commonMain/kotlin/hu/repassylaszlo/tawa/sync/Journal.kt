@@ -4,7 +4,7 @@ import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
-import java.util.UUID
+import kotlin.uuid.Uuid
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
@@ -83,7 +83,7 @@ private class Scan(private val before: Journal, private val device: String, priv
     private fun readPractices(rows: List<PracticeEntity>): Map<Long, String> {
         val known = knownRows(SyncKind.PRACTICE)
         return rows.sortedBy { it.id }.associate { row ->
-            val key = known[row.id] ?: practiceKey(UUID.randomUUID().toString())
+            val key = known[row.id] ?: practiceKey(Uuid.random().toString())
             val isNew = key !in items
             draft.record(key, row.toContent(), firstAt = Instant.parse(row.createdAt).toEpochMilliseconds())
             localIds[key] = row.id
@@ -102,7 +102,7 @@ private class Scan(private val before: Journal, private val device: String, priv
             val practice = practices.getValue(row.practiceId)
             val ofMinute = SyncKey(SyncKind.SLOT, practice, row.minuteOfDay.toString())
             val key = known[row.id]
-                ?: if (ofMinute in items) ofMinute.copy(uid = UUID.randomUUID().toString()) else ofMinute
+                ?: if (ofMinute in items) ofMinute.copy(uid = Uuid.random().toString()) else ofMinute
             val isPracticeNew = practiceKey(practice) !in before.items
             val content = SlotContent(row.minuteOfDay, row.enabled, row.timerMinutes)
             draft.record(key, content, firstAt = if (isPracticeNew) items[practiceKey(practice)]?.at ?: now else now)

@@ -123,7 +123,7 @@ private fun CustomColorPreview(argb: Int) {
         )
         // Of the colour beside it, which the light theme makes darker. Hex digits are the same in every language.
         Text(
-            text = "#%06X".format(shown.toArgb() and HEX_RGB_MASK),
+            text = "#" + (shown.toArgb() and HEX_RGB_MASK).toString(16).uppercase().padStart(6, '0'),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

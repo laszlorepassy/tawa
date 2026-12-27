@@ -4,7 +4,7 @@ import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.core.time.elapsedMillis
 import hu.repassylaszlo.tawa.domain.at
 import hu.repassylaszlo.tawa.domain.minuteOfDay
-import java.util.concurrent.atomic.AtomicLong
+import hu.repassylaszlo.tawa.core.Lock
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.time.Duration.Companion.minutes
@@ -31,7 +31,8 @@ class SittingTimer @Inject constructor(
     private val recorder: SittingRecorder,
 ) {
     /** The gong before the end that was given last. */
-    private val marked = AtomicLong(-1L)
+    private val lock = Lock()
+    private var marked = -1L
 
     /** Replaces whatever is running, as if that had been stopped. An opening text is open from the first moment. */
     suspend fun start(plan: SittingPlan): Sitting {
@@ -96,7 +97,8 @@ class SittingTimer @Inject constructor(
      */
     suspend fun mark(at: Long) {
         val sitting = store.running.value?.takeIf { at in it.marks } ?: return
-        if (marked.getAndUpdate { maxOf(it, at) } >= at) return
+        val previous = lock.withLock { marked.also { marked = maxOf(it, at) } }
+        if (previous >= at) return
         signals.scheduleMark(sitting.marks.firstOrNull { it > at })
         if (elapsedMillis() - at <= MAX_MARK_DELAY_MILLIS) {
             signals.mark(settings.setupOf(sitting).cue(SittingMoment.START))

@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.sync
 
+import kotlin.concurrent.Volatile
 import hu.repassylaszlo.tawa.core.data.AppDatabase
 import javax.inject.Inject
 import javax.inject.Singleton

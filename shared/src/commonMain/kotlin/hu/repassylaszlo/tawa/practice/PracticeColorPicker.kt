@@ -47,7 +47,8 @@ const val PRACTICE_COLOR_GRID_TEST_TAG = "practice_color_grid"
 const val PRACTICE_COLOR_CUSTOM_SWATCH_TEST_TAG = "practice_color_swatch_custom"
 const val PRACTICE_COLOR_EXPANDER_TEST_TAG = "practice_color_expander"
 
-fun practiceColorSwatchTestTag(argb: Int): String = "practice_color_swatch_%08X".format(argb)
+fun practiceColorSwatchTestTag(argb: Int): String =
+    "practice_color_swatch_" + argb.toUInt().toString(16).uppercase().padStart(8, '0')
 
 /**
  * The practice colour picker: one row of presets and the custom colour, and a "More" button that opens the whole

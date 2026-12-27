@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.update
 
+import kotlin.concurrent.Volatile
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
