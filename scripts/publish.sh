@@ -1,7 +1,7 @@
 #!/bin/sh
 # Pushes the committed state, builds and tests it, then puts the signed release, the Windows installer and the Linux
 # app on the "latest" release of the GitHub repository, and moves the tag of that release to the commit they were
-# built from.
+# built from. It builds the web app into out/web too; dev.sh or dev.cmd puts it on Cloudflare after this script.
 #
 # ./dev.sh publish             the version is the date of today
 # ./dev.sh publish 2026-12-25  the version is this date
@@ -23,7 +23,7 @@ cd "$(dirname "$0")/.."
 
 REPO=laszlorepassy/tawa
 TAG=latest
-TASKS=":app:assembleRelease :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :desktop:test :domain:jvmTest"
+TASKS=":app:assembleRelease :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :desktop:test :domain:jvmTest :web:siteWithServiceWorker"
 DOWNLOADS=download-counts.csv
 
 usage() {
@@ -123,6 +123,7 @@ dry_run() {
     echo "  $name: $count downloads, would be $action"
   done
   echo "Would upload: $(echo "$names" | sed 's/ /, /g')"
+  echo "Would then put the web app on Cloudflare."
   echo "Nothing was built, pushed or changed."
 }
 
@@ -158,8 +159,9 @@ built_time=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 built_local=$(date +'%Y-%m-%d %H:%M')
 apk=out/tawa.apk # What build.sh makes.
 rm -f "$apk"
+rm -rf out/web
 # shellcheck disable=SC2086
-if ! build_app $TASKS "-PtawaVersionName=$version" "-PtawaBuildTime=$built_time" || [ ! -f "$apk" ]; then
+if ! build_app $TASKS "-PtawaVersionName=$version" "-PtawaBuildTime=$built_time" || [ ! -f "$apk" ] || [ ! -f out/web/index.html ]; then
   fail "Build failed, nothing published."
 fi
 rm -f out/windows/Tawa-setup.exe

@@ -80,8 +80,26 @@ container() {
     tawa-dev sh docker/dev/inside.sh "$@"
 }
 
+# Without dev.cmd, which does this on Windows: the web app goes to Cloudflare from the PC, with its sign-in of wrangler.
 if [ "$1" = publish ] && [ -z "$TAWA_TOKEN_ON_STDIN" ]; then
+  case " $* " in
+    *" --dry-run "*) web= ;;
+    *) web=1 ;;
+  esac
+  if [ -n "$web" ]; then
+    command -v npx > /dev/null || { echo "Node.js is needed for the web app, nothing published." >&2; exit 1; }
+    if (cd web && npx --yes wrangler@4 whoami 2>&1) | grep -q "not authenticated"; then
+      echo "Not signed in to Cloudflare, nothing published. Run npx wrangler@4 login first." >&2
+      exit 1
+    fi
+  fi
   gh auth token | container "$@"
+  if [ -n "$web" ]; then
+    (cd web && npx --yes wrangler@4 deploy) || {
+      echo "The release is out, but the web app was not published. In the web folder: npx wrangler@4 deploy" >&2
+      exit 1
+    }
+  fi
 else
   container "$@"
 fi
