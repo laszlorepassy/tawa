@@ -54,6 +54,19 @@ if [ "$(id -u)" != 0 ] && ! docker info -f '{{.SecurityOptions}}' | grep -q root
 fi
 export TAWA_OWNER
 
+# WSL stops when idle, and Docker is not up yet right after it has started again: wait for it.
+command -v docker > /dev/null || { echo "Docker is needed, and is not installed." >&2; exit 1; }
+tries=60
+until docker info > /dev/null 2>&1; do
+  tries=$((tries - 1))
+  if [ "$tries" -eq 0 ]; then
+    echo "Docker does not answer: $(docker info 2>&1 | grep -i error | head -n 1)" >&2
+    exit 1
+  fi
+  if [ "$tries" -eq 59 ]; then echo "Waiting for Docker..." >&2; fi
+  sleep 2
+done
+
 docker build -q -t tawa-dev docker/dev > /dev/null
 
 # The folders have the same path inside: the containers that the scripts start get them from the Docker of the PC.
