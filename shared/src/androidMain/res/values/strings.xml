@@ -237,7 +237,7 @@
     <string name="update_banner_ready">The new version of Tawa is ready: %1$s.</string>
     <string name="update_banner_install">Update</string>
     <string name="update_banner_working">Updating Tawa…</string>
-    <string name="update_banner_working_closes">Updating Tawa… In the install window that appears, tap More options, then Update anyway, because the app is not from the Google Play Store. It closes meanwhile; open it again afterwards.</string>
+    <string name="update_banner_working_closes">Updating Tawa… In the install window that appears, tap More options, then Update anyway, because the app is not from the Google Play Store. It closes meanwhile.</string>
 
     <string name="sync_title">Sync</string>
     <string name="sync_show_code">Connect another device</string>

@@ -178,7 +178,7 @@
     <string name="update_banner_ready">A Tawa új változata készen áll: %1$s.</string>
     <string name="update_banner_install">Frissítés</string>
     <string name="update_banner_working">A Tawa frissül…</string>
-    <string name="update_banner_working_closes">A Tawa frissül… A megjelenő telepítési ablakban nyomd meg a További lehetőségek, majd az Alkalmazás frissítése gombot, mert az app nem a Google Play Áruházból származik. Közben bezárul; utána nyisd meg újra.</string>
+    <string name="update_banner_working_closes">A Tawa frissül… A megjelenő telepítési ablakban nyomd meg a További lehetőségek, majd az Alkalmazás frissítése gombot, mert az app nem a Google Play Áruházból származik. Közben bezárul.</string>
     <string name="sync_title">Szinkronizálás</string>
     <string name="sync_show_code">Másik eszköz csatlakoztatása</string>
     <string name="sync_show_code_supporting">Kódot mutat hozzá. Az eszközök adatai összeadódnak, semmi sem vész el.</string>
