@@ -116,7 +116,7 @@ Linuxon néhány dolog az asztali környezettől függ:
 
 ## A webes app
 
-A Tawa böngészőben is fut, és iPhone főképernyőjére is felteheted (Megosztás, majd *Főképernyőhöz adás*). Még készül, nincs közzétéve; címe: https://tawa.repassylaszlo.hu lesz. Az adataidat a készülék böngészője tárolja, a szinkronizálás pedig ugyanúgy működik, mint az appoknál. Az emlékeztetői másképp működnek, mert egy weboldal csak akkor tud szólni, ha nyitva van:
+A Tawa böngészőben is fut, és iPhone főképernyőjére is felteheted (Megosztás, majd *Főképernyőhöz adás*). Címe: https://tawa.repassylaszlo.hu. Az adataidat a készülék böngészője tárolja, a szinkronizálás pedig ugyanúgy működik, mint az appoknál. Az emlékeztetői másképp működnek, mert egy weboldal csak akkor tud szólni, ha nyitva van:
 
 - Amíg az oldal elöl van, az emlékeztető felugrik *Igen*, *Nem* és *Később* gombbal. A webes app még nem küld rendszerértesítést: az engedélyt sem kérheti hozzá.
 - Amíg az oldal be van zárva, nem jön emlékeztető. Háttérben lévő lapon az emlékeztető időben esedékessé válik, és ott vár, amíg a lap ismét elöl nem lesz. Újbóli megnyitáskor csak a bezárt idő alatt érkezett legutolsót kérdezi meg, ha legfeljebb egy órás; a többi nyitva marad a *Ma* képernyőn, és nem kérdezi meg. A *Később* után az emlékeztetőt nem kérdezi újra.

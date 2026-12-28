@@ -116,7 +116,7 @@ On Linux a few things depend on the desktop:
 
 ## The web app
 
-Tawa also runs in a browser, and can be added to the home screen of an iPhone (Share, then *Add to Home Screen*). It is still in preparation and not published yet; it will be at https://tawa.repassylaszlo.hu. Its records are kept by the browser of the device, and it syncs with the other devices like the apps do. Its reminders work differently, because a web page can only speak while it is open:
+Tawa also runs in a browser, and can be added to the home screen of an iPhone (Share, then *Add to Home Screen*). It is at https://tawa.repassylaszlo.hu. Its records are kept by the browser of the device, and it syncs with the other devices like the apps do. Its reminders work differently, because a web page can only speak while it is open:
 
 - While the page is in front, a reminder pops up with *Yes*, *No* and *Later*. The web app does not send notifications to the system yet: it cannot ask for permission to.
 - While the page is closed, no reminder comes. In a background tab, a reminder falls due on time and waits there until the tab is in front again. When you open the page, only the latest of the reminders that came while it was closed is asked about, if it is not more than an hour old; the others stay open on Today, unasked. After *Later*, a reminder is not asked about again.
