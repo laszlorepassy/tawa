@@ -4,6 +4,7 @@ import kotlin.concurrent.Volatile
 import hu.repassylaszlo.tawa.core.data.AppDatabase
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -53,6 +54,7 @@ class Sync(
     private val pairings: PairingStore,
     private val tables: SyncTables,
     private val database: AppDatabase,
+    val log: SyncLog,
 ) {
     private val mutableStatus = MutableStateFlow(SyncStatus.OFFLINE)
     val status: StateFlow<SyncStatus> = mutableStatus.asStateFlow()
@@ -113,7 +115,7 @@ class Sync(
             secret == null -> JoinResult.NOT_A_CODE
             current?.code == secret.code -> JoinResult.JOINED
             current == null -> JoinResult.JOINED.also { start(Pairing(secret.code, isConfirmed = true)) }
-            relay.invite(secret, current.code) -> JoinResult.JOINED
+            relay.invite(secret, current.code, log) -> JoinResult.JOINED
             else -> JoinResult.NO_ANSWER
         }
     }
@@ -133,8 +135,9 @@ class Sync(
             }
             var pause = FIRST_RETRY
             while (true) {
-                mutableStatus.value = SyncStatus.OFFLINE
                 if (attempt { connect(pairing) { it.follow() } }) pause = FIRST_RETRY
+                // At once: during the pause no other device is being looked for.
+                mutableStatus.value = SyncStatus.OFFLINE
                 delay(pause)
                 pause = minOf(pause * 2, LAST_RETRY)
             }
@@ -142,11 +145,19 @@ class Sync(
     }
 
     /** Whether [connect] got as far as the relay before the connection broke. */
+    @Suppress("TooGenericExceptionCaught") // Whatever goes wrong has to get into the log.
     private suspend fun attempt(connect: suspend () -> Unit): Boolean {
         try {
             connect()
-        } catch (_: RelayFailure) {
+        } catch (failure: RelayFailure) {
             // No network: the next attempt may succeed.
+            log.add(failure)
+        } catch (failure: CancellationException) {
+            throw failure
+        } catch (failure: Exception) {
+            log.add(SyncLogKind.FAILED, describe(failure))
+            // As if the relay had not been reached, so the pause grows and this does not repeat every few seconds.
+            return false
         }
         return mutableStatus.value != SyncStatus.OFFLINE
     }
@@ -156,7 +167,8 @@ class Sync(
         relay.connect(secret, pairing.device) { opened ->
             connection = opened
             try {
-                val conversation = Conversation(opened, pairing.device, tables, pairings, mutableStatus) { code ->
+                log.add(SyncLogKind.SERVER_REACHED)
+                val conversation = Conversation(opened, pairing.device, tables, pairings, mutableStatus, log) { code ->
                     start(Pairing(code, isConfirmed = true))
                 }
                 talk(conversation)

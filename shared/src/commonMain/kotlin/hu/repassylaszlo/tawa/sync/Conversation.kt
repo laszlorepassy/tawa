@@ -11,12 +11,14 @@ private val PEER_WAIT = 6.seconds
 private val ANSWER_WAIT = 15.seconds
 
 /** What is said over one connection by this [device]. [join] is called when another device invites this one. */
+@Suppress("LongParameterList")
 internal class Conversation(
     private val opened: RelayConnection,
     private val device: String,
     private val tables: SyncTables,
     private val pairings: PairingStore,
     private val status: MutableStateFlow<SyncStatus>,
+    private val log: SyncLog,
     private val join: suspend (code: String) -> Unit,
 ) {
     private var isPeerHere = false
@@ -47,9 +49,13 @@ internal class Conversation(
             SyncEvent.PeerGone -> {
                 isPeerHere = false
                 status.value = SyncStatus.WAITING
+                log.add(SyncLogKind.PEER_GONE)
             }
             SyncEvent.LocalChange -> if (isPeerHere) tables.read(device).takeIf { it != agreed }?.let { tell(it) }
-            is SyncEvent.Received -> opened.understand(event)?.let { answer(it) }
+            is SyncEvent.Received -> {
+                val message = opened.understand(event)
+                if (message == null) log.add(SyncLogKind.UNREADABLE) else answer(message)
+            }
         }
     }
 
@@ -57,6 +63,7 @@ internal class Conversation(
     private suspend fun greet() {
         isPeerHere = true
         told = null
+        log.add(SyncLogKind.PEER_HERE)
         if (status.value != SyncStatus.CONNECTED) status.value = SyncStatus.WAITING
         opened.send(SyncMessage.Hello(SYNC_VERSION, tables.read(device).fingerprint()))
     }
@@ -77,6 +84,7 @@ internal class Conversation(
         pairings.pairing.first()?.takeIf { !it.isConfirmed }?.let { pairings.save(it.copy(isConfirmed = true)) }
         if (hello.version != SYNC_VERSION) {
             status.value = SyncStatus.OTHER_VERSION
+            log.add(SyncLogKind.OTHER_VERSION)
             return
         }
         val state = tables.read(device)
@@ -91,7 +99,8 @@ internal class Conversation(
     private suspend fun takeOver(message: SyncMessage.State) {
         val theirs = try {
             message.toState()
-        } catch (_: IllegalArgumentException) {
+        } catch (failure: IllegalArgumentException) {
+            log.add(SyncLogKind.UNREADABLE, describe(failure))
             return
         }
         val merged = tables.receive(theirs, device)
@@ -101,9 +110,10 @@ internal class Conversation(
         settled()
     }
 
-    private fun settled() {
+    private suspend fun settled() {
         isSettled = true
         status.value = SyncStatus.CONNECTED
+        log.add(SyncLogKind.IN_SYNC)
     }
 
     private suspend fun tell(state: SyncState) {

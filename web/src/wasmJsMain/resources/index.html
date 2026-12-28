@@ -135,9 +135,27 @@
         document.getElementById('update-offer').hidden = false;
       };
 
+      // The browser looks for a new version only when the page is opened, and an installed app may stay open for days.
+      // So it is asked for every two hours, as the other apps do, and when the page comes to the front after that long.
+      const LOOK_PERIOD = 2 * 60 * 60 * 1000;
+      const lookNowAndThen = (registration) => {
+        let lastLook = Date.now();
+        const look = () => {
+          if (Date.now() - lastLook < LOOK_PERIOD) return;
+          lastLook = Date.now();
+          // Without a network it tries again when it is next due.
+          registration.update().catch(() => {});
+        };
+        setInterval(look, 60 * 1000);
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') look();
+        });
+      };
+
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js').then((registration) => {
           if (registration.waiting && hadController) offer(registration.waiting);
+          lookNowAndThen(registration);
           registration.addEventListener('updatefound', () => {
             const worker = registration.installing;
             worker.addEventListener('statechange', () => {

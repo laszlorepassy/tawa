@@ -2,6 +2,7 @@ package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
 import hu.repassylaszlo.tawa.sync.JoinResult
+import hu.repassylaszlo.tawa.sync.SyncLogKind
 import hu.repassylaszlo.tawa.sync.SyncSecret
 import hu.repassylaszlo.tawa.sync.SyncStatus
 import hu.repassylaszlo.tawa.sync.UnreadableMessage
@@ -111,6 +112,29 @@ class SyncRelayTest {
             }
         }
     }
+
+    @Test
+    fun `the log says what happened, and that the relay could not be reached`() {
+        connected(2) { (phone, pc) ->
+            phone.graph.sync.accept(pc.offer())
+            await { SyncLogKind.IN_SYNC in phone.logged() }
+            assertTrue(phone.logged().containsAll(listOf(SyncLogKind.SERVER_REACHED, SyncLogKind.PEER_HERE)))
+            phone.graph.sync.log.clear()
+            assertEquals(emptyList(), phone.logged())
+        }
+        // Nothing listens there.
+        runBlocking {
+            connected(1, "ws://localhost:1") { (alone) ->
+                alone.offer()
+                await { alone.logged() == listOf(SyncLogKind.NO_SERVER) }
+                val entry = alone.graph.sync.log.entries.first().single()
+                assertTrue(entry.detail.isNotEmpty())
+                assertFalse(Regex("[0-9a-f]{32}").containsMatchIn(entry.detail))
+            }
+        }
+    }
+
+    private suspend fun TestApp.logged() = graph.sync.log.entries.first().map { it.kind }
 
     @Test
     fun `only the other devices can read a message`() = runBlocking {

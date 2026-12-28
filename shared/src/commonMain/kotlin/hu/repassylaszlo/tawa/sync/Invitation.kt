@@ -5,8 +5,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private val INVITE_LIMIT = 15.seconds
 
-/** Whether the device that shows the code of [guest] left to join those with [code]. */
-internal suspend fun Relay.invite(guest: SyncSecret, code: String): Boolean = try {
+/** Whether the device that shows the code of [guest] left to join those with [code]. If not, [log] says why. */
+internal suspend fun Relay.invite(guest: SyncSecret, code: String, log: SyncLog): Boolean = try {
     withTimeoutOrNull(INVITE_LIMIT) {
         connect(guest, newDeviceName()) { opened ->
             opened.waitFor(SyncEvent.PeerHere)
@@ -14,8 +14,9 @@ internal suspend fun Relay.invite(guest: SyncSecret, code: String): Boolean = tr
             opened.waitFor(SyncEvent.PeerGone)
             true
         }
-    } ?: false
-} catch (_: RelayFailure) {
+    } ?: false.also { log.add(SyncLogKind.NO_ANSWER) }
+} catch (failure: RelayFailure) {
+    log.add(failure)
     false
 }
 

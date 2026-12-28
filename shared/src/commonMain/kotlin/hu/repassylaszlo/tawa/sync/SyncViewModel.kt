@@ -14,6 +14,14 @@ class SyncViewModel(private val sync: Sync) : ViewModel() {
     val status: StateFlow<SyncStatus> get() = sync.status
     val pairing: StateFlow<Pairing?> =
         sync.pairing.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+    val log: StateFlow<List<SyncLogEntry>> =
+        sync.log.entries.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
+
+    val zone get() = sync.log.zone()
+
+    fun clearLog() {
+        viewModelScope.launch { sync.log.clear() }
+    }
 
     fun offer() {
         viewModelScope.launch { sync.offer() }

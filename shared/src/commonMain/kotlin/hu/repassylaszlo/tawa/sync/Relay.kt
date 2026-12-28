@@ -5,6 +5,7 @@ import io.ktor.client.engine.HttpClientEngineFactory
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.websocket.CloseReason
+import io.ktor.websocket.DefaultWebSocketSession
 import io.ktor.websocket.Frame
 import io.ktor.websocket.WebSocketSession
 import io.ktor.websocket.close
@@ -48,8 +49,16 @@ internal sealed interface SyncEvent {
     data object LocalChange : SyncEvent
 }
 
-/** The relay could not be reached, or the connection to it broke. The sync waits, and tries again later. */
-internal class RelayFailure(cause: Throwable? = null) : Exception("The connection to the relay failed", cause)
+/**
+ * The relay could not be reached, or, unless [isAtOpening], the connection to it broke. The sync waits, and tries again
+ * later.
+ */
+internal class RelayFailure(
+    cause: Throwable? = null,
+    val isAtOpening: Boolean = false,
+    /** What [SyncLog] says about it. */
+    val detail: String = cause?.let(::describe).orEmpty(),
+) : Exception("The connection to the relay failed", cause)
 
 /** Where the relay runs. [url] is blank in a build made without one, which has no sync. */
 data class RelayAddress(val url: String) {
@@ -109,7 +118,7 @@ class Relay(private val address: RelayAddress) {
             } catch (failure: CancellationException) {
                 throw failure
             } catch (failure: Exception) {
-                throw RelayFailure(failure)
+                throw RelayFailure(failure, isAtOpening = true)
             }
             val reader = launch { read(session, events) }
             val keepAlive = if (sendsWebSocketPings) null else launch { keepAlive(session) }
@@ -145,6 +154,12 @@ class Relay(private val address: RelayAddress) {
         }
     }
 
+    /** How the relay closed the connection, such as that it was too big a message. */
+    private suspend fun closing(session: WebSocketSession): String {
+        val reason = withTimeoutOrNull(CLOSE_WAIT) { (session as? DefaultWebSocketSession)?.closeReason?.await() }
+        return reason?.let { "${it.code} ${it.message}".trim() }.orEmpty()
+    }
+
     /** Passes what the relay sends on to [events], until the connection ends. */
     private suspend fun read(session: WebSocketSession, events: Channel<SyncEvent>) {
         val ending = try {
@@ -158,7 +173,7 @@ class Relay(private val address: RelayAddress) {
                     else -> Unit
                 }
             }
-            RelayFailure()
+            RelayFailure(detail = closing(session))
         } catch (failure: CancellationException) {
             throw failure
         } catch (failure: Exception) {

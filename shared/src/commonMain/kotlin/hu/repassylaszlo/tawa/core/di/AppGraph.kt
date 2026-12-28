@@ -57,6 +57,7 @@ import hu.repassylaszlo.tawa.sync.PairingStore
 import hu.repassylaszlo.tawa.sync.Relay
 import hu.repassylaszlo.tawa.sync.RelayAddress
 import hu.repassylaszlo.tawa.sync.Sync
+import hu.repassylaszlo.tawa.sync.SyncLog
 import hu.repassylaszlo.tawa.sync.SyncReminders
 import hu.repassylaszlo.tawa.sync.SyncTables
 import hu.repassylaszlo.tawa.sync.SyncViewModel
@@ -166,7 +167,9 @@ class AppGraph(
     val syncTables = SyncTables(
         database, daos, SyncReminders(alarms, planner), timeProvider, PresetNames(texts), malaLog,
     )
-    val sync = Sync(Relay(parts.relay), PairingStore(dataStore), syncTables, database)
+    val sync = Sync(
+        Relay(parts.relay), PairingStore(dataStore), syncTables, database, SyncLog(dataStore, timeProvider),
+    )
 
     val updates = Updates(dataStore, parts.release, timeProvider)
     val selfUpdate = SelfUpdate(updates, parts.installer, parts.updateStorage, timeProvider)
