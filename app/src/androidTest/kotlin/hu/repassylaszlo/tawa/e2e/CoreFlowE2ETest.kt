@@ -52,7 +52,8 @@ private const val GRANT_POLL_INTERVAL_MS = 50L
 private const val SEND_TIMEOUT_SECONDS = 10L
 
 private const val REMINDED_PRACTICE = "Meditate"
-private const val PRACTICE_MINUTES = 12
+/** Every sitting the tests start is one minute long; a longer one would also outlive its test. */
+private const val PRACTICE_MINUTES = 1
 private const val DELETED_PRACTICE = "Journal"
 
 @RunWith(AndroidJUnit4::class)
@@ -76,9 +77,20 @@ class CoreFlowE2ETest {
 
     @After
     fun tearDown() {
-        scenario?.close()
+        closeScenario()
         context.appLanguage = AppLanguage.SYSTEM
         fixture.close()
+    }
+
+    /**
+     * A tap on a notification gives the activity a new intent, which ActivityScenario then stops following: its
+     * close() would wait for DESTROYED forever. Finishing the activity ends it all the same.
+     */
+    private fun closeScenario() {
+        val current = scenario ?: return
+        scenario = null
+        current.onActivity { it.finish() }
+        instrumentation.waitForIdleSync()
     }
 
     /** The first start leads to a new practice, and a template to its page. */
@@ -149,15 +161,28 @@ class CoreFlowE2ETest {
 
         // The tap opens the question of this time in the app; its "Begin" starts the sitting.
         tap(posted.notification.contentIntent)
-        awaitText(string(R.string.timer_begin))
+        awaitTextOrLogScreen(string(R.string.timer_begin))
         compose.onNodeWithText(string(R.string.timer_begin)).performClick()
 
         fixture.awaitNotificationCancelled(occurrence.id.toInt())
         assertTrue(runBlocking { fixture.entriesFor(practice.id) }.isEmpty())
         // TODO(web-terv 1c, on a device): the sitting's length and its end's Entry were checked through
         // TimerActivity.sittingStore, which is gone; they need a new accessor to the running sitting.
-        awaitText(string(R.string.timer_close))
+        // Its Close comes only when the countdown has run out: the sitting is one minute, and the wait allows for it.
+        awaitTextOrLogScreen(string(R.string.timer_close), timeoutMs = (PRACTICE_MINUTES * 60 + 30) * 1000L)
         compose.onNodeWithText(string(R.string.timer_close)).performScrollTo().performClick()
+    }
+
+    /** [awaitText], and on a timeout the window's hierarchy is logged first, under TAWA_DEBUG. */
+    private fun awaitTextOrLogScreen(label: String, timeoutMs: Long = UI_TIMEOUT_MS) {
+        try {
+            awaitText(label, timeoutMs)
+        } catch (timeout: Throwable) {
+            val dump = java.io.ByteArrayOutputStream()
+            UiDevice.getInstance(instrumentation).dumpWindowHierarchy(dump)
+            dump.toString().chunked(3000).forEach { android.util.Log.w("TAWA_DEBUG", it) }
+            throw timeout
+        }
     }
 
     @Test
@@ -331,8 +356,8 @@ class CoreFlowE2ETest {
     private fun string(resId: Int) = context.getString(resId)
 
     /** The screens are fed by Room, so an idle composition may still be empty. */
-    private fun awaitText(label: String) {
-        compose.waitUntil(UI_TIMEOUT_MS) {
+    private fun awaitText(label: String, timeoutMs: Long = UI_TIMEOUT_MS) {
+        compose.waitUntil(timeoutMs) {
             compose.onAllNodesWithText(label, substring = true).fetchSemanticsNodes().isNotEmpty()
         }
     }
