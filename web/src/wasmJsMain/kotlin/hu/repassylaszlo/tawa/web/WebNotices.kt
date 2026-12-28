@@ -72,6 +72,7 @@ fun WebNotices(backupOpen: Boolean, weekly: WeeklyBackupDownload, onBackup: () -
     }
     Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            PersistentStorageNotice()
             if (installShown) {
                 Notice(stringResource(Str.web_install_text), stringResource(Str.web_install_dismiss), onAction = {
                     storeNotice(INSTALL_DISMISSED_KEY, "1")
@@ -121,6 +122,8 @@ fun WebSettingsScreen(settings: WebSettings, onBackup: () -> Unit) {
                     icon = TawaIcons.Export,
                 )
                 SettingsRowDivider()
+                PersistentStorageRow()
+                SettingsRowDivider()
                 var weeklyOn by remember { mutableStateOf(weeklyBackupOn()) }
                 SettingsSwitchRow(
                     title = stringResource(Str.web_weekly_title),
@@ -142,7 +145,7 @@ fun WebSettingsScreen(settings: WebSettings, onBackup: () -> Unit) {
 }
 
 @Composable
-private fun Notice(
+internal fun Notice(
     text: String,
     action: String,
     onAction: () -> Unit,
@@ -178,7 +181,7 @@ private fun backupReminderDue(): Boolean {
 }
 
 /** Whether the page runs as an installed app: the standalone display mode, or iOS's own flag for it. */
-private fun isInstalled(): Boolean = js(
+internal fun isInstalled(): Boolean = js(
     """(() => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
         || window.navigator.standalone === true)()""",
 )

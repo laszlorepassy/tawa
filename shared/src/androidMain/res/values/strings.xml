@@ -415,6 +415,17 @@
     <string name="web_weekly_title">Weekly backup download</string>
     <string name="web_weekly_downloaded_text">A backup file was offered for download, because a week had passed since the last backup. If it did not arrive, the browser may have blocked it: back up by hand.</string>
     <string name="web_notifications_off">Notifications: off. The browser version does not have them yet.</string>
+    <string name="web_persist_text">Your data is kept only by this browser. Without permanent storage, the browser may delete all of it, for example when it runs short of space. Allow permanent storage, and keep a backup too.</string>
+    <string name="web_persist_allow">Allow</string>
+    <string name="web_persist_later">Later</string>
+    <string name="web_persist_refused">The browser did not allow permanent storage. Keep regular backups, and you can try again later in Settings.</string>
+    <string name="web_persist_unsupported">This browser cannot keep Tawa’s data permanently. Keep regular backups with Export data.</string>
+    <string name="web_persist_hint_firefox">Firefox will ask you: answer yes to allow it.</string>
+    <string name="web_persist_hint_chromium">Chrome and Edge decide on their own, based on how much you use Tawa and whether it is installed. Installing it helps.</string>
+    <string name="web_persist_hint_ios">On an iPhone, first add Tawa to the Home Screen (Share, then “Add to Home Screen”): Safari may delete the data of a page that is not installed.</string>
+    <string name="web_persist_title">Permanent storage</string>
+    <string name="web_persist_on">On: the browser does not delete Tawa’s data by itself.</string>
+    <string name="web_persist_off">Not allowed: the browser may delete Tawa’s data when it runs short of space.</string>
     <!-- The switches behind the three dots of the Reminders screen, in the browser. -->
     <string name="web_reminders_pause">Pause</string>
     <string name="web_reminders_sound">Sound</string>

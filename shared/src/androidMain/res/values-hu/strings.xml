@@ -334,6 +334,17 @@
     <string name="web_weekly_title">Heti mentés letöltése</string>
     <string name="web_weekly_downloaded_text">Egy mentésfájl letöltése indult, mert egy hét telt el az utolsó mentés óta. Ha nem érkezett meg, lehet, hogy a böngésző letiltotta: készíts kézzel mentést.</string>
     <string name="web_notifications_off">Értesítések: kikapcsolva. A böngészős változatban még nincsenek.</string>
+    <string name="web_persist_text">Az adataidat csak ez a böngésző tárolja. Tartós tárolás nélkül a böngésző helyhiány esetén mindet törölheti. Engedélyezd a tartós tárolást, és készíts mentést is.</string>
+    <string name="web_persist_allow">Engedélyezem</string>
+    <string name="web_persist_later">Később</string>
+    <string name="web_persist_refused">A böngésző nem engedélyezte a tartós tárolást. Készíts rendszeres mentést, a Beállításokban később újra próbálhatod.</string>
+    <string name="web_persist_unsupported">Ez a böngésző nem tudja tartósan tárolni a Tawa adatait. Készíts rendszeres mentést az Adatok exportálása gombbal.</string>
+    <string name="web_persist_hint_firefox">A Firefox rákérdez: válaszolj igennel, hogy engedélyezd.</string>
+    <string name="web_persist_hint_chromium">A Chrome és az Edge maga dönt, a Tawa használata és az alapján, hogy telepítve van-e. A telepítés segít.</string>
+    <string name="web_persist_hint_ios">iPhone-on a Tawát előbb a főképernyőre kell tenni (Megosztás, majd „Főképernyőhöz adás”): a Safari törölheti egy nem telepített oldal adatait.</string>
+    <string name="web_persist_title">Tartós tárolás</string>
+    <string name="web_persist_on">Be van kapcsolva: a böngésző nem törli magától a Tawa adatait.</string>
+    <string name="web_persist_off">Nincs engedélyezve: a böngésző helyhiány esetén törölheti a Tawa adatait.</string>
     <string name="web_reminders_pause">Szüneteltetés</string>
     <string name="web_reminders_sound">Hang</string>
     <string name="menu_more">Több</string>

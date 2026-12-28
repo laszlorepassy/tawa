@@ -58,7 +58,6 @@ fun main() {
             return@launch
         }
         listenForRaise()
-        askForPersistentStorage()
         val scope = MainScope()
         val dataStore = browserPreferences()
         val settings = WebSettings(dataStore, scope, first = dataStore.data.first())
@@ -121,13 +120,6 @@ private fun isPageInFront(): Boolean = js("document.visibilityState === 'visible
 /** The database runs in its own worker, so that its file is written off the page's thread. */
 private fun databaseWorker(): Worker =
     js("""new Worker(new URL("tawa-worker/worker.js", import.meta.url), { type: "module" })""")
-
-/**
- * Asks the browser to keep the data when it runs short of space. Not waited for: the browser decides, and the answer is
- * only a yes or a no.
- */
-private fun askForPersistentStorage(): Unit =
-    js("void (navigator.storage && navigator.storage.persist && navigator.storage.persist())")
 
 @Composable
 private fun OtherTabNotice() {
