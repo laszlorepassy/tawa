@@ -158,6 +158,16 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
+// androidx.test:core 1.7.0 and Espresso ask for concurrent-futures 1.2.0, but the app ships 1.1.0 (work-runtime, core).
+// The tests must resolve like the app (AGP's consistent resolution, where the androidx.concurrent group is atomic),
+// so they keep 1.1.0. Test configurations only: the APK is unchanged.
+configurations.matching { it.name.contains("AndroidTest") }.configureEach {
+    resolutionStrategy.force(
+        "androidx.concurrent:concurrent-futures:1.1.0",
+        "androidx.concurrent:concurrent-futures-ktx:1.1.0",
+    )
+}
+
 // ui-test-junit4 asks for an older Espresso, which calls a method Android 17 no longer has.
 configurations.all {
     resolutionStrategy {
