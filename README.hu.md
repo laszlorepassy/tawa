@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Segítő a napi meditációhoz: emlékeztetők, időmérő az ülésekhez és málászámláló.</strong><br>
-  Androidra, Windowsra és Linuxra. Ingyenes, nyílt forráskódú, nincs benne reklám, és fiók sem kell hozzá.
+  Androidra, Windowsra, Linuxra és böngészőbe. Ingyenes, nyílt forráskódú, nincs benne reklám, és fiók sem kell hozzá.
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ Ezek a linkek a legújabb változatot adják. A fájlnévben lévő dátum a ver
   <img src="docs/screenshots/reminders.png" width="24%" alt="Emlékeztetők: a mai gyakorlatok, az időpontjaik, és hogy mennyi van meg a napi célokból">
   <img src="docs/screenshots/timer.png" width="24%" alt="Időmérő: egy folyamatban lévő ülés, a hátralévő idő egy fogyó gyűrűben">
   <img src="docs/screenshots/mantras.png" width="24%" alt="Egy málában számolt gyakorlat oldala: egy gomb, amely egy málát ad hozzá, a számláló, és egy mondatban, mennyi van meg">
-  <img src="docs/screenshots/statistics.png" width="24%" alt="Statisztika: mi volt meg az egyes napokon">
+  <img src="docs/screenshots/statistics.png" width="24%" alt="Történet: mi volt meg az egyes napokon">
 </p>
 <p align="center"><em>A mai emlékeztetők, egy folyamatban lévő ülés, egy málában számolt gyakorlat és a napi bejegyzések, mintaadatokkal. A képek az angol felületet mutatják; az app magyarul is tud.</em></p>
 
@@ -44,7 +44,7 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 ### Emlékeztetők és ülések
 
-- **Minden kéznél van.** A *Gyakorlatok*, az *Emlékeztetők*, a *Statisztika* és a *Több* mindig látszik: a képernyő alján, széles ablakban a bal oldalon. A *Több* alatt van a mentés és visszatöltés, a szinkronizálás, a beállítások és a többi.
+- **Minden kéznél van.** A *Gyakorlatok*, az *Emlékeztetők*, a *Történet* és a *További* mindig látszik: a képernyő alján, széles ablakban a bal oldalon. A *További* alatt van a mentés és visszatöltés, a szinkronizálás, a beállítások és a többi.
 - **Minden gyakorlatnak saját oldala van.** A *Gyakorlatok* sorolja fel őket; ami ma már kész, az zöld, és pipa van rajta. Egy koppintás megnyitja a gyakorlat oldalát. Ott a leírása alatt az időmérő van vagy a málák, lejjebb rövid összesítés és az emlékeztetők időpontjai. A három pont a szerkesztését nyitja meg, ott archiválhatod vagy törölheted is.
 - **Helyben megválaszolható emlékeztetők.** Egy gyakorlatnak naponta több időpontja is lehet. Az értesítésen az *Igen* elindítja a visszaszámlálást, megkérdezi a málák számát, vagy egyszerűen feljegyzi, hogy megvolt; a *Nem* elengedi azt az időpontot, a *Később* pedig eltünteti az értesítést, és nyitva hagyja az időpontot. Az *Emlékeztetők* képernyőn egy koppintás magát a gyakorlatot nyitja meg, hosszan nyomva pedig kézzel válaszolhatsz, vagy javíthatod a választ. A több időpontos gyakorlatot a sor végi nyíl nyitja le, ott az időpontra koppintva válaszolhatsz. Korábbi napon egy koppintás is elég.
 - **Időmérő az ülésekhez.** 1 és 180 perc között állítható, alapból 5 perc; a hátralévő időt egy lassan fogyó gyűrű mutatja. Minden gyakorlatnak egy hossza van: az oldalán állíthatod be, a számra koppintva, és ott bármikor indíthatsz ülést. Minden gyakorlat megjegyzi a hangjait és az imáit is. A végén a képernyő megmutatja, mi lett rögzítve, és megjegyzést is írhatsz hozzá; akkor is, ha az idő letelte előtt leállítod.
@@ -67,10 +67,10 @@ A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, �
 
 ### A bejegyzéseid
 
-- **Napi áttekintés.** A *Statisztika* elején minden gyakorlatnak saját oszlopgrafikonja van: az utóbbi napok, hetek vagy hónapok percei, málái vagy alkalmai. Kiválaszthatod, mely gyakorlatokat mutassa. A málában számoltak grafikonja alatt a *Napi málák* sorolja fel a napokat, és mindegyik javítható. Minden napnál látszik, melyik gyakorlatot végezted, mikor, hány percig vagy hány málát, vagy csak azt, hogy megvolt, és a megjegyzéseid is. A ceruzával bármelyik nap javítható: az ülések percei, a málák, vagy hogy hányszor végezted. Ugyanez hetente és havonta összesítve is megnézhető, és naptár mutatja, mely napokon gyakoroltál.
-- **Exportálás Markdownba.** Tetszőleges időszak táblázatokban, fájlba mentve vagy egy másik appnak átadva (*Több*, *Mentés és visszatöltés*).
+- **Napi áttekintés.** A *Történet* elején minden gyakorlatnak saját oszlopgrafikonja van: az utóbbi napok, hetek vagy hónapok percei, málái vagy alkalmai. Kiválaszthatod, mely gyakorlatokat mutassa. A málában számoltak grafikonja alatt a *Napi málák* sorolja fel a napokat, és mindegyik javítható. Minden napnál látszik, melyik gyakorlatot végezted, mikor, hány percig vagy hány málát, vagy csak azt, hogy megvolt, és a megjegyzéseid is. A ceruzával bármelyik nap javítható: az ülések percei, a málák, vagy hogy hányszor végezted. Ugyanez hetente és havonta összesítve is megnézhető, és naptár mutatja, mely napokon gyakoroltál.
+- **Exportálás Markdownba.** Tetszőleges időszak táblázatokban, fájlba mentve vagy egy másik appnak átadva (*További*, *Mentés és visszatöltés*).
 - **Biztonsági mentés és visszaállítás.** Mindent fájlba menthetsz, és onnan vissza is töltheted, ugyanott. Importálás előtt a Tawa magától elmenti a mostani adatokat, így azok később is visszahozhatók.
-- **Heti automatikus mentés** egy választott mappába, az utolsó öt megtartásával. Alapból ki van kapcsolva (ez is a *Mentés és visszatöltés* oldalon van). Számítógépen akkor készül, amikor az app fut.
+- **Heti automatikus mentés**, az utolsó öt megtartásával. Alapból be van kapcsolva: telefonon a *Download/Tawa* mappába, számítógépen a dokumentumaid *Tawa backups* mappájába kerül, és választhatsz másik mappát, vagy kikapcsolhatod (ez is a *Mentés és visszatöltés* oldalon van). Számítógépen akkor készül, amikor az app fut.
 - **Szinkronizálás telefonok és számítógépek között.** Nem kötelező: egyszer olvasol be vagy illesztesz be egy kódot, és az eszközök ezután frissítik egymást. Lásd: [Szinkronizálás](#szinkronizálás).
 - **Világos és sötét megjelenés, magyarul és angolul.** A megjelenés a rendszerét követi. A nyelv is: magyar eszközön magyar, minden máson angol, vagy amit a *Beállítások* képernyőn választasz.
 - **Szól, ha van új változat.** Telepíti is: az értesítő *Frissítés* gombjával azonnal, vagy két nappal a kiadás után magától, amikor az app nincs használatban. Mindez a *Beállítások* képernyőn kikapcsolható. Lásd: [Adatvédelem](#adatvédelem).
@@ -103,7 +103,7 @@ Ezután magát frissíti: két nappal a kiadás után, amikor az ablaka be van z
 
 ## A Tawa Windowson és Linuxon
 
-A számítógépes app képernyői ugyanazok. Saját bejegyzései vannak, és ezeket szinkronizálni tudja más eszközökkel. Enélkül az *Adatok exportálása* és az *Adatok importálása* (*Több*, *Mentés és visszatöltés*) visz át mindent egy fájlban, bármelyik irányba.
+A számítógépes app képernyői ugyanazok. Saját bejegyzései vannak, és ezeket szinkronizálni tudja más eszközökkel. Enélkül az *Adatok exportálása* és az *Adatok importálása* (*További*, *Mentés és visszatöltés*) visz át mindent egy fájlban, bármelyik irányba.
 
 - Az óra melletti ikonként várakozik, az ablak bezárása után is. Az ikonra kattintva megnyílik; az ikon menüjéből szüneteltetheted az emlékeztetőket, vagy kiléphetsz. Emlékeztető csak akkor jön, ha az app fut, ezért a *Beállítások* képernyőn megadható, hogy a Windowszal, Linuxon pedig bejelentkezéskor induljon.
 - Az emlékeztető a jobb alsó sarokban ugrik fel, hanggal és *Igen*, *Nem* és *Később* gombbal. A *Később* nyitva hagyja az *Emlékeztetők* képernyőn. Az ottani három pont mögött kikapcsolhatod a hangot, vagy szüneteltetheted az emlékeztetőket; szünet alatt a képernyő tetején egy sávra kattintva folytathatod őket.
@@ -119,7 +119,7 @@ Linuxon néhány dolog az asztali környezettől függ:
 
 A Tawa böngészőben is fut, és iPhone főképernyőjére is felteheted (Megosztás, majd *Főképernyőhöz adás*). Címe: https://tawa.repassylaszlo.hu. Az adataidat a készülék böngészője tárolja, a szinkronizálás pedig ugyanúgy működik, mint az appoknál. A böngésző helyhiány esetén törölheti az adatokat, ezért a webes app felajánlja a tartós tárolást (*Engedélyezem* gomb, a *Beállításokban* is): a Firefox rákérdez, a Chrome és az Edge maga dönt, iPhone-on pedig a főképernyőről érdemes indítani. Az emlékeztetői másképp működnek, mert egy weboldal csak akkor tud szólni, ha nyitva van:
 
-- Amíg az oldal elöl van, az emlékeztető felugrik *Igen*, *Nem* és *Később* gombbal. A webes app még nem küld rendszerértesítést: az engedélyt sem kérheti hozzá.
+- Amíg az oldal elöl van, az emlékeztető felugrik *Igen*, *Nem* és *Később* gombbal. Ha a *Beállításokban* engedélyezed az értesítéseket, akkor is szól emlékeztetőről vagy az ülés végéről, ha az oldal nyitva van, de nem ez van elöl.
 - Amíg az oldal be van zárva, nem jön emlékeztető. Háttérben lévő lapon az emlékeztető időben esedékessé válik, és ott vár, amíg a lap ismét elöl nem lesz. Újbóli megnyitáskor csak a bezárt idő alatt érkezett legutolsót kérdezi meg, ha legfeljebb egy órás; a többi nyitva marad a *Ma* képernyőn, és nem kérdezi meg. A *Később* után az emlékeztetőt nem kérdezi újra.
 - Ha az oldal bezárásakor ülés fut, az a bezárás pillanatáig számít: csak a ténylegesen ült idő kerül be. Újratöltés vagy gyors újranyitás után az ülés folytatódik.
 - Hetente, amíg az oldal nyitva van, letöltődik egy mentésfájl, ha egy hét telt el az utolsó kézi mentés vagy az utolsó próbálkozás óta. Új felhasználónál a hét az első adatokkal kezdődik, így az első letöltés csak egy hét múlva jön. A *Heti mentés letöltése* kapcsoló a *Beállítások* képernyőn kikapcsolja. A böngésző letilthatja a letöltést, és az oldal ezt nem látja: az értesítés csak azt mondja, hogy a letöltés elindult. Ha a fájl nem érkezik meg, az *Adatok exportálása* gombbal kézzel készíthetsz mentést. A böngészőnek nincs mappa a mentésekhez, ezért ezek csak letöltések.
@@ -127,7 +127,7 @@ A Tawa böngészőben is fut, és iPhone főképernyőjére is felteheted (Megos
 
 ## Szinkronizálás
 
-Telefonok és számítógépek tetszőleges összeállításban megoszthatják egymással a bejegyzéseiket. Az egyiken válaszd a *Több*, *Szinkronizálás* oldalon a *Másik eszköz csatlakoztatása* sort: megjelenik egy QR-kód, és ugyanaz a kód szövegként is. A másikon válaszd a *Kód beolvasása* (csak telefonon) vagy a *Kód beírása* sort, és az utóbbinál illeszd be a szöveget. Mindegy, melyik mutatja a kódot, és az is, melyiket használtad eddig: az adataik összeadódnak, egyik sem írja felül a másikat. További eszközt ugyanígy csatlakoztathatsz, bármelyik már csatlakoztatott eszközzel; az új ezután mindegyikkel szinkronizál. Két olyan eszköz, amely már külön-külön másokkal van összekapcsolva, nem kapcsolható össze: előbb válaszd le az egyiket.
+Telefonok és számítógépek tetszőleges összeállításban megoszthatják egymással a bejegyzéseiket. Az egyiken válaszd a *További*, *Szinkronizálás* oldalon a *Másik eszköz csatlakoztatása* sort: megjelenik egy QR-kód, és ugyanaz a kód szövegként is. A másikon válaszd a *Kód beolvasása* (csak telefonon) vagy a *Kód beírása* sort, és az utóbbinál illeszd be a szöveget. Mindegy, melyik mutatja a kódot, és az is, melyiket használtad eddig: az adataik összeadódnak, egyik sem írja felül a másikat. További eszközt ugyanígy csatlakoztathatsz, bármelyik már csatlakoztatott eszközzel; az új ezután mindegyikkel szinkronizál. Két olyan eszköz, amely már külön-külön másokkal van összekapcsolva, nem kapcsolható össze: előbb válaszd le az egyiket.
 
 <details>
 <summary><strong>Hogyan adódnak össze a bejegyzések?</strong></summary>
@@ -162,9 +162,9 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 - **A kódot ne add oda másnak:** ennyi elég a bejegyzéseid elolvasásához.
 - **Új változat keresése:** a Tawa minden indításkor, azután legfeljebb kétóránként lekéri a GitHubról a legutóbbi kiadás címét és leírását. Telefonon akkor, amikor használod, és ha frissítheti magát, a háttérben is, háromóránként, Wi-Fin; számítógépen akkor is, amíg a tálcán fut. Az új változatot is a GitHubról tölti le, és összeveti az ott megadott ellenőrzőösszeggel. Rólad, a bejegyzéseidről és a nálad lévő verzióról semmit nem küld, de mint minden webhely, a GitHub is látja az internetcímedet. A *Beállítások* képernyőn az *Új változat keresése* kapcsolóval kikapcsolható.
 - A málákat naponként tárolja: sem a biztonsági mentésbe, sem a szinkronizálásba nem kerül bele az időpontjuk. Csak maga az eszköz jegyzi meg, hogy az egyes gyakorlatoknál mikor készült az utolsó 20 feljegyzés, és ezt a gyakorlat oldalának alján mutatja, hogy lásd, nem számoltál-e valamit kétszer.
-- A biztonsági mentések, a hetiek is, titkosítatlan fájlok: aki hozzáfér a választott mappához, elolvashatja őket. Ha a mappát egy felhőszolgáltatás szinkronizálja, oda is felkerülnek.
+- A biztonsági mentések, a hetiek is, titkosítatlan fájlok: aki hozzáfér a mappájukhoz, elolvashatja őket, és a heti mentés alapból be van kapcsolva. Ha a mappát egy felhőszolgáltatás szinkronizálja, oda is felkerülnek.
 - A QR-kódot a Google Play-szolgáltatások kódolvasója olvassa be, ezért az appnak nem kell kameraengedély.
-- Az Android automatikus felhőmentése és az új telefonra való átvitel ki van kapcsolva az appnál. Ha elveszted a telefont, vagy eltávolítod a Tawát, a bejegyzések elvesznek, hacsak nem mentetted el őket máshová (*Több*, *Mentés és visszatöltés*: *Adatok exportálása* vagy *Heti automatikus mentés*).
+- Az Android automatikus felhőmentése és az új telefonra való átvitel ki van kapcsolva az appnál. Ha elveszted a telefont, vagy eltávolítod a Tawát, a bejegyzések elvesznek, hacsak nem mentetted el őket máshová (*További*, *Mentés és visszatöltés*: *Adatok exportálása* vagy *Heti automatikus mentés*).
 
 ## Android-engedélyek
 
@@ -232,7 +232,7 @@ Az `out/linux/Tawa.AppImage` fájlt készíti el. Ez az asztali app a linuxos ra
 
 ### A szinkronizálás közvetítője
 
-Az eszközök egy kis Cloudflare Workeren találkoznak. A címe a `gradle.properties` fájlban a `tawa.syncRelay`, amely a szerző közvetítőjére mutat. Ha saját változatot adsz ki a Tawából, kérlek, [indíts sajátot](relay/README.md); az ingyenes csomag elég hozzá. Amíg a cím üres, a lefordított appokban nincs szinkronizálás, és a *Több* oldal sem mutatja.
+Az eszközök egy kis Cloudflare Workeren találkoznak. A címe a `gradle.properties` fájlban a `tawa.syncRelay`, amely a szerző közvetítőjére mutat. Ha saját változatot adsz ki a Tawából, kérlek, [indíts sajátot](relay/README.md); az ingyenes csomag elég hozzá. Amíg a cím üres, a lefordított appokban nincs szinkronizálás, és a *További* oldal sem mutatja.
 
 ### Aláírás
 

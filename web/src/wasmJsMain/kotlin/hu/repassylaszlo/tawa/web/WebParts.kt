@@ -50,13 +50,13 @@ class WebParts(
     }
     override val alarms: ReminderAlarms = LoopAlarms(notices)
 
-    // The browser has no permission to ask for yet; the banners of the notifications stay hidden, as on the desktop.
+    // The browser's notifications are asked for in the settings (NotificationsRow); the app's banners stay hidden.
     override val notificationAccess = NotificationAccess { NotificationPermissionDecision.NOT_APPLICABLE }
 
     // The screen is kept on by KeepScreenOn while the timer is shown, and by WakeWhileSitting for the whole sitting; the
     // gong sounds once a tap has enabled it.
     override val signals: SittingSignals =
-        WakeWhileSitting(ChimeSignals(OpenAppSittingSignals(gong, scope, keepAwake = {})), scope)
+        NotifyAtSittingEnd(WakeWhileSitting(ChimeSignals(OpenAppSittingSignals(gong, scope, keepAwake = {})), scope), texts)
 
     override val sittingDisk: SittingDisk = LocalStorageSittingDisk()
 

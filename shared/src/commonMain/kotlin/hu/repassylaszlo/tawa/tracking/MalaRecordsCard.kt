@@ -50,11 +50,21 @@ fun List<MalaRecord>.shownOn(today: LocalDate, timeOf: (Long) -> LocalDateTime):
 @Composable
 fun MalaRecordsCard(practiceId: Long, viewModel: MantrasViewModel) {
     val records by remember(practiceId) { viewModel.records(practiceId) }.collectAsState(emptyList())
+    var isOpen by rememberSaveable(practiceId) { mutableStateOf(false) }
     var isWhole by rememberSaveable(practiceId) { mutableStateOf(false) }
     if (records.isEmpty()) return
-    val shown = if (isWhole) records else records.take(RECORDS_AT_FIRST)
-    FactsCard(shown.map { timeText(it) to amountText(it) }, title = stringResource(Str.mala_records)) {
-        if (shown.size < records.size) {
+    val shown = when {
+        !isOpen -> emptyList()
+        isWhole -> records
+        else -> records.take(RECORDS_AT_FIRST)
+    }
+    FactsCard(
+        shown.map { timeText(it) to amountText(it) },
+        title = stringResource(Str.mala_records),
+        onTitleClick = { isOpen = !isOpen },
+        isOpen = isOpen,
+    ) {
+        if (isOpen && shown.size < records.size) {
             TextButton(onClick = { isWhole = true }) { Text(stringResource(Str.mala_records_all, records.size)) }
         }
     }

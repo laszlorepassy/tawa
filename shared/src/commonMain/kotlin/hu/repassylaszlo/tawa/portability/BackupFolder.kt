@@ -24,7 +24,10 @@ interface BackupPlaces {
     /** In the app's own data, for the copies made before an import. */
     val own: OwnBackupFolder
 
-    /** The folder picker gave this [address]. */
+    /** Where the weekly backup goes until the user picks a folder or turns it off; `null` where there is no such place. */
+    val standard: String? get() = null
+
+    /** The folder picker gave this [address], or it is [standard]. */
     fun open(address: String): BackupFolder
 
     /** What the user knows the folder by. */

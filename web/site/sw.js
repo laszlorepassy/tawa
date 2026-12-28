@@ -20,6 +20,14 @@ self.addEventListener('message', event => {
   if (event.data === 'activate') self.skipWaiting();
 });
 
+// A tap on a notification brings the open page to the front.
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window' }).then(open => (open[0] ? open[0].focus() : self.clients.openWindow(PAGE))),
+  );
+});
+
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()

@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>A helper for daily meditation: reminders, a sitting timer and a mala counter.</strong><br>
-  For Android, Windows and Linux. Free, open source, without ads or an account.
+  For Android, Windows, Linux and the browser. Free, open source, without ads or an account.
 </p>
 
 <p align="center">
@@ -32,7 +32,7 @@ These links give the latest version. The date in the file name is the version; t
   <img src="docs/screenshots/reminders.png" width="24%" alt="Reminders: today's practices, their times and the progress towards each goal">
   <img src="docs/screenshots/timer.png" width="24%" alt="Timer: a running sitting, with the time left in a ring that empties">
   <img src="docs/screenshots/mantras.png" width="24%" alt="The page of a practice counted in malas: a button that adds a mala, the counter, and in a sentence how many are done">
-  <img src="docs/screenshots/statistics.png" width="24%" alt="Statistics: what was done on each day">
+  <img src="docs/screenshots/statistics.png" width="24%" alt="History: what was done on each day">
 </p>
 <p align="center"><em>Today's reminders, a running sitting, a practice counted in malas and the daily record, with sample data.</em></p>
 
@@ -44,7 +44,7 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 ### Reminders and sittings
 
-- **Everything within reach.** *My practices*, *Reminders*, *Statistics* and *More* are always in sight: at the bottom of the screen, or on the left in a wide window. Backup and restore, sync, the settings and the rest are under *More*.
+- **Everything within reach.** *My practices*, *Reminders*, *History* and *More* are always in sight: at the bottom of the screen, or on the left in a wide window. Backup and restore, sync, the settings and the rest are under *More*.
 - **Every practice has its own page.** *My practices* lists them; what is done today is green, with a tick. A tap opens the page of a practice, which has the timer or the malas under its description, and below them a short summary and the reminder times. The three dots open its form, where it can also be archived or deleted.
 - **Reminders you can answer in place.** Each practice can have several times a day. *Yes* on the notification starts the countdown, asks for the number of malas, or simply records that it was done; *No* lets that time go, and *Later* puts the notification away and leaves the time open. On the *Reminders* screen a tap opens the practice itself, and a long press answers by hand or changes an answer. A practice with several times opens with the arrow at its end, and there a tap on a time answers it. On an earlier day a single tap is enough.
 - **A sitting timer.** From 1 to 180 minutes, 5 by default, with the time left in a ring that slowly empties. Each practice has one length. Set it on its page, with a tap on the number, and start a sitting there at any time. Each practice remembers its sounds and its prayers too. When one ends, the screen says what was recorded, and you can write a note about it, also when you stop it early.
@@ -67,10 +67,10 @@ Tawa reminds you at the times you choose, times your sitting with a chime, and k
 
 ### Your records
 
-- **A daily record.** *Statistics* begins with a bar chart for each practice: its minutes, its malas or how many times it was done in the last days, weeks or months. You can choose which practices to see. *Daily malas* under the chart of one counted in malas lists its days, each of which can be corrected. Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes. The pencil corrects any day: the minutes of the sittings, the malas, or how many times it was done. The same is added up by week and by month, and a calendar marks the days on which you practised.
+- **A daily record.** *History* begins with a bar chart for each practice: its minutes, its malas or how many times it was done in the last days, weeks or months. You can choose which practices to see. *Daily malas* under the chart of one counted in malas lists its days, each of which can be corrected. Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes. The pencil corrects any day: the minutes of the sittings, the malas, or how many times it was done. The same is added up by week and by month, and a calendar marks the days on which you practised.
 - **Markdown export.** Any range of days as tables, saved to a file or shared with another app (*More*, *Backup and restore*).
 - **Backup and restore.** Save everything to a file and load it again, in the same place. Before an import Tawa saves the present data by itself, so it can be brought back later.
-- **Weekly backup** into a folder you choose, keeping the last five. Off by default (it is under *Backup and restore* too). On a PC it is made while the app runs.
+- **Weekly backup**, keeping the last five. It is on from the start: on a phone it goes into *Download/Tawa*, on a PC into *Tawa backups* in your documents, and you can choose another folder or turn it off (under *Backup and restore* too). On a PC it is made while the app runs.
 - **Sync between phones and PCs.** Optional: scan or paste a code once, and the devices keep each other up to date. See [Sync](#sync).
 - **Light and dark, English and Hungarian.** The look follows the system. So does the language: Hungarian on a Hungarian device, English on any other, or as chosen in *Settings*.
 - **Tells you when there is a new version.** It also installs it: at once with *Update* in the notice, or by itself two days after the release, while the app is not in use. All this can be turned off in *Settings*. See [Privacy](#privacy).
@@ -119,7 +119,7 @@ On Linux a few things depend on the desktop:
 
 Tawa also runs in a browser, and can be added to the home screen of an iPhone (Share, then *Add to Home Screen*). It is at https://tawa.repassylaszlo.hu. Its records are kept by the browser of the device, and it syncs with the other devices like the apps do. The browser may delete them when it runs short of space, so the web app offers to keep them permanently (*Allow*, also in *Settings*): Firefox asks you, Chrome and Edge decide on their own, and on an iPhone the app should be on the Home Screen. Its reminders work differently, because a web page can only speak while it is open:
 
-- While the page is in front, a reminder pops up with *Yes*, *No* and *Later*. The web app does not send notifications to the system yet: it cannot ask for permission to.
+- While the page is in front, a reminder pops up with *Yes*, *No* and *Later*. If you allow notifications in *Settings*, it also notifies you of a reminder or the end of a sitting when the page is open but not in front.
 - While the page is closed, no reminder comes. In a background tab, a reminder falls due on time and waits there until the tab is in front again. When you open the page, only the latest of the reminders that came while it was closed is asked about, if it is not more than an hour old; the others stay open on Today, unasked. After *Later*, a reminder is not asked about again.
 - A sitting that is running when the page is closed is recorded up to the moment the page went away: only the time actually sat counts. A reload, or a quick reopen, goes on with the sitting.
 - Once a week, while the page is open, a backup file is downloaded if a week has passed since the last backup by hand or the last try. A new user's week starts with the first data, so the first download comes a week later. *Weekly backup download* in *Settings* turns this off. The browser may block the download, and the page cannot see that: the note only says that a download was started. If the file does not arrive, *Export data* makes it by hand. The browser keeps no folder for the backups, so they are only downloads.
@@ -162,7 +162,7 @@ Any mix of phones and PCs can share their records. On one of them choose *More*,
 - **Keep the code to yourself:** it is all one needs to read your records.
 - **Looking for a new version:** at every start, and then every two hours at most, Tawa asks GitHub for the title and the notes of the latest release. A phone app does this while you use it, and if it may update itself, also in the background every three hours, on Wi-Fi; the desktop app also while it runs in the tray. The new version too is downloaded from GitHub, and checked against the checksum given there. It sends nothing about you, your records or your version, but as with any website, GitHub sees your internet address. *Look for new versions* in *Settings* turns this off.
 - Malas are kept by day: a backup and the sync hold no time of day for them. Only the device itself remembers when the last 20 records of each practice were made, and shows them at the bottom of its page, so that you can see that nothing was counted twice.
-- Backups, the weekly ones too, are files without encryption: anyone who can open the chosen folder can read them. If a cloud service syncs that folder, they go there too.
+- Backups, the weekly ones too, are files without encryption: anyone who can open the folder they are in can read them, and the weekly backup is on from the start. If a cloud service syncs that folder, they go there too.
 - The QR code is read by the scanner of Google Play services, so the app needs no camera permission.
 - Android's automatic cloud backup and the transfer to a new phone are switched off for the app. If you lose the phone or uninstall Tawa, the records are gone unless you saved a backup elsewhere (*More*, *Backup and restore*: *Export data* or *Weekly backup*).
 

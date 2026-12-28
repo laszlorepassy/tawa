@@ -79,7 +79,7 @@ class PlacesTest {
 
     private fun cardsInOrder(width: Int) = inWindow(width) {
         openPractice(MANTRA)
-        awaitPart(texts.get(Str.mantra_today_none))
+        awaitPart(texts.get(Str.mantra_today, "0 málá"))
         picture("page-mantra-$width")
         val add = bounds(texts.get(Str.mantras_add_one))
         val type = onNodeWithContentDescription(texts.get(Str.mantras_change)).fetchSemanticsNode()
@@ -87,7 +87,8 @@ class PlacesTest {
         val counter = bounds(texts.get(Str.mantras_counter))
         assertTrue(type.left > add.right && type.right <= width)
         assertEquals(add.center.y, type.center.y)
-        assertTrue(counter.top > add.bottom && bounds(texts.get(Str.count_total_none)).top > counter.bottom)
+        // The way to the counter is at the foot, under what is kept of the malas.
+        assertTrue(counter.top > bounds(texts.get(Str.mantra_total, "0 málá", "0")).bottom)
         click(texts.get(Str.mantras_counter))
         waitUntil(timeoutMillis = SCREEN_WAIT) { isGone(texts.get(Str.mantras_counter)) }
         // The help is open the first time, and after that only when it is asked for.
@@ -131,7 +132,7 @@ class PlacesTest {
             onNode(hasSetTextAction()).performTextReplacement("$number")
             if (number == 5) picture("type-malas-dark")
             click(texts.get(Str.mala_count_save))
-            val none = texts.get(Str.mantra_today_none)
+            val none = texts.get(Str.mantra_today, "0 málá")
             awaitPart(if (number == 0) none else texts.get(Str.mantra_today, "$number málá"))
             waitUntil(timeoutMillis = SCREEN_WAIT) { malas() == number }
         }

@@ -130,6 +130,8 @@ class MalaLogTest : SyncDevices() {
                 openPractice("Tara")
                 assert(isGone(texts.get(Str.mala_records)))
                 click(texts.get(Str.mantras_add_one))
+                // Closed until the title is pressed.
+                click(texts.get(Str.mala_records))
                 await("07:05")
                 runBlocking {
                     app.time.time = LocalTime(14, 32)

@@ -63,7 +63,7 @@ private const val MILLIS_PER_DAY = 24.0 * 60 * 60 * 1000
  * made there clears it. [weekly] tells that a backup file was downloaded by itself, which the notice says.
  */
 @Composable
-fun WebNotices(backupOpen: Boolean, weekly: WeeklyBackupDownload, onBackup: () -> Unit) {
+fun WebNotices(backupOpen: Boolean, hasRecords: Boolean, weekly: WeeklyBackupDownload, onBackup: () -> Unit) {
     var installShown by remember { mutableStateOf(installGuideDue()) }
     var backupShown by remember { mutableStateOf(backupReminderDue()) }
     val downloaded by weekly.downloaded.collectAsState()
@@ -72,7 +72,8 @@ fun WebNotices(backupOpen: Boolean, weekly: WeeklyBackupDownload, onBackup: () -
     }
     Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.TopCenter) {
         Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            PersistentStorageNotice()
+            // Nothing to keep yet: the first start is not greeted with a warning.
+            if (hasRecords) PersistentStorageNotice()
             if (installShown) {
                 Notice(stringResource(Str.web_install_text), stringResource(Str.web_install_dismiss), onAction = {
                     storeNotice(INSTALL_DISMISSED_KEY, "1")
@@ -104,8 +105,7 @@ fun WebNotices(backupOpen: Boolean, weekly: WeeklyBackupDownload, onBackup: () -
 
 /**
  * The settings of the web app, with the rows of the other apps that a browser has: the language and the theme (the
- * shared rows), the backup (which opens the backup screen through [onBackup]) and the notification status, which is
- * only read: the browser cannot turn notifications on yet.
+ * shared rows), the backup (which opens the backup screen through [onBackup]) and the notifications.
  */
 @Composable
 fun WebSettingsScreen(settings: WebSettings, onBackup: () -> Unit) {
@@ -135,10 +135,7 @@ fun WebSettingsScreen(settings: WebSettings, onBackup: () -> Unit) {
                     icon = TawaIcons.Export,
                 )
                 SettingsRowDivider()
-                Text(
-                    text = stringResource(Str.web_notifications_off),
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                )
+                NotificationsRow()
             }
         },
     )
@@ -152,13 +149,13 @@ internal fun Notice(
     extra: (@Composable () -> Unit)? = null,
 ) {
     Surface(tonalElevation = 3.dp, shape = MaterialTheme.shapes.medium) {
-        Row(
-            Modifier.padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(text, Modifier.weight(1f).padding(vertical = 8.dp))
-            extra?.invoke()
-            TextButton(onClick = onAction) { Text(action) }
+        // The buttons are under the text: beside it they squeeze it into a narrow column on a phone.
+        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 12.dp, bottom = 4.dp)) {
+            Text(text, Modifier.padding(end = 12.dp))
+            Row(Modifier.align(Alignment.End)) {
+                extra?.invoke()
+                TextButton(onClick = onAction) { Text(action) }
+            }
         }
     }
 }

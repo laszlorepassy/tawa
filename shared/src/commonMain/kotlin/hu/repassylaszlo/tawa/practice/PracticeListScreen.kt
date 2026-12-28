@@ -54,7 +54,10 @@ import hu.repassylaszlo.tawa.tracking.Detail
 import hu.repassylaszlo.tawa.tracking.PracticesTodayViewModel
 import hu.repassylaszlo.tawa.tracking.TodayPracticeRow
 import hu.repassylaszlo.tawa.tracking.malaGoal
+import hu.repassylaszlo.tawa.tracking.MantraStats
+import hu.repassylaszlo.tawa.tracking.MantrasViewModel
 import hu.repassylaszlo.tawa.tracking.malasOfGoalText
+import hu.repassylaszlo.tawa.tracking.mantraSummary
 
 /** Where a row's content starts, the same inset as on the Reminders screen. */
 private val ROW_INSET = Spacing.lg
@@ -73,12 +76,15 @@ fun PracticeListRoute(
     onOpenFree: () -> Unit,
     viewModel: PracticeListViewModel = tawaViewModel(),
     today: PracticesTodayViewModel = tawaViewModel(),
+    mantrasViewModel: MantrasViewModel = tawaViewModel(),
 ) {
+    val mantras by mantrasViewModel.mantras.collectAsState()
     val state by viewModel.uiState.collectAsState()
     val rows by today.rows.collectAsState()
     PracticeListScreen(
         state = state,
         rows = rows,
+        mantras = mantras.orEmpty().associateBy { it.practiceId },
         actions = PracticeListActions(
             onOpen = onOpen,
             onCreate = onCreate,
@@ -111,6 +117,7 @@ fun PracticeListScreen(
     state: PracticeListUiState,
     actions: PracticeListActions,
     rows: Map<Long, TodayPracticeRow> = emptyMap(),
+    mantras: Map<Long, MantraStats> = emptyMap(),
 ) {
     if (state.showArchived) {
         ArchivedPractices(state, actions)
@@ -144,7 +151,7 @@ fun PracticeListScreen(
             if (isOrdering) {
                 PracticeOrderList(practices, actions.onArrange)
             } else if (state.isLoaded) {
-                ActivePractices(practices, actions, rows)
+                ActivePractices(practices, actions, rows, mantras)
             }
         }
     }
@@ -155,6 +162,7 @@ private fun ActivePractices(
     practices: List<Practice>,
     actions: PracticeListActions,
     rows: Map<Long, TodayPracticeRow>,
+    mantras: Map<Long, MantraStats>,
 ) {
     LazyColumn(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(PracticeRowGap)) {
         if (practices.isEmpty()) {
@@ -171,7 +179,7 @@ private fun ActivePractices(
             PracticeRow(
                 practice.name,
                 practice.colorArgb,
-                practiceInfo(practice, row),
+                practiceInfo(practice, row, mantras[practice.id]),
                 Modifier.practiceRow(isDone).clickable { actions.onOpen(practice.id) },
             ) {
                 if (isDone) {
@@ -194,11 +202,12 @@ private fun FreeTimerRow(onOpen: () -> Unit) = PracticeRow(
 
 /** The length of a sitting, today's malas, or whether it is done today. */
 @Composable
-private fun practiceInfo(practice: Practice, row: TodayPracticeRow?): String = when (practice.practiceType) {
+private fun practiceInfo(practice: Practice, row: TodayPracticeRow?, mantra: MantraStats?): String = when (practice.practiceType) {
     PracticeType.TIMED ->
         stringResource(Str.practice_list_timed, practice.timerMinutes, row?.done ?: 0, practice.dailyGoal)
 
-    PracticeType.COUNT -> malasOfGoalText(row?.done ?: 0, practice.malaGoal)
+    PracticeType.COUNT ->
+        mantra?.let { mantraSummary(it, practice.malaGoal) } ?: malasOfGoalText(row?.done ?: 0, practice.malaGoal)
     PracticeType.UNTIMED -> doneTodayText(row)
 }
 

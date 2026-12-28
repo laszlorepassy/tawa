@@ -36,7 +36,10 @@ data class AutoBackupState(
     val failed: Boolean = false,
 )
 
-/** Saves everything into a folder the user chose, once a week. The setting belongs to this device. */
+/**
+ * Saves everything once a week: into the standard folder of the device, or one the user chose, unless it is turned off.
+ * The setting belongs to this device.
+ */
 class AutoBackup(
     private val dataStore: DataStore<Preferences>,
     private val places: BackupPlaces,
@@ -47,11 +50,14 @@ class AutoBackup(
 
     val state: Flow<AutoBackupState> = dataStore.data.map { stored ->
         AutoBackupState(
-            folderName = stored[FOLDER_KEY]?.let { stored[FOLDER_NAME_KEY] ?: it },
+            folderName = folderOf(stored)?.let { stored[FOLDER_NAME_KEY] ?: places.nameOf(it) },
             savedOn = stored[LAST_KEY]?.let { Instant.fromEpochMilliseconds(it).at(timeProvider.zone()).date },
             failed = stored[FAILED_KEY] ?: false,
         )
     }
+
+    private fun folderOf(stored: Preferences): String? =
+        stored[FOLDER_KEY] ?: places.standard.takeUnless { stored[OFF_KEY] == true }
 
     /** Saves there at once, so it turns out right away whether it can. */
     suspend fun choose(address: String) = mutex.withLock {
@@ -67,25 +73,29 @@ class AutoBackup(
                 it[FOLDER_NAME_KEY] = name
             }
         }
+        dataStore.edit { it.remove(OFF_KEY) }
         save(address)
     }
 
     /** The backups already made stay where they are. */
-    suspend fun turnOff() = mutex.withLock { forget(dataStore.data.first()[FOLDER_KEY]) }
+    suspend fun turnOff() = mutex.withLock {
+        forget(dataStore.data.first()[FOLDER_KEY])
+        dataStore.edit { it[OFF_KEY] = true }
+    }
 
+    /** Also what was saved into the standard folder, for which [address] is `null`: another folder starts afresh. */
     private suspend fun forget(address: String?) {
-        if (address == null) return
         dataStore.edit { stored ->
             val all = listOf(FOLDER_KEY, FOLDER_NAME_KEY, FILES_KEY, LAST_KEY, LAST_TRY_KEY, FAILED_KEY)
             all.forEach { key -> stored.remove(key) }
         }
-        onDisk { places.forget(address) }
+        if (address != null) onDisk { places.forget(address) }
     }
 
     /** May be called at any time. */
     suspend fun saveIfDue() = mutex.withLock {
         val stored = dataStore.data.first()
-        val address = stored[FOLDER_KEY]
+        val address = folderOf(stored)
         val isDue = isOver(stored[LAST_KEY], BETWEEN_BACKUPS) && isOver(stored[LAST_TRY_KEY], BETWEEN_TRIES)
         if (address != null && isDue) save(address)
     }
@@ -129,6 +139,7 @@ class AutoBackup(
 
     private companion object {
         val FOLDER_KEY = stringPreferencesKey("auto_backup_folder")
+        val OFF_KEY = booleanPreferencesKey("auto_backup_off")
         val FOLDER_NAME_KEY = stringPreferencesKey("auto_backup_folder_name")
 
         /** Only these are ever deleted: the folder may have other files in it. One in each line. */

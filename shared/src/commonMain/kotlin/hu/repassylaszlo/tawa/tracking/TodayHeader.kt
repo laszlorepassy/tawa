@@ -2,6 +2,7 @@ package hu.repassylaszlo.tawa.tracking
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -11,13 +12,14 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +53,11 @@ private val HEADER_ICON_SIZE = 22.dp
 private val CHEVRON_ICON_SIZE = 24.dp
 
 private val DATE_FONT_SIZE = 20.sp
+
+private val TODAY_BUTTON_PADDING = PaddingValues(horizontal = 12.dp)
+
+/** Narrow, so the button fits beside the day on a phone as well. */
+private val TODAY_CAPTION_WIDTH = 72.dp
 
 /** The header's actions. */
 data class TodayHeaderActions(
@@ -125,16 +132,13 @@ private fun DayNavigation(date: LocalDate, isPastDay: Boolean, actions: TodayHea
     val formatter = remember(locale) {
         localizedDateFormat("EEEdMMM", locale)
     }
+    // Everything hangs from the top, so the arrows do not move when the button under its caption appears.
     Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.xs)) {
         DayChevron(TawaIcons.ChevronStart, stringResource(Str.today_previous_day), actions.onPreviousDay)
         CentredWithAside(
             modifier = Modifier.weight(1f),
             aside = {
-                if (isPastDay) {
-                    TextButton(onClick = actions.onToday) {
-                        Text(stringResource(Str.today_back_to_today), fontSize = DATE_FONT_SIZE)
-                    }
-                }
+                if (isPastDay) BackToToday(actions.onToday)
             },
         ) {
             Text(
@@ -150,6 +154,24 @@ private fun DayNavigation(date: LocalDate, isPastDay: Boolean, actions: TodayHea
     }
 }
 
+/** A small button, and under it what pressing it does, so it is not read as the name of the day shown. */
+@Composable
+private fun BackToToday(onClick: () -> Unit) = Column(
+    modifier = Modifier.padding(start = Spacing.sm),
+    horizontalAlignment = Alignment.CenterHorizontally,
+) {
+    FilledTonalButton(onClick = onClick, contentPadding = TODAY_BUTTON_PADDING) {
+        Text(stringResource(Str.today_back_to_today), maxLines = 1)
+    }
+    Text(
+        stringResource(Str.today_back_to_today_caption),
+        modifier = Modifier.widthIn(max = TODAY_CAPTION_WIDTH),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
+}
+
 /** [content] stays in the middle; [aside] is to the right of it, or below it where there is no room for that. */
 @Composable
 private fun CentredWithAside(modifier: Modifier, aside: @Composable () -> Unit, content: @Composable () -> Unit) =
@@ -160,10 +182,11 @@ private fun CentredWithAside(modifier: Modifier, aside: @Composable () -> Unit, 
         val width = constraints.maxWidth
         val left = (width - main.width) / 2
         val fits = extra == null || extra.width <= left
-        layout(width, main.height + if (fits) 0 else checkNotNull(extra).height) {
+        val height = if (fits) maxOf(main.height, extra?.height ?: 0) else main.height + checkNotNull(extra).height
+        layout(width, height) {
             main.placeRelative(left, 0)
             if (fits) {
-                extra?.placeRelative(left + main.width, (main.height - extra.height) / 2)
+                extra?.placeRelative(left + main.width, 0)
             } else {
                 extra?.placeRelative((width - extra.width) / 2, main.height)
             }

@@ -1,10 +1,6 @@
 package hu.repassylaszlo.tawa.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
-import hu.repassylaszlo.tawa.practice.FULL_TURN_DEGREES
-import hu.repassylaszlo.tawa.practice.SPECTRUM_STOPS
-import hu.repassylaszlo.tawa.practice.hueSpectrumOn
-import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -27,32 +23,11 @@ class PracticeColorBandTest {
 
     @Test
     fun `every custom colour can be seen on a dark ground and is painted there as it is`() {
-        for (hue in 0 until FULL_TURN_DEGREES.toInt()) {
+        for (hue in 0 until 360) {
             val argb = customColor(hue.toFloat())
             val ratio = contrastRatio(Color(argb), GROUND)
             assertTrue(ratio >= CUSTOM_COLOR_FLOOR - RATIO_TOLERANCE, "hue $hue measured %.3f:1".format(ratio))
             assertEquals(Color(argb), practiceColorOn(argb, DarkColors.surfaceContainer), "hue $hue")
-        }
-    }
-
-    /** A gradient is a straight line between its stops, so the colours between two have to be close to it. */
-    @Test
-    fun `the strip shows the colour each place of the slider gives`() {
-        for (scheme in listOf(LightColors, DarkColors)) {
-            val stops = hueSpectrumOn(scheme.surfaceContainer)
-            assertEquals(stops.first(), stops.last())
-            for (step in 0 until SPECTRUM_STOPS * STEPS_BETWEEN) {
-                val place = step.toFloat() / STEPS_BETWEEN
-                val index = place.toInt()
-                val hue = place * FULL_TURN_DEGREES / SPECTRUM_STOPS
-                val given = practiceColorOn(customColor(hue), scheme.surfaceContainer)
-                val from = stops[index]
-                val to = stops[index + 1]
-                fun off(channel: (Color) -> Float) =
-                    abs(channel(from) + (channel(to) - channel(from)) * (place - index) - channel(given))
-                val worst = maxOf(off { it.red }, off { it.green }, off { it.blue })
-                assertTrue(worst <= CHANNEL_TOLERANCE, "at hue $hue the strip is off by $worst")
-            }
         }
     }
 
@@ -62,9 +37,5 @@ class PracticeColorBandTest {
 
         /** 8-bit rounding slack around a solved target ratio. */
         const val RATIO_TOLERANCE = 0.1
-        const val STEPS_BETWEEN = 5
-
-        /** Too small to be seen. */
-        const val CHANNEL_TOLERANCE = 0.03f
     }
 }

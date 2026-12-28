@@ -1,8 +1,14 @@
 package hu.repassylaszlo.tawa.practice
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -13,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import hu.repassylaszlo.tawa.core.ui.FirstRunGateViewModel
@@ -30,6 +37,7 @@ import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.pluralStringResource
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.minusDays
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.Practice
@@ -51,9 +59,8 @@ import hu.repassylaszlo.tawa.tracking.MantraTodayCard
 import hu.repassylaszlo.tawa.tracking.MantrasViewModel
 import hu.repassylaszlo.tawa.tracking.PracticesTodayViewModel
 import hu.repassylaszlo.tawa.tracking.StatisticsViewModel
-import hu.repassylaszlo.tawa.tracking.countTotalSentence
 import hu.repassylaszlo.tawa.tracking.malaGoal
-import hu.repassylaszlo.tawa.tracking.malasTodaySentence
+import hu.repassylaszlo.tawa.tracking.mantraSummary
 
 private const val DAYS_OF_WEEK = 7L
 
@@ -99,24 +106,37 @@ fun PracticePageRoute(
     }
     Scaffold(
         topBar = { PracticeTopBar(practice, exits) },
+        // At the foot of the screen, apart from the keeping of the malas.
+        bottomBar = { mantra?.let { CounterBar(it) { layer = PageLayer.COUNTER } } },
     ) { padding ->
         CardPage(Modifier.padding(padding)) {
             practice.notes?.let { DescriptionText(it) }
             when (practice.practiceType) {
                 PracticeType.TIMED -> TimedCards(practice, sittings, signal)
                 PracticeType.UNTIMED -> UntimedCard(practiceId)
-                PracticeType.COUNT -> mantra?.let {
+                PracticeType.COUNT -> if (mantra != null) {
                     MantraTodayCard(
                         onAddMala = { mantrasViewModel.addMala(practiceId) },
                         onChangeMalas = { layer = PageLayer.CHANGE_MALAS },
                     )
-                    MantraCounterCard(it) { layer = PageLayer.COUNTER }
                 }
             }
             FactsCard(practiceFacts(practice, mantra, item.slots))
             if (mantra != null) MalaRecordsCard(practiceId, mantrasViewModel)
         }
     }
+}
+
+/** The way to the counter, where the thumb is. */
+@Composable
+private fun CounterBar(mantra: MantraStats, onOpen: () -> Unit) = Box(
+    Modifier
+        .fillMaxWidth()
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+        .padding(Spacing.lg),
+    contentAlignment = Alignment.Center,
+) {
+    MantraCounterCard(mantra, onOpen)
 }
 
 /** The counter, the first time with its help open. */
@@ -185,8 +205,7 @@ private fun practiceFacts(practice: Practice, mantra: MantraStats?, slots: List<
                 add(stringResource(Str.practice_week) to weekText(practice.id))
             }
         } else {
-            val today = malasTodaySentence(mantra.today, practice.malaGoal)
-            add(null to "$today ${countTotalSentence(mantra.mantras, mantra.mantraGoal)}")
+            add(null to mantraSummary(mantra, practice.malaGoal))
         }
         val timeFormat = rememberTimeOfDayFormat()
         val times = slots.enabledTimes().sorted().joinToString(transform = timeFormat::format)

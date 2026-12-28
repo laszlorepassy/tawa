@@ -40,10 +40,8 @@ class AutoBackupTest {
     }
 
     @Test
-    fun `it is off until a folder is chosen, then saves at once and once a week`() = runBlocking {
+    fun `a chosen folder is saved into at once and once a week, until it is turned off`() = runBlocking {
         app.addPractice("Shiné")
-        app.graph.autoBackup.saveIfDue()
-        assertEquals(null, state().folderName)
 
         app.graph.autoBackup.choose(target.path)
         assertEquals(listOf("tawa-backup-20261223-120000.json"), backups)
@@ -90,6 +88,20 @@ class AutoBackupTest {
         app.graph.autoBackup.saveIfDue()
         assertFalse(state().failed)
         assertEquals(1, backups.size)
+    }
+
+    @Test
+    fun `it is on from the start, into the standard folder`() = runBlocking {
+        app.addPractice("Shiné")
+        val standard = File(app.parts.backupPlaces.standard)
+        app.graph.autoBackup.saveIfDue()
+        assertEquals(standard.path, state().folderName)
+        assertEquals(1, standard.list().orEmpty().size)
+
+        app.graph.autoBackup.turnOff()
+        saveAfter(days = 30)
+        assertEquals(1, standard.list().orEmpty().size)
+        assertEquals(null, state().folderName)
     }
 
     @Test

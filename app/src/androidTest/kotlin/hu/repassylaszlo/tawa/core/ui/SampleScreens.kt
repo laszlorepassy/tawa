@@ -63,8 +63,7 @@ import hu.repassylaszlo.tawa.tracking.TodayPracticeRow
 import hu.repassylaszlo.tawa.tracking.TodayScreen
 import hu.repassylaszlo.tawa.tracking.TodaySlot
 import hu.repassylaszlo.tawa.tracking.TodayUiState
-import hu.repassylaszlo.tawa.tracking.countTotalSentence
-import hu.repassylaszlo.tawa.tracking.malasTodaySentence
+import hu.repassylaszlo.tawa.tracking.mantraSummary
 import hu.repassylaszlo.tawa.tracking.minuteReached
 import hu.repassylaszlo.tawa.tracking.orderTodayRows
 import hu.repassylaszlo.tawa.update.AutomaticUpdateRow
@@ -234,7 +233,7 @@ internal object SampleScreens {
             MantraCounterCard(mantra) {}
             FactsCard(
                 listOf(
-                    null to "${malasTodaySentence(mantra.today, 3)} ${countTotalSentence(mantra.mantras, 600_000)}",
+                    null to mantraSummary(mantra.copy(mantraGoal = 600_000), 3),
                     stringResource(R.string.menu_reminders) to stringResource(R.string.practice_no_reminder),
                 ),
             )

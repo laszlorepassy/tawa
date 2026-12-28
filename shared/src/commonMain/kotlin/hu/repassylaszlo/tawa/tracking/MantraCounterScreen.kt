@@ -138,12 +138,12 @@ private fun RingAndTotals(mantra: MantraStats, dailyGoal: Int?) = Column(
 ) {
     MalaRing(mantra)
     Text(
-        malasTodaySentence(mantra.today, dailyGoal),
+        mantraTodayText(mantra.today, dailyGoal),
         style = MaterialTheme.typography.headlineSmall,
         textAlign = TextAlign.Center,
     )
     Text(
-        countTotalSentence(mantra.mantras, mantra.mantraGoal),
+        mantraTotalText(mantra),
         style = MaterialTheme.typography.bodyMedium,
         textAlign = TextAlign.Center,
     )

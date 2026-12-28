@@ -28,35 +28,37 @@ val Practice.malaGoal: Int? get() = dailyGoal.takeIf { it > MIN_DAILY_GOAL }
 fun malasOfGoalText(malas: Int, goal: Int?): String =
     if (goal == null) malasText(malas) else stringResource(Str.mantras_malas_of_goal, malas, goal)
 
-/** What there is of the malas of today against the [goal], in a sentence. */
+/** "Today: 3 malas", or with a daily [goal] "Today: 3 / 12 malas". */
 @Composable
-fun malasTodaySentence(malas: Int, goal: Int?): String = when {
-    goal == null && malas == 0 -> stringResource(Str.mantra_today_none)
-    goal == null -> stringResource(Str.mantra_today, malasText(malas))
-    malas == 0 -> stringResource(Str.mantra_today_none_of_goal, withArticle(goal))
-    malas < goal -> stringResource(Str.mantra_today_of_goal, malas, withArticle(goal))
-    malas == goal -> stringResource(Str.mantra_today_goal, withArticle(goal))
-    else -> stringResource(Str.mantra_today_over_goal, malasText(malas), goal)
+fun mantraTodayText(today: Int, goal: Int?): String = stringResource(Str.mantra_today, malasOfGoalText(today, goal))
+
+/** "In all: 10 malas (1,080 mantras)"; with a total goal the mantras are "1,080 / 111,111". */
+@Composable
+fun mantraTotalText(mantra: MantraStats): String {
+    val numbers = rememberNumberFormat()
+    val count = numbers.format(mantra.mantras)
+    val ofGoal = mantra.mantraGoal?.let { "$count / ${numbers.format(it)}" } ?: count
+    return stringResource(Str.mantra_total, malasText(mantra.total), ofGoal)
 }
 
-/** What there is of all that is counted, one by one, against the [goal], in a sentence. */
+/** Both, one after the other. */
 @Composable
-fun countTotalSentence(count: Long, goal: Int?): String {
-    val numbers = rememberNumberFormat()
-    val done = numbers.format(count)
-    return when {
-        goal == null && count == 0L -> stringResource(Str.count_total_none)
-        goal == null -> stringResource(Str.count_total, done)
-        count == 0L -> stringResource(Str.count_total_none_of_goal, outOf(goal))
-        count < goal -> stringResource(Str.count_total_of_goal, done, outOf(goal))
-        count == goal.toLong() -> stringResource(Str.count_total_goal, withArticle(goal))
-        else -> stringResource(Str.count_total_over_goal, done, numbers.format(goal))
-    }
-}
+fun mantraSummary(mantra: MantraStats, dailyGoal: Int?): String =
+    "${mantraTodayText(mantra.today, dailyGoal)}. ${mantraTotalText(mantra)}"
 
 /** What there is of the mala being counted, in a sentence. */
 @Composable
-fun looseSentence(mantra: MantraStats): String = countTotalSentence(mantra.looseMantras.toLong(), MANTRAS_PER_MALA)
+fun looseSentence(mantra: MantraStats): String {
+    val count = mantra.looseMantras
+    val done = rememberNumberFormat().format(count)
+    val goal = MANTRAS_PER_MALA
+    return when {
+        count == 0 -> stringResource(Str.count_total_none_of_goal, outOf(goal))
+        count < goal -> stringResource(Str.count_total_of_goal, done, outOf(goal))
+        count == goal -> stringResource(Str.count_total_goal, withArticle(goal))
+        else -> stringResource(Str.count_total_over_goal, done, rememberNumberFormat().format(goal))
+    }
+}
 
 /** The number with the ending its language puts after it for "out of", which in Hungarian follows its last vowel. */
 @Composable

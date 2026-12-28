@@ -9,7 +9,7 @@ private val BandGround = Color(0xFF141416)
 internal const val CUSTOM_COLOR_FLOOR = 3.6
 
 /**
- * The custom colour of [hue]: the pure one of the colour wheel, such as lemon yellow at 60 degrees. Only where that is
+ * The colour of [hue] as former versions let it be mixed: the pure one of the colour wheel, such as lemon yellow at 60 degrees. Only where that is
  * too dark to be seen on a dark ground, around blue, is it made lighter.
  */
 fun customColor(hue: Float): Int {

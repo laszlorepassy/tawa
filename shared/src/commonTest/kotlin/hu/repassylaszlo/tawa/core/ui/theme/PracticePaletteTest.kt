@@ -10,8 +10,8 @@ import kotlin.test.assertTrue
 
 class PracticePaletteTest {
     @Test
-    fun `the palette offers twelve distinct colours`() {
-        assertEquals(PALETTE_SIZE, PracticePalette.ARGB.size, "the palette is exactly twelve muted presets")
+    fun `the palette offers thirty-two distinct colours`() {
+        assertEquals(PALETTE_SIZE, PracticePalette.ARGB.size, "the palette is exactly thirty-two muted presets")
         assertEquals(
             PracticePalette.ARGB.size,
             PracticePalette.ARGB.toSet().size,
@@ -40,85 +40,10 @@ class PracticePaletteTest {
         )
     }
 
-    /** Walks the grid as it is drawn, across and down. */
     @Test
-    fun `no two neighbouring cells in the grid look alike`() {
-        val cells: List<PracticeColor?> =
-            PracticePalette.VISIBLE + listOf(null) + PracticePalette.COLLAPSED_REMAINDER
-        var worst = Double.MAX_VALUE
-        var worstPair = ""
-        cells.forEachIndexed { i, cell ->
-            if (cell == null) return@forEachIndexed
-            val neighbours = buildList {
-                if ((i + 1) % SWATCHES_PER_ROW != 0) add(i + 1)
-                add(i + SWATCHES_PER_ROW)
-            }
-            neighbours.mapNotNull { cells.getOrNull(it) }.forEach { other ->
-                val delta = deltaE(cell.argb, other.argb)
-                if (delta < worst) {
-                    worst = delta
-                    worstPair = "${cell.name}/${other.name}"
-                }
-            }
-        }
-        assertTrue(
-            worst >= NEIGHBOUR_SEPARATION_FLOOR,
-            ("$worstPair are neighbours in the grid and measure ΔE %.1f, below the %.1f floor. " +
-                "Neighbours have to be obviously different — that is the whole reason ORDERED is not sorted by hue.")
-                .format(worst, NEIGHBOUR_SEPARATION_FLOOR),
-        )
-    }
-
-    /** The row most people see: its five colours must be obviously different. */
-    @Test
-    fun `the visible row's colours are obviously different from each other`() {
-        assertEquals(VISIBLE_ROW_SIZE, PracticePalette.VISIBLE.size, "the collapsed row shows a fixed number of presets")
-        var worst = Double.MAX_VALUE
-        var worstPair = ""
-        PracticePalette.VISIBLE.forEachIndexed { i, a ->
-            PracticePalette.VISIBLE.drop(i + 1).forEach { b ->
-                val delta = deltaE(a.argb, b.argb)
-                if (delta < worst) {
-                    worst = delta
-                    worstPair = "${a.name}/${b.name}"
-                }
-            }
-        }
-        assertTrue(
-            worst >= VISIBLE_SEPARATION_FLOOR,
-            ("$worstPair are both in the collapsed row and measure ΔE %.1f, below the %.1f floor. " +
-                "The visible row is chosen for distinctness; reordering ORDERED without re-checking that " +
-                "is what this test exists to catch.")
-                .format(worst, VISIBLE_SEPARATION_FLOOR),
-        )
-    }
-
-    /** Five colours a person would ask for by name. */
-    @Test
-    fun `the visible row covers the families a person would name`() {
-        val visible = PracticePalette.VISIBLE.toSet()
-        mapOf(
-            "a red" to setOf(PracticeColor.CLAY, PracticeColor.ROSE),
-            "a warm yellow or sand" to setOf(PracticeColor.SAND, PracticeColor.OLIVE, PracticeColor.TAN),
-            "a green" to setOf(PracticeColor.SAGE, PracticeColor.LIME),
-            "a blue" to setOf(PracticeColor.BLUE, PracticeColor.INDIGO, PracticeColor.TEAL),
-            "a violet" to setOf(PracticeColor.LAVENDER),
-        ).forEach { (description, family) ->
-            assertTrue(
-                visible.any { it in family },
-                "the collapsed row must contain $description; it is the row most users will ever see",
-            )
-        }
-    }
-
-    /** Together they are the whole palette, each colour once. */
-    @Test
-    fun `the visible row and the remainder partition the palette`() {
-        assertEquals(PracticePalette.ORDERED, PracticePalette.VISIBLE + PracticePalette.COLLAPSED_REMAINDER)
-        assertTrue(
-            PracticePalette.VISIBLE.none { it in PracticePalette.COLLAPSED_REMAINDER },
-            "a colour in both halves would be drawn twice once the grid is expanded",
-        )
+    fun `the grid is four rows of eight with every colour once`() {
+        assertEquals(List(GRID_ROWS) { SWATCHES_PER_ROW }, PracticePalette.ROWS.map { it.size })
+        assertEquals(PracticeColor.entries.toSet(), PracticePalette.ORDERED.toSet())
     }
 
     @Test
@@ -176,12 +101,8 @@ class PracticePaletteTest {
     }
 
     @Test
-    fun `the default is a colour the collapsed row actually shows`() {
+    fun `the default is a preset`() {
         assertTrue(PracticePalette.contains(PracticePalette.DEFAULT), "the default must be a real preset")
-        assertTrue(
-            PracticePalette.VISIBLE.any { it.argb == PracticePalette.DEFAULT },
-            "the default must be one of the presets the collapsed row draws, not one behind the expander",
-        )
     }
 
     private fun deltaE(argbA: Int, argbB: Int): Double {
@@ -215,26 +136,20 @@ class PracticePaletteTest {
         if (t > LAB_EPSILON) cbrt(t) else LAB_KAPPA * t + LAB_PIVOT_OFFSET
 
     private companion object {
-        const val PALETTE_SIZE = 12
+        const val PALETTE_SIZE = 32
 
         /** The same as `PracticeColorPicker`'s `SWATCHES_PER_ROW`. */
-        const val SWATCHES_PER_ROW = 6
+        const val SWATCHES_PER_ROW = 8
+        const val GRID_ROWS = 4
 
         /** CIE76 distance that is clearly different at a glance. */
         const val GLOBAL_SEPARATION_FLOOR = 10.0
-
-        const val NEIGHBOUR_SEPARATION_FLOOR = 15.0
-
-        const val VISIBLE_SEPARATION_FLOOR = 20.0
 
         /** WCAG 2.1 SC 1.4.11, non-text contrast. */
         const val NON_TEXT_FLOOR = 3.0
 
         /** A little above the lightest preset ([PracticeColor.LIME], 8.37:1). */
         const val MUTED_CEILING = 9.0
-
-        /** Six cells fit in a row on a 360dp phone, and one is the custom wheel. */
-        const val VISIBLE_ROW_SIZE = 5
 
         const val RETIRED_PASTEL_RED = 0xFFFF9FA8.toInt()
 

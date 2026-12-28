@@ -10,6 +10,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,6 +42,7 @@ import kotlin.js.ExperimentalWasmJsInterop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.w3c.dom.Worker
 
@@ -54,7 +57,10 @@ fun main() {
     MainScope().launch {
         if (!acquireDataLock()) {
             askOtherTabToRaise()
-            ComposeViewport(VIEWPORT) { OtherTabNotice() }
+            ComposeViewport(VIEWPORT) {
+                OtherTabNotice()
+                LaunchedEffect(Unit) { hideSplash() }
+            }
             return@launch
         }
         listenForRaise()
@@ -72,7 +78,31 @@ fun main() {
         val weekly = WeeklyBackupDownload(graph.exporter, graph.timeProvider)
         syncWhileVisible(graph.sync, scope)
         runReminders(graph, reminders, weekly, settings, scope)
-        ComposeViewport(VIEWPORT) { WebApp(graph, settings, texts, reminders, weekly) }
+        notifyReminders(reminders, texts, scope)
+        val records = database.invalidationTracker.createFlow("practices", "entries")
+            .map { graph.exporter.buildBackup().practices.isNotEmpty() }
+        ComposeViewport(VIEWPORT) {
+            val hasRecords by produceState(false) { value = records.first { it } }
+            WebApp(graph, settings, texts, reminders, weekly, hasRecords)
+            LaunchedEffect(Unit) { hideSplash() }
+        }
+    }
+}
+
+/** Takes away the "loading" of index.html, which is over the page until the app is drawn. */
+private fun hideSplash(): Unit = js("document.getElementById('loading')?.remove()")
+
+/** A reminder that comes up is notified too, once. */
+private fun notifyReminders(reminders: WebReminders, texts: WebTexts, scope: CoroutineScope) {
+    scope.launch {
+        var seen = emptySet<Long>()
+        reminders.notices.shown.collect { shown ->
+            shown.filter { it.occurrenceId !in seen }.forEach {
+                val body = texts.current().get(Str.web_notification_reminder)
+                showNotification(it.practiceName, body, "tawa-reminder-${it.occurrenceId}")
+            }
+            seen = shown.map { it.occurrenceId }.toSet()
+        }
     }
 }
 
@@ -138,6 +168,7 @@ private fun WebApp(
     texts: WebTexts,
     reminders: WebReminders,
     weekly: WeeklyBackupDownload,
+    hasRecords: Boolean,
 ) {
     val choices by settings.choices.collectAsState()
     // The backup screen opens over the app, from the settings and from the reminder; it is not a route of the app.
@@ -163,7 +194,7 @@ private fun WebApp(
                     ),
                     openTimerSignal = timerSignal.intValue,
                     overlay = {
-                        WebNotices(backupOpen, weekly, onBackup = { backupOpen = true })
+                        WebNotices(backupOpen, hasRecords, weekly, onBackup = { backupOpen = true })
                         if (backupOpen) BackupOverlay(onClose = { backupOpen = false })
                         WebReminderQuestion(reminders, answers) { timerSignal.intValue++ }
                     },

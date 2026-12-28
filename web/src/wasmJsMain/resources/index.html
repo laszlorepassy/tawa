@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#16203A">
+  <meta name="theme-color" content="#F2FCF5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0D150F" media="(prefers-color-scheme: dark)">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Tawa">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -21,6 +22,23 @@
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
     }
     @media (prefers-color-scheme: dark) { html, body { background: #0D150F; } }
+
+    /* Shown until the app is drawn (Main.kt takes it away): the first load is several megabytes. */
+    #loading {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 24px;
+      text-align: center;
+      font: 16px/1.4 system-ui, sans-serif;
+      color: #16203A;
+    }
+    #loading img { width: 96px; height: 96px; border-radius: 22px; }
+    @media (prefers-color-scheme: dark) { #loading { color: #F2FCF5; } }
 
     /* The offer of a new version, at the bottom, over the app. It does not block the app. */
     #update-offer {
@@ -55,6 +73,35 @@
 </head>
 <body>
   <div id="app"></div>
+  <div id="loading" role="status">
+    <img src="icons/icon-192.png" alt="">
+    <span id="loading-text">Tawa…</span>
+  </div>
+  <noscript><style>#loading { display: none; }</style><p>A Tawához JavaScript kell. Tawa needs JavaScript.</p></noscript>
+  <script>
+    // The app is compiled to WebAssembly with garbage collection; an older browser would only show an empty page.
+    const LOADING_TEXTS = {
+      hu: {
+        loading: 'Betöltés…',
+        old: 'Ez a böngésző túl régi a Tawához. Frissítsd: iPhone-on iOS 18.2 vagy újabb kell.',
+        failed: 'A Tawát nem sikerült betölteni. Ellenőrizd a kapcsolatot, és töltsd újra az oldalt.',
+      },
+      en: {
+        loading: 'Loading…',
+        old: 'This browser is too old for Tawa. Update it: an iPhone needs iOS 18.2 or newer.',
+        failed: 'Tawa could not be loaded. Check the connection, and reload the page.',
+      },
+    };
+    const loadingText = (key) => {
+      const text = document.getElementById('loading-text');
+      if (text) text.textContent = LOADING_TEXTS[(navigator.language || 'en').startsWith('hu') ? 'hu' : 'en'][key];
+    };
+    loadingText('loading');
+    // A module of one struct type: valid only where WebAssembly has garbage collection.
+    const gcModule = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0]);
+    if (typeof WebAssembly !== 'object' || !WebAssembly.validate(gcModule)) loadingText('old');
+    else window.addEventListener('unhandledrejection', () => loadingText('failed'));
+  </script>
   <div id="update-offer" hidden role="status">
     <span id="update-offer-text"></span>
     <button id="update-offer-button" type="button"></button>
@@ -103,6 +150,6 @@
       });
     }
   </script>
-  <script src="tawa.js"></script>
+  <script src="tawa.js" onerror="loadingText('failed')"></script>
 </body>
 </html>

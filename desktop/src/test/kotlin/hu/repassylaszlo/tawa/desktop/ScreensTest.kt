@@ -28,7 +28,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -46,8 +45,6 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.localizedDateFormat
 import hu.repassylaszlo.tawa.domain.minusDays
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import hu.repassylaszlo.tawa.practice.CustomColorDialog
-import hu.repassylaszlo.tawa.practice.PRACTICE_COLOR_HUE_SLIDER_TEST_TAG
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.reminding.GongSound
 import hu.repassylaszlo.tawa.reminding.IntervalGong
@@ -71,12 +68,7 @@ import kotlinx.datetime.LocalTime
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
-/** A colour of the earlier picker, which had more sliders. */
-private const val BROWN = 0xFF8A6A4F.toInt()
-private const val LEMON_YELLOW = 0xFFFFFF00.toInt()
 
-/** 60 of 360 degrees. */
-private const val YELLOW_PLACE = 1f / 6
 
 /** Goes through the app as its user would, and leaves pictures of the screens in `out/desktopScreens`. */
 @OptIn(ExperimentalTestApi::class)
@@ -331,7 +323,7 @@ class ScreensTest {
             openPractice(texts.get(Str.preset_avalokiteshvara))
             val id = runBlocking { app.graph.database.practiceDao().findAllSnapshot() }.single().id
             suspend fun malas() = app.entries(id).associate { it.date to it.value }
-            awaitPart(texts.get(Str.mantra_today_none))
+            awaitPart(texts.get(Str.mantra_today, "0 málá"))
             onNodeWithContentDescription(texts.get(Str.mantras_change)).performClick()
             onNode(hasSetTextAction()).performTextInput("7")
             await(texts.get(Str.mantras_new_total, "7 málá"))
@@ -351,8 +343,8 @@ class ScreensTest {
             waitUntil(timeoutMillis = SCREEN_WAIT) { runBlocking { malas() } == mapOf(yesterday.toString() to 4) }
 
             // In the total, but not today.
-            awaitPart(texts.get(Str.count_total, "432"))
-            awaitPart(texts.get(Str.mantra_today_none))
+            awaitPart(texts.get(Str.mantra_total, "4 málá", "432"))
+            awaitPart(texts.get(Str.mantra_today, "0 málá"))
             open(MainScreen.STATISTICS)
             click(texts.get(Str.mantras_days))
             picture("mantra-days")
@@ -365,7 +357,7 @@ class ScreensTest {
             // The malas from before the app are in the total, but on no day.
             onNodeWithContentDescription(texts.get(Str.action_back)).performClick()
             openPractice(texts.get(Str.preset_avalokiteshvara))
-            awaitPart(texts.get(Str.count_total, "216"))
+            awaitPart(texts.get(Str.mantra_total, "2 málá", "216"))
             onNodeWithContentDescription(texts.get(Str.practice_edit)).performClick()
             await(texts.get(Str.practice_editor_earlier_malas_hint))
             val earlier = onNode(hasSetTextAction() and hasText(texts.get(Str.practice_editor_earlier_malas)))
@@ -467,7 +459,7 @@ class ScreensTest {
                 waitUntil(timeoutMillis = SCREEN_WAIT) {
                     runBlocking { app.graph.database.practiceDao().findById(id)?.mantraGoal } == 111_111
                 }
-                val progress = hasText("-ből", substring = true)
+                val progress = hasText("/ 111", substring = true)
                 waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(progress).fetchSemanticsNodes().isNotEmpty() }
                 picture("mantra-of-goal")
             }
@@ -651,24 +643,6 @@ class ScreensTest {
                 if (!paused) picture("tray-menu-keyboard")
                 press(listOf(Key.Enter, Key.DirectionUp, Key.Enter))
                 assertEquals(listOf("open", "pause ${!paused}", "quit", "pause ${!paused}"), chosen)
-            }
-        }
-    }
-
-    @Test
-    fun `lemon yellow can be chosen as a custom colour`() {
-        for (dark in listOf(true, false)) {
-            runDesktopComposeUiTest(width = 460, height = 420) {
-                val chosen = mutableListOf<Int>()
-                setContent { Themed(dark) { CustomColorDialog(BROWN, chosen::add, onDismiss = {}) } }
-                val confirm = onNodeWithText(texts.get(Str.practice_editor_color_custom_confirm))
-                confirm.performClick()
-                onNodeWithTag(PRACTICE_COLOR_HUE_SLIDER_TEST_TAG)
-                    .performSemanticsAction(SemanticsActions.SetProgress) { it(YELLOW_PLACE) }
-                waitForIdle()
-                picture(if (dark) "custom-colour-dark" else "custom-colour")
-                confirm.performClick()
-                assertEquals(listOf(BROWN, LEMON_YELLOW), chosen)
             }
         }
     }
