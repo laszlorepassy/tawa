@@ -24,6 +24,7 @@
 - **Android** 12 vagy újabb: [**tawa-2026-12-28.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-28.apk). Nyisd meg a telefonon, és engedélyezd a telepítést.
 - **Windows** 11: [**Tawa-setup-2026-12-28.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-28.exe). Futtasd; ha a Windows figyelmeztet, válaszd a *További információ*, majd a *Futtatás mindenképpen* lehetőséget.
 - **Linux**, 64 bites Intel vagy AMD: [**Tawa-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). Engedélyezd, hogy programként fusson, majd kattints rá duplán.
+- **Böngészőben** (iPhone-on is): [**tawa.repassylaszlo.hu**](https://tawa.repassylaszlo.hu). Nem kell telepíteni; iPhone-on a *Megosztás*, majd a *Főképernyőhöz adás* paranccsal teheted ki a képernyőre. Az emlékeztetői csak addig szólnak, amíg nyitva van.
 
 Ezek a linkek a legújabb változatot adják. A fájlnévben lévő dátum a verzió; a linuxos fájl neve mindig ugyanaz. A részletes lépések a [Telepítés](#telepítés) részben vannak.
 

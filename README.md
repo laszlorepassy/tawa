@@ -24,6 +24,7 @@
 - **Android** 12 or newer: [**tawa-2026-12-28.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-28.apk). Open it on the phone and allow the installation.
 - **Windows** 11: [**Tawa-setup-2026-12-28.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-28.exe). Run it; if Windows warns, choose *More info*, then *Run anyway*.
 - **Linux**, 64-bit Intel or AMD: [**Tawa-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage). Allow it to run as a program, then double-click it.
+- **In a browser** (also on an iPhone): [**tawa.repassylaszlo.hu**](https://tawa.repassylaszlo.hu). Nothing to install; on an iPhone, choose *Share*, then *Add to Home Screen*. Its reminders only speak while it is open.
 
 These links give the latest version. The date in the file name is the version; the Linux file always has the same name. The steps in detail are under [Install](#install).
 
