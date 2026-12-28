@@ -13,4 +13,3 @@ Az elkészült tételek: [2026-12-28](docs/todo-archive/2026-12-28.md).
 ## Ellenőrzés és kiadás előtt
 
 - [ ] **iPhone-próba** ideiglenes címen (a közzététel előtt jóváhagyás kell).
-- [ ] **`tawa-webwork` konténer és kötete** törlése a munka végén (most megmaradt).
