@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="README.md">In English</a></strong>
+  <strong><a href="https://repassylaszlo.hu/tawa/">Weblap</a></strong>
+  · <strong><a href="README.md">In English</a></strong>
   · <a href="#letöltés">Letöltés</a>
   · <a href="docs/guide.hu.md">Útmutató</a>
   · <a href="#mit-tud">Mit tud?</a>

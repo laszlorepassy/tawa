@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="README.hu.md">Magyarul</a></strong>
+  <strong><a href="https://repassylaszlo.hu/en/tawa/">Website</a></strong>
+  · <strong><a href="README.hu.md">Magyarul</a></strong>
   · <a href="#download">Download</a>
   · <a href="docs/guide.md">User guide</a>
   · <a href="#features">Features</a>
