@@ -58,7 +58,7 @@ Everything in detail: [**User guide**](docs/guide.md).
 ## Privacy
 
 - No account, ads or analytics. Your records stay on your device, unless you export or share a file or turn on sync.
-- Sync is encrypted end to end: the relay cannot read the records and stores nothing. Keep the code to yourself.
+- Sync is encrypted end to end: the relay cannot read the records. It keeps the latest state, encrypted, for your other devices. Keep the code to yourself.
 - The apps ask GitHub whether there is a new version; this can be turned off.
 - Backup files are not encrypted, and the weekly backup is on from the start.
 

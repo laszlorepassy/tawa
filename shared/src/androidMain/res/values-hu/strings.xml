@@ -202,13 +202,13 @@
     <string name="sync_scan_supporting">Az a kód, amelyet egy másik eszköz a Másik eszköz csatlakoztatása sorral mutat.</string>
     <string name="sync_enter_code">Kód beírása</string>
     <string name="sync_enter_code_supporting">Az a szöveg, amelyet egy másik eszköz a Másik eszköz csatlakoztatása sorral mutat.</string>
-    <string name="sync_joined">A kód elfogadva. Az adatok akkor jönnek át, amikor a Tawa egyszerre fut mindkét eszközön.</string>
+    <string name="sync_joined">A kód elfogadva. Az adatok rövidesen átjönnek.</string>
     <string name="sync_not_code">Ez nem a Tawa kódja.</string>
     <string name="sync_no_answer">A másik eszköz nem válaszolt. Maradjon a képernyőjén a kód, és legyen mindkettő online. Ha már másokkal van összekapcsolva, előbb válaszd le.</string>
     <string name="sync_scan_failed">A kódolvasó nem indult el. A Google Play-szolgáltatások kellenek hozzá.</string>
     <string name="sync_status_offline">Ehhez az eszközhöz tartozik szinkronizálási kód. Most nincs kapcsolat a szinkronizáló szerverrel.</string>
-    <string name="sync_status_searching">Másik eszköz keresése…</string>
-    <string name="sync_status_searching_hint">Nyisd meg a Tawát azon is. Ha még sosem jöttek át adatok, válaszd le ezt az eszközt, és kérj új kódot.</string>
+    <string name="sync_status_waiting">Most nincs megnyitva másik eszköz. A változások titkosítva a szinkronizáló szerverre kerülnek, és a többi a megnyitásakor átveszi őket.</string>
+    <string name="sync_status_last">Utolsó szinkronizálás: %1$s</string>
     <string name="sync_log_title">Szinkronizálási napló</string>
     <string name="sync_log_supporting">A legutóbbi kapcsolódások és hibák.</string>
     <string name="sync_log_empty">Még nem történt semmi.</string>
@@ -221,6 +221,7 @@
     <string name="sync_log_peer_here">Megjelent egy másik eszköz.</string>
     <string name="sync_log_peer_gone">Nincs másik eszköz a kapcsolatban.</string>
     <string name="sync_log_in_sync">Az adatok egyeznek.</string>
+    <string name="sync_log_stored">Elmentve a szinkronizáló szerverre.</string>
     <string name="sync_log_unreadable">Olvashatatlan üzenet érkezett egy másik eszközről.</string>
     <string name="sync_log_other_version">Egy másik eszközön a Tawa más változata fut.</string>
     <string name="sync_log_no_answer">A kódot mutató eszköz nem válaszolt.</string>

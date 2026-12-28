@@ -35,7 +35,7 @@ enum class SyncStatus {
     /** The relay cannot be reached. */
     OFFLINE,
 
-    /** No other device is connected. */
+    /** No other device is connected; the relay keeps the records for them. */
     WAITING,
     CONNECTED,
 
@@ -46,8 +46,8 @@ enum class SyncStatus {
 enum class JoinResult { JOINED, NOT_A_CODE, NO_ANSWER }
 
 /**
- * Keeps the records of any number of devices the same. It only works between those that are connected to the relay at
- * the same time, which passes their messages on and keeps nothing.
+ * Keeps the records of any number of devices the same. The relay passes the messages of those that are connected on to
+ * each other, and keeps the last state sent, encrypted, for those that connect later.
  */
 class Sync(
     private val relay: Relay,
@@ -85,7 +85,7 @@ class Sync(
         }
     }
 
-    /** One quick exchange, if another device is there. */
+    /** One quick exchange, with the relay and with a device that is there. */
     suspend fun once() {
         val pairing = pairings.pairing.first()?.takeIf { isAvailable && it.isConfirmed }
         // When run() is connected, it sends the changes too.

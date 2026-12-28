@@ -94,7 +94,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 <details>
 <summary><strong>Hogyan adódnak össze a bejegyzések?</strong></summary>
 
-- Adat csak egyszerre online lévő eszközök között megy át, legfeljebb tíz között: a telefonon legyen megnyitva a Tawa, a számítógépen fusson (elég az óra melletti ikon). Nem kell mindnek egyszerre jelen lennie: amit az egyik megtudott egy másiktól, azt továbbadja a harmadiknak. A telefon akkor is próbálkozik egy pillanatig, amikor az értesítésen válaszolsz egy emlékeztetőre.
+- Az eszközöknek nem kell egyszerre futniuk: mindegyik titkosítva a közvetítőn hagyja, amije van, és a többi a Tawa következő megnyitásakor átveszi. Csak az első összekapcsoláshoz kell mindkettő egyszerre, amíg az egyik a kódot mutatja. A telefon akkor is próbálkozik egy pillanatig, amikor az értesítésen válaszolsz egy emlékeztetőre.
 - A különböző eszközökön feljegyzett málák összeadódnak: minden eszköz külön számolja a napot, és a napi érték ezek összege. Csak az egész málák szinkronizálódnak; a félkész málában számoltak azon az eszközön maradnak, amelyiken számolod őket, amíg meg nem telik. Ha ugyanazt több eszközön is módosítottad, a legutóbbi módosítás marad meg, az eszközök órája szerint. Amit az egyiken törölsz, az mindegyiken törlődik.
 - Egy emlékeztető-időpontnak naponta egy válasza van. Ha két eszközön is válaszoltál rá, mielőtt találkoztak volna, a későbbi válasz marad.
 - Ha egy mintából felvett, vagy azonos nevű és típusú gyakorlat több eszközön is megvolt az összekapcsoláskor, egy lesz belőlük, mindegyik emlékeztetőinek időpontjaival. A minták általad módosított időpontjai az eredetiek helyére lépnek.
@@ -111,7 +111,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 *Az eszköz leválasztása* csak annak az eszköznek a szinkronizálását állítja le, és az megtartja, ami rajta van. A többi szinkronban marad egymással.
 
 - Az eszközről semmit nem töröl, és a többi nem kap róla értesítést.
-- A kódot nem érvényteleníti. Akinél megvan a kód, az újra csatlakozhat vele, és elolvashatja a bejegyzéseket. Ha egy eszköz elveszett, vagy a kód máshoz került, válaszd le az összes eszközödet, és kapcsold össze őket újra: így új kód készül. Ami az elveszett eszközön már rajta van, az ott marad.
+- A kódot nem érvényteleníti. Akinél megvan a kód, az újra csatlakozhat vele, és elolvashatja a bejegyzéseket; amit a közvetítő ezzel a kóddal őriz, 90 napig megmarad. Ha egy eszköz elveszett, vagy a kód máshoz került, válaszd le az összes eszközödet, és kapcsold össze őket újra: így új kód készül. Ami az elveszett eszközön már rajta van, az ott marad.
 - Újracsatlakoztatáskor az eszköz újnak számít. Ha közben rajta is és a többin is változott ugyanannak a napnak a málászáma, arra a napra a nagyobb szám marad meg.
 - Ha egy eszköz leválasztása alatt töröltél egy gyakorlatot, az visszajön, amikor az eszközt újra csatlakoztatod.
 
@@ -120,7 +120,7 @@ Telefonok és számítógépek tetszőleges összeállításban megoszthatják e
 ## Adatvédelem
 
 - **Minden nálad marad.** A Tawában nincs fiók, reklám vagy statisztikai adatgyűjtés. A gyakorlataid és a bejegyzéseid a telefonodon vagy a számítógépeden maradnak, hacsak nem exportálsz vagy osztasz meg egy fájlt, vagy nem kapcsolod be a szinkronizálást.
-- **A szinkronizálás végpontok között titkosított.** A bejegyzések egy kis közvetítőn át jutnak el a többi eszközödre, amelyet a szerző a Cloudflare-nél futtat. A titkosítás kulcsa csak a kódban van benne, ezért a közvetítő nem tudja elolvasni őket, és nem is tárol semmit. Mint minden kiszolgáló, látja az eszközök internetcímét, és hogy mikor csatlakoznak. A forráskódja [itt van](../relay/relay.js), és [sajátot is futtathatsz](../relay/README.md) (a leírás angol).
+- **A szinkronizálás végpontok között titkosított.** A bejegyzések egy kis közvetítőn át jutnak el a többi eszközödre, amelyet a szerző a Cloudflare-nél futtat. A titkosítás kulcsa csak a kódban van benne, ezért a közvetítő nem tudja elolvasni őket. A legutóbb elküldött állapotot titkosítva megőrzi a később csatlakozó eszközöknek, és törli, ha 90 napig egyik eszköz sem csatlakozik. Mint minden kiszolgáló, látja az eszközök internetcímét, és hogy mikor csatlakoznak. A forráskódja [itt van](../relay/relay.js), és [sajátot is futtathatsz](../relay/README.md) (a leírás angol).
 - **A kódot ne add oda másnak:** ennyi elég a bejegyzéseid elolvasásához.
 - **Új változat keresése:** a Tawa minden indításkor, azután legfeljebb kétóránként lekéri a GitHubról a legutóbbi kiadás címét és leírását. Telefonon akkor, amikor használod, és ha frissítheti magát, a háttérben is, háromóránként, Wi-Fin; számítógépen akkor is, amíg a tálcán fut. Az új változatot is a GitHubról tölti le, és összeveti az ott megadott ellenőrzőösszeggel. Rólad, a bejegyzéseidről és a nálad lévő verzióról semmit nem küld, de mint minden webhely, a GitHub is látja az internetcímedet. A *Beállítások* képernyőn az *Új változat keresése* kapcsolóval kikapcsolható.
 - A málákat naponként tárolja: sem a biztonsági mentésbe, sem a szinkronizálásba nem kerül bele az időpontjuk. Csak maga az eszköz jegyzi meg, hogy az egyes gyakorlatoknál mikor készült az utolsó 20 feljegyzés, és ezt a gyakorlat oldalának alján mutatja, hogy lásd, nem számoltál-e valamit kétszer.

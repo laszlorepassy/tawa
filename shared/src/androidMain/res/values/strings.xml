@@ -260,13 +260,13 @@
     <string name="sync_scan_supporting">The one another device shows under Connect another device.</string>
     <string name="sync_enter_code">Enter a code</string>
     <string name="sync_enter_code_supporting">The text another device shows under Connect another device.</string>
-    <string name="sync_joined">Code accepted. The records arrive once Tawa is running on both devices at the same time.</string>
+    <string name="sync_joined">Code accepted. The records arrive shortly.</string>
     <string name="sync_not_code">This is not a code of Tawa.</string>
     <string name="sync_no_answer">The other device did not answer. Keep its code on the screen, and check that both are online. If it is already connected to others, disconnect it first.</string>
     <string name="sync_scan_failed">The code scanner could not start. It needs Google Play services.</string>
     <string name="sync_status_offline">This device has a sync code. It cannot reach the sync server right now.</string>
-    <string name="sync_status_searching">Looking for another device…</string>
-    <string name="sync_status_searching_hint">Open Tawa there too. If no records have ever arrived, disconnect this device and get a new code.</string>
+    <string name="sync_status_waiting">No other device is open now. Changes are saved encrypted on the sync server, and the others take them when you open them.</string>
+    <string name="sync_status_last">Last synced: %1$s</string>
     <string name="sync_log_title">Sync log</string>
     <string name="sync_log_supporting">The latest connections and errors.</string>
     <string name="sync_log_empty">Nothing has happened yet.</string>
@@ -279,6 +279,7 @@
     <string name="sync_log_peer_here">Another device appeared.</string>
     <string name="sync_log_peer_gone">No other device is connected.</string>
     <string name="sync_log_in_sync">The records match.</string>
+    <string name="sync_log_stored">Saved on the sync server.</string>
     <string name="sync_log_unreadable">An unreadable message arrived from another device.</string>
     <string name="sync_log_other_version">Another device has a different version of Tawa.</string>
     <string name="sync_log_no_answer">The device showing the code did not answer.</string>

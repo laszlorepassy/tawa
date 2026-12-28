@@ -35,6 +35,7 @@ enum class SyncLogKind {
     OTHER_VERSION,
     NO_ANSWER,
     FAILED,
+    STORED,
 }
 
 /** [count] times in a row, the last one at [time], in milliseconds since 1970. */

@@ -24,19 +24,28 @@ internal class Conversation(
     private var isPeerHere = false
     private var isSettled = false
 
+    /** The relay has said who is here, and what it kept, if anything, came before that. */
+    private var isJoined = false
+    private var isStoring = false
+
+    /** A newer or older app has written what the relay keeps, or is here: it is not written over. */
+    private var hasOtherVersion = false
+
     /** What this device said last since somebody arrived. */
     private var told: SyncState? = null
 
-    /** What this device and those it heard of have in common. */
+    /** What this device and those it heard of, or the relay, have in common. */
     private var agreed: SyncState? = null
 
     suspend fun follow() {
         while (true) handle(opened.events.receive())
     }
 
+    /** Takes what the relay kept, leaves there what is new here, and hears out a device that is there now. */
     suspend fun exchangeOnce() {
-        receiveWithin(PEER_WAIT) { isPeerHere }
+        receiveWithin(PEER_WAIT) { isJoined }
         if (isPeerHere) receiveWithin(ANSWER_WAIT) { isSettled || !isPeerHere }
+        receiveWithin(ANSWER_WAIT) { !isStoring }
     }
 
     private suspend fun receiveWithin(limit: Duration, isDone: () -> Boolean) = withTimeoutOrNull(limit) {
@@ -48,10 +57,17 @@ internal class Conversation(
             SyncEvent.PeerHere -> greet()
             SyncEvent.PeerGone -> {
                 isPeerHere = false
-                status.value = SyncStatus.WAITING
+                isJoined = true
+                if (!hasOtherVersion) status.value = SyncStatus.WAITING
                 log.add(SyncLogKind.PEER_GONE)
+                tellNews()
             }
-            SyncEvent.LocalChange -> if (isPeerHere) tables.read(device).takeIf { it != agreed }?.let { tell(it) }
+            // Not before what the relay kept is taken over, or it would be lost under this.
+            SyncEvent.LocalChange -> if (isJoined) tellNews()
+            SyncEvent.Stored -> {
+                isStoring = false
+                log.add(SyncLogKind.STORED)
+            }
             is SyncEvent.Received -> {
                 val message = opened.understand(event)
                 if (message == null) log.add(SyncLogKind.UNREADABLE) else answer(message)
@@ -62,16 +78,30 @@ internal class Conversation(
     /** Everyone does this when one arrives, so the new one hears of all and they of it. */
     private suspend fun greet() {
         isPeerHere = true
+        isJoined = true
+        isSettled = false
         told = null
         log.add(SyncLogKind.PEER_HERE)
         if (status.value != SyncStatus.CONNECTED) status.value = SyncStatus.WAITING
         opened.send(SyncMessage.Hello(SYNC_VERSION, tables.read(device).fingerprint()))
+        // The relay has nothing yet.
+        if (agreed == null) tellNews()
+    }
+
+    /**
+     * Sends what the others, or the relay, do not have yet. A device whose code nobody has taken says nothing: what it
+     * would find at the relay later has to be from another one.
+     */
+    private suspend fun tellNews() {
+        if (hasOtherVersion || pairings.pairing.first()?.isConfirmed != true) return
+        val state = tables.read(device)
+        if (state != agreed) tell(state)
     }
 
     private suspend fun answer(message: SyncMessage) {
         when (message) {
             is SyncMessage.Hello -> hear(message)
-            is SyncMessage.State -> if (message.version == SYNC_VERSION) takeOver(message)
+            is SyncMessage.State -> if (message.version == SYNC_VERSION) takeOver(message) else otherVersion()
             is SyncMessage.Invite -> {
                 val isFree = pairings.pairing.first()?.isConfirmed == false
                 if (isFree && SyncSecret.parse(message.code) != null) join(message.code)
@@ -79,12 +109,21 @@ internal class Conversation(
         }
     }
 
-    private suspend fun hear(hello: SyncMessage.Hello) {
-        // It has the secret, so it got the code from here.
+    /** It has the secret, so it got the code from here. */
+    private suspend fun confirm() {
         pairings.pairing.first()?.takeIf { !it.isConfirmed }?.let { pairings.save(it.copy(isConfirmed = true)) }
+    }
+
+    private suspend fun otherVersion() {
+        hasOtherVersion = true
+        status.value = SyncStatus.OTHER_VERSION
+        log.add(SyncLogKind.OTHER_VERSION)
+    }
+
+    private suspend fun hear(hello: SyncMessage.Hello) {
+        confirm()
         if (hello.version != SYNC_VERSION) {
-            status.value = SyncStatus.OTHER_VERSION
-            log.add(SyncLogKind.OTHER_VERSION)
+            otherVersion()
             return
         }
         val state = tables.read(device)
@@ -103,6 +142,7 @@ internal class Conversation(
             log.add(SyncLogKind.UNREADABLE, describe(failure))
             return
         }
+        confirm()
         val merged = tables.receive(theirs, device)
         // The others heard it too, and come to the same by themselves if they know what this device said.
         if (merged != theirs && merged != told) tell(merged)
@@ -112,12 +152,13 @@ internal class Conversation(
 
     private suspend fun settled() {
         isSettled = true
-        status.value = SyncStatus.CONNECTED
+        status.value = if (isPeerHere) SyncStatus.CONNECTED else SyncStatus.WAITING
         log.add(SyncLogKind.IN_SYNC)
     }
 
     private suspend fun tell(state: SyncState) {
-        opened.send(SyncMessage.State(SYNC_VERSION, state.values.toList()))
+        opened.send(SyncMessage.State(SYNC_VERSION, state.values.toList()), isKept = true)
+        isStoring = true
         told = state
         agreed = state
     }

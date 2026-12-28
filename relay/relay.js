@@ -1,5 +1,6 @@
 // The relay between the devices of one person. It passes their encrypted messages on to each other while they are
-// connected, and keeps nothing. shared/.../sync/Relay.kt is its client.
+// connected, and keeps the last one it was asked to keep for those that connect later. It cannot read any of them.
+// shared/.../sync/Relay.kt is its client.
 import { DurableObject } from "cloudflare:workers";
 
 const PATH = /^\/room\/([0-9a-f]{64})\/([0-9a-f]{32})$/;
@@ -7,6 +8,10 @@ const MAX_BYTES = 4 * 1024 * 1024;
 const MAX_DEVICES = 10;
 const TOO_BIG = 1009;
 const REPLACED = 4000;
+// A row of the database holds at most 2 MB.
+const PART_BYTES = 1024 * 1024;
+// What is kept is forgotten when no device has connected for this long.
+const KEPT_FOR_MS = 90 * 24 * 60 * 60 * 1000;
 
 export default {
   async fetch(request, env) {
@@ -27,15 +32,67 @@ export class Room extends DurableObject {
     for (const old of this.ctx.getWebSockets(device)) close(old, REPLACED);
     const { 0: client, 1: server } = new WebSocketPair();
     this.ctx.acceptWebSocket(server, [device]);
+    // First, so that it is taken over before anything is said about who is here.
+    const kept = this.kept();
+    if (kept) {
+      server.send(kept);
+      await this.postpone();
+    }
     server.send(others.length > 0 ? "here" : "gone");
     for (const other of others) other.send("here");
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  webSocketMessage(socket, message) {
-    if (typeof message === "string") return;
-    if (message.byteLength > MAX_BYTES) close(socket, TOO_BIG);
-    else for (const other of this.open()) if (other !== socket) other.send(message);
+  async webSocketMessage(socket, message) {
+    if (typeof message === "string") {
+      // Of the next message. Attached to the socket, as the object may sleep in between.
+      if (message === "keep") socket.serializeAttachment({ keep: true });
+      return;
+    }
+    if (message.byteLength > MAX_BYTES) return close(socket, TOO_BIG);
+    for (const other of this.open()) if (other !== socket) other.send(message);
+    if (!socket.deserializeAttachment()?.keep) return;
+    socket.serializeAttachment(null);
+    this.keep(message);
+    await this.postpone();
+    socket.send("stored");
+  }
+
+  /** Puts [message] in place of what was kept. */
+  keep(message) {
+    const sql = this.ctx.storage.sql;
+    this.ctx.storage.transactionSync(() => {
+      sql.exec("CREATE TABLE IF NOT EXISTS kept (part INTEGER PRIMARY KEY, bytes BLOB)");
+      sql.exec("DELETE FROM kept");
+      for (let part = 0; part * PART_BYTES < message.byteLength; part++) {
+        const bytes = message.slice(part * PART_BYTES, (part + 1) * PART_BYTES);
+        sql.exec("INSERT INTO kept VALUES (?, ?)", part, bytes);
+      }
+    });
+  }
+
+  /** What was kept, or null. A room nothing was kept in has no table. */
+  kept() {
+    const sql = this.ctx.storage.sql;
+    if (sql.exec("SELECT 1 FROM sqlite_master WHERE name = 'kept'").toArray().length === 0) return null;
+    const parts = sql.exec("SELECT bytes FROM kept ORDER BY part").toArray().map((row) => new Uint8Array(row.bytes));
+    if (parts.length === 0) return null;
+    const whole = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+    let at = 0;
+    for (const part of parts) {
+      whole.set(part, at);
+      at += part.length;
+    }
+    return whole;
+  }
+
+  postpone() {
+    return this.ctx.storage.setAlarm(Date.now() + KEPT_FOR_MS);
+  }
+
+  async alarm() {
+    if (this.open().length > 0) await this.postpone();
+    else await this.ctx.storage.deleteAll();
   }
 
   webSocketClose(socket) {

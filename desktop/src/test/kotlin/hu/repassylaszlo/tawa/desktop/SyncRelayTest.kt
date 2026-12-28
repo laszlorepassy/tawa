@@ -114,6 +114,28 @@ class SyncRelayTest {
     }
 
     @Test
+    fun `what one device leaves at the relay reaches the other later`() = relayed { url ->
+        TestApp(folder.newFolder(), NOON, url).use { phone ->
+            val running = phone.scope.launch { phone.graph.sync.run() }
+            connected(1, url) { (pc) ->
+                phone.graph.sync.accept(pc.offer())
+                await { pc.graph.sync.pairing.first()?.isConfirmed == true }
+            }
+            running.cancel()
+            running.join()
+            // The PC is closed: the phone records something, and closes too.
+            phone.addPractice("Shiné")
+            phone.graph.sync.once()
+            assertTrue(SyncLogKind.STORED in phone.logged())
+            val code = checkNotNull(phone.graph.sync.pairing.first()).code
+            connected(1, url) { (tablet) ->
+                tablet.graph.sync.accept(code)
+                await { tablet.names() == listOf("Shiné") }
+            }
+        }
+    }
+
+    @Test
     fun `the log says what happened, and that the relay could not be reached`() {
         connected(2) { (phone, pc) ->
             phone.graph.sync.accept(pc.offer())
@@ -197,19 +219,33 @@ class SyncRelayTest {
 
 /** What `relay/relay.js` does. */
 private class TestRelay : Dispatcher() {
+    private val kept = ConcurrentHashMap<String, ByteString>()
     private val rooms = ConcurrentHashMap<String, CopyOnWriteArrayList<WebSocket>>()
 
     override fun dispatch(request: RecordedRequest): MockResponse {
-        val sockets = rooms.getOrPut(request.url.encodedPathSegments[1]) { CopyOnWriteArrayList() }
+        val room = request.url.encodedPathSegments[1]
+        val sockets = rooms.getOrPut(room) { CopyOnWriteArrayList() }
         val listener = object : WebSocketListener() {
+            private var isKept = false
+
             override fun onOpen(webSocket: WebSocket, response: Response) = synchronized(sockets) {
+                kept[room]?.let { webSocket.send(it) }
                 webSocket.send(if (sockets.isEmpty()) "gone" else "here")
                 sockets.forEach { it.send("here") }
                 sockets += webSocket
             }
 
-            override fun onMessage(webSocket: WebSocket, bytes: ByteString) =
+            override fun onMessage(webSocket: WebSocket, text: String) {
+                if (text == "keep") isKept = true
+            }
+
+            override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
                 sockets.filter { it !== webSocket }.forEach { it.send(bytes) }
+                if (!isKept) return
+                isKept = false
+                kept[room] = bytes
+                webSocket.send("stored")
+            }
 
             override fun onClosing(webSocket: WebSocket, code: Int, reason: String) = synchronized(sockets) {
                 webSocket.close(code, reason)

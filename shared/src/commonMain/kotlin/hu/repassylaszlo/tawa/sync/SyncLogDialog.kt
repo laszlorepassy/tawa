@@ -84,7 +84,7 @@ internal fun SyncLogDialog(entries: List<SyncLogEntry>, zone: TimeZone, onClear:
     )
 }
 
-private fun SyncLogEntry.at(zone: TimeZone): LocalDateTime = Instant.fromEpochMilliseconds(time).at(zone)
+internal fun SyncLogEntry.at(zone: TimeZone): LocalDateTime = Instant.fromEpochMilliseconds(time).at(zone)
 
 private fun SyncLogEntry.repeats(): String = if (count > 1) " · $count×" else ""
 
@@ -96,6 +96,7 @@ private val SyncLogKind.text: Str
         SyncLogKind.PEER_HERE -> Str.sync_log_peer_here
         SyncLogKind.PEER_GONE -> Str.sync_log_peer_gone
         SyncLogKind.IN_SYNC -> Str.sync_log_in_sync
+        SyncLogKind.STORED -> Str.sync_log_stored
         SyncLogKind.UNREADABLE -> Str.sync_log_unreadable
         SyncLogKind.OTHER_VERSION -> Str.sync_log_other_version
         SyncLogKind.NO_ANSWER -> Str.sync_log_no_answer

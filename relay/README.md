@@ -1,8 +1,8 @@
 # Tawa relay
 
 Phones and PCs cannot reach each other directly, so they meet here. The relay passes encrypted messages on between the
-devices that share a code, up to ten at a time, while they are connected. It stores nothing, it cannot read the
-messages, and it has no accounts. It fits in the free plan of Cloudflare Workers.
+devices that share a code, up to ten at a time, and keeps the last state sent, encrypted, for those that connect
+later; 90 days without a connection, and it is deleted. It cannot read the messages, and it has no accounts. It fits in the free plan of Cloudflare Workers.
 
 **Users of the app have nothing to do here.** The author's relay is at `tawa-sync.repassylaszlo.hu`, and the builds use
 it. The rest of this page is for those who want a relay of their own, for example for their own version of Tawa.

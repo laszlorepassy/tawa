@@ -1,10 +1,6 @@
 package hu.repassylaszlo.tawa.sync
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,22 +8,21 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.MenuPage
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
 import hu.repassylaszlo.tawa.core.ui.platform.rememberMessageBar
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
+import hu.repassylaszlo.tawa.core.ui.rememberTimeOfDayFormat
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.currentTexts
+import hu.repassylaszlo.tawa.core.ui.text.localizedDateFormat
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
-
-private val SPINNER_SIZE = 16.dp
-private val SPINNER_STROKE = 2.dp
+import kotlinx.datetime.TimeZone
 
 private enum class SyncDialog { CODE, ENTER, DISCONNECT, LOG }
 
@@ -50,7 +45,7 @@ fun SyncScreen(
     val isPaired = pairing?.isConfirmed == true
     val accept = { code: String -> viewModel.accept(code) { showMessage(texts.get(it.message)) } }
     MenuPage(stringResource(Str.sync_title)) {
-        if (isPaired) StatusText(status)
+        if (isPaired) StatusText(status, lastSync(log, viewModel.zone))
         SettingsNavigationRow(
             title = stringResource(Str.sync_show_code),
             subtitle = stringResource(Str.sync_show_code_supporting),
@@ -114,40 +109,27 @@ private fun LogRow(onClick: () -> Unit) {
 }
 
 @Composable
-private fun StatusText(status: SyncStatus) {
-    if (status == SyncStatus.WAITING) return Searching()
+private fun StatusText(status: SyncStatus, lastSync: String?) {
     val text = when (status) {
         SyncStatus.OFFLINE -> stringResource(Str.sync_status_offline)
-        SyncStatus.WAITING -> return
+        SyncStatus.WAITING -> stringResource(Str.sync_status_waiting)
         SyncStatus.CONNECTED -> stringResource(Str.sync_status_connected)
         SyncStatus.OTHER_VERSION -> stringResource(Str.sync_status_other_version)
     }
+    val last = lastSync?.let { stringResource(Str.sync_status_last, it) }
     Text(
-        text,
+        listOfNotNull(text, last).joinToString("\n"),
         modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
-/** No other device is connected yet; it is noticed by itself as soon as one is. */
+/** When the records last matched those of another device or of the relay, as far as the log goes back. */
 @Composable
-private fun Searching() {
-    Column(modifier = Modifier.padding(horizontal = Spacing.lg, vertical = Spacing.md)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(modifier = Modifier.size(SPINNER_SIZE), strokeWidth = SPINNER_STROKE)
-            Text(
-                stringResource(Str.sync_status_searching),
-                modifier = Modifier.padding(start = Spacing.md),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Text(
-            stringResource(Str.sync_status_searching_hint),
-            modifier = Modifier.padding(top = Spacing.md),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+private fun lastSync(log: List<SyncLogEntry>, zone: TimeZone): String? {
+    val dates = localizedDateFormat("MMMd", appLocale())
+    val times = rememberTimeOfDayFormat()
+    val at = log.lastOrNull { it.kind == SyncLogKind.IN_SYNC || it.kind == SyncLogKind.STORED }?.at(zone)
+    return at?.let { "${dates.format(it.date)} ${times.format(it.time)}" }
 }

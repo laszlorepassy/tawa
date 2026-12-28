@@ -94,7 +94,7 @@ Any mix of phones and PCs can share their records. On one of them choose *More*,
 <details>
 <summary><strong>How the records are put together</strong></summary>
 
-- Data goes over only between devices that are online at the same time, up to ten at once: Tawa open on a phone, running on a PC (its icon next to the clock is enough). They need not all be there: what one heard from another it passes on to a third. A phone also tries for a moment after you answer a reminder on the notification.
+- The devices need not be open at the same time: each leaves what it has, encrypted, on the relay, and the others take it when Tawa is next open on them. Only the first connection needs both at once, while one shows the code. A phone also tries for a moment after you answer a reminder on the notification.
 - Malas recorded on different devices add up: each device has its own count for a day, and the day is their sum. Only whole malas are synced; what is counted of an unfinished one stays on the device where you count them, until it is full. Where the same thing was changed on several, the latest change stays, by the clocks of the devices. What you delete on one is deleted on all.
 - A reminder time has one answer a day. If you answered it on two devices before they met, the later answer stays.
 - A practice made from a template, or one with the same name and type, that several devices had when they were connected becomes one, with the reminder times of all. A template's times that you changed replace the original ones.
@@ -111,7 +111,7 @@ Any mix of phones and PCs can share their records. On one of them choose *More*,
 *Disconnect this device* stops the sync of that device only, and it keeps what it has. The others stay in sync with each other.
 
 - It does not delete anything from the device, and the others are not told.
-- It does not make the code invalid. Anyone who still has the code can connect with it again and read the records. If a device was lost, or the code got to someone else, disconnect all your devices and connect them again: that makes a new code. What the lost device already has stays on it.
+- It does not make the code invalid. Anyone who still has the code can connect with it again and read the records; what the relay keeps under it stays for 90 days. If a device was lost, or the code got to someone else, disconnect all your devices and connect them again: that makes a new code. What the lost device already has stays on it.
 - The device counts as a new one when it is connected again. If both it and the others changed the malas of the same day meanwhile, the larger number stays for that day.
 - A practice you deleted while a device was disconnected comes back when that device is connected again.
 
@@ -120,7 +120,7 @@ Any mix of phones and PCs can share their records. On one of them choose *More*,
 ## Privacy
 
 - **Everything stays with you.** Tawa has no account, ads or analytics. Your practices and records stay on your phone or PC, unless you export or share a file or turn on sync.
-- **Sync is encrypted end to end.** The records go to your other devices through a small relay that the author runs on Cloudflare. They are encrypted with a key that only the code holds, so the relay cannot read them, and it stores nothing. As with any server, it sees the internet address of the devices and when they are connected. Its source is [here](../relay/relay.js), and you can [run your own](../relay/README.md).
+- **Sync is encrypted end to end.** The records go to your other devices through a small relay that the author runs on Cloudflare. They are encrypted with a key that only the code holds, so the relay cannot read them. It keeps the last state sent, encrypted, for the devices that connect later, and deletes it when no device has connected for 90 days. As with any server, it sees the internet address of the devices and when they are connected. Its source is [here](../relay/relay.js), and you can [run your own](../relay/README.md).
 - **Keep the code to yourself:** it is all one needs to read your records.
 - **Looking for a new version:** at every start, and then every two hours at most, Tawa asks GitHub for the title and the notes of the latest release. A phone app does this while you use it, and if it may update itself, also in the background every three hours, on Wi-Fi; the desktop app also while it runs in the tray. The new version too is downloaded from GitHub, and checked against the checksum given there. It sends nothing about you, your records or your version, but as with any website, GitHub sees your internet address. *Look for new versions* in *Settings* turns this off.
 - Malas are kept by day: a backup and the sync hold no time of day for them. Only the device itself remembers when the last 20 records of each practice were made, and shows them at the bottom of its page, so that you can see that nothing was counted twice.

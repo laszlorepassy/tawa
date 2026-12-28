@@ -58,7 +58,7 @@ Minden részletesen: [**Felhasználói útmutató**](docs/guide.hu.md).
 ## Adatvédelem
 
 - Nincs fiók, reklám vagy adatgyűjtés. A bejegyzéseid az eszközödön maradnak, hacsak nem exportálsz vagy osztasz meg egy fájlt, vagy nem kapcsolod be a szinkronizálást.
-- A szinkronizálás végpontok között titkosított: a közvetítő nem tudja elolvasni a bejegyzéseket, és nem tárol semmit. A kódot ne add oda másnak.
+- A szinkronizálás végpontok között titkosított: a közvetítő nem tudja elolvasni a bejegyzéseket. A legutóbbi állapotot titkosítva megőrzi a többi eszközödnek. A kódot ne add oda másnak.
 - Az appok a GitHubtól kérdezik meg, van-e új változat; ez kikapcsolható.
 - A mentésfájlok titkosítatlanok, és a heti mentés alapból be van kapcsolva.
 

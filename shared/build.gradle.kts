@@ -288,7 +288,7 @@ kotlin {
         }
         getByName("jvmCommonMain").dependencies {
             implementation(libs.okhttp)
-            implementation(libs.ktor.client.cio)
+            implementation(libs.ktor.client.okhttp)
         }
         getByName("desktopMain").dependencies {
             implementation(libs.androidx.sqlite.bundled)

@@ -1,8 +1,6 @@
 package hu.repassylaszlo.tawa.sync
 
 import io.ktor.client.HttpClient
-import io.ktor.client.engine.HttpClientEngineFactory
-import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.websocket.CloseReason
 import io.ktor.websocket.DefaultWebSocketSession
@@ -22,7 +20,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Often enough for the routers on the way not to drop a silent connection. */
-private val PING_INTERVAL = 45.seconds
+internal val PING_INTERVAL = 45.seconds
 private val CLOSE_WAIT = 3.seconds
 
 /**
@@ -35,6 +33,10 @@ private const val KEEP_ALIVE_TEXT = "keep-alive"
 /** What the relay itself says; the messages of the other devices are binary. */
 private const val PEER_HERE = "here"
 private const val PEER_GONE = "gone"
+private const val STORED = "stored"
+
+/** Before a message the relay is to keep for those that connect later. */
+private const val KEEP = "keep"
 
 /** What can happen while a device is connected. */
 internal sealed interface SyncEvent {
@@ -43,6 +45,8 @@ internal sealed interface SyncEvent {
 
     /** No other device is connected. */
     data object PeerGone : SyncEvent
+    /** The relay has kept what was last sent to be kept. */
+    data object Stored : SyncEvent
     class Received(val sealed: ByteArray) : SyncEvent
 
     /** Something was written into the tables here. */
@@ -81,9 +85,11 @@ internal class RelayConnection(
         null
     }
 
-    suspend fun send(message: SyncMessage) {
+    /** With [isKept] the relay keeps it too, in place of what it kept before. */
+    suspend fun send(message: SyncMessage, isKept: Boolean = false) {
         val frame = Frame.Binary(true, secret.seal(message))
         try {
+            if (isKept) session.send(Frame.Text(KEEP))
             session.send(frame)
         } catch (failure: CancellationException) {
             throw failure
@@ -95,13 +101,7 @@ internal class RelayConnection(
 
 /** The client of the relay in the `relay` folder. */
 class Relay(private val address: RelayAddress) {
-    private val client by lazy {
-        HttpClient(relayEngine) {
-            install(WebSockets) {
-                pingIntervalMillis = if (sendsWebSocketPings) PING_INTERVAL.inWholeMilliseconds else 0L
-            }
-        }
-    }
+    private val client by lazy { relayClient() }
 
     val isSet: Boolean get() = address.isSet
 
@@ -169,6 +169,7 @@ class Relay(private val address: RelayAddress) {
                     is Frame.Text -> when (frame.data.decodeToString()) {
                         PEER_HERE -> events.trySend(SyncEvent.PeerHere)
                         PEER_GONE -> events.trySend(SyncEvent.PeerGone)
+                        STORED -> events.trySend(SyncEvent.Stored)
                     }
                     else -> Unit
                 }
@@ -183,8 +184,11 @@ class Relay(private val address: RelayAddress) {
     }
 }
 
-/** The engine of the platform: the client of the relay needs one, and the browser has its own. */
-internal expect val relayEngine: HttpClientEngineFactory<*>
+/**
+ * The client of the platform, with WebSockets: the browser has its own engine. It sends a ping every [PING_INTERVAL]
+ * if [sendsWebSocketPings].
+ */
+internal expect fun relayClient(): HttpClient
 
 /** `false` in the browser, which cannot send WebSocket pings: there the connection sends a text message instead. */
 internal expect val sendsWebSocketPings: Boolean

@@ -81,7 +81,7 @@ All under the Apache License 2.0, unless something else is said.
 - [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines) 1.11.0. Copyright 2016-2024 JetBrains s.r.o and
   contributors.
 - [Ktor](https://github.com/ktorio/ktor) 3.6.3 by JetBrains s.r.o and contributors: the client, its WebSocket plug-in,
-  the CIO engine (the Android and desktop apps) and the JS engine (the web app). It is what the sync uses.
+  the OkHttp engine (the Android and desktop apps) and the JS engine (the web app). It is what the sync uses.
 - [cryptography-kotlin](https://github.com/whyoleg/cryptography-kotlin) 0.6.0 (its core and its optimal provider) by
   Oleg Yukhnevich, for the encryption of the sync: AES-256-GCM and HMAC-SHA256.
 - [QRose](https://github.com/alexzhirkevich/qrose) 1.3.1 by Alexander Zhirkevich, for drawing the QR codes of the sync.
