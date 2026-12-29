@@ -39,6 +39,7 @@ import hu.repassylaszlo.tawa.core.ui.platform.isLinux
 import hu.repassylaszlo.tawa.core.ui.text.AppLocale
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.toJava
+import hu.repassylaszlo.tawa.core.ui.ScaledText
 import hu.repassylaszlo.tawa.core.ui.theme.ChosenTheme
 import hu.repassylaszlo.tawa.tracking.MalaCountDialog
 import java.awt.Dimension
@@ -121,9 +122,11 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
             SideEffect { state.quit = quit.takeUnless { hasTray } }
             if (hasTray) {
                 val actions = TrayMenuActions(state::openWindow, parts.settings::setPaused, quit)
-                TawaTray(icon, choices.paused, actions) { content -> DesktopTheme(choices.theme, content) }
+                TawaTray(icon, choices.paused, choices.textSize, actions) { content ->
+                    DesktopTheme(choices.theme, choices.textSize, content)
+                }
             }
-            if (state.hasWindow) MainWindow(graph, parts, state, icon, choices.theme)
+            if (state.hasWindow) MainWindow(graph, parts, state, icon, choices)
             val notices by reminders.notices.shown.collectAsState()
             if (isLinux) {
                 LaunchedEffect(state.frontSignal, notices.isEmpty()) {
@@ -131,7 +134,9 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
                 }
             }
             if (notices.isNotEmpty() && !presenting) {
-                ReminderPopup(notices, state.actions) { content -> DesktopTheme(choices.theme, content) }
+                ReminderPopup(notices, choices.textSize, state.actions) { content ->
+                    DesktopTheme(choices.theme, choices.textSize, content)
+                }
             }
         }
     }
@@ -173,15 +178,22 @@ private fun rememberHasTray(): Boolean {
 private fun TawaTray(
     icon: Painter,
     paused: Boolean,
+    textSize: Int,
     actions: TrayMenuActions,
     theme: @Composable (@Composable () -> Unit) -> Unit,
 ) {
     val tooltip = if (paused) ownTexts().pausedTooltip else "Tawa"
-    MenuTray(icon, tooltip, paused, actions, theme)
+    MenuTray(icon, tooltip, paused, textSize, actions, theme)
 }
 
 @Composable
-private fun MainWindow(graph: AppGraph, parts: DesktopParts, state: DesktopState, icon: Painter, theme: ThemeChoice) {
+private fun MainWindow(
+    graph: AppGraph,
+    parts: DesktopParts,
+    state: DesktopState,
+    icon: Painter,
+    choices: DesktopChoices,
+) {
     val free = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
     val windowState = rememberWindowState(
         placement = WindowPlacement.Maximized,
@@ -206,7 +218,7 @@ private fun MainWindow(graph: AppGraph, parts: DesktopParts, state: DesktopState
             window.toFront()
             window.requestFocus()
         }
-        DesktopTheme(theme) { WindowContent(graph, parts, state, handlers) }
+        DesktopTheme(choices.theme, choices.textSize) { WindowContent(graph, parts, state, handlers) }
     }
 }
 
@@ -245,8 +257,8 @@ fun WindowContent(
 
 /** The chosen theme; on Linux the system's dark setting is asked of the desktop, which Java does not know. */
 @Composable
-private fun DesktopTheme(theme: ThemeChoice, content: @Composable () -> Unit) = ChosenTheme(
+private fun DesktopTheme(theme: ThemeChoice, textSize: Int, content: @Composable () -> Unit) = ChosenTheme(
     theme = theme,
     systemDark = isSystemInDarkTheme() || LinuxTheme.isDark,
-    content = content,
+    content = { ScaledText(textSize, content) },
 )

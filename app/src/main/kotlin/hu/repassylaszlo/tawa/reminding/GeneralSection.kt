@@ -4,7 +4,9 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import hu.repassylaszlo.tawa.core.ui.TextSizeRow
 import hu.repassylaszlo.tawa.core.ui.appLanguage
+import hu.repassylaszlo.tawa.core.ui.appTextSize
 import hu.repassylaszlo.tawa.update.UpdateCheckRow
 
 /** The [GeneralSectionContent] of the phone, and the switch of the look for new versions. */
@@ -21,6 +23,10 @@ fun GeneralSection() {
                 activity?.recreate()
             },
         )
+        TextSizeRow(context.appTextSize) {
+            context.appTextSize = it
+            activity?.recreate()
+        }
         UpdateCheckRow()
     }
 }

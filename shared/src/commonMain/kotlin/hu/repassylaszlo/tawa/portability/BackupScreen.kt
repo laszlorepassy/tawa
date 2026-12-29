@@ -20,10 +20,7 @@ import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
 /** Every kind of export, what brings one back, and the weekly backup. */
 @Composable
-fun BackupRoute(
-    viewModel: DataPortabilityViewModel = tawaViewModel(),
-    showsAutoBackup: Boolean = true,
-) {
+fun BackupRoute(viewModel: DataPortabilityViewModel = tawaViewModel()) {
     val result by viewModel.result.collectAsState()
     var exportsMarkdown by rememberSaveable { mutableStateOf(false) }
     val pickBackup = rememberSavePicker(BACKUP_JSON_MIME_TYPE, viewModel::export)
@@ -32,7 +29,7 @@ fun BackupRoute(
         onExportMarkdown = { exportsMarkdown = true },
         onExportBackup = { pickBackup(viewModel.suggestedFileName()) },
         onDismissResult = viewModel::dismissResult,
-        restore = { DataPortabilitySection(showsAutoBackup = showsAutoBackup) },
+        restore = { DataPortabilitySection() },
     )
     MarkdownExport(open = exportsMarkdown, onClose = { exportsMarkdown = false })
 }

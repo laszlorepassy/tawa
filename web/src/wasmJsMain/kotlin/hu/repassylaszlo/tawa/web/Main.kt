@@ -31,8 +31,10 @@ import hu.repassylaszlo.tawa.core.di.AppGraph
 import hu.repassylaszlo.tawa.core.ui.AppFrame
 import hu.repassylaszlo.tawa.core.ui.AppSettings
 import hu.repassylaszlo.tawa.core.ui.LocalBackToMore
+import hu.repassylaszlo.tawa.core.ui.ScaledText
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.portability.BackupRoute
+import hu.repassylaszlo.tawa.portability.LocalWeeklyBackupRow
 import hu.repassylaszlo.tawa.portability.WeeklyBackupDownload
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
@@ -41,6 +43,7 @@ import hu.repassylaszlo.tawa.core.ui.theme.ChosenTheme
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -81,10 +84,25 @@ fun main() {
         notifyReminders(reminders, texts, scope)
         val records = database.invalidationTracker.createFlow("practices", "entries")
             .map { graph.exporter.buildBackup().practices.isNotEmpty() }
+        askForNotificationsAtFirstPractice(records, scope)
         ComposeViewport(VIEWPORT) {
             val hasRecords by produceState(false) { value = records.first { it } }
             WebApp(graph, settings, texts, reminders, weekly, hasRecords)
             LaunchedEffect(Unit) { hideSplash() }
+        }
+    }
+}
+
+/**
+ * Asks for the notifications when the first practice is added: the click that saved it is recent enough for the browser.
+ * Where it is not, the notice over the app still offers them.
+ */
+private fun askForNotificationsAtFirstPractice(records: Flow<Boolean>, scope: CoroutineScope) {
+    scope.launch {
+        var had: Boolean? = null
+        records.collect { has ->
+            if (had == false && has) BrowserNotifications.ask()
+            had = has
         }
     }
 }
@@ -179,26 +197,32 @@ private fun WebApp(
     val answers = rememberCoroutineScope()
     // The screens of the app use the BackHandler of the browser (see BrowserBack): Escape closes the screen on top there.
     val handlers = remember { BackHandlers() }
-    CompositionLocalProvider(LocalTexts provides texts.of(choices.language)) {
+    CompositionLocalProvider(
+        LocalTexts provides texts.of(choices.language),
+        // The browser keeps no backup folder: the backups are downloads.
+        LocalWeeklyBackupRow provides { WeeklyDownloadRow() },
+    ) {
         ChosenTheme(theme = choices.theme) {
-            Box(Modifier.fillMaxSize()) {
-                AppFrame(
-                    graph = graph,
-                    handlers = handlers,
-                    links = LocalUriHandler.current,
-                    settings = AppSettings(
-                        // Only the notification status is here; the other settings come with the settings screen (see web-terv.md).
-                        screen = { WebSettingsScreen(settings, onBackup = { backupOpen = true }) },
-                        signal = webSignal(),
-                        reminders = webReminderControls(settings),
-                    ),
-                    openTimerSignal = timerSignal.intValue,
-                    overlay = {
-                        WebNotices(backupOpen, hasRecords, weekly, onBackup = { backupOpen = true })
-                        if (backupOpen) BackupOverlay(onClose = { backupOpen = false })
-                        WebReminderQuestion(reminders, answers) { timerSignal.intValue++ }
-                    },
-                )
+            ScaledText(choices.textSize) {
+                Box(Modifier.fillMaxSize()) {
+                    AppFrame(
+                        graph = graph,
+                        handlers = handlers,
+                        links = LocalUriHandler.current,
+                        settings = AppSettings(
+                            // Only the notification status is here; the other settings come with the settings screen (see web-terv.md).
+                            screen = { WebSettingsScreen(settings, onBackup = { backupOpen = true }) },
+                            signal = webSignal(),
+                            reminders = webReminderControls(settings),
+                        ),
+                        openTimerSignal = timerSignal.intValue,
+                        overlay = {
+                            WebNotices(backupOpen, hasRecords, weekly, onBackup = { backupOpen = true })
+                            if (backupOpen) BackupOverlay(onClose = { backupOpen = false })
+                            WebReminderQuestion(reminders, answers) { timerSignal.intValue++ }
+                        },
+                    )
+                }
             }
         }
     }
@@ -209,8 +233,7 @@ private fun WebApp(
 private fun BackupOverlay(onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     CompositionLocalProvider(LocalBackToMore provides onClose) {
-        // The browser keeps no backup folder: the backups are downloads, so the screen has no folder row.
-        Surface(Modifier.fillMaxSize()) { BackupRoute(showsAutoBackup = false) }
+        Surface(Modifier.fillMaxSize()) { BackupRoute() }
     }
 }
 

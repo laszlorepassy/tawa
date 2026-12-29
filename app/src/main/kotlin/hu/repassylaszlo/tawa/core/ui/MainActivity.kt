@@ -69,7 +69,7 @@ class MainActivity : ComponentActivity(), VolumeKeysOwner {
 
     private val question by lazy { ReminderQuestion(graph.reminderAnswers) { notificationPoster.cancel(it) } }
 
-    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.localized())
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(newBase.localized().textScaled())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

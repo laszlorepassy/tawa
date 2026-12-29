@@ -20,11 +20,14 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import hu.repassylaszlo.tawa.core.ui.component.MenuPage
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
@@ -115,9 +118,17 @@ private fun SideRail(entries: List<NavigationEntry>) = NavigationRail(Modifier.p
     }
 }
 
+/** The places in the bar do not grow with the text, so their names stop growing before they would be cut off. */
+private const val LARGEST_LABEL_SCALE = 1f
+
 @Composable
-private fun EntryLabel(entry: NavigationEntry) =
-    Text(stringResource(entry.label), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+private fun EntryLabel(entry: NavigationEntry) {
+    val density = LocalDensity.current
+    val capped = Density(density.density, density.fontScale.coerceAtMost(LARGEST_LABEL_SCALE))
+    CompositionLocalProvider(LocalDensity provides capped) {
+        Text(stringResource(entry.label), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+    }
+}
 
 /** The page "More": the way to the screens that are not in the bar, and to where the app can be thanked for. */
 @Composable

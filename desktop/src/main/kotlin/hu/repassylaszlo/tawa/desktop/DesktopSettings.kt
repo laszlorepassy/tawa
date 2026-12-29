@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import hu.repassylaszlo.tawa.core.ui.AppChoices
 import hu.repassylaszlo.tawa.core.ui.AppChoicesStore
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
+import hu.repassylaszlo.tawa.core.ui.TextSize
 import hu.repassylaszlo.tawa.core.ui.ThemeChoice
 import hu.repassylaszlo.tawa.portability.SettingKeys
 import hu.repassylaszlo.tawa.reminding.SittingSettingsStore
@@ -22,6 +23,8 @@ import kotlinx.coroutines.runBlocking
 data class DesktopChoices(
     val language: AppLanguage = AppLanguage.SYSTEM,
     val theme: ThemeChoice = ThemeChoice.SYSTEM,
+    /** The size of the text, in percent of the standard one. */
+    val textSize: Int = TextSize.STANDARD,
     /** Whether a reminder is heard, not only seen. */
     val reminderGong: Boolean = true,
     /** While on, no reminder pops up; Today still asks about each. */
@@ -41,6 +44,8 @@ class DesktopSettings(private val dataStore: DataStore<Preferences>, private val
     fun setLanguage(language: AppLanguage) = shared.setLanguage(language)
 
     fun setTheme(theme: ThemeChoice) = shared.setTheme(theme)
+
+    fun setTextSize(percent: Int) = shared.setTextSize(percent)
 
     fun setReminderGong(on: Boolean) = write(REMINDER_GONG, on)
 
@@ -64,6 +69,7 @@ class DesktopSettings(private val dataStore: DataStore<Preferences>, private val
             return DesktopChoices(
                 language = AppChoices.languageOf(stored),
                 theme = AppChoices.themeOf(stored),
+                textSize = AppChoices.textSizeOf(stored),
                 reminderGong = stored[REMINDER_GONG] ?: standard.reminderGong,
                 paused = stored[PAUSED] ?: standard.paused,
             )

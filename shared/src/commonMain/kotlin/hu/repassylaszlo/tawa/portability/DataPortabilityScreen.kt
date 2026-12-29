@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
@@ -28,12 +29,14 @@ import kotlinx.datetime.LocalDate
 
 internal const val BACKUP_JSON_MIME_TYPE = "application/json"
 
-/** [showsAutoBackup]: the weekly backup to a folder; the browser has no folders, so its weekly backup is a download. */
+/**
+ * The row of the weekly backup. It is the backup to a folder; the browser has no folders, so the web app puts the switch
+ * of its weekly download here.
+ */
+val LocalWeeklyBackupRow = staticCompositionLocalOf<@Composable () -> Unit> { { AutoBackupRow() } }
+
 @Composable
-fun DataPortabilitySection(
-    viewModel: DataPortabilityViewModel = tawaViewModel(),
-    showsAutoBackup: Boolean = true,
-) {
+fun DataPortabilitySection(viewModel: DataPortabilityViewModel = tawaViewModel()) {
     var pendingImport by remember { mutableStateOf<PickedFile?>(null) }
     var restores by rememberSaveable { mutableStateOf(false) }
     val result by viewModel.result.collectAsState()
@@ -48,7 +51,7 @@ fun DataPortabilitySection(
         onDismissResult = viewModel::dismissResult,
         more = {
             safetyCopy?.let { copy -> RestoreRow(copy.savedAt.date, onClick = { restores = true }) }
-            if (showsAutoBackup) AutoBackupRow()
+            LocalWeeklyBackupRow.current()
         },
     )
 

@@ -1,7 +1,12 @@
 package hu.repassylaszlo.tawa.desktop
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toAwtImage
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -40,6 +45,8 @@ import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
 import hu.repassylaszlo.tawa.core.ui.MainScreen
+import hu.repassylaszlo.tawa.core.ui.ScaledText
+import hu.repassylaszlo.tawa.core.ui.TextSize
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.localizedDateFormat
@@ -546,6 +553,55 @@ class ScreensTest {
                 assertEquals("Reggeli ülés" to 25, sitting.name to sitting.timerMinutes)
             }
         }
+
+    @Test
+    fun `the largest text fits the smallest window, and dialogs have it too`() =
+        runDesktopComposeUiTest(width = 380, height = 520) {
+            show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
+                app.parts.settings.setLanguage(AppLanguage.HUNGARIAN)
+                val state = DesktopState(app.reminders, app.scope, inTray = false)
+                var size by mutableStateOf(TextSize.STANDARD)
+                setContent {
+                    Themed {
+                        ScaledText(size) {
+                            WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels)
+                        }
+                    }
+                }
+                finishOnboarding()
+                runBlocking { app.graph.presetCreator.create(PracticePreset.AVALOKITESHVARA) }
+                size = TextSize.STEPS.last()
+                for (screen in MainScreen.entries - MainScreen.SYNC) {
+                    open(screen)
+                    picture("large-text-" + screen.name.lowercase())
+                }
+                open(MainScreen.SETTINGS)
+                val smaller = hasContentDescription(texts.get(Str.settings_text_smaller))
+                onNode(smaller).performScrollTo().performClick()
+                waitUntil(timeoutMillis = SCREEN_WAIT) { app.parts.settings.choices.value.textSize == 90 }
+                onNodeWithText(texts.get(Str.settings_language)).performScrollTo().performClick()
+                waitForIdle()
+                picture("large-text-dialog")
+            }
+        }
+
+    @Test
+    fun `a dialog takes the size of the text`() = runDesktopComposeUiTest {
+        var inDialog = 0f
+        setContent {
+            Themed {
+                ScaledText(150) {
+                    AlertDialog(
+                        onDismissRequest = {},
+                        confirmButton = {},
+                        text = { inDialog = LocalDensity.current.fontScale },
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        assertEquals(1.5f, inDialog)
+    }
 
     /** The picker says the whole date of a day, in the language of the computer. */
     private fun dayCell(date: LocalDate) = SemanticsMatcher("the day $date") { node ->

@@ -19,8 +19,11 @@ object AppChoices {
     val LANGUAGE = stringPreferencesKey("windows_language")
     val THEME = stringPreferencesKey("windows_theme")
 
+    /** A text, so that the backups carry it as they do the others. */
+    val TEXT_SIZE = stringPreferencesKey("text_size")
+
     /** For the backups. */
-    val KEYS = SettingKeys(texts = listOf(LANGUAGE, THEME))
+    val KEYS = SettingKeys(texts = listOf(LANGUAGE, THEME, TEXT_SIZE))
 
     /** The stored language, or [AppLanguage.SYSTEM] when none is stored or the name is unknown. */
     fun languageOf(stored: Preferences): AppLanguage =
@@ -29,13 +32,18 @@ object AppChoices {
     /** The stored theme, or [ThemeChoice.SYSTEM] when none is stored or the name is unknown. */
     fun themeOf(stored: Preferences): ThemeChoice =
         ThemeChoice.entries.find { it.name == stored[THEME] } ?: ThemeChoice.SYSTEM
+
+    /** The stored text size in percent, or the standard one. */
+    fun textSizeOf(stored: Preferences): Int = TextSize.of(stored[TEXT_SIZE])
 }
 
-/** Writes the language and the theme into the shared store, in the background. */
+/** Writes the language, the theme and the text size into the shared store, in the background. */
 class AppChoicesStore(private val dataStore: DataStore<Preferences>, private val scope: CoroutineScope) {
     fun setLanguage(language: AppLanguage) = write(AppChoices.LANGUAGE, language.name)
 
     fun setTheme(theme: ThemeChoice) = write(AppChoices.THEME, theme.name)
+
+    fun setTextSize(percent: Int) = write(AppChoices.TEXT_SIZE, percent.toString())
 
     private fun write(key: Preferences.Key<String>, value: String) {
         scope.launch { dataStore.edit { it[key] = value } }

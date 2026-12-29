@@ -11,7 +11,7 @@ class AppChoicesTest {
     fun `the keys keep the names of the settings already stored`() {
         assertEquals("windows_language", AppChoices.LANGUAGE.name)
         assertEquals("windows_theme", AppChoices.THEME.name)
-        assertEquals(listOf(AppChoices.LANGUAGE, AppChoices.THEME), AppChoices.KEYS.texts)
+        assertEquals(listOf(AppChoices.LANGUAGE, AppChoices.THEME, AppChoices.TEXT_SIZE), AppChoices.KEYS.texts)
     }
 
     @Test

@@ -22,6 +22,23 @@ var Context.appLanguage: AppLanguage
     }
     set(language) = getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).edit { putString(KEY_TAG, language.tag) }
 
+private const val KEY_TEXT_SIZE = "text_size"
+
+/** The size of the text picked in Settings, in percent. Kept with the language, for the same reason. */
+var Context.appTextSize: Int
+    get() = TextSize.of(getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE).getString(KEY_TEXT_SIZE, null))
+    set(percent) = getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        .edit { putString(KEY_TEXT_SIZE, percent.toString()) }
+
+/** This context with the text in the picked size; every Activity wraps its base context in it too. */
+fun Context.textScaled(): Context {
+    val percent = appTextSize
+    if (percent == TextSize.STANDARD) return this
+    val configuration = Configuration()
+    configuration.fontScale = TextSize.fontScale(resources.configuration.fontScale, percent)
+    return createConfigurationContext(configuration)
+}
+
 /**
  * This context with its resources in [language]. Every Activity wraps its base context in it, and every
  * notification takes its texts from it, because those are written with the application's own context.
@@ -29,6 +46,8 @@ var Context.appLanguage: AppLanguage
 fun Context.localized(language: AppLanguage = appLanguage): Context {
     val tag = language.tag ?: return this
     val configuration = Configuration()
+    // A new Configuration says 1, which would take the place of the system's own text size.
+    configuration.fontScale = 0f
     configuration.setLocale(Locale.forLanguageTag(tag))
     return createConfigurationContext(configuration)
 }

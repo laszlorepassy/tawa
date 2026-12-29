@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.edit
 import hu.repassylaszlo.tawa.core.ui.AppChoices
 import hu.repassylaszlo.tawa.core.ui.AppChoicesStore
 import hu.repassylaszlo.tawa.core.ui.AppLanguage
+import hu.repassylaszlo.tawa.core.ui.TextSize
 import hu.repassylaszlo.tawa.core.ui.ThemeChoice
 import hu.repassylaszlo.tawa.core.ui.text.TextSource
 import hu.repassylaszlo.tawa.core.ui.text.Texts
@@ -28,6 +29,8 @@ import kotlinx.coroutines.launch
 data class WebChoices(
     val language: AppLanguage,
     val theme: ThemeChoice,
+    /** The size of the text, in percent of the standard one. */
+    val textSize: Int = TextSize.STANDARD,
     /** Whether a reminder is heard, not only seen. */
     val reminderGong: Boolean = true,
     /** While on, no reminder pops up; Today still asks about each. */
@@ -53,6 +56,8 @@ class WebSettings(
 
     fun setTheme(theme: ThemeChoice) = shared.setTheme(theme)
 
+    fun setTextSize(percent: Int) = shared.setTextSize(percent)
+
     fun setReminderGong(on: Boolean) = write(REMINDER_GONG, on)
 
     fun setPaused(on: Boolean) = write(PAUSED, on)
@@ -64,6 +69,7 @@ class WebSettings(
     private fun choicesOf(stored: Preferences) = WebChoices(
         language = AppChoices.languageOf(stored),
         theme = AppChoices.themeOf(stored),
+        textSize = AppChoices.textSizeOf(stored),
         reminderGong = stored[REMINDER_GONG] ?: true,
         paused = stored[PAUSED] ?: false,
     )

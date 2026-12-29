@@ -174,6 +174,9 @@
     <string name="settings_general_section_title">Általános</string>
     <string name="settings_language">Nyelv</string>
     <string name="settings_language_system">A rendszer nyelve</string>
+    <string name="settings_text_size">Betűméret</string>
+    <string name="settings_text_smaller">Kisebb betűk</string>
+    <string name="settings_text_larger">Nagyobb betűk</string>
     <string name="settings_theme">Megjelenés</string>
     <string name="settings_theme_system">Mint a rendszeré</string>
     <string name="settings_theme_light">Világos</string>
@@ -362,6 +365,8 @@
     <string name="web_backup_open">Mentés</string>
     <string name="web_weekly_title">Heti mentés letöltése</string>
     <string name="web_weekly_downloaded_text">Egy mentésfájl letöltése indult, mert egy hét telt el az utolsó mentés óta. Ha nem érkezett meg, lehet, hogy a böngésző letiltotta: készíts kézzel mentést.</string>
+    <string name="web_notifications_later">Most nem</string>
+    <string name="web_notifications_prompt">Kapcsold be az értesítéseket, hogy akkor is szóljon az emlékeztetőkről és az ülés végéről, amikor nem ez a lap van elöl.</string>
     <string name="web_notifications_off">Kikapcsolva. Engedélyezd, hogy akkor is jelezzen, amikor nem ez a lap van elöl.</string>
     <string name="web_notifications_title">Értesítések</string>
     <string name="web_notifications_on">Bekapcsolva. Amíg az oldal nyitva van, akkor is jelez, amikor nem ez a lap van elöl.</string>

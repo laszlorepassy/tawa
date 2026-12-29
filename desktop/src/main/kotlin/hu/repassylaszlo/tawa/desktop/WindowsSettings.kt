@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import hu.repassylaszlo.tawa.core.ui.TextSizeRow
 import hu.repassylaszlo.tawa.core.ui.ThemeRow
 import hu.repassylaszlo.tawa.core.ui.component.SectionHeader
 import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
@@ -37,6 +38,7 @@ fun WindowsSettingsScreen(
             Column {
                 GeneralSectionContent(choices.language, settings::setLanguage)
                 ThemeRow(choices.theme, systemLabel = ownTexts().themeSystem, onSelect = settings::setTheme)
+                TextSizeRow(choices.textSize, settings::setTextSize)
                 UpdateCheckRow()
                 if (autostart.isAvailable) WindowsSection(autostart)
                 if (onQuit != null) QuitRow(onQuit)

@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,6 +52,7 @@ import androidx.compose.ui.window.DialogWindow
 import com.sun.jna.Pointer
 import com.sun.jna.platform.win32.WinDef.HWND
 import com.sun.jna.ptr.IntByReference
+import hu.repassylaszlo.tawa.core.ui.TextSize
 import hu.repassylaszlo.tawa.core.ui.platform.isLinux
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -106,9 +108,12 @@ fun MenuTray(
     icon: Painter,
     tooltip: String,
     paused: Boolean,
+    textSize: Int,
     actions: TrayMenuActions,
     theme: @Composable (@Composable () -> Unit) -> Unit,
 ) {
+    // The menu grows with larger text.
+    val grown by rememberUpdatedState(maxOf(textSize, TextSize.STANDARD) / TextSize.STANDARD.toFloat())
     var place by remember { mutableStateOf<MenuPlace?>(null) }
     val open = {
         place = null
@@ -118,11 +123,11 @@ fun MenuTray(
     val click = { button: Int, at: Point ->
         when {
             button == MouseEvent.BUTTON1 -> open()
-            button == MouseEvent.BUTTON3 && isLinux -> place = if (place == null) MenuPlace.atClick(at) else null
+            button == MouseEvent.BUTTON3 && isLinux -> place = if (place == null) MenuPlace.atClick(at, grown) else null
         }
     }
     val trayIcon = remember {
-        MenuTrayIcon(trayImage(icon)) { place = MenuPlace.atPointer() }.apply {
+        MenuTrayIcon(trayImage(icon)) { place = MenuPlace.atPointer(grown) }.apply {
             isImageAutoSize = true
             // The double click, and Enter on the icon.
             addActionListener { open() }
@@ -150,7 +155,7 @@ fun MenuTray(
     place?.let { opened ->
         key(opened) {
             // The menu that closes may not be the one that is open by then.
-            TrayMenuWindow(opened, paused, actions, theme, onClose = { if (place === opened) place = null })
+            TrayMenuWindow(opened, paused, grown, actions, theme, onClose = { if (place === opened) place = null })
         }
     }
 }
@@ -193,26 +198,30 @@ private class MenuTrayIcon(image: Image, private val onMenu: () -> Unit) : TrayI
     }
 }
 
+private fun menuSize(grown: Float) =
+    Dimension((MENU_WIDTH * grown).toInt(), MENU_HEIGHT + (ROWS * ROW_HEIGHT * (grown - 1)).toInt())
+
 /** Where a menu opens. Not a data class: each opening is another one. */
 private class MenuPlace(val screen: GraphicsConfiguration, val bounds: Rectangle) {
     companion object {
-        fun atPointer(): MenuPlace {
+        fun atPointer(grown: Float): MenuPlace {
             val pointer = MouseInfo.getPointerInfo()
-            if (pointer != null) return at(pointer.location, pointer.device.defaultConfiguration)
+            if (pointer != null) return at(pointer.location, pointer.device.defaultConfiguration, grown)
             // On the very edge of a screen Java may not find it. The icons are in this corner by default.
             val screen = GraphicsEnvironment.getLocalGraphicsEnvironment().defaultScreenDevice.defaultConfiguration
-            return at(Point(screen.bounds.x + screen.bounds.width, screen.bounds.y + screen.bounds.height), screen)
+            val corner = Point(screen.bounds.x + screen.bounds.width, screen.bounds.y + screen.bounds.height)
+            return at(corner, screen, grown)
         }
 
         /** At the [point] of a click, on whichever screen that is. */
-        fun atClick(point: Point): MenuPlace {
+        fun atClick(point: Point, grown: Float): MenuPlace {
             val environment = GraphicsEnvironment.getLocalGraphicsEnvironment()
             val screen = environment.screenDevices.map { it.defaultConfiguration }.firstOrNull { point in it.bounds }
-            return at(point, screen ?: environment.defaultScreenDevice.defaultConfiguration)
+            return at(point, screen ?: environment.defaultScreenDevice.defaultConfiguration, grown)
         }
 
         /** All in the units of Java, which are scaled by the [screen]. */
-        fun at(point: Point, screen: GraphicsConfiguration): MenuPlace {
+        fun at(point: Point, screen: GraphicsConfiguration, grown: Float): MenuPlace {
             val whole = screen.bounds
             val taken = Toolkit.getDefaultToolkit().getScreenInsets(screen)
             val free = Rectangle(
@@ -221,7 +230,7 @@ private class MenuPlace(val screen: GraphicsConfiguration, val bounds: Rectangle
                 whole.width - taken.left - taken.right,
                 whole.height - taken.top - taken.bottom,
             )
-            return MenuPlace(screen, menuBounds(point, Dimension(MENU_WIDTH, MENU_HEIGHT), free))
+            return MenuPlace(screen, menuBounds(point, menuSize(grown), free))
         }
     }
 }
@@ -248,6 +257,7 @@ fun menuBounds(pointer: Point, size: Dimension, free: Rectangle): Rectangle {
 private fun TrayMenuWindow(
     place: MenuPlace,
     paused: Boolean,
+    grown: Float,
     actions: TrayMenuActions,
     theme: @Composable (@Composable () -> Unit) -> Unit,
     onClose: () -> Unit,
@@ -296,6 +306,7 @@ private fun TrayMenuWindow(
                     onPause = { onClose(); actions.onPause(it) },
                     onQuit = { onClose(); actions.onQuit() },
                 ),
+                grown,
             )
         }
     }
@@ -309,7 +320,7 @@ private fun roundCorners(window: ComposeDialog) {
 }
 
 @Composable
-fun TrayMenuContent(paused: Boolean, actions: TrayMenuActions) {
+fun TrayMenuContent(paused: Boolean, actions: TrayMenuActions, grown: Float = 1f) {
     val texts = ownTexts()
     val focus = LocalFocusManager.current
     val start = remember { FocusRequester() }
@@ -331,22 +342,23 @@ fun TrayMenuContent(paused: Boolean, actions: TrayMenuActions) {
                 .focusable()
                 .padding(vertical = MENU_PADDING.dp),
         ) {
-            MenuRow(texts.open, Modifier.clickable(role = Role.Button, onClick = actions.onOpen))
+            MenuRow(texts.open, grown, Modifier.clickable(role = Role.Button, onClick = actions.onOpen))
             MenuRow(
                 texts.pause,
+                grown,
                 Modifier.toggleable(paused, role = Role.Checkbox, onValueChange = actions.onPause),
                 isChecked = paused,
             )
             HorizontalDivider(Modifier.padding(vertical = MENU_PADDING.dp), DIVIDER_HEIGHT.dp)
-            MenuRow(texts.quit, Modifier.clickable(role = Role.Button, onClick = actions.onQuit))
+            MenuRow(texts.quit, grown, Modifier.clickable(role = Role.Button, onClick = actions.onQuit))
         }
     }
 }
 
 @Composable
-private fun MenuRow(text: String, action: Modifier, isChecked: Boolean = false) {
+private fun MenuRow(text: String, grown: Float, action: Modifier, isChecked: Boolean = false) {
     Row(
-        Modifier.fillMaxWidth().height(ROW_HEIGHT.dp).then(action).padding(horizontal = 12.dp),
+        Modifier.fillMaxWidth().height((ROW_HEIGHT * grown).dp).then(action).padding(horizontal = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

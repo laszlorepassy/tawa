@@ -230,6 +230,9 @@
     <!-- Every language under its own name. -->
     <string name="settings_language_english" translatable="false">English</string>
     <string name="settings_language_hungarian" translatable="false">Magyar</string>
+    <string name="settings_text_size">Text size</string>
+    <string name="settings_text_smaller">Smaller text</string>
+    <string name="settings_text_larger">Larger text</string>
     <string name="settings_theme">Appearance</string>
     <string name="settings_theme_system">Same as the system</string>
     <string name="settings_theme_light">Light</string>
@@ -441,6 +444,8 @@
     <string name="web_backup_open">Back up</string>
     <string name="web_weekly_title">Weekly backup download</string>
     <string name="web_weekly_downloaded_text">A backup file was offered for download, because a week had passed since the last backup. If it did not arrive, the browser may have blocked it: back up by hand.</string>
+    <string name="web_notifications_later">Not now</string>
+    <string name="web_notifications_prompt">Turn on notifications to be told of your reminders and the end of a sitting while this page is not in front.</string>
     <string name="web_notifications_off">Off. Allow them to be told also when this page is not in front.</string>
     <string name="web_notifications_title">Notifications</string>
     <string name="web_notifications_on">On. While the page is open, it also tells you when it is not in front.</string>
