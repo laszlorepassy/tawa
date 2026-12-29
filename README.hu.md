@@ -25,8 +25,8 @@
 | Hol? | Itt éred el | Indulás |
 | --- | --- | --- |
 | **Bármely böngészőben** (iPhone-on, Macen is) | [**tawa.repassylaszlo.hu**](https://tawa.repassylaszlo.hu) | Nem kell telepíteni. iPhone-on: *Megosztás*, majd *Főképernyőhöz adás*. |
-| **Android** 12 vagy újabb | [**tawa-2026-12-28.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-28.apk) | Nyisd meg a telefonon, és engedélyezd a telepítést. |
-| **Windows** 11 | [**Tawa-setup-2026-12-28.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-28.exe) | Futtasd; ha a Windows figyelmeztet: *További információ*, majd *Futtatás mindenképpen*. |
+| **Android** 12 vagy újabb | [**tawa-2026-12-29.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-29.apk) | Nyisd meg a telefonon, és engedélyezd a telepítést. |
+| **Windows** 11 | [**Tawa-setup-2026-12-29.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-29.exe) | Futtasd; ha a Windows figyelmeztet: *További információ*, majd *Futtatás mindenképpen*. |
 | **Linux**, 64 bites Intel vagy AMD | [**Tawa-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage) | Engedélyezd a futtatását (`chmod +x Tawa-x86_64.AppImage`), majd kattints rá duplán. |
 
 Az appok maguktól frissülnek. Böngészőben az emlékeztetők csak addig jönnek, amíg az oldal nyitva van.

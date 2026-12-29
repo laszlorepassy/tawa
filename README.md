@@ -25,8 +25,8 @@
 | Where | Get it | To start |
 | --- | --- | --- |
 | **Any browser** (iPhone, Mac too) | [**Open tawa.repassylaszlo.hu**](https://tawa.repassylaszlo.hu) | Nothing to install. On an iPhone: *Share*, then *Add to Home Screen*. |
-| **Android** 12 or newer | [**tawa-2026-12-28.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-28.apk) | Open it on the phone and allow the installation. |
-| **Windows** 11 | [**Tawa-setup-2026-12-28.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-28.exe) | Run it; if Windows warns: *More info*, then *Run anyway*. |
+| **Android** 12 or newer | [**tawa-2026-12-29.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-29.apk) | Open it on the phone and allow the installation. |
+| **Windows** 11 | [**Tawa-setup-2026-12-29.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-29.exe) | Run it; if Windows warns: *More info*, then *Run anyway*. |
 | **Linux**, 64-bit Intel or AMD | [**Tawa-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage) | Allow it to run (`chmod +x Tawa-x86_64.AppImage`), then double-click it. |
 
 The apps update themselves. In a browser, reminders only come while the page is open.
