@@ -65,8 +65,8 @@ class SyncRelayTest {
 
         here.update(checkNotNull(here.findById(id)), here.findSlotsFor(id), 50_000)
         here.setTimerMinutes(id, MAX_TIMER_MINUTES)
-        await { there.findEarlierMalas(copy) == 50_000 }
-        assertEquals(MAX_TIMER_MINUTES, there.findById(copy)?.timerMinutes)
+        // The two changes may come over one after the other.
+        await { there.findEarlierMalas(copy) == 50_000 && there.findById(copy)?.timerMinutes == MAX_TIMER_MINUTES }
 
         there.update(checkNotNull(there.findById(copy)), there.findSlotsFor(copy), 7)
         await { here.findEarlierMalas(id) == 7 }
