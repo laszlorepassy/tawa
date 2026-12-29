@@ -1,3 +1,4 @@
+import java.time.LocalDate
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -176,6 +177,9 @@ abstract class GenerateBuiltFrom : DefaultTask() {
     @get:Input
     abstract val source: Property<String>
 
+    @get:Input
+    abstract val version: Property<String>
+
     @get:OutputDirectory
     abstract val directory: DirectoryProperty
 
@@ -185,13 +189,16 @@ abstract class GenerateBuiltFrom : DefaultTask() {
         directory.file("BuiltFrom.kt").get().asFile.writeText(
             "package hu.repassylaszlo.tawa.core.ui\n\n" +
                 "/** The branch and the commit, see [versionLine]. Blank when the build does not know it. */\n" +
-                "const val BUILT_FROM = \"$text\"\n",
+                "const val BUILT_FROM = \"$text\"\n\n" +
+                "/** The day of the build, or the version it was published as. The web app has no other. */\n" +
+                "const val BUILD_VERSION = \"${version.get()}\"\n",
         )
     }
 }
 
 val generateBuiltFrom = tasks.register<GenerateBuiltFrom>("generateBuiltFrom") {
     source = providers.environmentVariable("TAWA_SOURCE").orElse("")
+    version = providers.gradleProperty("tawaVersionName").orElse(LocalDate.now().toString())
     directory = layout.buildDirectory.dir("generated/builtFrom")
 }
 

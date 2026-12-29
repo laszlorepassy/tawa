@@ -7,6 +7,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.getValue
+import hu.repassylaszlo.tawa.core.ui.BUILD_VERSION
 import hu.repassylaszlo.tawa.portability.BACKUP_JSON_MIME_TYPE
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlinx.coroutines.launch
@@ -30,9 +31,9 @@ actual val hasVolumeButtons: Boolean = false
 @Composable
 actual fun is24HourClock(): Boolean = browserUses24HourClock()
 
-/** The web app has no version yet (it is set in step 4); empty, as on a run from the source of the other apps. */
+/** The day the web app was built, or the version it was published as. */
 @Composable
-actual fun appVersion(): String = ""
+actual fun appVersion(): String = BUILD_VERSION
 
 private fun browserUses24HourClock(): Boolean = js(
     """(() => {
