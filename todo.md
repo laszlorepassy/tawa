@@ -2,6 +2,16 @@
 
 Az elkészült tételek: [2026-12-28](docs/todo-archive/2026-12-28.md).
 
+## Fejlesztői környezet és kód (2026-12-29)
+
+- [ ] **A `dev.cmd` alapból még a Debiant indítja**, ahol a Docker le van tiltva. Addig `$env:TAWA_WSL = 'Ubuntu'` kell a parancsok elé.
+- [ ] **Két `detekt` hiba:** `AppGraphModule.kt` (túl sok függvény) és `AndroidAppParts.kt` (túl sok paraméter).
+
+## Kipróbálandó (2026-12-29)
+
+- [ ] **Betűméret Androidon:** a szélső értékek, a párbeszédablakok, és kézzel választott nyelv mellett a rendszer betűmérete.
+- [ ] **Webes értesítések valódi böngészőben:** a sáv és az engedélykérés az első gyakorlatnál (eddig csak hamis engedélykezeléssel próbáltuk).
+
 ## Hibák (2026-12-27)
 
 - [ ] **Lejárt figyelmeztetés „Kezdem” gombja nem indítja az időmérést** (Windows). A weben javítva és böngészőben ellenőrizve (4fbd5ec). Windowson nem sikerült reprodukálni, az ok ismeretlen; a sikertelen indítás már nem jelenik meg sikeresként. **Félretéve:** akkor vesszük elő, ha újra előjön.
