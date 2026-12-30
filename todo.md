@@ -1,32 +1,18 @@
 # Tawa – teendők
 
-Az elkészült tételek: [2026-12-29](docs/todo-archive/2026-12-29.md), [2026-12-28](docs/todo-archive/2026-12-28.md).
+Az elkészült tételek: [2026-12-30](docs/todo-archive/2026-12-30.md), [2026-12-29](docs/todo-archive/2026-12-29.md), [2026-12-28](docs/todo-archive/2026-12-28.md).
 
-## Fejlesztői környezet és kód (2026-12-29)
+## Kipróbálandó (2026-12-30)
 
-- [ ] **Az emulátoros tesztek (`.\dev test`) nem futnak ezen a gépen:** a Docker Desktop `docker-vmm` motorja nem ad `/dev/kvm`-et. Vagy a WSL 2 motorra kell visszaállni (WSL újratelepítésével), vagy máshol kell futtatni őket.
-- [ ] **Két `detekt` hiba:** `AppGraphModule.kt` (túl sok függvény) és `AndroidAppParts.kt` (túl sok paraméter).
-- [ ] **A kiadás elfogy a memóriából** (6 GB-os WSL), ha a Gradle párhuzamosan dolgozik. 2026-12-29-én csak a build ideiglenes `org.gradle.parallel=false`, `org.gradle.workers.max=1` beállításával ment le; érdemes a `publish.sh`-ba tenni.
-- [ ] **A Docker Desktop kb. 2 GB memóriát kap**, a buildhez ez valószínűleg kevés; a Settings → Resources alatt érdemes megemelni 6 GB-re
+- [ ] **Kezdő ima a weben, valódi egérrel és telefonon:** határozott túlgörgetésre bezáródik-e. A böngészőben csak azt sikerült ellenőrizni, hogy a kis bökés nem zárja be.
+- [ ] **A „Később” gomb a webes emlékeztető ablakában,** telefonon: ezt képernyőn még nem láttuk.
 
-## Kipróbálandó (2026-12-29)
+## Fejlesztői környezet és kód (2026-12-30)
 
-- [x] **Betűméret Androidon:** a szélső értékek, a párbeszédablakok, és kézzel választott nyelv mellett a rendszer betűmérete.
-- [x] **Webes értesítések valódi böngészőben:** a sáv és az engedélykérés az első gyakorlatnál (eddig csak hamis engedélykezeléssel próbáltuk).
+- [ ] **Kb. 250 régi `detekt` észrevétel** a `desktop` és a `shared` modulban.
+- [ ] **A törlést végigvivő emulátoros teszt** (`CoreFlowE2ETest`) kétszer időtúllépett, harmadszorra átment.
 
-## Hibák
-
-- [ ] a webes felületen előjött az igen nem később felugró ablak és több sorba tört a később gomb tartalma 
-
-- [ ] webes felületen próbáltam egy icipicit tovább pörgettem a kezdő imát és rögtön eltűnt nagyon nehéz elolvasni az utolsó sorait a kezdő imának, komolyabb túlpörgetés után tűnjön csak el 
-
-- [ ] a without a timer típusú gyakorlásokhoz legyen egy szám megadási lehetőség is, hogy naponta hányszor akarjuk megcsinálni (most csak egyszer, ez jó alapértelmezett érték)
-
-## Független hibavizsgálat és ötletek (2026-12-30)
-
-- [ ] **Hibavizsgálat és ötletgyűjtés Opus ügynökkel:** független átnézés hibákra, és javaslatok a továbbfejlesztésre.
-
-### Ötletek a továbbfejlesztéshez (nem vállalt teendők)
+## Ötletek a továbbfejlesztéshez (2026-12-30, nem vállalt teendők)
 
 1. **Halasztás megadott időre:** a „Később” mellett „10 perc múlva” és „1 óra múlva”; most a „Később” után az emlékeztető már nem szól újra.
 2. **Emlékeztető a hét napjai szerint:** egy időpont csak bizonyos napokon szóljon (pl. hétköznap 6:30, hétvégén 8:00).
@@ -38,7 +24,3 @@ Az elkészült tételek: [2026-12-29](docs/todo-archive/2026-12-29.md), [2026-12
 8. **Szakaszos ülés:** több egymás utáni rész egy időmérőben (pl. ülés, séta, ülés), mindegyik végén gonggal.
 9. **Mentés előnézete:** importálás előtt látszódjon, mi van a fájlban, és mi változna.
 10. **Keresés a jegyzetekben:** az ülésekhez írt szavak egy helyen, szűrhetően.
-
-## Webes maradék (a webes verzió a Windows-hoz képest)
-
-- [ ] **Záró csengő háttérlapon:** a lejátszás elindul, de a hangot és a valódi háttérlapot fülre kell ellenőrizni.
