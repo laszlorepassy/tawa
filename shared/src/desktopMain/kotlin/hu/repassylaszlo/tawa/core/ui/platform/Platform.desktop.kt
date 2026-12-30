@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import hu.repassylaszlo.tawa.core.ioDispatcher
 import hu.repassylaszlo.tawa.core.ui.text.currentTexts
 import java.awt.EventQueue
 import java.awt.FileDialog
@@ -15,7 +16,6 @@ import java.io.File
 import java.io.IOException
 import javax.swing.JFileChooser
 import javax.swing.UIManager
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** The desktop app runs on Windows and on Linux. */
@@ -89,7 +89,7 @@ private fun pickFolder(onPicked: (String) -> Unit) = EventQueue.invokeLater {
 }
 
 private class DiskFile(private val file: File) : PickedFile {
-    override suspend fun read(): String? = withContext(Dispatchers.IO) {
+    override suspend fun read(): String? = withContext(ioDispatcher) {
         try {
             file.readText()
         } catch (_: IOException) {
@@ -97,7 +97,7 @@ private class DiskFile(private val file: File) : PickedFile {
         }
     }
 
-    override suspend fun write(text: String): Boolean = withContext(Dispatchers.IO) {
+    override suspend fun write(text: String): Boolean = withContext(ioDispatcher) {
         try {
             file.writeText(text)
             true

@@ -22,7 +22,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import java.io.IOException
-import kotlinx.coroutines.Dispatchers
+import hu.repassylaszlo.tawa.core.ioDispatcher
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -113,7 +113,7 @@ actual fun rememberFolderPicker(onPicked: (String) -> Unit): () -> Unit {
 
 /** A document provider may refuse with either exception, long after the file was picked. */
 private class ContentFile(private val content: ContentResolver, private val uri: Uri) : PickedFile {
-    override suspend fun read(): String? = withContext(Dispatchers.IO) {
+    override suspend fun read(): String? = withContext(ioDispatcher) {
         try {
             content.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
         } catch (_: IOException) {
@@ -124,7 +124,7 @@ private class ContentFile(private val content: ContentResolver, private val uri:
     }
 
     /** `"wt"`: overwriting a longer file must not leave its end behind. */
-    override suspend fun write(text: String): Boolean = withContext(Dispatchers.IO) {
+    override suspend fun write(text: String): Boolean = withContext(ioDispatcher) {
         try {
             content.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray()) } != null
         } catch (_: IOException) {

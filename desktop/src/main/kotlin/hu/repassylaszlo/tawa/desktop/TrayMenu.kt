@@ -52,10 +52,10 @@ import androidx.compose.ui.window.DialogWindow
 import com.sun.jna.Pointer
 import com.sun.jna.platform.win32.WinDef.HWND
 import com.sun.jna.ptr.IntByReference
+import hu.repassylaszlo.tawa.core.ioDispatcher
 import hu.repassylaszlo.tawa.core.ui.TextSize
 import hu.repassylaszlo.tawa.core.ui.platform.isLinux
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.awt.Color
 import java.awt.Dialog
@@ -293,7 +293,7 @@ private fun TrayMenuWindow(
             onDispose { window.removeWindowFocusListener(listener) }
         }
         LaunchedEffect(Unit) {
-            if (isLinux) withContext(Dispatchers.IO) { LinuxTheme.refresh() } else roundCorners(window)
+            if (isLinux) withContext(ioDispatcher) { LinuxTheme.refresh() } else roundCorners(window)
             window.toFront()
             window.requestFocus()
         }

@@ -27,6 +27,7 @@ import kotlinx.coroutines.SupervisorJob
 object AppGraphModule {
     @Provides
     @Singleton
+    @Suppress("InjectDispatcher") // This is where the graph gets its dispatcher.
     fun provideAppGraph(parts: AndroidAppParts, timeProvider: TimeProvider): AppGraph =
         AppGraph(parts, CoroutineScope(SupervisorJob() + Dispatchers.Default), timeProvider)
 

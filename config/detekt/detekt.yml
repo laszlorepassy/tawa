@@ -49,10 +49,20 @@ style:
     ignoreAnnotated: ['Module']
 
 coroutines:
+  # Wrong here under `detektMain`: detekt is built with an older Kotlin than the project, so it does not know the
+  # types of newer libraries, and takes calls that suspend for plain ones.
+  RedundantSuspendModifier:
+    active: false
+
   # A broadcast receiver has no constructor to inject into.
   InjectDispatcher:
     active: true
     excludes: ['**/scheduling/RescheduleReceivers.kt']
+
+# Wrong for the same reason as RedundantSuspendModifier. The compiler itself warns of code that cannot be reached.
+potential-bugs:
+  UnreachableCode:
+    active: false
 
 complexity:
   # A composable takes what it shows and what it calls as parameters. In a test, a helper with many parameters and
