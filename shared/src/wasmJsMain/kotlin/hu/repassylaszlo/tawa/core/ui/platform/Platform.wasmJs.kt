@@ -1,4 +1,5 @@
 @file:OptIn(ExperimentalWasmJsInterop::class)
+@file:Suppress("TooManyFunctions") // One actual for each expected function.
 
 package hu.repassylaszlo.tawa.core.ui.platform
 
@@ -74,6 +75,7 @@ actual fun rememberOpenPicker(mimeType: String, onPicked: (PickedFile) -> Unit):
     }
 }
 
-// The browser has no folder for the weekly backup: it is a download instead (see WeeklyBackupDownload). Nothing is picked.
+// The browser has no folder for the weekly backup: it is a download instead (see WeeklyBackupDownload). Nothing is
+// picked.
 @Composable
 actual fun rememberFolderPicker(onPicked: (String) -> Unit): () -> Unit = {}

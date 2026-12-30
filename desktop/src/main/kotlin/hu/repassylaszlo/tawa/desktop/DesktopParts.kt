@@ -27,8 +27,8 @@ import hu.repassylaszlo.tawa.update.UpdateStorage
 import kotlinx.coroutines.CoroutineScope
 
 /**
- * The parts of the desktop app that [hu.repassylaszlo.tawa.core.di.AppGraph] does not make itself: the files, the sound,
- * the pop-ups, the PC's signals and the settings that only the desktop has.
+ * The parts of the desktop app that [hu.repassylaszlo.tawa.core.di.AppGraph] does not make itself: the files, the
+ * sound, the pop-ups, the PC's signals and the settings that only the desktop has.
  */
 class DesktopParts(
     folder: DataFolder,

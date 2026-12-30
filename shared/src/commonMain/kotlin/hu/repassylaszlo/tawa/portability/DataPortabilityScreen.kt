@@ -30,8 +30,8 @@ import kotlinx.datetime.LocalDate
 internal const val BACKUP_JSON_MIME_TYPE = "application/json"
 
 /**
- * The row of the weekly backup. It is the backup to a folder; the browser has no folders, so the web app puts the switch
- * of its weekly download here.
+ * The row of the weekly backup. It is the backup to a folder; the browser has no folders, so the web app puts the
+ * switch of its weekly download here.
  */
 val LocalWeeklyBackupRow = staticCompositionLocalOf<@Composable () -> Unit> { { AutoBackupRow() } }
 

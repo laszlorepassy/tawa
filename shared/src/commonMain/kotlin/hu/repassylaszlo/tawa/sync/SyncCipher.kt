@@ -31,6 +31,7 @@ class SyncSecret private constructor(private val bytes: ByteArray) {
     suspend fun seal(message: ByteArray): ByteArray = cipher().encrypt(plaintext = gzip(message))
 
     /** Throws [UnreadableMessage] if [sealed] was not made with this secret. */
+    @Suppress("TooGenericExceptionCaught") // Each platform fails with its own type.
     suspend fun open(sealed: ByteArray): ByteArray {
         val packed = try {
             cipher().decrypt(ciphertext = sealed)

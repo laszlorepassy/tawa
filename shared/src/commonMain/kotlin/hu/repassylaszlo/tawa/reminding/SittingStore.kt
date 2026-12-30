@@ -77,7 +77,10 @@ data class Sitting(
 ) {
     val isOver: Boolean get() = endAt <= elapsedMillis()
 
-    /** This sitting as stopped now, with its whole minutes so far; `null` if it is not recorded: a free one, or under a minute. */
+    /**
+     * This sitting as stopped now, with its whole minutes so far; `null` if it is not recorded: a free one, or under a
+     * minute.
+     */
     fun interruptedNow(): Sitting? {
         if (isFree) return null
         val left = endAt - elapsedMillis()

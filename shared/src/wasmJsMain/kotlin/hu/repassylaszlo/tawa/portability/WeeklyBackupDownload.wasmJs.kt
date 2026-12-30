@@ -1,4 +1,5 @@
 @file:OptIn(ExperimentalWasmJsInterop::class)
+@file:Suppress("UnusedParameter") // detekt does not see the parameters used in js() bodies.
 
 package hu.repassylaszlo.tawa.portability
 
@@ -16,8 +17,8 @@ import kotlinx.coroutines.flow.asStateFlow
 private const val WEEKLY_SWITCH_KEY = "tawa.weekly-backup"
 
 /**
- * The local storage key of the time (epoch milliseconds) the weekly download last tried to download a backup, whether the
- * browser let it through or not. It is kept apart from [LAST_BACKUP_KEY], which only a backup by hand sets.
+ * The local storage key of the time (epoch milliseconds) the weekly download last tried to download a backup, whether
+ * the browser let it through or not. It is kept apart from [LAST_BACKUP_KEY], which only a backup by hand sets.
  */
 private const val WEEKLY_ATTEMPT_KEY = "tawa.weekly-backup-attempt"
 
@@ -66,7 +67,9 @@ class WeeklyBackupDownload(private val exporter: BackupExporter, private val tim
     }
 }
 
-/** When a backup was last made by hand or tried by the weekly download, in epoch milliseconds; `null` when neither was. */
+/**
+ * When a backup was last made by hand or tried by the weekly download, in epoch milliseconds; `null` when neither was.
+ */
 private fun lastBackupMillis(): Long? =
     listOfNotNull(storedMillis(LAST_BACKUP_KEY), storedMillis(WEEKLY_ATTEMPT_KEY)).maxOrNull()
 

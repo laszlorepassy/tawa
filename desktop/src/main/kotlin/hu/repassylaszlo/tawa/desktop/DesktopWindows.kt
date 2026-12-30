@@ -127,17 +127,24 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
                 }
             }
             if (state.hasWindow) MainWindow(graph, parts, state, icon, choices)
-            val notices by reminders.notices.shown.collectAsState()
-            if (isLinux) {
-                LaunchedEffect(state.frontSignal, notices.isEmpty()) {
-                    withContext(Dispatchers.IO) { LinuxTheme.refresh() }
-                }
-            }
-            if (notices.isNotEmpty() && !presenting) {
-                ReminderPopup(notices, choices.textSize, state.actions) { content ->
-                    DesktopTheme(choices.theme, choices.textSize, content)
-                }
-            }
+            Reminding(reminders, state, choices, presenting)
+        }
+    }
+}
+
+/** The pop-up of the reminders that wait, unless something is shown full screen. */
+@Suppress("InjectDispatcher") // As in runDesktop.
+@Composable
+private fun Reminding(reminders: DesktopReminders, state: DesktopState, choices: DesktopChoices, presenting: Boolean) {
+    val notices by reminders.notices.shown.collectAsState()
+    if (isLinux) {
+        LaunchedEffect(state.frontSignal, notices.isEmpty()) {
+            withContext(Dispatchers.IO) { LinuxTheme.refresh() }
+        }
+    }
+    if (notices.isNotEmpty() && !presenting) {
+        ReminderPopup(notices, choices.textSize, state.actions) { content ->
+            DesktopTheme(choices.theme, choices.textSize, content)
         }
     }
 }

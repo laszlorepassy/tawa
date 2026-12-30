@@ -103,7 +103,9 @@ data class SittingSetups(
     /** The length of the next sitting on the free timer, the last one that was chosen. */
     val freeMinutes: Int get() = own[FREE_SETUP_KEY]?.minutes?.takeIf { it > 0 } ?: DEFAULT_TIMER_MINUTES
 
-    /** The length an earlier version kept for [practice] here; `null` if that of the practice was changed since then. */
+    /**
+     * The length an earlier version kept for [practice] here; `null` if that of the practice was changed since then.
+     */
     fun chosenLength(practice: Practice): Int? = own[practice.setupKey]
         ?.takeIf { it.practiceMinutes == practice.timerMinutes }
         ?.minutes?.takeIf { it > 0 }

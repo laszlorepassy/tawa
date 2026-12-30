@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions") // Small text helpers that belong together.
+
 package hu.repassylaszlo.tawa.tracking
 
 import androidx.compose.material3.MaterialTheme

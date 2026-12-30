@@ -18,8 +18,8 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 private val RING_WIDTH = 220.dp
 
 /**
- * The next sitting, set up at [setupKey], which will be [minutes] long: its length in the ring, the icons of its settings, and
- * the button that begins it.
+ * The next sitting, set up at [setupKey], which will be [minutes] long: its length in the ring, the icons of its
+ * settings, and the button that begins it.
  */
 @Composable
 fun TimerSetupCard(

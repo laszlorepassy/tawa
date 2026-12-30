@@ -43,7 +43,7 @@ private data class PermissionBanners(
     val now: Instant,
 )
 
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "TooManyFunctions") // A function for each thing the screen can do.
 class TodayViewModel(
     private val practiceRepository: PracticeRepository,
     private val entryDao: EntryDao,

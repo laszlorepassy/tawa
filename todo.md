@@ -9,7 +9,7 @@ Az elkészült tételek: [2026-12-30](docs/todo-archive/2026-12-30.md), [2026-12
 
 ## Fejlesztői környezet és kód (2026-12-30)
 
-- [ ] **Kb. 250 régi `detekt` észrevétel** a `desktop` és a `shared` modulban.
+- [ ] **A típusfeloldásos `detektMain` észrevételei** (kb. 58: `UnreachableCode`, `InjectDispatcher`, `RedundantSuspendModifier`) az `app`, a `shared` és a `desktop` modulban; a sima `detekt` hibátlan.
 - [ ] **A törlést végigvivő emulátoros teszt** (`CoreFlowE2ETest`) kétszer időtúllépett, harmadszorra átment.
 
 ## Ötletek a továbbfejlesztéshez (2026-12-30, nem vállalt teendők)

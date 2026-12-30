@@ -44,7 +44,7 @@ class GreenSchemeTest {
     @Test
     fun `text is readable on a card and a button of any custom colour`() {
         schemes.forEach { (name, scheme) ->
-            (0 until HUES).forEach { hue ->
+            for (hue in 0 until HUES) {
                 val color = practiceColorOn(customColor(hue.toFloat()), scheme.surfaceContainer)
                 val card = color.copy(alpha = CARD_TINT).compositeOver(scheme.surfaceContainer)
                 listOf(scheme.onSurface, scheme.onSurfaceVariant).forEach { text ->

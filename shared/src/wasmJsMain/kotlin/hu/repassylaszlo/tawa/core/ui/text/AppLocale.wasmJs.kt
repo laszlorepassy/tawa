@@ -1,4 +1,5 @@
 @file:OptIn(ExperimentalWasmJsInterop::class)
+@file:Suppress("UnusedParameter", "TooManyFunctions") // detekt does not see parameters used in js() bodies.
 
 package hu.repassylaszlo.tawa.core.ui.text
 

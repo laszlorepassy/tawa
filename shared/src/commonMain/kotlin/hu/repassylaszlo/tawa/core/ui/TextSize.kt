@@ -6,6 +6,7 @@ import kotlin.math.max
 object TextSize {
     const val STANDARD = 100
 
+    @Suppress("MagicNumber") // The steps are the values themselves.
     val STEPS = listOf(70, 80, 90, STANDARD, 115, 130, 150, 175, 200)
 
     /** The largest scale the screens are laid out for. */

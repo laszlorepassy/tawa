@@ -17,7 +17,10 @@ internal fun ownCopiesToRemoveForRoom(names: List<String>): List<String> = names
 /** What the last import replaced, and when. */
 class SafetyCopy(val savedAt: LocalDateTime, val file: PickedFile)
 
-/** Copies of the data as it was before each import, kept in the app's own data. An import can be undone with them even much later. */
+/**
+ * Copies of the data as it was before each import, kept in the app's own data. An import can be undone with them even
+ * much later.
+ */
 class SafetyCopies(places: BackupPlaces) {
     private val folder = places.own
 
@@ -29,9 +32,9 @@ class SafetyCopies(places: BackupPlaces) {
     }
 
     /**
-     * Stores the copy in the app's own data. Where the browser has no room, the oldest copies are deleted one at a time,
-     * each time followed by another try, and the newest one stays until the new copy is stored. A full browser thus
-     * never blocks every later import: the copies make room for the next one.
+     * Stores the copy in the app's own data. Where the browser has no room, the oldest copies are deleted one at a
+     * time, each time followed by another try, and the newest one stays until the new copy is stored. A full browser
+     * thus never blocks every later import: the copies make room for the next one.
      */
     private suspend fun writeOwn(name: String, backup: String): Boolean {
         if (folder.write(name, backup) != null) return true

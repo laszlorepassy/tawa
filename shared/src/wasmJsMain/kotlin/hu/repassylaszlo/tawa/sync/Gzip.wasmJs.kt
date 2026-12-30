@@ -1,4 +1,5 @@
 @file:OptIn(ExperimentalWasmJsInterop::class)
+@file:Suppress("UnusedParameter") // detekt does not see the parameters used in js() bodies.
 
 package hu.repassylaszlo.tawa.sync
 

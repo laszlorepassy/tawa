@@ -86,6 +86,7 @@ internal class RelayConnection(
     }
 
     /** With [isKept] the relay keeps it too, in place of what it kept before. */
+    @Suppress("TooGenericExceptionCaught") // Each platform fails with its own type.
     suspend fun send(message: SyncMessage, isKept: Boolean = false) {
         val frame = Frame.Binary(true, secret.seal(message))
         try {
@@ -109,6 +110,7 @@ class Relay(private val address: RelayAddress) {
      * Runs [block] on a new connection of [device] to those with [secret], and closes it when that is done.
      * Throws [RelayFailure] if the relay cannot be reached.
      */
+    @Suppress("TooGenericExceptionCaught") // Each platform fails with its own type.
     internal suspend fun <T> connect(secret: SyncSecret, device: String, block: suspend (RelayConnection) -> T): T =
         coroutineScope {
             val events = Channel<SyncEvent>(Channel.UNLIMITED)
@@ -161,19 +163,10 @@ class Relay(private val address: RelayAddress) {
     }
 
     /** Passes what the relay sends on to [events], until the connection ends. */
+    @Suppress("TooGenericExceptionCaught") // Each platform fails with its own type.
     private suspend fun read(session: WebSocketSession, events: Channel<SyncEvent>) {
         val ending = try {
-            for (frame in session.incoming) {
-                when (frame) {
-                    is Frame.Binary -> events.trySend(SyncEvent.Received(frame.data))
-                    is Frame.Text -> when (frame.data.decodeToString()) {
-                        PEER_HERE -> events.trySend(SyncEvent.PeerHere)
-                        PEER_GONE -> events.trySend(SyncEvent.PeerGone)
-                        STORED -> events.trySend(SyncEvent.Stored)
-                    }
-                    else -> Unit
-                }
-            }
+            for (frame in session.incoming) pass(frame, events)
             RelayFailure(detail = closing(session))
         } catch (failure: CancellationException) {
             throw failure
@@ -181,6 +174,18 @@ class Relay(private val address: RelayAddress) {
             RelayFailure(failure)
         }
         events.close(ending)
+    }
+
+    private fun pass(frame: Frame, events: Channel<SyncEvent>) {
+        when (frame) {
+            is Frame.Binary -> events.trySend(SyncEvent.Received(frame.data))
+            is Frame.Text -> when (frame.data.decodeToString()) {
+                PEER_HERE -> events.trySend(SyncEvent.PeerHere)
+                PEER_GONE -> events.trySend(SyncEvent.PeerGone)
+                STORED -> events.trySend(SyncEvent.Stored)
+            }
+            else -> Unit
+        }
     }
 }
 

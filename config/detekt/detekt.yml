@@ -29,10 +29,15 @@ style:
       - value: 'java.lang.System.currentTimeMillis'
         reason: 'reads the clock directly; pass time in as a parameter instead.'
 
-  # The default list does not know the desktopTest folder of :shared.
+  # The default lists of test folders do not know jvmCommonTest and desktopTest of :shared.
   MagicNumber:
     active: true
-    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/desktopTest/**', '**/*.kts']
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmCommonTest/**', '**/desktopTest/**', '**/*.kts']
+
+  # A test line is often a sentence or a sample, such as a user agent, which wrapping does not make clearer.
+  MaxLineLength:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmCommonTest/**', '**/desktopTest/**']
 
   ReturnCount:
     active: true
@@ -49,9 +54,25 @@ coroutines:
     active: true
     excludes: ['**/scheduling/RescheduleReceivers.kt']
 
+complexity:
+  # A composable takes what it shows and what it calls as parameters. In a test, a helper with many parameters and
+  # a class with many test functions are no harm.
+  LongParameterList:
+    active: true
+    ignoreAnnotated: ['Composable']
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmCommonTest/**', '**/desktopTest/**']
+  TooManyFunctions:
+    active: true
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmCommonTest/**', '**/desktopTest/**']
+
 naming:
+  # A file of one platform has the platform in its name, as in Lock.wasmJs.kt.
+  MatchingDeclarationName:
+    active: true
+    multiplatformTargets: ['android', 'desktop', 'jvm', 'jvmCommon', 'wasmJs']
+
   # Composables have capitalised names.
   FunctionNaming:
     active: true
     functionPattern: '[a-zA-Z][a-zA-Z0-9]*'
-    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/desktopTest/**']
+    excludes: ['**/test/**', '**/androidTest/**', '**/commonTest/**', '**/jvmCommonTest/**', '**/desktopTest/**']

@@ -1,4 +1,5 @@
 @file:OptIn(ExperimentalWasmJsInterop::class)
+@file:Suppress("UnusedParameter", "TooManyFunctions") // detekt does not see parameters used in js() bodies.
 
 package hu.repassylaszlo.tawa.core.ui.platform
 
@@ -32,20 +33,25 @@ private class BackEntry(val onBack: () -> Unit) {
     /** The id of that history entry, while [hasHistory]: the state the entry was pushed with. */
     var historyId = 0
 
-    /** Counts the presses of the browser's Back that went to this entry; read by composition, so a screen still there is listed again. */
+    /**
+     * Counts the presses of the browser's Back that went to this entry; read by composition, so a screen still there is
+     * listed again.
+     */
     val pops = mutableIntStateOf(0)
 }
 
 /** The listed handlers, the last one composed is the last here. */
 private val entries = mutableListOf<BackEntry>()
 
-/** The history entries that our own `history.back()` or `history.go()` makes: their `popstate` is not a press of Back. */
+/**
+ * The history entries that our own `history.back()` or `history.go()` makes: their `popstate` is not a press of Back.
+ */
 private var ignoredPops = 0
 
 /**
- * The entries whose push waits for our own `history.back()` on its way. A `pushState` made in between lands on the entry
- * that is going away, so a screen closed and another opened at once left the history one step off, and the next close
- * went one step too far (to about:blank). So the history is changed one step at a time.
+ * The entries whose push waits for our own `history.back()` on its way. A `pushState` made in between lands on the
+ * entry that is going away, so a screen closed and another opened at once left the history one step off, and the next
+ * close went one step too far (to about:blank). So the history is changed one step at a time.
  */
 private val waitingPushes = mutableListOf<BackEntry>()
 
@@ -154,14 +160,14 @@ private fun onPopState(id: Int) {
     }
     if (newPos > oldPos) return
     // The browser has already taken its entries; the screens above the entry it went to are closed, the last first.
-    while (true) {
-        val top = entries.lastOrNull() ?: break
-        if (top.historyId <= id) break
+    var top = entries.lastOrNull()
+    while (top != null && top.historyId > id) {
         entries.removeAt(entries.lastIndex)
         top.isListed = false
         top.hasHistory = false
         top.pops.intValue++
         top.onBack()
+        top = entries.lastOrNull()
     }
 }
 
@@ -180,8 +186,8 @@ private fun listen() {
             onPopState(historyIdOf(nextPopPress().await<JsAny?>()))
         }
     }
-    // Escape closes the screen on top. A window listener, not a key handler of the page: the keys go where the focus is,
-    // and after a tap on a button that is not the page's root.
+    // Escape closes the screen on top. A window listener, not a key handler of the page: the keys go where the focus
+    // is, and after a tap on a button that is not the page's root.
     popScope.launch {
         while (true) {
             nextEscapePress().await<JsAny?>()

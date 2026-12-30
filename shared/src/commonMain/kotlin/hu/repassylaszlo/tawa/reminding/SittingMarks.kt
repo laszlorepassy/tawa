@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName") // The enum is what the marks are made from.
+
 package hu.repassylaszlo.tawa.reminding
 
 import kotlin.time.Duration.Companion.minutes

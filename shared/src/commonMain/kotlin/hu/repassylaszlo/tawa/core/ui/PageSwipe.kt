@@ -4,7 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -29,19 +33,27 @@ fun Modifier.pageSwipe(onSwipe: (Int) -> Unit): Modifier {
             while (true) {
                 val down = awaitPointerEvent(PointerEventPass.Final).changes
                     .firstOrNull { it.pressed && !it.previousPressed } ?: continue
-                var dx = 0f
-                var dy = 0f
-                var isUsed = false
-                while (true) {
-                    val change = awaitPointerEvent(PointerEventPass.Final).changes
-                        .firstOrNull { it.id == down.id } ?: break
-                    if (!change.pressed) break
-                    if (change.isConsumed) isUsed = true
-                    dx += change.position.x - change.previousPosition.x
-                    dy += change.position.y - change.previousPosition.y
+                val drag = unusedDrag(down.id)
+                if (drag != null && abs(drag.x) >= distance && abs(drag.x) > abs(drag.y)) {
+                    latest(if (drag.x < 0) 1 else -1)
                 }
-                if (!isUsed && abs(dx) >= distance && abs(dx) > abs(dy)) latest(if (dx < 0) 1 else -1)
             }
         }
     }
 }
+
+/** How far the pointer [id] is dragged until it is lifted; `null` if the content has used any of it. */
+private suspend fun AwaitPointerEventScope.unusedDrag(id: PointerId): Offset? {
+    var drag = Offset.Zero
+    var isUsed = false
+    var change = changeOf(id)
+    while (change != null && change.pressed) {
+        if (change.isConsumed) isUsed = true
+        drag += change.position - change.previousPosition
+        change = changeOf(id)
+    }
+    return drag.takeUnless { isUsed }
+}
+
+private suspend fun AwaitPointerEventScope.changeOf(id: PointerId): PointerInputChange? =
+    awaitPointerEvent(PointerEventPass.Final).changes.firstOrNull { it.id == id }

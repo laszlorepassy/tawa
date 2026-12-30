@@ -48,7 +48,9 @@ private fun heard(setup: SittingSetup, signal: SignalSettings): String? {
     return listOfNotNull(signal.chosen(setup), interval).joinToString(", ").ifEmpty { null }
 }
 
-/** An icon for each setting there is, with what is [chosen] in it. One with nothing chosen is off, and struck through. */
+/**
+ * An icon for each setting there is, with what is [chosen] in it. One with nothing chosen is off, and struck through.
+ */
 @Composable
 fun TimerQuickButtons(chosen: Map<QuickSetting, String?>, onOpen: (QuickSetting) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.lg)) {

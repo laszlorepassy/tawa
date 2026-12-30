@@ -11,7 +11,7 @@ private val PEER_WAIT = 6.seconds
 private val ANSWER_WAIT = 15.seconds
 
 /** What is said over one connection by this [device]. [join] is called when another device invites this one. */
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "TooManyFunctions") // A function for each step of the exchange.
 internal class Conversation(
     private val opened: RelayConnection,
     private val device: String,

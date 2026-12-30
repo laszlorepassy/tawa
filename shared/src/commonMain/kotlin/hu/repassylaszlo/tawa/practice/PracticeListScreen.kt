@@ -202,7 +202,11 @@ private fun FreeTimerRow(onOpen: () -> Unit) = PracticeRow(
 
 /** The length of a sitting, today's malas, or whether it is done today. */
 @Composable
-private fun practiceInfo(practice: Practice, row: TodayPracticeRow?, mantra: MantraStats?): String = when (practice.practiceType) {
+private fun practiceInfo(
+    practice: Practice,
+    row: TodayPracticeRow?,
+    mantra: MantraStats?,
+): String = when (practice.practiceType) {
     PracticeType.TIMED ->
         stringResource(Str.practice_list_timed, practice.timerMinutes, row?.done ?: 0, practice.dailyGoal)
 

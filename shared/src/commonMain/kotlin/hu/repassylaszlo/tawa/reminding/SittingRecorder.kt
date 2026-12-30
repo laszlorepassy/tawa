@@ -228,18 +228,25 @@ class SittingRecorder @Suppress("LongParameterList") constructor(
     private suspend fun record(practiceId: Long, sitting: Sitting): Long? {
         val practice = practiceRepository.findById(practiceId) ?: return null
         val date = LocalDate.parse(sitting.date)
-        if (sitting.interrupted) return entryWriter.addInterrupted(practiceId, date, sitting.minutes)
-        val row = rowOf(practice, date)
-        val target = when (val started = sitting.slot) {
-            // An open one without reminder times is always an extra: two devices must not both answer the same day.
-            null -> nearestPendingSlot(row, sitting.startMinute)?.takeUnless { sitting.isOpen && it.slotId == null }
-            else -> row.slots.find { it.slotId == started.slotId }
-        } ?: return entryWriter.addExtra(practiceId, date, minutes = sitting.minutes)
-        entryWriter.answerInApp(
-            practiceId, date, target.slotId, InAppEntryStatus.COMPLETED, target.occurrenceId,
-            minutes = sitting.minutes,
-        )
-        return target.slotId ?: NO_SLOT
+        return if (sitting.interrupted) {
+            entryWriter.addInterrupted(practiceId, date, sitting.minutes)
+        } else {
+            val row = rowOf(practice, date)
+            val target = when (val started = sitting.slot) {
+                // An open one without reminder times is always an extra: two devices must not both answer the same day.
+                null -> nearestPendingSlot(row, sitting.startMinute)?.takeUnless { sitting.isOpen && it.slotId == null }
+                else -> row.slots.find { it.slotId == started.slotId }
+            }
+            if (target == null) {
+                entryWriter.addExtra(practiceId, date, minutes = sitting.minutes)
+            } else {
+                entryWriter.answerInApp(
+                    practiceId, date, target.slotId, InAppEntryStatus.COMPLETED, target.occurrenceId,
+                    minutes = sitting.minutes,
+                )
+                target.slotId ?: NO_SLOT
+            }
+        }
     }
 
     /** Nothing to say of a "Yes" that was taken back while the sitting ran. */
