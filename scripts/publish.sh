@@ -23,7 +23,9 @@ cd "$(dirname "$0")/.."
 
 REPO=laszlorepassy/tawa
 TAG=latest
-TASKS=":app:assembleRelease :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :desktop:test :domain:jvmTest :web:siteWithServiceWorker"
+TASKS=":app:assembleRelease :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :desktop:test :domain:jvmTest"
+# On its own: with the others at once it runs out of memory.
+WEB_TASKS=":web:siteWithServiceWorker"
 DOWNLOADS=download-counts.csv
 # In parallel the builds of a release run out of memory. The scripts of the docker folder give this to Gradle.
 export TAWA_GRADLE_FLAGS="--no-parallel --max-workers=1"
@@ -115,7 +117,7 @@ dry_run() {
   names=$(file_names "$version")
   echo
   echo "Would push and publish $(git rev-parse --short HEAD) as $version."
-  echo "Would build and test: $TASKS, the Windows and the Linux app."
+  echo "Would build and test: $TASKS $WEB_TASKS, the Windows and the Linux app."
   echo "On the release now: ${RELEASED:-nothing}"
   printf '%s\n' "$EARLIER" | grep . | while read -r name count; do
     case " $names " in
@@ -163,8 +165,12 @@ apk=out/tawa.apk # What build.sh makes.
 rm -f "$apk"
 rm -rf out/web
 # shellcheck disable=SC2086
-if ! build_app $TASKS "-PtawaVersionName=$version" "-PtawaBuildTime=$built_time" || [ ! -f "$apk" ] || [ ! -f out/web/index.html ]; then
+if ! build_app $TASKS "-PtawaVersionName=$version" "-PtawaBuildTime=$built_time" || [ ! -f "$apk" ]; then
   fail "Build failed, nothing published."
+fi
+# shellcheck disable=SC2086
+if ! build_app $WEB_TASKS "-PtawaVersionName=$version" "-PtawaBuildTime=$built_time" || [ ! -f out/web/index.html ]; then
+  fail "The web build failed, nothing published."
 fi
 rm -f out/windows/Tawa-setup.exe
 if ! sh scripts/build_windows.sh "$version" "$built_time"; then
