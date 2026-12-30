@@ -15,9 +15,9 @@ import kotlinx.serialization.Serializable
 
 /**
  * Raised when an older app could misunderstand what this one sends. Since 3 there are untimed practices and mantra
- * goals.
+ * goals, since 4 the prayers are synced.
  */
-const val SYNC_VERSION = 3
+const val SYNC_VERSION = 4
 
 /** What the devices say to each other, encrypted. Each message reaches all that are connected. */
 @Serializable
@@ -50,6 +50,7 @@ internal fun SyncMessage.State.toState(): SyncState {
     return items.associateBy { it.key }
 }
 
+@Suppress("CyclomaticComplexMethod") // A branch for each kind of content.
 private fun SyncItem.isValid(): Boolean = when (val it = content) {
     null -> true
     is PracticeContent -> key.kind == SyncKind.PRACTICE && it.isValid()
@@ -59,6 +60,7 @@ private fun SyncItem.isValid(): Boolean = when (val it = content) {
         else -> false
     }
     is SlotContent -> key.kind == SyncKind.SLOT && isTime(it.minuteOfDay) && isLength(it.timerMinutes)
+    is PrayerContent -> key.kind == SyncKind.PRAYER
     is EntryContent -> (key.kind == SyncKind.ANSWER || key.kind == SyncKind.EXTRA) && it.isValid()
 }
 

@@ -5,15 +5,19 @@ import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.entity.OccurrenceState
+import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.entity.SyncItemEntity
 import hu.repassylaszlo.tawa.core.data.inTransaction
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.practice.PresetNames
+import hu.repassylaszlo.tawa.reminding.SittingSettingsStore
 import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
 import hu.repassylaszlo.tawa.scheduling.ReminderAlarms
 import hu.repassylaszlo.tawa.scheduling.answerSlot
 import hu.repassylaszlo.tawa.tracking.MalaLog
+import kotlin.time.Instant
+import kotlinx.coroutines.flow.first
 
 /** What makes the reminders follow the tables. */
 data class SyncReminders(
@@ -22,6 +26,7 @@ data class SyncReminders(
 )
 
 /** The tables of this device, as the state the others can be told, and the other way round. */
+@Suppress("LongParameterList") // What the synced things are stored in, and what follows from them.
 class SyncTables(
     private val database: AppDatabase,
     private val daos: Daos,
@@ -29,9 +34,13 @@ class SyncTables(
     private val timeProvider: TimeProvider,
     presets: PresetNames,
     private val malaLog: MalaLog,
+    private val sittings: SittingSettingsStore,
 ) {
     private val syncDao = database.syncDao()
     private val merge = SyncMerge(presets)
+
+    /** What is synced apart from the tables. */
+    val prayers get() = sittings.prayers
 
     /** What this device knows now. */
     suspend fun read(device: String): SyncState = database.inTransaction { scan(device, readRows()).items }
@@ -49,6 +58,7 @@ class SyncTables(
             if (isChanged) {
                 val occurrences = syncDao.findOccurrences()
                 save(journal, Journal(merged, TableWriter(daos, journal, merged, rows).write()))
+                sittings.follow(journal, merged, rows.practices)
                 val written = readRows()
                 closed += closeOccurrences(occurrences, rows, written)
                 entries = rows.entries to written.entries
@@ -65,7 +75,9 @@ class SyncTables(
     suspend fun forget() = database.inTransaction { syncDao.forgetItems() }
 
     private suspend fun readRows() =
-        TableRows(daos.practiceDao.findAllSnapshot(), syncDao.findSlots(), syncDao.findEntries())
+        TableRows(
+            daos.practiceDao.findAllSnapshot(), syncDao.findSlots(), syncDao.findEntries(), sittings.prayers.first(),
+        )
 
     private suspend fun scan(device: String, rows: TableRows): Journal {
         val stored = storedItems()
@@ -146,3 +158,18 @@ internal fun SyncItem.toEntity(localId: Long?) = SyncItemEntity(
     aliasOf = aliasOf,
     localId = localId,
 )
+
+/**
+ * What is kept by a practice's creation goes with it when that changes, as when two devices find that two practices
+ * are one; then the prayers are made what [merged] says.
+ */
+private suspend fun SittingSettingsStore.follow(before: Journal, merged: SyncState, rows: List<PracticeEntity>) {
+    val created = rows.associate { it.id to it.createdAt }
+    before.localIds.forEach { (key, id) ->
+        if (key.kind != SyncKind.PRACTICE) return@forEach
+        val old = created[id] ?: return@forEach
+        val new = merged[merged.current(key)]?.practice?.createdAt ?: return@forEach
+        if (old != new) move(Instant.parse(old).toString(), Instant.parse(new).toString())
+    }
+    setPrayers(merged.toPrayers())
+}

@@ -4,6 +4,8 @@ import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.domain.minusDays
 import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.practice.PresetNames
+import hu.repassylaszlo.tawa.reminding.SetupChoices
+import hu.repassylaszlo.tawa.reminding.SittingText
 import hu.repassylaszlo.tawa.sync.SyncKind
 import hu.repassylaszlo.tawa.sync.SyncMerge
 import hu.repassylaszlo.tawa.sync.entry
@@ -14,6 +16,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalTime
 
@@ -33,6 +36,42 @@ class SyncTest : SyncDevices() {
         assertEquals(before, phone.dump())
         assertEquals(before, pc.dump())
     }
+
+    @Test
+    fun `the prayers go over, and so does taking a wording back`() = pair { phone, pc ->
+        phone.add("Shiné")
+        meet(phone, pc)
+        val key = phone.setupKey()
+        phone.graph.sittingSettings.change(key, SetupChoices(opening = true))
+        phone.graph.sittingSettings.change(null, SetupChoices(dedication = true))
+        phone.graph.sittingSettings.setWording(SittingText.OPENING, "My words")
+        meet(phone, pc)
+
+        val there = pc.graph.sittingSettings
+        val setup = there.setups.first().of(pc.setupKey())
+        assertEquals(true to true, setup.opening to setup.dedication)
+        assertEquals("My words", there.wordings.first()[SittingText.OPENING])
+
+        there.setWording(SittingText.OPENING, null)
+        meet(phone, pc)
+        assertEquals(null, phone.graph.sittingSettings.wordings.first()[SittingText.OPENING])
+    }
+
+    @Test
+    fun `a practice that two devices turn out to share keeps its prayers`() = pair { phone, pc ->
+        phone.add("Shiné")
+        pc.pass()
+        pc.add("Shiné")
+        pc.graph.sittingSettings.change(pc.setupKey(), SetupChoices(opening = true))
+        meet(phone, pc)
+
+        assertEquals(phone.setupKey(), pc.setupKey())
+        for (device in listOf(phone, pc)) {
+            assertTrue(device.graph.sittingSettings.setups.first().of(device.setupKey()).opening)
+        }
+    }
+
+    private suspend fun Device.setupKey() = Instant.parse(practices().single().createdAt).toString()
 
     @Test
     fun `malas said on both add up`() = pair { phone, pc ->

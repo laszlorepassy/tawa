@@ -165,7 +165,7 @@ class AppGraph(
     val resolver = OccurrenceResolver(daos, alarms, RESOLVE_DEADLINE_HOURS)
 
     val syncTables = SyncTables(
-        database, daos, SyncReminders(alarms, planner), timeProvider, PresetNames(texts), malaLog,
+        database, daos, SyncReminders(alarms, planner), timeProvider, PresetNames(texts), malaLog, sittingSettings,
     )
     val sync = Sync(
         Relay(parts.relay), PairingStore(dataStore), syncTables, database, SyncLog(dataStore, timeProvider),

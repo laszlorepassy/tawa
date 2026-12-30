@@ -6,6 +6,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -26,6 +28,9 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** One tap writes several times, and counting mantras writes with each of them. */
 private val CHANGE_PAUSE = 1.seconds
 private val QUIET_TIME = 2.seconds
+
+/** Everything is sent each time, and counting slowly leaves a quiet moment after every bead. */
+private val SEND_GAP = 10.seconds
 private val FIRST_RETRY = 5.seconds
 private val LAST_RETRY = 5.minutes
 
@@ -179,9 +184,13 @@ class Sync(
     }
 }
 
-/** Calls [onQuiet] when something was written, and then nothing more for a moment. */
+/**
+ * Calls [onQuiet] when something was written, and then nothing more for a moment; and not sooner than [SEND_GAP] after
+ * the last time.
+ */
 private suspend fun SyncTables.watch(database: AppDatabase, device: String, onQuiet: () -> Unit) = coroutineScope {
-    val changes = database.invalidationTracker.createFlow("practices", "reminder_slots", "entries")
+    val tables = database.invalidationTracker.createFlow("practices", "reminder_slots", "entries")
+    val changes = merge(tables.map { }, prayers.map { })
     launch {
         // Without a connection too: the journal has to know what happened when.
         changes.conflate().collect {
@@ -189,8 +198,16 @@ private suspend fun SyncTables.watch(database: AppDatabase, device: String, onQu
             read(device)
         }
     }
+    val quiet = Channel<Unit>(Channel.CONFLATED)
+    launch {
+        while (true) {
+            quiet.receive()
+            onQuiet()
+            delay(SEND_GAP)
+        }
+    }
     changes.collectLatest {
         delay(QUIET_TIME)
-        onQuiet()
+        quiet.send(Unit)
     }
 }

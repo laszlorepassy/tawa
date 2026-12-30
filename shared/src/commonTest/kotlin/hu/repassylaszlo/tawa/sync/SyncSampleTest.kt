@@ -19,7 +19,8 @@ private const val SEALED =
         "XO7pT3NFFmtYCdfXRQIVX3y6wcLgLlsXbgthkxXLWm1G5VO0vfE4TYqSFA7fopWXDeNzY3sGvpuiGR/aRsOgHHmwBea8o="
 
 private val MESSAGE = SyncMessage.State(
-    SYNC_VERSION,
+    // That of the released apps, not the current one.
+    3,
     listOf(
         SyncItem(
             practiceKey("p1"),

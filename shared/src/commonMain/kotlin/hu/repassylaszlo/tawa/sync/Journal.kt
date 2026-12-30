@@ -4,6 +4,7 @@ import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.entity.PracticeEntity
 import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
+import hu.repassylaszlo.tawa.reminding.Prayers
 import kotlin.uuid.Uuid
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
@@ -16,6 +17,7 @@ data class TableRows(
     val practices: List<PracticeEntity>,
     val slots: List<ReminderSlotEntity>,
     val entries: List<EntryEntity>,
+    val prayers: Prayers = Prayers(),
 )
 
 /**
@@ -65,17 +67,21 @@ private class Scan(private val before: Journal, private val device: String, priv
     private val items = draft.items
     private val localIds = draft.localIds
     private val answers = mutableSetOf<SyncKey>()
+    private val prayers = mutableSetOf<SyncKey>()
 
     fun read(rows: TableRows) {
         val practices = readPractices(rows.practices)
         val slots = readSlots(rows.slots, practices)
         readEntries(rows.entries, practices, slots)
+        readPrayers(rows, practices)
         removeVanished()
     }
 
     fun result(): Journal {
         // Nothing has to be remembered of what a deleted practice had.
-        items.keys.removeAll { it.kind != SyncKind.PRACTICE && !items.isLive(practiceKey(it.practice)) }
+        items.keys.removeAll {
+            it.kind != SyncKind.PRACTICE && it.practice.isNotEmpty() && !items.isLive(practiceKey(it.practice))
+        }
         return Journal(items, localIds)
     }
 
@@ -127,11 +133,20 @@ private class Scan(private val before: Journal, private val device: String, priv
         extras.finish(answers, slots.values.toSet())
     }
 
+    private fun readPrayers(rows: TableRows, practices: Map<Long, String>) {
+        rows.prayers.toContents(rows.practices, practices).forEach { (key, content) ->
+            prayers += key
+            // Whoever joins does not know when this was chosen, and does not write over what was chosen since.
+            draft.record(key, content, firstAt = 0)
+        }
+    }
+
     private fun removeVanished() {
         items.values.filter { it.content != null }.forEach { item ->
             val isHere = when (item.key.kind) {
                 SyncKind.OFFSET, SyncKind.ORIGIN, SyncKind.DAY -> true
                 SyncKind.ANSWER -> item.key in answers
+                SyncKind.PRAYER -> item.key in prayers
                 // The malas of a deleted reminder time are part of their day.
                 SyncKind.EXTRA -> item.key in localIds || item.entry?.value != null
                 else -> item.key in localIds

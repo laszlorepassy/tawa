@@ -30,6 +30,12 @@ enum class SyncKind {
 
     /** A sitting that answers no reminder time, or what was done at one deleted since. */
     EXTRA,
+
+    /**
+     * Whether a sitting has one of the prayers, in a practice, or with an empty name in general or on the free timer;
+     * or the owner's wording of one.
+     */
+    PRAYER,
 }
 
 /** The name of a thing on every device. [practice] is that of the practice it is, or belongs to. */
@@ -97,6 +103,11 @@ data class EntryContent(
     val minuteOfDay: Int? = null,
     val note: String? = null,
 ) : SyncContent
+
+/** Of [SyncKind.PRAYER]: one of the two. */
+@Serializable
+@SerialName("prayer")
+data class PrayerContent(val isShown: Boolean? = null, val wording: String? = null) : SyncContent
 
 /** Everything one device knows. */
 typealias SyncState = Map<SyncKey, SyncItem>

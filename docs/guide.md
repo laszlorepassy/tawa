@@ -29,7 +29,7 @@
 
 ### Your records
 
-- **A daily record.** *History* begins with a bar chart for each practice: its minutes, its malas or how many times it was done in the last days, weeks or months. You can choose which practices to see. *Daily malas* under the chart of one counted in malas lists its days, each of which can be corrected. Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes. The pencil corrects any day: the minutes of the sittings, the malas, or how many times it was done. The same is added up by week and by month, and a calendar marks the days on which you practised.
+- **A daily record.** *History* begins with a bar chart for each practice: its minutes, its malas or how many times it was done in the last days, weeks or months. You can choose which practices to see. *Daily malas* under the chart of one counted in malas lists its days, each of which can be corrected. Each day shows which practice you did, at which times, for how many minutes or malas or only that it was done, and your notes. The pencil corrects any day: the minutes of the sittings, the malas, or how many times it was done. The same is added up by week and by month, and a calendar marks the days on which you practised. The magnifier at the top lists all your notes, newest first, and searches their texts and the practice names.
 - **Markdown export.** Any range of days as tables, saved to a file or shared with another app (*More*, *Backup and restore*).
 - **Backup and restore.** Save everything to a file and load it again, in the same place. Before an import Tawa saves the present data by itself, so it can be brought back later.
 - **Weekly backup**, keeping the last five. It is on from the start: on a phone it goes into *Download/Tawa*, on a PC into *Tawa backups* in your documents, and you can choose another folder or turn it off (under *Backup and restore* too). On a PC it is made while the app runs.
@@ -99,8 +99,8 @@ Any mix of phones and PCs can share their records. On one of them choose *More*,
 - A reminder time has one answer a day. If you answered it on two devices before they met, the later answer stays.
 - A practice made from a template, or one with the same name and type, that several devices had when they were connected becomes one, with the reminder times of all. A template's times that you changed replace the original ones.
 - If the devices had different earlier counts for the same practice (*Earlier malas* in *Edit practice*), the largest one stays; they are not added.
-- All devices need a Tawa from 2026-12-25 or later, or all an earlier one. Otherwise they say that the other has another version, and wait without losing anything until it is updated.
-- The total goal is synced too. The sounds of the sitting, the gong during it, the texts at its start and end, what each practice remembers of them, and the folder of the weekly backup are set on each device separately. A backup has the settings in it too, but not that folder, nor what belongs to the device, such as the connection with the others.
+- All devices need a Tawa newer than 2026-12-30, or all an earlier one. Otherwise they say that the other has another version, and wait without losing anything until it is updated.
+- The total goal is synced too, and so are the texts at the start and end of a sitting: your wording of them, whether they are shown, and what each practice remembers of that. The sounds of the sitting, the gong during it and the folder of the weekly backup are set on each device separately. A backup has the settings in it too, but not that folder, nor what belongs to the device, such as the connection with the others.
 - Reminders come on every device. One answered on one goes from the screen of the others only while they are connected.
 
 </details>

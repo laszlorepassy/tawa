@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import hu.repassylaszlo.tawa.portability.SettingKeys
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -17,7 +18,7 @@ const val DEFAULT_DO_NOT_DISTURB_ENABLED = false
 /**
  * How a sitting is signalled, what it begins and ends with, and whether it turns Do Not Disturb on ([SittingDnd]), in
  * the app's shared store: in general, and for the practices that were set up on the timer. Of this device only: it is
- * not synced, but is in the backups.
+ * not synced, but is in the backups. Only the [prayers] are synced too.
  */
 class SittingSettingsStore(
     private val dataStore: DataStore<Preferences>,
@@ -32,6 +33,34 @@ class SittingSettingsStore(
     /** The owner's wording of the texts; the traditional one is not in it. The same for every practice. */
     val wordings: Flow<Map<SittingText, String>> = dataStore.data.map { prefs ->
         SittingText.entries.mapNotNull { text -> prefs[wordingKey(text)]?.let { text to it } }.toMap()
+    }
+
+    val prayers: Flow<Prayers> = dataStore.data.map { it.prayers() }.distinctUntilChanged()
+
+    /** Makes the prayers those of [after], as another device has them. */
+    suspend fun setPrayers(after: Prayers) {
+        dataStore.edit { prefs ->
+            val before = prefs.prayers()
+            if (before == after) return@edit
+            val own = practiceSetups(prefs[PRACTICE_SETUPS_KEY]).toMutableMap()
+            (before.shown.keys + after.shown.keys).forEach { place ->
+                val (scope, text) = place
+                val isShown = after.shown[place]
+                if (isShown == before.shown[place]) return@forEach
+                if (scope != GENERAL_SCOPE) {
+                    own[scope] = (own[scope] ?: SetupChoices()).with(text, isShown)
+                } else if (isShown == null) {
+                    prefs.remove(shownKey(text))
+                } else {
+                    prefs[shownKey(text)] = isShown
+                }
+            }
+            if (own.isNotEmpty()) prefs[PRACTICE_SETUPS_KEY] = own.toText()
+            SittingText.entries.forEach { text ->
+                val wording = after.wordings[text]
+                if (wording == null) prefs.remove(wordingKey(text)) else prefs[wordingKey(text)] = wording
+            }
+        }
     }
 
     /** Changes the setup kept at [key], or with `null` the general one, by what is in [choices]. */
@@ -105,6 +134,17 @@ class SittingSettingsStore(
 
         private fun Preferences.sound(moment: SittingMoment) =
             GongSound.entries.firstOrNull { it.name == this[soundKey(moment)] } ?: GongSound.SMALL_BOWL
+
+        private fun Preferences.prayers(): Prayers {
+            val general = SittingText.entries.mapNotNull { text ->
+                this[shownKey(text)]?.let { (GENERAL_SCOPE to text) to it }
+            }
+            val own = practiceSetups(this[PRACTICE_SETUPS_KEY]).flatMap { (scope, choices) ->
+                SittingText.entries.mapNotNull { text -> choices.shows(text)?.let { (scope to text) to it } }
+            }
+            val wordings = SittingText.entries.mapNotNull { text -> this[wordingKey(text)]?.let { text to it } }
+            return Prayers((general + own).toMap(), wordings.toMap())
+        }
 
         private fun Preferences.general() = SittingSetup(
             signal = SittingSignal.entries.firstOrNull { it.name == this[SIGNAL_KEY] } ?: SittingSignal.CHIME,

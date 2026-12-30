@@ -73,6 +73,12 @@ data class SetupChoices(
         dedication = later.dedication ?: dedication,
     )
 
+    fun shows(text: SittingText): Boolean? = if (text == SittingText.OPENING) opening else dedication
+
+    /** These with [isShown] for [text]; `null` leaves it to the general setup. */
+    fun with(text: SittingText, isShown: Boolean?) =
+        if (text == SittingText.OPENING) copy(opening = isShown) else copy(dedication = isShown)
+
     fun over(general: SittingSetup) = SittingSetup(
         signal = signal ?: general.signal,
         isHeardOnPc = isHeardOnPc ?: general.isHeardOnPc,

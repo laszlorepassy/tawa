@@ -164,7 +164,7 @@ private fun SyncState.moved(state: SyncState): Set<SyncKey> = state.keys.mapTo(m
 
 /** What belongs to a practice goes with it: into the one it became part of, or away. */
 private fun MutableMap<SyncKey, SyncItem>.followPractices() {
-    val children = values.filter { it.key.kind != SyncKind.PRACTICE }
+    val children = values.filter { it.key.kind != SyncKind.PRACTICE && it.key.practice.isNotEmpty() }
     keys.removeAll(children.map { it.key }.toSet())
     children.forEach { item ->
         val practice = current(practiceKey(item.key.practice)).practice
