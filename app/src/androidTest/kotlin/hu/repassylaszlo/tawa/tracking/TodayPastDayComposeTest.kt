@@ -85,9 +85,9 @@ class TodayPastDayComposeTest {
         // The page of a practice is only for today, so here a tap is for the answer.
         composeTestRule.onNode(rowOf(PRACTICE_NAME)).performClick()
         // "Not answered" is for today only: a past day has no pending reminder to go back to.
-        composeTestRule.onNodeWithText(text(R.string.today_slot_skipped)).assertExists()
+        composeTestRule.onNodeWithText(text(R.string.today_answer_later_sentence)).assertExists()
         composeTestRule.onNodeWithText(text(R.string.today_answer_not_answered)).assertDoesNotExist()
-        composeTestRule.onNodeWithText(text(R.string.today_answer_yes)).performClick()
+        composeTestRule.onNodeWithText(text(R.string.today_answer_done_sentence)).performClick()
         viewModel.awaitState("slot 0 completed on $pastDate") { state ->
             state.date == pastDate && state.rows.singleOrNull()?.slots?.getOrNull(0)?.status == EntryStatus.COMPLETED
         }

@@ -59,7 +59,7 @@ class TodaySlotRowComposeTest {
 
         setPhoneSizedContent()
 
-        composeTestRule.answerByHand(LONG_PRACTICE_NAME, R.string.today_answer_no)
+        composeTestRule.answerByHand(LONG_PRACTICE_NAME, R.string.today_answer_not_done_sentence)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.MISSED)
 
         val mark = composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_declined), useUnmergedTree = true)

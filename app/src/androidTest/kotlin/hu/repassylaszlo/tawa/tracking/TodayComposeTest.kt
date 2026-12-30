@@ -57,7 +57,7 @@ class TodayComposeTest {
 
         composeTestRule.onNodeWithContentDescription(text(R.string.today_expand)).performClick()
         composeTestRule.onAllNodes(anyTimeOf("Stretch"))[0].performClick()
-        composeTestRule.chooseAnswer(R.string.today_answer_yes)
+        composeTestRule.chooseAnswer(R.string.today_answer_done_sentence)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.COMPLETED)
         composeTestRule.onNodeWithContentDescription(text(R.string.today_collapse)).performClick()
 

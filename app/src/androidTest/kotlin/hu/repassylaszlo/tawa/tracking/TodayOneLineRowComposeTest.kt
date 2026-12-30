@@ -45,7 +45,7 @@ class TodayOneLineRowComposeTest {
 
         assertTouchTarget()
 
-        composeTestRule.answerByHand(PRACTICE_NAME, R.string.today_answer_yes)
+        composeTestRule.answerByHand(PRACTICE_NAME, R.string.today_answer_done_sentence)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.COMPLETED)
         assertTouchTarget()
     }

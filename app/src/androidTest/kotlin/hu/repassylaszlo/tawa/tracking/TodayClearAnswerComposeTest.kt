@@ -48,20 +48,20 @@ class TodayClearAnswerComposeTest {
         viewModel.awaitRows(1)
 
         composeTestRule.setContent { TodayRoute(viewModel = viewModel) }
-        composeTestRule.answerByHand(PRACTICE_NAME, R.string.today_answer_yes)
+        composeTestRule.answerByHand(PRACTICE_NAME, R.string.today_answer_done_sentence)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.COMPLETED)
         composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_completed)).assertExists()
 
         composeTestRule.onNode(rowOf(PRACTICE_NAME)).performTouchInput { longClick() }
-        composeTestRule.onNodeWithText(text(R.string.today_answer_yes)).assertExists()
-        composeTestRule.onNodeWithText(text(R.string.today_answer_no)).assertExists()
-        composeTestRule.onNodeWithText(text(R.string.today_slot_skipped)).assertExists()
+        composeTestRule.onNodeWithText(text(R.string.today_answer_done_sentence)).assertExists()
+        composeTestRule.onNodeWithText(text(R.string.today_answer_not_done_sentence)).assertExists()
+        composeTestRule.onNodeWithText(text(R.string.today_answer_later_sentence)).assertExists()
         composeTestRule.onNodeWithText(text(R.string.today_answer_not_answered)).performClick()
 
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.UNKNOWN)
         composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_completed)).assertDoesNotExist()
 
-        composeTestRule.answerByHand(PRACTICE_NAME, R.string.today_answer_no)
+        composeTestRule.answerByHand(PRACTICE_NAME, R.string.today_answer_not_done_sentence)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.MISSED)
         composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_declined)).assertExists()
 

@@ -33,8 +33,8 @@ internal fun ComposeContentTestRule.answerByHand(practice: String, answer: Int) 
     chooseAnswer(answer)
 }
 
-/** Chooses [answer] in the open dialog, and leaves out the note that is asked for after a "Yes". */
+/** Chooses [answer] in the open dialog, and leaves out the note that is asked for after a "done". */
 internal fun ComposeContentTestRule.chooseAnswer(answer: Int) {
     onNodeWithText(text(answer)).performClick()
-    if (answer == R.string.today_answer_yes) onNodeWithText(text(R.string.practice_note_skip)).performClick()
+    if (answer == R.string.today_answer_done_sentence) onNodeWithText(text(R.string.practice_note_skip)).performClick()
 }

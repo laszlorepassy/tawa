@@ -82,20 +82,20 @@ class TodayAnsweredSlotComposeTest {
         composeTestRule.onAllNodes(anyTimeOf("Stretch")).assertCountEquals(3)
         assertMarks(completed = 0, declined = 0)
 
-        answerTime(morning, from = R.string.today_slot_pending, to = R.string.today_answer_yes)
+        answerTime(morning, from = R.string.today_slot_pending, to = R.string.today_answer_done_sentence)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.COMPLETED)
         assertMarks(completed = 1, declined = 0)
 
-        answerTime(midday, from = R.string.today_slot_pending, to = R.string.today_answer_no)
+        answerTime(midday, from = R.string.today_slot_pending, to = R.string.today_answer_not_done_sentence)
         viewModel.awaitSlotStatus(slotIndex = 1, status = EntryStatus.MISSED)
         assertMarks(completed = 1, declined = 1)
 
-        answerTime(evening, from = R.string.today_slot_pending, to = R.string.today_answer_yes)
+        answerTime(evening, from = R.string.today_slot_pending, to = R.string.today_answer_done_sentence)
         viewModel.awaitSlotStatus(slotIndex = 2, status = EntryStatus.COMPLETED)
         assertMarks(completed = 2, declined = 1)
 
         // Only the first time is changed; the others keep their answer.
-        answerTime(morning, from = R.string.today_slot_completed, to = R.string.today_answer_no)
+        answerTime(morning, from = R.string.today_slot_completed, to = R.string.today_answer_not_done_sentence)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.MISSED)
         assertMarks(completed = 1, declined = 2)
     }
@@ -108,14 +108,14 @@ class TodayAnsweredSlotComposeTest {
 
         composeTestRule.setContent { TodayRoute(viewModel = viewModel) }
         assertMarks(completed = 0, declined = 0)
-        composeTestRule.answerByHand("Read", R.string.today_answer_yes)
+        composeTestRule.answerByHand("Read", R.string.today_answer_done_sentence)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.COMPLETED)
         assertMarks(completed = 1, declined = 0)
 
-        composeTestRule.answerByHand("Read", R.string.today_slot_skipped)
+        composeTestRule.answerByHand("Read", R.string.today_answer_later_sentence)
         viewModel.awaitSlotStatus(slotIndex = 0, status = EntryStatus.SKIPPED)
         composeTestRule.onNodeWithContentDescription(text(R.string.today_slot_skipped)).assertExists()
-        composeTestRule.onAllNodesWithText(text(R.string.today_answer_no)).assertCountEquals(0)
+        composeTestRule.onAllNodesWithText(text(R.string.today_answer_not_done_sentence)).assertCountEquals(0)
         assertMarks(completed = 0, declined = 0)
     }
 
@@ -130,7 +130,7 @@ class TodayAnsweredSlotComposeTest {
         composeTestRule.onNode(rowOf("Read")).performClick()
 
         composeTestRule.runOnIdle { assertEquals(listOf(id), opened) }
-        composeTestRule.onAllNodesWithText(text(R.string.today_answer_yes)).assertCountEquals(0)
+        composeTestRule.onAllNodesWithText(text(R.string.today_answer_done_sentence)).assertCountEquals(0)
         assertEquals(EntryStatus.UNKNOWN, viewModel.uiState.value.rows.single().slots.single().status)
     }
 }

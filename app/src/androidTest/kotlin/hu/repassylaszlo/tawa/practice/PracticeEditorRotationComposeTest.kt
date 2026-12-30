@@ -10,6 +10,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
@@ -82,7 +83,7 @@ class PracticeEditorRotationComposeTest {
         }
         composeTestRule.onNodeWithText(
             ApplicationProvider.getApplicationContext<Context>().getString(R.string.practice_editor_slot_add),
-        ).performClick()
+        ).performScrollTo().performClick()
         composeTestRule.onNodeWithTag(REMINDER_TIME_MODE_TOGGLE_TEST_TAG).performClick()
         // Material 3 shows the digits twice; only one of them takes input.
         composeTestRule.onNode(hasText(DEFAULT_HOUR) and hasSetTextAction())
