@@ -45,6 +45,9 @@ class PracticeListViewModel(
             )
         }.stateIn(viewModelScope, SharingStarted.Eagerly, PracticeListUiState())
 
+    /** Whether the practice is deleted or archived. The [uiState] may be a moment behind what is stored. */
+    suspend fun isGone(practiceId: Long): Boolean = practiceRepository.findById(practiceId)?.archived != false
+
     fun toggleShowArchived() = showArchived.update { !it }
 
     fun arrange(practiceIds: List<Long>) {

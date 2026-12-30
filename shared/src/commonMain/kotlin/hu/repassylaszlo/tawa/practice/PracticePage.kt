@@ -84,9 +84,8 @@ fun PracticePageRoute(
     val state by viewModel.uiState.collectAsState()
     val mantras by mantrasViewModel.mantras.collectAsState()
     val item = state.active.find { it.practice.id == practiceId }
-    // Archived or deleted, here or on another device.
     if (item == null) {
-        if (state.isLoaded) LaunchedEffect(practiceId) { exits.onBack() }
+        LeaveIfGone(practiceId, state, viewModel, exits.onBack)
         return
     }
     val practice = item.practice

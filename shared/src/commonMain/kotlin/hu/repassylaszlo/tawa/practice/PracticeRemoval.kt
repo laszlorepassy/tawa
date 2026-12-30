@@ -10,6 +10,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -100,4 +101,18 @@ fun DeletePracticeQuestion(practice: Practice, entries: Int, onDismiss: () -> Un
 private fun totalOf(practiceId: Long, viewModel: MantrasViewModel = tawaViewModel()): Int? {
     val total by remember(viewModel, practiceId) { viewModel.total(practiceId) }.collectAsState(null)
     return total
+}
+
+/**
+ * For a practice that is not in the list: archived or deleted, here or on another device; or only just made, and not
+ * in the list yet. The store tells which.
+ */
+@Composable
+internal fun LeaveIfGone(
+    practiceId: Long,
+    list: PracticeListUiState,
+    viewModel: PracticeListViewModel,
+    leave: () -> Unit,
+) {
+    if (list.isLoaded) LaunchedEffect(list.active) { if (viewModel.isGone(practiceId)) leave() }
 }
