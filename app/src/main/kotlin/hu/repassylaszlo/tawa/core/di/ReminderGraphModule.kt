@@ -4,6 +4,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import hu.repassylaszlo.tawa.reminding.ComeBackReminder
 import hu.repassylaszlo.tawa.reminding.SittingRecorder
 import hu.repassylaszlo.tawa.reminding.SittingSettingsStore
 import hu.repassylaszlo.tawa.reminding.SittingStore
@@ -17,6 +18,9 @@ import hu.repassylaszlo.tawa.scheduling.ReminderFireHandler
 @Module
 @InstallIn(SingletonComponent::class)
 object ReminderGraphModule {
+    @Provides
+    fun provideComeBackReminder(graph: AppGraph): ComeBackReminder = graph.comeBack
+
     @Provides
     fun provideOccurrencePlanner(graph: AppGraph): OccurrencePlanner = graph.planner
 

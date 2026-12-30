@@ -66,7 +66,10 @@ class ReconcileWorkerTest {
         )
         val factory = object : WorkerFactory() {
             override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
-                ReconcileWorker(appContext, workerParameters, resolver, planner, FakeTimeProvider(now), autoBackup)
+                ReconcileWorker(
+                    appContext, workerParameters, resolver, planner, FakeTimeProvider(now), autoBackup,
+                    mockk(relaxed = true), mockk(relaxed = true),
+                )
         }
         return TestListenableWorkerBuilder<ReconcileWorker>(context).setWorkerFactory(factory).build()
     }

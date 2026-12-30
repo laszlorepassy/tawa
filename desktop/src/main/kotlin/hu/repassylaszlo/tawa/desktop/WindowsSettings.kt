@@ -16,6 +16,7 @@ import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import hu.repassylaszlo.tawa.reminding.ComeBackRow
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import hu.repassylaszlo.tawa.reminding.SetupChoices
@@ -40,6 +41,7 @@ fun WindowsSettingsScreen(
                 ThemeRow(choices.theme, systemLabel = ownTexts().themeSystem, onSelect = settings::setTheme)
                 TextSizeRow(choices.textSize, settings::setTextSize)
                 UpdateCheckRow()
+                ComeBackRow()
                 if (autostart.isAvailable) WindowsSection(autostart)
                 if (onQuit != null) QuitRow(onQuit)
             }

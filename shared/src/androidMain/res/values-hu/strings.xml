@@ -182,6 +182,10 @@
     <string name="settings_theme_system">Mint a rendszeré</string>
     <string name="settings_theme_light">Világos</string>
     <string name="settings_theme_dark">Sötét</string>
+    <string name="settings_come_back">Visszahívó emlékeztető</string>
+    <string name="settings_come_back_off">Kikapcsolva</string>
+    <string name="settings_come_back_after">%1$d kimaradt nap után</string>
+    <string name="come_back_message">Eltelt néhány nap. A gyakorlásod megvár, amikor csak van kedved.</string>
     <string name="settings_update_check">Új változat keresése</string>
     <string name="settings_update_check_supporting">Minden indításkor, azután legfeljebb kétóránként megnézi a GitHubon, és szól, ha van.</string>
     <string name="settings_update_automatic">Automatikus frissítés</string>

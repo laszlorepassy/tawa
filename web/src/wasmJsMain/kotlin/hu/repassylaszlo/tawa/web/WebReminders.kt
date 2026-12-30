@@ -10,6 +10,7 @@ import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
 import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import hu.repassylaszlo.tawa.reminding.ComeBackWatch
 import hu.repassylaszlo.tawa.reminding.PopupNotices
 import hu.repassylaszlo.tawa.reminding.ReminderLoop
 import hu.repassylaszlo.tawa.reminding.ReminderQuestion
@@ -24,6 +25,13 @@ import kotlinx.coroutines.CoroutineScope
  * open; one that comes while the page is closed waits for the next opening (see web-terv.md, step 1c).
  */
 class WebReminders(private val graph: AppGraph, parts: WebParts) {
+    /** The reminder after some missed days, which [WebNotices] shows. */
+    val comeBack = ComeBackWatch(graph.comeBack, graph.timeProvider) {
+        parts.chime()
+        val text = parts.texts.current().get(Str.come_back_message)
+        showNotification("Tawa", text, "tawa-come-back")
+    }
+
     /** The reminders on screen; [WebReminderQuestion] shows the first of them. */
     val notices: PopupNotices = parts.notices
 
@@ -40,7 +48,10 @@ class WebReminders(private val graph: AppGraph, parts: WebParts) {
     val question = ReminderQuestion(graph.reminderAnswers) { notices.cancel(it) }
 
     /** Called every few seconds, as [AppGraph.tick]. A browser page is never "presenting", so that is always false. */
-    suspend fun tick(paused: Boolean) = loop.tick(paused, presenting = false)
+    suspend fun tick(paused: Boolean) {
+        loop.tick(paused, presenting = false)
+        if (!paused) comeBack.tick()
+    }
 }
 
 /** The pause and the sound, behind the three dots of the Reminders screen, as on the desktop. */

@@ -238,6 +238,10 @@
     <string name="settings_theme_system">Same as the system</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
+    <string name="settings_come_back">Come-back reminder</string>
+    <string name="settings_come_back_off">Off</string>
+    <string name="settings_come_back_after">After %1$d missed days</string>
+    <string name="come_back_message">It has been a few days. Your practice is here whenever you are ready.</string>
     <string name="settings_update_check">Look for new versions</string>
     <string name="settings_update_check_supporting">Asks GitHub at every start, then every two hours at most, and tells you if there is one.</string>
     <string name="settings_update_automatic">Update automatically</string>

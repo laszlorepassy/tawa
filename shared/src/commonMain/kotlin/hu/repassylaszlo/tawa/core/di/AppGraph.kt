@@ -33,6 +33,9 @@ import hu.repassylaszlo.tawa.practice.PracticeOrder
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import hu.repassylaszlo.tawa.practice.PresetCreator
 import hu.repassylaszlo.tawa.practice.PresetNames
+import hu.repassylaszlo.tawa.reminding.ComeBackReminder
+import hu.repassylaszlo.tawa.reminding.ComeBackStore
+import hu.repassylaszlo.tawa.reminding.ComeBackViewModel
 import hu.repassylaszlo.tawa.reminding.NotificationAccess
 import hu.repassylaszlo.tawa.reminding.OpenPractice
 import hu.repassylaszlo.tawa.reminding.ReminderAnswers
@@ -136,8 +139,9 @@ class AppGraph(
         database.entryDao(), database.reminderOccurrenceDao(), alarms, parts.notices, timeProvider, malaLog,
     )
     val counter = MantraCounter(database.mantraDao(), database.entryDao(), malaLog)
-    private val settingsBackup =
-        SettingsBackup(dataStore, SittingSettingsStore.KEYS + parts.settingKeys + Updates.KEYS)
+    private val settingsBackup = SettingsBackup(
+        dataStore, SittingSettingsStore.KEYS + parts.settingKeys + Updates.KEYS + ComeBackStore.KEYS,
+    )
     val exporter = BackupExporter(daos, timeProvider, settingsBackup)
     val importer = BackupImporter(daos, database, alarms, planner, settingsBackup)
     val autoBackup = AutoBackup(dataStore, parts.backupPlaces, exporter, timeProvider)
@@ -170,6 +174,9 @@ class AppGraph(
     val sync = Sync(
         Relay(parts.relay), PairingStore(dataStore), syncTables, database, SyncLog(dataStore, timeProvider),
     )
+
+    private val comeBackStore = ComeBackStore(dataStore)
+    val comeBack = ComeBackReminder(daos, comeBackStore, timeProvider, sittingStore) { sync.once() }
 
     val updates = Updates(dataStore, parts.release, timeProvider)
     val selfUpdate = SelfUpdate(updates, parts.installer, parts.updateStorage, timeProvider)
@@ -241,6 +248,7 @@ class AppGraph(
             val dayTimes = DayTimes(database, database.entryDao(), entryWriter, malaLog)
             StatisticsViewModel(database.statisticsDao(), database.entryDao(), dates, dayTimes)
         },
+        ComeBackViewModel::class to { ComeBackViewModel(comeBackStore) },
         SyncViewModel::class to { SyncViewModel(sync) },
         UpdateViewModel::class to { UpdateViewModel(updates, selfUpdate) },
         DataPortabilityViewModel::class to {

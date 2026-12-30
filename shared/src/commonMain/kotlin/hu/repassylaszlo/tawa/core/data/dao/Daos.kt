@@ -121,6 +121,10 @@ interface EntryDao {
     @Query("DELETE FROM entries WHERE practiceId = :practiceId AND date = :date AND slotId = :slotId")
     suspend fun deleteByPracticeDateSlot(practiceId: Long, date: String, slotId: Long)
 
+    /** The last day anything was done: a sitting, one stopped early without a reminder too, or malas. */
+    @Query("SELECT MAX(date) FROM entries WHERE status = 'COMPLETED' OR slotId < 0")
+    suspend fun findLastDoneDate(): String?
+
     /** How many entries each practice has, for the delete dialog. A practice without any is absent. */
     @Query("SELECT practiceId, COUNT(*) AS count FROM entries GROUP BY practiceId")
     fun observeCountsByPractice(): Flow<List<PracticeEntryCount>>

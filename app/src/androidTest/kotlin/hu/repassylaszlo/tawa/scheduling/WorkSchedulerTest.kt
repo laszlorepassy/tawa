@@ -39,7 +39,7 @@ class WorkSchedulerTest {
             when (workerClassName) {
                 ReconcileWorker::class.java.name ->
                     ReconcileWorker(appContext, workerParameters, occurrenceResolver, mockk(relaxed = true), timeProvider,
-                        mockk(relaxed = true))
+                        mockk(relaxed = true), mockk(relaxed = true), mockk(relaxed = true))
                 else -> null
             }
     }

@@ -44,10 +44,13 @@ class WebParts(
 
     override val settingKeys: SettingKeys = AppChoices.KEYS
 
-    /** A reminder is heard too, when the sound switch is on; the pause is checked by the reminder loop. */
-    override val notices = PopupNotices {
+    /** The sound of a reminder, when the sound switch is on. */
+    fun chime() {
         if (settings.choices.value.reminderGong) gong.play(GongSound.SMALL_BOWL)
     }
+
+    /** A reminder is heard too, when the sound switch is on; the pause is checked by the reminder loop. */
+    override val notices = PopupNotices(::chime)
     override val alarms: ReminderAlarms = LoopAlarms(notices)
 
     // The browser's notifications are asked for in the settings (NotificationsRow); the app's banners stay hidden.

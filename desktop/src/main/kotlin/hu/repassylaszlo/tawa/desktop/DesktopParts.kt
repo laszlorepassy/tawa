@@ -47,9 +47,7 @@ class DesktopParts(
     val autostart = Autostart(folder)
 
     /** The reminders on screen, which [DesktopReminders] shows. */
-    override val notices: PopupNotices = PopupNotices {
-        if (settings.choices.value.reminderGong) gong.play(GongSound.SMALL_BOWL)
-    }
+    override val notices: PopupNotices = PopupNotices(::chime)
     override val alarms: ReminderAlarms = LoopAlarms(notices)
     override val notificationAccess = NotificationAccess { NotificationPermissionDecision.NOT_APPLICABLE }
     override val settingKeys: SettingKeys = DesktopSettings.KEYS
@@ -57,6 +55,11 @@ class DesktopParts(
     override val sittingDisk: SittingDisk = FileSittingDisk(folder)
     override val backupPlaces = DesktopBackupPlaces(folder)
     override val updateStorage: UpdateStorage = UpdateDownload(folder.resolve("updates"))
+
+    /** The sound of a reminder, when the sound switch is on. */
+    fun chime() {
+        if (settings.choices.value.reminderGong) gong.play(GongSound.SMALL_BOWL)
+    }
 
     override fun newSoundPreview(): SoundPreview = Gong(scope)
 

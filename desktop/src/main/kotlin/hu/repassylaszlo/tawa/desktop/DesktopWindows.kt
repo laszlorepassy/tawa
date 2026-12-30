@@ -147,6 +147,17 @@ private fun Reminding(reminders: DesktopReminders, state: DesktopState, choices:
             DesktopTheme(choices.theme, choices.textSize, content)
         }
     }
+    // In the same corner, so it waits until no reminder is there.
+    val missed by reminders.comeBack.shown.collectAsState()
+    if (missed && notices.isEmpty() && !presenting) {
+        val open = {
+            reminders.comeBack.dismiss()
+            state.openWindow()
+        }
+        ComeBackPopup(choices.textSize, onOpen = open, onClose = reminders.comeBack::dismiss) { content ->
+            DesktopTheme(choices.theme, choices.textSize, content)
+        }
+    }
 }
 
 /** Runs the reminders for as long as the app runs; `true` while something is shown full screen. */

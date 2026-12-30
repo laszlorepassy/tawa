@@ -2,6 +2,7 @@ package hu.repassylaszlo.tawa.desktop
 
 import hu.repassylaszlo.tawa.core.di.AppGraph
 import hu.repassylaszlo.tawa.core.di.RESOLVE_DEADLINE_HOURS
+import hu.repassylaszlo.tawa.reminding.ComeBackWatch
 import hu.repassylaszlo.tawa.reminding.PopupNotices
 import hu.repassylaszlo.tawa.reminding.ReminderLoop
 import hu.repassylaszlo.tawa.reminding.ReminderQuestion
@@ -24,11 +25,17 @@ class DesktopReminders(private val graph: AppGraph, parts: DesktopParts) {
         graph.timeProvider,
     )
 
+    /** The reminder after some missed days, which has a pop-up of its own. */
+    val comeBack = ComeBackWatch(graph.comeBack, graph.timeProvider, parts::chime)
+
     val answers = graph.reminderAnswers
 
     /** The question on a pop-up: its answers, which take the pop-up down. */
     val question = ReminderQuestion(answers) { notices.cancel(it) }
 
     /** Called every few seconds, as [AppGraph.tick]. */
-    suspend fun tick(paused: Boolean, presenting: Boolean) = loop.tick(paused, presenting)
+    suspend fun tick(paused: Boolean, presenting: Boolean) {
+        loop.tick(paused, presenting)
+        if (!paused && !presenting) comeBack.tick()
+    }
 }

@@ -225,7 +225,7 @@ private fun WebApp(
                         ),
                         openTimerSignal = timerSignal.intValue,
                         overlay = {
-                            WebNotices(backupOpen, hasRecords, weekly, onBackup = { backupOpen = true })
+                            WebNotices(backupOpen, hasRecords, weekly, reminders.comeBack) { backupOpen = true }
                             if (backupOpen) BackupOverlay(onClose = { backupOpen = false })
                             WebReminderQuestion(reminders, answers) { timerSignal.intValue++ }
                         },

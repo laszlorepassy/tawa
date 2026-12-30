@@ -28,5 +28,6 @@ fun GeneralSection() {
             activity?.recreate()
         }
         UpdateCheckRow()
+        ComeBackRow()
     }
 }

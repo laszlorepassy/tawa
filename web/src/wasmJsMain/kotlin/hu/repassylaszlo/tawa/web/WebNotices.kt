@@ -35,6 +35,8 @@ import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
 import hu.repassylaszlo.tawa.core.ui.platform.LAST_BACKUP_KEY
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
+import hu.repassylaszlo.tawa.reminding.ComeBackRow
+import hu.repassylaszlo.tawa.reminding.ComeBackWatch
 import hu.repassylaszlo.tawa.reminding.GeneralSectionContent
 import hu.repassylaszlo.tawa.portability.WeeklyBackupDownload
 import hu.repassylaszlo.tawa.portability.setWeeklyBackupOn
@@ -67,7 +69,14 @@ private const val MILLIS_PER_DAY = 24.0 * 60 * 60 * 1000
  * made there clears it. [weekly] tells that a backup file was downloaded by itself, which the notice says.
  */
 @Composable
-fun WebNotices(backupOpen: Boolean, hasRecords: Boolean, weekly: WeeklyBackupDownload, onBackup: () -> Unit) {
+fun WebNotices(
+    backupOpen: Boolean,
+    hasRecords: Boolean,
+    weekly: WeeklyBackupDownload,
+    comeBack: ComeBackWatch,
+    onBackup: () -> Unit,
+) {
+    val missed by comeBack.shown.collectAsState()
     var installShown by remember { mutableStateOf(installGuideDue()) }
     var backupShown by remember { mutableStateOf(backupReminderDue()) }
     val downloaded by weekly.downloaded.collectAsState()
@@ -96,6 +105,9 @@ fun WebNotices(backupOpen: Boolean, hasRecords: Boolean, weekly: WeeklyBackupDow
                         }
                     },
                 )
+            }
+            if (missed) {
+                Notice(stringResource(Str.come_back_message), stringResource(Str.web_backup_dismiss), comeBack::dismiss)
             }
             if (installShown) {
                 Notice(stringResource(Str.web_install_text), stringResource(Str.web_install_dismiss), onAction = {
@@ -139,6 +151,7 @@ fun WebSettingsScreen(settings: WebSettings, onBackup: () -> Unit) {
                 GeneralSectionContent(choices.language, settings::setLanguage)
                 ThemeRow(choices.theme, systemLabel = stringResource(Str.settings_theme_system), onSelect = settings::setTheme)
                 TextSizeRow(choices.textSize, settings::setTextSize)
+                ComeBackRow()
                 SettingsNavigationRow(
                     title = stringResource(Str.export_title),
                     subtitle = stringResource(Str.portability_export_supporting),
