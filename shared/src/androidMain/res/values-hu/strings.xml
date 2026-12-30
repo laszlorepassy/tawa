@@ -454,6 +454,10 @@
     <string name="stats_change_times">Alkalmak számának módosítása</string>
     <string name="stats_times_done">Hányszor végezted</string>
     <string name="stats_note_lost">A nap megjegyzése is törlődik.</string>
+    <string name="notes_title">Megjegyzések</string>
+    <string name="notes_search">Keresés a megjegyzésekben</string>
+    <string name="notes_empty">Még nincs megjegyzés. Amit egy ülésről leírsz, itt jelenik meg.</string>
+    <string name="notes_no_match">Nincs ilyen megjegyzés.</string>
     <string name="stats_minutes_question">Hány percet ültél?</string>
     <string name="stats_minutes">Perc</string>
     <plurals name="practice_times">

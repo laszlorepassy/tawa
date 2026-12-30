@@ -540,6 +540,10 @@
     <string name="stats_change_times">Change number of times</string>
     <string name="stats_times_done">Times done</string>
     <string name="stats_note_lost">The note of this day will be deleted too.</string>
+    <string name="notes_title">Notes</string>
+    <string name="notes_search">Search in notes</string>
+    <string name="notes_empty">No notes yet. What you write about a sitting appears here.</string>
+    <string name="notes_no_match">No note matches.</string>
     <string name="stats_minutes_question">How many minutes did you sit?</string>
     <string name="stats_minutes">Minutes</string>
     <plurals name="practice_times">

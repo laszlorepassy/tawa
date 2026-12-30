@@ -11,7 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -47,7 +51,7 @@ private enum class StatisticsView(val label: Str) {
 /** Android keeps the state of a screen only under a key that fits in a Bundle. */
 private const val STATISTICS = "statistics"
 
-/** The Statistics screen: what was done, by day, week or month. The daily malas of a mantra open over it. */
+/** The Statistics screen: what was done, by day, week or month. The daily malas and the notes open over it. */
 @Composable
 fun StatisticsRoute(
     viewModel: StatisticsViewModel = tawaViewModel(),
@@ -58,6 +62,7 @@ fun StatisticsRoute(
     val mantras by mantrasViewModel.mantras.collectAsState()
     var openMantra by rememberSaveable { mutableStateOf<Long?>(null) }
     val mantra = mantras?.find { it.practiceId == openMantra }
+    var showsNotes by rememberSaveable { mutableStateOf(false) }
     // Keeps what was chosen while the daily malas are open.
     val kept = rememberSaveableStateHolder()
     if (mantra != null) {
@@ -69,21 +74,26 @@ fun StatisticsRoute(
         return
     }
     val shown = days ?: return
-    kept.SaveableStateProvider(STATISTICS) {
-        StatisticsScreen(
-            days = shown,
-            today = today,
-            corrections = DayCorrections(
-                mantras = mantras.orEmpty().associateBy { it.practiceId },
-                onMinutes = viewModel::setMinutes,
-                onMalas = mantrasViewModel::setDay,
-                onTimes = viewModel::setTimes,
-                onNotes = viewModel::setNotes,
-                onDelete = viewModel::delete,
-                onAdd = viewModel::add,
-            ),
-            onOpenMalas = { openMantra = it },
-        )
+    if (showsNotes) {
+        NotesScreen(shown, onBack = { showsNotes = false })
+    } else {
+        kept.SaveableStateProvider(STATISTICS) {
+            StatisticsScreen(
+                days = shown,
+                today = today,
+                corrections = DayCorrections(
+                    mantras = mantras.orEmpty().associateBy { it.practiceId },
+                    onMinutes = viewModel::setMinutes,
+                    onMalas = mantrasViewModel::setDay,
+                    onTimes = viewModel::setTimes,
+                    onNotes = viewModel::setNotes,
+                    onDelete = viewModel::delete,
+                    onAdd = viewModel::add,
+                ),
+                onOpenMalas = { openMantra = it },
+                onOpenNotes = { showsNotes = true },
+            )
+        }
     }
 }
 
@@ -94,10 +104,15 @@ fun StatisticsScreen(
     today: LocalDate,
     corrections: DayCorrections = DayCorrections(),
     onOpenMalas: (Long) -> Unit = {},
+    onOpenNotes: () -> Unit = {},
 ) {
     Scaffold(
         topBar = {
-            MenuTopBar(stringResource(Str.menu_statistics))
+            MenuTopBar(stringResource(Str.menu_statistics)) {
+                IconButton(onClick = onOpenNotes) {
+                    Icon(Icons.Filled.Search, contentDescription = stringResource(Str.notes_search))
+                }
+            }
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
