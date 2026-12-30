@@ -20,6 +20,27 @@ self.addEventListener('message', event => {
   if (event.data === 'activate') self.skipWaiting();
 });
 
+// A push of the relay: a reminder of the closed app is due (see WebPush.kt). The push itself says nothing; what to show
+// is in the plan the app left in the 'push-tawa' cache. Every push has to show a notification.
+async function remind() {
+  let plan = { body: '', reminders: [] };
+  try {
+    const stored = await (await caches.open('push-tawa')).match('plan');
+    if (stored) plan = await stored.json();
+  } catch (e) {}
+  const now = Date.now();
+  const due = plan.reminders.filter(r => r.at <= now + 60000 && r.at > now - 3600000);
+  const latest = due.reduce((found, r) => (!found || r.at > found.at ? r : found), null);
+  const names = due.filter(r => r.at === latest?.at).map(r => r.name);
+  return self.registration.showNotification(names.join(', ') || 'Tawa', {
+    body: plan.body,
+    tag: 'tawa-push',
+    icon: 'icons/icon-192.png',
+  });
+}
+
+self.addEventListener('push', event => event.waitUntil(remind()));
+
 // A tap on a notification brings the open page to the front.
 self.addEventListener('notificationclick', event => {
   event.notification.close();

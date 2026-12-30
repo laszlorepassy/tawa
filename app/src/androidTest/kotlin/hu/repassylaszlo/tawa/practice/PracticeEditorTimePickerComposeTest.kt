@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -83,7 +84,7 @@ class PracticeEditorTimePickerComposeTest {
 
     /** Opens the dialog and switches it to keyboard entry. */
     private fun openPickerInInputMode() {
-        composeTestRule.onNodeWithText(storedTime).performClick()
+        composeTestRule.onNodeWithText(storedTime).performScrollTo().performClick()
         composeTestRule.onNodeWithTag(REMINDER_TIME_MODE_TOGGLE_TEST_TAG).performClick()
     }
 

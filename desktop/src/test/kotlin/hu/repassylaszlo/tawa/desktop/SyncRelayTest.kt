@@ -136,6 +136,32 @@ class SyncRelayTest {
     }
 
     @Test
+    fun `what waits to be sent goes when the app is closed`() = relayed { url ->
+        TestApp(folder.newFolder(), NOON, url).use { phone ->
+            connected(1, url) { (pc) ->
+                phone.graph.sync.accept(pc.offer())
+                phone.graph.sync.once()
+                await { pc.graph.sync.pairing.first()?.isConfirmed == true }
+            }
+            // Alone from the start: after the first look at the records, the next send is minutes away.
+            val running = phone.scope.launch { phone.graph.sync.run() }
+            await { phone.graph.sync.status.value == SyncStatus.WAITING }
+            delay(5_000)
+            phone.graph.sync.log.clear()
+            phone.addPractice("Shiné")
+            delay(5_000)
+            assertFalse(SyncLogKind.STORED in phone.logged())
+            val code = checkNotNull(phone.graph.sync.pairing.first()).code
+            running.cancel()
+            running.join()
+            connected(1, url) { (tablet) ->
+                tablet.graph.sync.accept(code)
+                await { tablet.names() == listOf("Shiné") }
+            }
+        }
+    }
+
+    @Test
     fun `the log says what happened, and that the relay could not be reached`() {
         connected(2) { (phone, pc) ->
             phone.graph.sync.accept(pc.offer())

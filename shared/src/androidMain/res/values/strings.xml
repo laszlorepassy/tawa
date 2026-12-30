@@ -460,6 +460,8 @@
     <string name="web_notifications_denied">Blocked in the browser. You can allow them in the settings of this site.</string>
     <string name="web_notifications_unsupported">This browser cannot send notifications. On an iPhone, add Tawa to the Home Screen first.</string>
     <string name="web_notifications_allow">Allow</string>
+    <string name="web_push_title">Reminders while closed</string>
+    <string name="web_push_text">Also tells you when Tawa is not open. The sync relay then learns the times of your reminders, not the names of your practices. It stops after 14 days without opening the app.</string>
     <string name="web_notification_reminder">It is time to practise.</string>
     <string name="web_notification_sitting_end">The sitting has ended.</string>
     <string name="web_persist_text">The browser may delete your data when it runs short of space. Allow permanent storage.</string>

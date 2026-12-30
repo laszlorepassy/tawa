@@ -40,6 +40,7 @@ import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.theme.ChosenTheme
+import hu.repassylaszlo.tawa.scheduling.upcomingReminders
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +49,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import org.w3c.dom.Worker
 
 /** The element of index.html that the app is drawn in. */
@@ -153,6 +158,7 @@ private fun runReminders(
                     }
                 }
                 reminders.tick(paused = settings.choices.value.paused)
+                if (WebPush.isOn) updatePush(graph, settings.choices.value.paused)
                 // Also in the background: the worker's timer keeps it going, so a running sitting's last sign stays recent.
                 signSittingAlive(nowMillis().toLong())
             } catch (e: CancellationException) {
@@ -163,6 +169,23 @@ private fun runReminders(
             sleepInBackground(REMINDER_TICK_MILLIS)
         }
     }
+}
+
+/** What the closed app's notifications are to say and when, as site/sw.js reads it. Paused, there is none. */
+private suspend fun updatePush(graph: AppGraph, paused: Boolean) {
+    val coming = if (paused) emptyList() else upcomingReminders(graph.daos, graph.timeProvider, PUSH_DAYS)
+    val plan = buildJsonObject {
+        put("body", graph.texts.current().get(Str.web_notification_reminder))
+        putJsonArray("reminders") {
+            coming.forEach {
+                addJsonObject {
+                    put("at", it.at.toEpochMilliseconds())
+                    put("name", it.practiceName)
+                }
+            }
+        }
+    }.toString()
+    WebPush.update(plan, coming.map { it.at })
 }
 
 /** How often an open page checks whether the weekly backup is due. */

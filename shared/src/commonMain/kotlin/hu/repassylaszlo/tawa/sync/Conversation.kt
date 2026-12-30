@@ -41,6 +41,11 @@ internal class Conversation(
         while (true) handle(opened.events.receive())
     }
 
+    /** Before the connection closes: what waits for the next send goes now. */
+    suspend fun tellWaiting() {
+        if (isJoined) tellNews()
+    }
+
     /** Takes what the relay kept, leaves there what is new here, and hears out a device that is there now. */
     suspend fun exchangeOnce() {
         receiveWithin(PEER_WAIT) { isJoined }

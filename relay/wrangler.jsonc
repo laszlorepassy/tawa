@@ -6,7 +6,10 @@
   "routes": [{ "pattern": "tawa-sync.repassylaszlo.hu", "custom_domain": true }],
   // No logs: they would say when the devices are online.
   "observability": { "enabled": false },
-  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }, { "name": "PUSH", "class_name": "Push" }] },
   // The free plan only has this kind. Its database holds the last encrypted state of the devices.
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room"] },
+    { "tag": "v2", "new_sqlite_classes": ["Push"] }
+  ]
 }

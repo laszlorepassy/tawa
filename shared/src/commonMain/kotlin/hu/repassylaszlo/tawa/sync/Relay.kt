@@ -10,6 +10,7 @@ import io.ktor.websocket.close
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
@@ -27,7 +28,7 @@ private val CLOSE_WAIT = 3.seconds
  * Where the platform cannot send WebSocket pings (the browser cannot), the connection is kept alive with this text
  * message instead. The relay ignores every text message.
  */
-private val KEEP_ALIVE_INTERVAL = 45.seconds
+private val KEEP_ALIVE_INTERVAL = 90.seconds
 private const val KEEP_ALIVE_TEXT = "keep-alive"
 
 /** What the relay itself says; the messages of the other devices are binary. */
@@ -122,7 +123,9 @@ class Relay(private val address: RelayAddress) {
             } catch (failure: Exception) {
                 throw RelayFailure(failure, isAtOpening = true)
             }
-            val reader = launch { read(session, events) }
+            // Not stopped with the caller: what is sent just before closing is only sure to leave if the relay's
+            // answer to the closing is waited for.
+            val reader = launch(Job()) { read(session, events) }
             val keepAlive = if (sendsWebSocketPings) null else launch { keepAlive(session) }
             try {
                 block(RelayConnection(events, session, secret))

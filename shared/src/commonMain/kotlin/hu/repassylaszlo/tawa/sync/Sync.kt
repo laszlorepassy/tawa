@@ -6,6 +6,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -31,6 +32,13 @@ private val QUIET_TIME = 2.seconds
 
 /** Everything is sent each time, and counting slowly leaves a quiet moment after every bead. */
 private val SEND_GAP = 10.seconds
+
+/**
+ * While no other device is connected, only the relay takes what is sent, and every time it stores it: that waits, to
+ * spare the relay. What is waiting when the connection is closed goes then.
+ */
+private val SEND_GAP_ALONE = 5.minutes
+private val FLUSH_LIMIT = 5.seconds
 private val FIRST_RETRY = 5.seconds
 private val LAST_RETRY = 5.minutes
 
@@ -136,7 +144,9 @@ class Sync(
     private suspend fun stayConnected(pairing: Pairing) = connecting.withLock {
         coroutineScope {
             launch {
-                tables.watch(database, pairing.device) { connection?.events?.trySend(SyncEvent.LocalChange) }
+                tables.watch(database, pairing.device, { gap(status) }) {
+                    connection?.events?.trySend(SyncEvent.LocalChange)
+                }
             }
             var pause = FIRST_RETRY
             while (true) {
@@ -176,7 +186,18 @@ class Sync(
                 val conversation = Conversation(opened, pairing.device, tables, pairings, mutableStatus, log) { code ->
                     start(Pairing(code, isConfirmed = true))
                 }
-                talk(conversation)
+                try {
+                    talk(conversation)
+                } catch (cancelled: CancellationException) {
+                    // What is still waiting goes as the app goes away or the page is hidden, but not to the room of a
+                    // code that has been left.
+                    withContext(NonCancellable) {
+                        if (pairings.pairing.first()?.code == pairing.code) {
+                            attempt { withTimeoutOrNull(FLUSH_LIMIT) { conversation.tellWaiting() } }
+                        }
+                    }
+                    throw cancelled
+                }
             } finally {
                 connection = null
             }
@@ -184,11 +205,21 @@ class Sync(
     }
 }
 
+/** Waits after something was sent. A device that connects meanwhile gets the next change soon. */
+private suspend fun gap(status: Flow<SyncStatus>) {
+    delay(SEND_GAP)
+    withTimeoutOrNull(SEND_GAP_ALONE - SEND_GAP) { status.first { it == SyncStatus.CONNECTED } }
+}
+
 /**
- * Calls [onQuiet] when something was written, and then nothing more for a moment; and not sooner than [SEND_GAP] after
- * the last time.
+ * Calls [onQuiet] when something was written, and then nothing more for a moment; and not again before [gap] is over.
  */
-private suspend fun SyncTables.watch(database: AppDatabase, device: String, onQuiet: () -> Unit) = coroutineScope {
+private suspend fun SyncTables.watch(
+    database: AppDatabase,
+    device: String,
+    gap: suspend () -> Unit,
+    onQuiet: () -> Unit,
+) = coroutineScope {
     val tables = database.invalidationTracker.createFlow("practices", "reminder_slots", "entries")
     val changes = merge(tables.map { }, prayers.map { })
     launch {
@@ -203,7 +234,7 @@ private suspend fun SyncTables.watch(database: AppDatabase, device: String, onQu
         while (true) {
             quiet.receive()
             onQuiet()
-            delay(SEND_GAP)
+            gap()
         }
     }
     changes.collectLatest {

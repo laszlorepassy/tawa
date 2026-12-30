@@ -163,6 +163,7 @@ fun WebSettingsScreen(settings: WebSettings, onBackup: () -> Unit) {
                 SettingsRowDivider()
                 WeeklyDownloadRow()
                 NotificationsRow()
+                PushRow()
             }
         },
     )

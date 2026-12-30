@@ -381,6 +381,8 @@
     <string name="web_notifications_denied">A böngészőben le vannak tiltva. Az oldal beállításaiban engedélyezheted.</string>
     <string name="web_notifications_unsupported">Ez a böngésző nem tud értesítést küldeni. iPhone-on előbb tedd a Tawát a főképernyőre.</string>
     <string name="web_notifications_allow">Engedélyezem</string>
+    <string name="web_push_title">Jelzés bezárt appnál</string>
+    <string name="web_push_text">Akkor is szól, ha a Tawa nincs nyitva. Ehhez a szinkron közvetítője megkapja az emlékeztetők időpontjait, a gyakorlatok nevét nem. Ha 14 napig nem nyitod meg az appot, leáll.</string>
     <string name="web_notification_reminder">Itt az idő a gyakorlásra.</string>
     <string name="web_notification_sitting_end">Véget ért az ülés.</string>
     <string name="web_persist_text">A böngésző helyhiány esetén törölheti az adataidat. Engedélyezd a tartós tárolást.</string>

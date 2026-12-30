@@ -1,7 +1,11 @@
 // The relay between the devices of one person. It passes their encrypted messages on to each other while they are
 // connected, and keeps the last one it was asked to keep for those that connect later. It cannot read any of them.
+// It also wakes the closed web app at the times of its reminders, see push.js.
 // shared/.../sync/Relay.kt is its client.
 import { DurableObject } from "cloudflare:workers";
+import { push } from "./push.js";
+
+export { Push } from "./push.js";
 
 const PATH = /^\/room\/([0-9a-f]{64})\/([0-9a-f]{32})$/;
 const MAX_BYTES = 4 * 1024 * 1024;
@@ -12,9 +16,11 @@ const REPLACED = 4000;
 const PART_BYTES = 1024 * 1024;
 // What is kept is forgotten when no device has connected for this long.
 const KEPT_FOR_MS = 90 * 24 * 60 * 60 * 1000;
+const A_DAY_MS = 24 * 60 * 60 * 1000;
 
 export default {
   async fetch(request, env) {
+    if (new URL(request.url).pathname.startsWith("/push/")) return push(request, env);
     const found = PATH.exec(new URL(request.url).pathname);
     if (!found) return new Response("Not found", { status: 404 });
     if (request.headers.get("Upgrade") !== "websocket") return new Response("WebSocket only", { status: 426 });
@@ -24,6 +30,12 @@ export default {
 
 /** The devices that share a code. It sleeps while nothing is said, and the connections stay open: nothing may be kept in its fields. */
 export class Room extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    // The browser's sign of life is answered without waking the room.
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("keep-alive", "keep-alive"));
+  }
+
   async fetch(request) {
     const device = PATH.exec(new URL(request.url).pathname)[2];
     const others = this.open().filter((socket) => this.deviceOf(socket) !== device);
@@ -63,10 +75,11 @@ export class Room extends DurableObject {
     const sql = this.ctx.storage.sql;
     this.ctx.storage.transactionSync(() => {
       sql.exec("CREATE TABLE IF NOT EXISTS kept (part INTEGER PRIMARY KEY, bytes BLOB)");
-      sql.exec("DELETE FROM kept");
+      // Written over, so that a state of one part is one written row.
+      sql.exec("DELETE FROM kept WHERE part >= ?", Math.ceil(message.byteLength / PART_BYTES));
       for (let part = 0; part * PART_BYTES < message.byteLength; part++) {
         const bytes = message.slice(part * PART_BYTES, (part + 1) * PART_BYTES);
-        sql.exec("INSERT INTO kept VALUES (?, ?)", part, bytes);
+        sql.exec("INSERT OR REPLACE INTO kept VALUES (?, ?)", part, bytes);
       }
     });
   }
@@ -86,8 +99,11 @@ export class Room extends DurableObject {
     return whole;
   }
 
-  postpone() {
-    return this.ctx.storage.setAlarm(Date.now() + KEPT_FOR_MS);
+  /** Moves the forgetting further off, at most once a day: setting an alarm is a written row. */
+  async postpone() {
+    const later = Date.now() + KEPT_FOR_MS;
+    const set = await this.ctx.storage.getAlarm();
+    if (set === null || later - set > A_DAY_MS) await this.ctx.storage.setAlarm(later);
   }
 
   async alarm() {
