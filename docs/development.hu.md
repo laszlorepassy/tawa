@@ -6,7 +6,7 @@ Kotlin, Compose Multiplatform és Room. A kód részei: `shared` (a képernyők,
 
 ## Fordítás
 
-Csak Docker kell hozzá: Linuxon közvetlenül, Windowson a WSL Debianban (a `TAWA_WSL` változóval más disztribúció is megadható). Minden más a konténerekben van. A projekt mappájában:
+Csak Docker kell hozzá: Linuxon közvetlenül, Windowson Docker Desktoppal és a Git for Windowsszal. Minden más a konténerekben van. A projekt mappájában:
 
 ```sh
 ./dev.sh build
@@ -81,13 +81,15 @@ Az egységtesztek:
 
 A `:desktop` tesztjei végigmennek az asztali app képernyőin is, és képeket hagynak róluk az `out/desktopScreens` mappában.
 
-Az eszközön futó tesztek Android 17-es emulátoron mennek, Dockerben (`/dev/kvm` kell hozzá, Windowson a WSL-ben):
+Az eszközön futó tesztek Android 17-es emulátoron mennek, Dockerben (`/dev/kvm` kell hozzá, a Docker VMM motorral futó Docker Desktopban nincs ilyen):
 
 ```sh
 ./dev.sh test --quick
 ./dev.sh test
 ./dev.sh test --screens
 ```
+
+Ahol nincs `/dev/kvm`, egy windowsos emulátoron futtathatók: a két APK a `.\dev build :app:assembleDebug :app:assembleDebugAndroidTest` paranccsal készül, az `out/tawa-debug.apk` és az `out/tawa-test.apk` az `adb install -t` paranccsal telepíthető, majd: `adb shell am instrument -w -e notAnnotation hu.repassylaszlo.tawa.core.ui.ScreensOnly hu.repassylaszlo.tawa.test/androidx.test.runner.AndroidJUnitRunner`.
 
 - `--quick` (nagyjából 5 perc): az app fő útvonala, a biztonsági mentés, az emlékeztetők és az időmérő rögzítése. A mindennapi módosításokhoz.
 - Kapcsoló nélkül (nagyjából 8 perc): minden. Az adatbázis, a biztonsági mentés, az emlékeztetők, az időmérő vagy egy képernyő elrendezésének módosítása után, a kiadás előtt.

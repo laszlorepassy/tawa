@@ -1,5 +1,5 @@
 # Shared by the scripts. Source it after changing to the folder of the project.
-# They run in the tawa-dev container, or in WSL by a user allowed to use Docker.
+# They run in the tawa-dev container, or on Linux by a user allowed to use Docker.
 
 SIGNING=${TAWA_SIGNING:-$HOME/.tawa-signing}
 KEY_STORE=$SIGNING/release.jks

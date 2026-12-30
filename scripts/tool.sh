@@ -8,5 +8,5 @@ cd "$(dirname "$0")/.."
 out=${OUT_DIR:-out/tool}
 mkdir -p "$out"
 docker build -q -t tawa-build docker > /dev/null
-docker run --rm -v "$PWD":/src:ro -v "$PWD/$out":/out -v tawa-gradle:/root/.gradle tawa-build \
-  sh -c 'mkdir -p /work && cd /src && tar --exclude=./.git --exclude="*/build" --exclude=./.gradle --exclude=./out --exclude=./relay --exclude=./.tawa-signing -cf - . | tar -xf - -C /work && cd /work && sed -i "s/\r$//" gradlew && sh gradlew --no-daemon -q :tools:run --args="$*"' sh "$@"
+docker run --rm -e TAWA_GRADLE_FLAGS -v "$PWD":/src:ro -v "$PWD/$out":/out -v tawa-gradle:/root/.gradle tawa-build \
+  sh -c 'mkdir -p /work && cd /src && tar --exclude=./.git --exclude="*/build" --exclude=./.gradle --exclude=./out --exclude=./relay --exclude=./.tawa-signing -cf - . | tar -xf - -C /work && cd /work && sed -i "s/\r$//" gradlew && sh gradlew --no-daemon $TAWA_GRADLE_FLAGS -q :tools:run --args="$*"' sh "$@"

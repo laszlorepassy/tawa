@@ -6,7 +6,7 @@ cd /src
 tar --exclude=./.git --exclude='*/build' --exclude=./.gradle --exclude=./out --exclude=./relay --exclude=./.tawa-signing -cf - . | tar -xf - -C /work
 cd /work
 sed -i 's/\r$//' gradlew
-sh gradlew --no-daemon :desktop:windowsFiles
+sh gradlew --no-daemon $TAWA_GRADLE_FLAGS :desktop:windowsFiles
 app=desktop/build/windows
 # The Java modules the app uses, for Windows; java.naming and the like are not among them. TLS needs jdk.crypto.ec.
 jlink --module-path /opt/windows-jdk/jmods --output $app/runtime \

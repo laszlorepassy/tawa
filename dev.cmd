@@ -1,14 +1,17 @@
 @echo off
-rem Starts dev.sh in WSL, where Docker is. TAWA_WSL can name a distribution other than Debian.
+rem Starts dev.sh with the sh of Git for Windows. Docker is the one of Docker Desktop.
 setlocal
-if not defined TAWA_WSL set "TAWA_WSL=Debian"
+for /f "delims=" %%p in ('git --exec-path 2^>nul') do set "TAWA_SH=%%p/../../../bin/sh.exe"
+if not defined TAWA_SH goto nogit
+set "TAWA_SH=%TAWA_SH:/=\%"
+if not exist "%TAWA_SH%" goto nogit
+rem The end of the script gives back the folder it was started in.
+cd /d "%~dp0"
 if not defined TAWA_SIGNING set "TAWA_SIGNING=%USERPROFILE%\.tawa-signing"
 set "TAWA_GITCONFIG=%USERPROFILE%\.gitconfig"
 for /f "delims=" %%v in ('git config core.autocrlf 2^>nul') do set "TAWA_AUTOCRLF=%%v"
-set "WSLENV=%WSLENV%:TAWA_SIGNING/p:TAWA_GITCONFIG/p:TAWA_AUTOCRLF:TAWA_TOKEN_ON_STDIN"
-set "DEV=wsl -d %TAWA_WSL% -u root --cd "%~dp0." -e sh dev.sh"
 if /i "%~1"=="publish" goto publish
-%DEV% %*
+"%TAWA_SH%" dev.sh %*
 exit /b %errorlevel%
 
 :publish
@@ -21,7 +24,7 @@ pushd "%~dp0web"
 call npx --yes wrangler@4 whoami 2>&1 | findstr /c:"not authenticated" >nul && goto signedout
 popd
 :release
-gh auth token | %DEV% %*
+gh auth token | "%TAWA_SH%" dev.sh %*
 if errorlevel 1 exit /b 1
 echo %* | findstr /c:"--dry-run" >nul && exit /b 0
 pushd "%~dp0web"
@@ -29,6 +32,10 @@ call npx --yes wrangler@4 deploy
 if errorlevel 1 goto webfailed
 popd
 exit /b 0
+
+:nogit
+echo Git for Windows is needed.
+exit /b 1
 
 :nonode
 echo Node.js is needed for the web app, nothing published.

@@ -25,6 +25,8 @@ REPO=laszlorepassy/tawa
 TAG=latest
 TASKS=":app:assembleRelease :app:testDebugUnitTest :shared:desktopTest :shared:testAndroidHostTest :desktop:test :domain:jvmTest :web:siteWithServiceWorker"
 DOWNLOADS=download-counts.csv
+# In parallel the builds of a release run out of memory. The scripts of the docker folder give this to Gradle.
+export TAWA_GRADLE_FLAGS="--no-parallel --max-workers=1"
 
 usage() {
   fail "Usage: ./dev.sh publish [--dry-run] [YYYY-MM-DD]"

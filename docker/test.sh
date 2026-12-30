@@ -1,5 +1,5 @@
 #!/bin/sh
-# Usage (WSL, as root): sh docker/test.sh [gradle arguments]
+# Usage (Linux with KVM, as root): sh docker/test.sh [gradle arguments]
 # Runs the instrumented tests on an Android 17 emulator.
 # The tawa-sdk volume keeps the emulator and the system image.
 set -e

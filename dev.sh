@@ -1,5 +1,5 @@
 #!/bin/sh
-# Builds, tests and publishes the app. Needs only Docker, and gh for publishing. On Windows dev.cmd starts it, in WSL.
+# Builds, tests and publishes the app. Needs only Docker, and gh for publishing. On Windows dev.cmd starts it, in the sh of Git.
 set -e
 cd "$(dirname "$0")"
 
@@ -25,6 +25,24 @@ case $1 in
   *) usage >&2; exit 2 ;;
 esac
 
+# In the sh of Git on Windows the paths given to Docker must stay as written here: Docker Desktop takes a folder of the
+# PC as /c/..., also from a container.
+windows=
+case $(uname -s) in
+  MINGW* | MSYS*)
+    windows=1
+    export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
+    ;;
+esac
+host_path() {
+  if [ -n "$windows" ]; then
+    cygpath -m "$1" | sed 's|^\([A-Za-z]\):|/\L\1|'
+  else
+    printf '%s\n' "$1"
+  fi
+}
+project=$(host_path "$PWD")
+
 TAWA_SIGNING=${TAWA_SIGNING:-$HOME/.tawa-signing}
 mode=:ro
 if [ "$1" = key ]; then
@@ -32,7 +50,7 @@ if [ "$1" = key ]; then
   mode=
 fi
 if [ -d "$TAWA_SIGNING" ]; then
-  TAWA_SIGNING=$(cd "$TAWA_SIGNING" && pwd)
+  TAWA_SIGNING=$(host_path "$(cd "$TAWA_SIGNING" && pwd)")
 else
   TAWA_SIGNING=
 fi
@@ -47,14 +65,14 @@ case $socket in
   *) echo "Docker has to run on this PC, not at $socket." >&2; exit 1 ;;
 esac
 
-# In a rootless Docker the root of the container is the user already.
+# In a rootless Docker the root of the container is the user already. On Windows the files have no such owner.
 TAWA_OWNER=
-if [ "$(id -u)" != 0 ] && ! docker info -f '{{.SecurityOptions}}' | grep -q rootless; then
+if [ -z "$windows" ] && [ "$(id -u)" != 0 ] && ! docker info -f '{{.SecurityOptions}}' | grep -q rootless; then
   TAWA_OWNER=$(id -u):$(id -g)
 fi
 export TAWA_OWNER
 
-# WSL stops when idle, and Docker is not up yet right after it has started again: wait for it.
+# Docker is not up yet right after it has been started: wait for it.
 command -v docker > /dev/null || { echo "Docker is needed, and is not installed." >&2; exit 1; }
 tries=60
 until docker info > /dev/null 2>&1; do
@@ -76,15 +94,20 @@ container() {
   gitconfig=
   if [ "$1" = publish ]; then gitconfig=${TAWA_GITCONFIG:-$HOME/.gitconfig}; fi
   [ -f "$gitconfig" ] || gitconfig=
+  if [ -n "$gitconfig" ]; then gitconfig=$(host_path "$gitconfig"); fi
   localtime=
   if [ -f /etc/localtime ]; then localtime=/etc/localtime; fi
+  # Windows has no such file: give the offset of the clock, whose sign is the other way round in TZ.
+  zone=
+  if [ -n "$windows" ]; then zone=$(date +%z | sed 's/^+\(..\)/UTC-\1:/; s/^-\(..\)/UTC+\1:/'); fi
   docker run --rm --init -i $terminal -e TINI_KILL_PROCESS_GROUP=1 \
-    -v "$socket":/var/run/docker.sock -v "$PWD":"$PWD" -w "$PWD" \
+    -v "$socket":/var/run/docker.sock -v "$project":"$project" -w "$project" \
     ${TAWA_SIGNING:+-v "$TAWA_SIGNING:$TAWA_SIGNING$mode" -e TAWA_SIGNING} \
     ${gitconfig:+-v "$gitconfig":/root/.gitconfig:ro} \
     ${localtime:+-v "$localtime":/etc/localtime:ro} \
+    ${zone:+-e TZ="$zone"} \
     -e TAWA_OWNER -e GIT_OPTIONAL_LOCKS=0 -e GIT_CONFIG_COUNT=6 \
-    -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0="$PWD" \
+    -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0="$project" \
     -e GIT_CONFIG_KEY_1=core.autocrlf -e GIT_CONFIG_VALUE_1="$TAWA_AUTOCRLF" \
     -e GIT_CONFIG_KEY_2=core.checkStat -e GIT_CONFIG_VALUE_2=minimal \
     -e GIT_CONFIG_KEY_3=core.trustctime -e GIT_CONFIG_VALUE_3=false \

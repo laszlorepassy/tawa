@@ -6,7 +6,7 @@ cd /src
 tar --exclude=./.git --exclude='*/build' --exclude=./.gradle --exclude=./out --exclude=./relay --exclude=./.tawa-signing -cf - . | tar -xf - -C /work
 cd /work
 sed -i 's/\r$//' gradlew docker/linux/AppRun docker/linux/tawa.desktop
-sh gradlew --no-daemon :desktop:linuxFiles
+sh gradlew --no-daemon $TAWA_GRADLE_FLAGS :desktop:linuxFiles
 app=desktop/build/linux
 # The same Java modules as in the Windows app. Not compressed here: the whole AppImage is.
 jlink --output $app/runtime \

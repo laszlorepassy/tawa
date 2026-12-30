@@ -7,9 +7,11 @@ tar --exclude=./.git --exclude='*/build' --exclude=./.gradle --exclude=./out --e
 cd /work
 sed -i 's/\r$//' gradlew
 status=0
-sh gradlew --no-daemon -PtawaVersionCode=$(($(date +%s) / 60)) "$@" || status=$?
+sh gradlew --no-daemon $TAWA_GRADLE_FLAGS -PtawaVersionCode=$(($(date +%s) / 60)) "$@" || status=$?
 cp app/build/outputs/apk/release/app-release.apk /out/tawa.apk 2>/dev/null || true
 cp app/build/outputs/apk/debug/app-debug.apk /out/tawa-debug.apk 2>/dev/null || true
+# The instrumented tests, for an emulator outside the container.
+cp app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk /out/tawa-test.apk 2>/dev/null || true
 # A new database version's exported schema belongs in shared/schemas; the unit test results are for reading.
 rm -rf /out/schemas /out/unitTest
 cp -r shared/schemas /out/schemas 2>/dev/null || true

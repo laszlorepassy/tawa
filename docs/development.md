@@ -6,7 +6,7 @@ Kotlin, Compose Multiplatform and Room. The code is in `shared` (the screens, th
 
 ## Building
 
-You need only Docker: on Linux itself, or on Windows inside WSL Debian (`TAWA_WSL` can name another distribution). Everything else is in the containers. In the project folder:
+You need only Docker: on Linux itself, or on Windows Docker Desktop, with Git for Windows. Everything else is in the containers. In the project folder:
 
 ```sh
 ./dev.sh build
@@ -81,13 +81,15 @@ The unit tests:
 
 Those of `:desktop` also go through the screens of the desktop app and leave pictures of them in `out/desktopScreens`.
 
-The instrumented tests run on an Android 17 emulator in Docker (needs `/dev/kvm`, on Windows in WSL):
+The instrumented tests run on an Android 17 emulator in Docker (needs `/dev/kvm`, Docker Desktop with the Docker VMM engine has none):
 
 ```sh
 ./dev.sh test --quick
 ./dev.sh test
 ./dev.sh test --screens
 ```
+
+Where there is no `/dev/kvm`, an emulator of Windows runs them: build the two APKs with `.\dev build :app:assembleDebug :app:assembleDebugAndroidTest`, install `out/tawa-debug.apk` and `out/tawa-test.apk` with `adb install -t`, then `adb shell am instrument -w -e notAnnotation hu.repassylaszlo.tawa.core.ui.ScreensOnly hu.repassylaszlo.tawa.test/androidx.test.runner.AndroidJUnitRunner`.
 
 - `--quick` (about 5 minutes): the main path through the app, backup, reminders and timer recording. For everyday changes.
 - Without an option (about 8 minutes): everything. Before publishing a change of the database, the backup, the reminders, the timer or the layout of a screen.
