@@ -1,9 +1,12 @@
 package hu.repassylaszlo.tawa.tracking
 
+import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
 import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.data.mapper.toDomain
+import hu.repassylaszlo.tawa.domain.WeekProgress
+import hu.repassylaszlo.tawa.domain.goalWeek
 import hu.repassylaszlo.tawa.domain.model.DailyGoal
 import hu.repassylaszlo.tawa.domain.model.DayStatus
 import hu.repassylaszlo.tawa.domain.model.PracticeType
@@ -12,8 +15,11 @@ import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
 import hu.repassylaszlo.tawa.domain.progressOn
 import hu.repassylaszlo.tawa.domain.rollupDay
+import hu.repassylaszlo.tawa.domain.weekProgressOn
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
@@ -26,11 +32,18 @@ data class TodayPracticeRow(
     val slots: List<TodaySlot>,
     val goal: DailyGoal = DailyGoal(),
     val done: Int = 0,
+    /** Of a practice with a weekly goal only. */
+    val week: WeekProgress? = null,
 ) {
-    val goalMet: Boolean get() = dayStatus == DayStatus.ALL_COMPLETED
+    /** The goal of the day is met, or that of its week. */
+    val goalMet: Boolean get() = dayStatus == DayStatus.ALL_COMPLETED || week?.met == true
 
-    /** Nothing more is asked of this practice today: its goal is met, or every time is answered. */
-    val settled: Boolean get() = goalMet || (slots.none { it.status == EntryStatus.UNKNOWN } && !asksBeyondSlots)
+    /** Nothing more can be done for today itself: done, or every time is answered. */
+    val settledToday: Boolean get() = dayStatus == DayStatus.ALL_COMPLETED ||
+        (slots.none { it.status == EntryStatus.UNKNOWN } && !asksBeyondSlots)
+
+    /** Nothing more is asked of this practice today: a met week asks nothing either. */
+    val settled: Boolean get() = week?.met == true || settledToday
 
     /** A practice without a timer may be wanted more times a day than it has reminder times. */
     private val asksBeyondSlots: Boolean get() = goal.type == PracticeType.UNTIMED && goal.target > slots.size
@@ -55,7 +68,21 @@ data class TodaySnapshot(
     val entriesToday: List<EntryEntity>,
     val unresolvedOccurrences: List<ReminderOccurrenceEntity>,
     val today: LocalDate,
+    /** Those of the week of [today], itself included; only the weekly goals look at them. */
+    val entriesWeek: List<EntryEntity> = entriesToday,
 )
+
+/** The entries of one day, and of the week it is in. */
+data class DayAndWeek(val day: List<EntryEntity>, val week: List<EntryEntity>)
+
+fun EntryDao.observeDayAndWeek(date: LocalDate): Flow<DayAndWeek> {
+    val week = date.goalWeek()
+    return combine(
+        observeByDate(date.toString()),
+        observeBetweenDates(week.start.toString(), week.endInclusive.toString()),
+        ::DayAndWeek,
+    )
+}
 
 /** One practice of Today: its day as [rollupDay] sees it, and each reminder time with its own answer. */
 fun buildTodayPracticeRow(
@@ -95,6 +122,10 @@ fun buildTodayPracticeRow(
         slots = slotRows,
         goal = practice.goal,
         done = practice.goal.progressOn(snapshot.today, domainEntries).done,
+        week = practice.weeklyGoal?.let { days ->
+            val ofWeek = snapshot.entriesWeek.filter { it.practiceId == practice.id }.map { it.toDomain() }
+            practice.goal.weekProgressOn(snapshot.today, days, ofWeek)
+        },
     )
 }
 

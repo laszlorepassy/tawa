@@ -16,6 +16,8 @@ data class PracticeEditorUiState(
     val practiceType: PracticeType = PracticeType.TIMED,
     /** `null` until a goal is set by hand: a new practice's goal then follows its reminder times. */
     val chosenGoal: Int? = null,
+    /** As in [hu.repassylaszlo.tawa.domain.model.Practice]; with one there is no daily goal. */
+    val weeklyGoal: Int? = null,
     /** Malas from before the app; of a mantra practice only. */
     val earlierMalas: Int = 0,
     /** As in [hu.repassylaszlo.tawa.domain.model.Practice]; kept, but not shown, while it is not a mantra practice. */

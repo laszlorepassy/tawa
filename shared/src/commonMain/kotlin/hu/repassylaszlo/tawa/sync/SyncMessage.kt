@@ -3,8 +3,10 @@ package hu.repassylaszlo.tawa.sync
 import hu.repassylaszlo.tawa.domain.model.MAX_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MAX_MANTRA_GOAL
 import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
+import hu.repassylaszlo.tawa.domain.model.MAX_WEEKLY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_TIMER_MINUTES
+import hu.repassylaszlo.tawa.domain.model.MIN_WEEKLY_GOAL
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.portability.ENTRY_STATUSES
 import hu.repassylaszlo.tawa.portability.isDate
@@ -67,6 +69,7 @@ private fun SyncItem.isValid(): Boolean = when (val it = content) {
 private fun PracticeContent.isValid(): Boolean =
     isInstant(createdAt) && (archivedAt == null || isDate(archivedAt)) && isLength(timerMinutes) &&
         (mantraGoal == null || mantraGoal in 1..MAX_MANTRA_GOAL) &&
+        (weeklyGoal == null || weeklyGoal in MIN_WEEKLY_GOAL..MAX_WEEKLY_GOAL) &&
         dailyGoal in MIN_DAILY_GOAL..MAX_DAILY_GOAL && PracticeType.entries.any { it.name == practiceType }
 
 private fun EntryContent.isValid(): Boolean =

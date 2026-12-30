@@ -182,6 +182,7 @@
     <string name="today_collapse">Hide times</string>
     <!-- Practices with nothing left to answer (as "Answered" above) out of all of the day. -->
     <!-- Below a practice's name: what was done today, which may be more than its daily goal. -->
+    <string name="week_progress">%1$d / %2$d this week</string>
     <string name="today_goal_progress">%1$d done · goal: %2$d</string>
     <string name="today_goal_progress_malas">Malas: %1$d · goal: %2$d</string>
     <string name="today_goal_progress_next">%1$s · next %2$s</string>
@@ -395,6 +396,9 @@
     <string name="practice_editor_goal_sittings">Daily goal (sittings)</string>
     <string name="practice_editor_goal_malas">Daily goal (malas)</string>
     <string name="practice_editor_goal_times">Daily goal (times)</string>
+    <string name="practice_editor_per_day">Per day</string>
+    <string name="practice_editor_per_week">Per week</string>
+    <string name="practice_editor_goal_days">Weekly goal (days)</string>
     <string name="practice_editor_earlier_malas">Earlier malas</string>
     <string name="practice_editor_earlier_malas_hint">Counted before you used Tawa. They are in the total, but not in the days.</string>
     <string name="practice_editor_total_goal">Total goal</string>

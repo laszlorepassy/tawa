@@ -153,15 +153,18 @@ class DesktopDatabaseTest {
                 listOf(3, 120, 12, 111_111),
                 listOf(practice.dailyGoal, practice.malaOffset, practice.looseMantras, practice.mantraGoal),
             )
+            assertNull(practice.weeklyGoal)
+            database.practiceDao().update(practice.copy(weeklyGoal = 3))
+            assertEquals(3, database.practiceDao().findById(4)?.weeklyGoal)
             assertEquals(480, database.reminderSlotDao().findByPracticeId(4).single().minuteOfDay)
         }
     }
 
     /** Room 3 must compute the same identity hash as the exported schema, or the databases of users would not open. */
     @Test
-    fun `a new database carries the identity hash of the exported version 4 schema`() = runBlocking {
+    fun `a new database carries the identity hash of the exported version 5 schema`() = runBlocking {
         withDatabase { it.practiceDao().findById(0) }
-        val exported = schemaOf(4).getValue("identityHash").jsonPrimitive.content
+        val exported = schemaOf(5).getValue("identityHash").jsonPrimitive.content
 
         val connection = BundledSQLiteDriver().open(file.absolutePath)
         val written = try {

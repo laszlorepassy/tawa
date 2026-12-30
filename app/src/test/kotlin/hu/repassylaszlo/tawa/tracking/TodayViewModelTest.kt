@@ -35,6 +35,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
@@ -116,6 +117,7 @@ private fun entryDaoStub(entriesByDate: Map<LocalDate, List<EntryEntity>> = mapO
     val flowsByDate = entriesByDate.mapKeys { (date, _) -> date.toString() }
         .mapValues { (_, entries) -> MutableStateFlow(entries) }
     return mockk {
+        every { observeBetweenDates(any(), any()) } returns flowOf(emptyList())
         every { observeByDate(any()) } answers {
             val date = firstArg<String>()
             flowsByDate[date] ?: error(

@@ -5,7 +5,9 @@ import androidx.lifecycle.viewModelScope
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.domain.model.MAX_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MAX_MANTRA_GOAL
+import hu.repassylaszlo.tawa.domain.model.MAX_WEEKLY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
+import hu.repassylaszlo.tawa.domain.model.MIN_WEEKLY_GOAL
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
@@ -65,7 +67,8 @@ class PracticeEditorViewModel(
                 notes = practice.notes.orEmpty(),
                 timerMinutes = practice.timerMinutes,
                 practiceType = practice.practiceType,
-                chosenGoal = practice.dailyGoal,
+                chosenGoal = practice.dailyGoal.takeIf { practice.weeklyGoal == null },
+                weeklyGoal = practice.weeklyGoal,
                 mantraGoal = practice.mantraGoal,
                 earlierMalas = practiceRepository.findEarlierMalas(practiceId),
                 slots = slots,
@@ -85,6 +88,7 @@ class PracticeEditorViewModel(
             timerMinutes = template.timerMinutes,
             // As in an untouched form, the goal follows the reminder times, unless the template has one of its own.
             chosenGoal = template.dailyGoal.takeIf { goal -> goal != suggestedDailyGoal(template.reminders.size) },
+            weeklyGoal = null,
             // The preset goal of another template goes with it, one set by hand stays.
             mantraGoal = template.mantraGoal ?: it.mantraGoal.takeUnless { goal -> goal == NGONDRO_MANTRAS },
             slots = template.toSlots(),
@@ -102,6 +106,9 @@ class PracticeEditorViewModel(
             is PracticeAction.Type -> state.copy(practiceType = action.type)
             is PracticeAction.DailyGoal ->
                 state.copy(chosenGoal = action.target.coerceIn(MIN_DAILY_GOAL, MAX_DAILY_GOAL))
+
+            is PracticeAction.WeeklyGoal ->
+                state.copy(weeklyGoal = action.days?.coerceIn(MIN_WEEKLY_GOAL, MAX_WEEKLY_GOAL))
 
             is PracticeAction.EarlierMalas -> state.copy(earlierMalas = action.malas.coerceIn(0, MAX_EARLIER_MALAS))
             is PracticeAction.MantraGoal ->
@@ -144,7 +151,8 @@ class PracticeEditorViewModel(
                 createdAt = timeProvider.now(),
                 timerMinutes = state.timerMinutes,
                 practiceType = state.practiceType,
-                dailyGoal = state.dailyGoal,
+                dailyGoal = if (state.weeklyGoal == null) state.dailyGoal else MIN_DAILY_GOAL,
+                weeklyGoal = state.weeklyGoal,
                 mantraGoal = state.mantraGoal,
             )
             val earlierMalas = state.earlierMalas
@@ -185,10 +193,13 @@ sealed interface SlotAction {
     data class SetTime(val index: Int, val minuteOfDay: Int) : SlotAction
 }
 
-/** A change of what the practice is: its type, its timer or its earlier malas (by the type), and its daily goal. */
+/** A change of what the practice is: its type, its timer or its earlier malas (by the type), and its goal. */
 sealed interface PracticeAction {
     data class Type(val type: PracticeType) : PracticeAction
     data class DailyGoal(val target: Int) : PracticeAction
+
+    /** On how many days of a week; `null` is a daily goal instead. */
+    data class WeeklyGoal(val days: Int?) : PracticeAction
 
     /** Zero is no goal. */
     data class MantraGoal(val mantras: Int) : PracticeAction

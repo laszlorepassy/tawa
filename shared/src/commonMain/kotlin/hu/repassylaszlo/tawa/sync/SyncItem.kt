@@ -77,6 +77,7 @@ data class PracticeContent(
     val dailyGoal: Int,
     val mantraOrder: Int? = null,
     val mantraGoal: Int? = null,
+    val weeklyGoal: Int? = null,
 ) : SyncContent
 
 /** Of [SyncKind.OFFSET] and [SyncKind.DAY]. */

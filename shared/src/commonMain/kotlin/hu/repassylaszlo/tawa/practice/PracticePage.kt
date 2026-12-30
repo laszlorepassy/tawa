@@ -194,8 +194,15 @@ private fun UntimedCard(practiceId: Long, viewModel: PracticesTodayViewModel = t
 
 /** Today, the total of a mantra or the last week of the others, and the reminder times. A sentence has no label. */
 @Composable
-private fun practiceFacts(practice: Practice, mantra: MantraStats?, slots: List<ReminderSlot>) =
-    buildList<Pair<String?, String>> {
+private fun practiceFacts(
+    practice: Practice,
+    mantra: MantraStats?,
+    slots: List<ReminderSlot>,
+    viewModel: PracticesTodayViewModel = tawaViewModel(),
+): List<Pair<String?, String>> {
+    val rows by viewModel.rows.collectAsState()
+    return buildList {
+        rows[practice.id]?.week?.let { add(null to stringResource(Str.week_progress, it.done, it.target)) }
         if (mantra == null) {
             if (practice.practiceType == PracticeType.TIMED) {
                 add(null to sittingsTodaySentence(practice))
@@ -210,13 +217,14 @@ private fun practiceFacts(practice: Practice, mantra: MantraStats?, slots: List<
         val times = slots.enabledTimes().sorted().joinToString(transform = timeFormat::format)
         add(stringResource(Str.menu_reminders) to times.ifEmpty { stringResource(Str.practice_no_reminder) })
     }
+}
 
 /** What there is of the sittings of today against the daily goal, in a sentence. */
 @Composable
 private fun sittingsTodaySentence(practice: Practice, viewModel: PracticesTodayViewModel = tawaViewModel()): String {
     val rows by viewModel.rows.collectAsState()
     val done = rows[practice.id]?.done ?: 0
-    val goal = practice.dailyGoal
+    val goal = practice.goal.target
     return when {
         goal <= MIN_DAILY_GOAL && done == 0 -> stringResource(Str.sittings_today_none)
         goal <= MIN_DAILY_GOAL -> pluralStringResource(Plural.sittings_today, done, done)

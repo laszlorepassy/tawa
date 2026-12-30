@@ -52,6 +52,8 @@ data class BackupPractice(
     val mantraOrder: Int? = null,
     val looseMantras: Int = 0,
     val mantraGoal: Int? = null,
+    /** As in `PracticeEntity`. An app without it reads such a practice as one to be done once a day. */
+    val weeklyGoal: Int? = null,
 )
 
 /** Files of earlier versions may also have a length for it, which is not read any more. */

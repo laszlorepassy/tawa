@@ -20,6 +20,7 @@ internal fun PracticeEntity.toContent() = PracticeContent(
     dailyGoal = dailyGoal,
     mantraOrder = mantraOrder,
     mantraGoal = mantraGoal,
+    weeklyGoal = weeklyGoal,
 )
 
 internal fun PracticeContent.toEntity(id: Long, malaOffset: Int, looseMantras: Int) = PracticeEntity(
@@ -37,6 +38,7 @@ internal fun PracticeContent.toEntity(id: Long, malaOffset: Int, looseMantras: I
     mantraOrder = mantraOrder,
     looseMantras = looseMantras,
     mantraGoal = mantraGoal,
+    weeklyGoal = weeklyGoal,
 )
 
 internal fun SlotContent.toEntity(id: Long, practiceId: Long) =

@@ -18,6 +18,7 @@
 - **No reminder interrupts a sitting.** It waits for the end, and does not come if the sitting answered it.
 - **Do Not Disturb while you sit.** On a phone; optional and off by default (the moon under the ring), the same for every practice. Alarms still get through, the end signal among them.
 - **Practices without a timer**, for a set of Qigong, Tai Chi or Yoga, for example: they are only done or not done, and nothing measures how long they took. You can set how many times a day you want to do them; once is the default with one reminder or none.
+- **A daily or a weekly goal.** For what you do not do every day, such as yoga or qigong, choose *Per week* in the editor: on how many days, Monday to Sunday, you want to do it. Several sittings on one day count as one day, and once the week has enough the practice asks nothing more that week. Reminders stay as they are.
 - **Practice templates.** The first is *My practice*: any practice you like, 30 minutes at 07:00. Then Zazen, 25 minutes at 06:45 and at 20:00; *Qigong or Tai Chi or Yoga* without a timer; counted in malas, Avalokiteshvara, a practice of your own and each of the five Ngöndro practices, with a goal of 111,111 and a reminder at 20:00; and last Gompa, eight sittings a day of 5 minutes each, from 06:00 to 22:00. They are on the page of a new practice: one tap fills it in, and you can change anything before you save it.
 
 ### Practices counted in malas

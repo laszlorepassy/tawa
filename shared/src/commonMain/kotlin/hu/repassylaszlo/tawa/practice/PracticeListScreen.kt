@@ -200,19 +200,26 @@ private fun FreeTimerRow(onOpen: () -> Unit) = PracticeRow(
     modifier = Modifier.practiceRow(isDone = false).clickable(onClick = onOpen),
 )
 
-/** The length of a sitting, today's malas, or whether it is done today. */
+/** The length of a sitting, today's malas, or whether it is done today; with a weekly goal, how the week stands. */
 @Composable
 private fun practiceInfo(
     practice: Practice,
     row: TodayPracticeRow?,
     mantra: MantraStats?,
-): String = when (practice.practiceType) {
-    PracticeType.TIMED ->
-        stringResource(Str.practice_list_timed, practice.timerMinutes, row?.done ?: 0, practice.dailyGoal)
+): String {
+    val week = row?.week?.let { stringResource(Str.week_progress, it.done, it.target) }
+    val today = when (practice.practiceType) {
+        PracticeType.TIMED -> if (week == null) {
+            stringResource(Str.practice_list_timed, practice.timerMinutes, row?.done ?: 0, practice.goal.target)
+        } else {
+            stringResource(Str.minutes_value, practice.timerMinutes)
+        }
 
-    PracticeType.COUNT ->
-        mantra?.let { mantraSummary(it, practice.malaGoal) } ?: malasOfGoalText(row?.done ?: 0, practice.malaGoal)
-    PracticeType.UNTIMED -> doneTodayText(row)
+        PracticeType.COUNT ->
+            mantra?.let { mantraSummary(it, practice.malaGoal) } ?: malasOfGoalText(row?.done ?: 0, practice.malaGoal)
+        PracticeType.UNTIMED -> doneTodayText(row)
+    }
+    return listOfNotNull(today, week).joinToString(" · ")
 }
 
 @Composable

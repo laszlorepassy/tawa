@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.tracking
 
+import hu.repassylaszlo.tawa.domain.WeekProgress
 import hu.repassylaszlo.tawa.domain.model.DailyGoal
 import hu.repassylaszlo.tawa.domain.model.DayStatus
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
@@ -47,6 +48,15 @@ class TodayProgressTest {
         )
 
         assertEquals(listOf(1L, 3L, 4L), rows.filter { it.settled }.map { it.practiceId })
+    }
+
+    @Test
+    fun `a met week settles a practice, though today itself is still open`() {
+        val open = row(1, slot(480))
+        val met = open.copy(week = WeekProgress(done = 3, target = 3))
+
+        assertEquals(listOf(true, true, false), listOf(met.goalMet, met.settled, met.settledToday))
+        assertEquals(false, open.copy(week = WeekProgress(done = 2, target = 3)).settled)
     }
 
     @Test

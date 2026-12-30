@@ -142,6 +142,7 @@
     <string name="today_status_pending">Hátravan</string>
     <string name="today_expand">Időpontok megjelenítése</string>
     <string name="today_collapse">Időpontok elrejtése</string>
+    <string name="week_progress">%1$d / %2$d ezen a héten</string>
     <string name="today_goal_progress">%1$d megvolt · cél: %2$d</string>
     <string name="today_goal_progress_malas">%1$d málá · cél: %2$d</string>
     <string name="today_goal_progress_next">%1$s · következő: %2$s</string>
@@ -321,6 +322,9 @@
     <string name="practice_editor_goal_sittings">Napi cél (alkalom)</string>
     <string name="practice_editor_goal_malas">Napi cél (málá)</string>
     <string name="practice_editor_goal_times">Napi cél (alkalom)</string>
+    <string name="practice_editor_per_day">Naponta</string>
+    <string name="practice_editor_per_week">Hetente</string>
+    <string name="practice_editor_goal_days">Heti cél (nap)</string>
     <string name="practice_editor_earlier_malas">Korábbi málák</string>
     <string name="practice_editor_earlier_malas_hint">Amit a Tawa használata előtt számoltál. Az összegbe beleszámít, a napokba nem.</string>
     <string name="practice_editor_total_goal">Teljes cél</string>

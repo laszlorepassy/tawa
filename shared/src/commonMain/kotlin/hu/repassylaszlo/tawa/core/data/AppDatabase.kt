@@ -28,7 +28,7 @@ import hu.repassylaszlo.tawa.core.data.entity.SyncItemEntity
         ReminderOccurrenceEntity::class,
         SyncItemEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = true,
 )
 @ConstructedBy(AppDatabaseConstructor::class)
@@ -54,7 +54,7 @@ expect object AppDatabaseConstructor : RoomDatabaseConstructor<AppDatabase> {
 
 /** Every migration, so that an update keeps the data. */
 internal fun RoomDatabase.Builder<AppDatabase>.addAllMigrations(): RoomDatabase.Builder<AppDatabase> =
-    addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+    addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 
 /**
  * For the Mantras screen, the order of the mantras and the single ones counted towards the next mala; for the reminder
@@ -70,6 +70,7 @@ private val MIGRATION_1_2 = object : Migration(1, 2) {
 
 private const val WITH_SYNC = 3
 private const val WITH_MANTRA_GOAL = 4
+private const val WITH_WEEKLY_GOAL = 5
 
 private const val IS_MALA_DAY = "slotId < 0 AND value IS NOT NULL"
 private const val SAME_DAY = "other.practiceId = entries.practiceId AND other.date = entries.date " +
@@ -105,5 +106,12 @@ private val MIGRATION_2_3 = object : Migration(2, WITH_SYNC) {
 private val MIGRATION_3_4 = object : Migration(WITH_SYNC, WITH_MANTRA_GOAL) {
     override suspend fun migrate(connection: SQLiteConnection) {
         connection.execSQL("ALTER TABLE practices ADD COLUMN mantraGoal INTEGER")
+    }
+}
+
+/** The weekly goal of a practice. */
+private val MIGRATION_4_5 = object : Migration(WITH_MANTRA_GOAL, WITH_WEEKLY_GOAL) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE practices ADD COLUMN weeklyGoal INTEGER")
     }
 }

@@ -35,10 +35,10 @@ class PracticesTodayViewModel(
         combine(
             practiceRepository.observeAll(),
             practiceRepository.reminderSlots,
-            entryDao.observeByDate(today.toString()),
+            entryDao.observeDayAndWeek(today),
             occurrenceDao.observeUnresolved(),
         ) { practices, slots, entries, unresolved ->
-            val snapshot = TodaySnapshot(entries, unresolved, today)
+            val snapshot = TodaySnapshot(entries.day, unresolved, today, entries.week)
             practices.filterNot { it.archived }
                 .associate { it.id to buildTodayPracticeRow(it, slots[it.id].orEmpty(), snapshot) }
         }
@@ -54,7 +54,7 @@ class PracticesTodayViewModel(
     fun finish(row: TodayPracticeRow) {
         val slot = row.slots.find { it.status == EntryStatus.UNKNOWN }
         // A second tap before the first is written would count twice.
-        if ((slot == null && row.settled) || finishing[row.practiceId]?.isActive == true) return
+        if ((slot == null && row.settledToday) || finishing[row.practiceId]?.isActive == true) return
         finishing[row.practiceId] = viewModelScope.launch {
             val date = dates.today()
             val slotId = if (slot == null) {

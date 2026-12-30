@@ -78,7 +78,9 @@ fun TodayPracticeRow(row: TodayPracticeRow, expanded: Boolean, minuteNow: Int, a
 private fun SingleSlotRow(row: TodayPracticeRow, slot: TodaySlot, actions: SlotActions) {
     val timeFormat = rememberTimeOfDayFormat()
     val subtitle = listOfNotNull(
-        goalText(row).takeIf { row.goal.type == PracticeType.COUNT || row.goal.target > 1 },
+        goalText(row).takeIf {
+            row.week != null || row.goal.type == PracticeType.COUNT || row.goal.target > 1
+        },
         slot.minuteOfDay?.takeIf { slot.status == EntryStatus.UNKNOWN }?.let(timeFormat::format),
     ).takeIf { it.isNotEmpty() }?.joinToString(SUBTITLE_SEPARATOR)
     val change = { actions.onOpenChangeDialog(row, slot) }
@@ -170,9 +172,13 @@ private fun MultiSlotHeader(row: TodayPracticeRow, expanded: Boolean, minuteNow:
     }
 }
 
-/** "4 done · goal: 6", or "4 malas · goal: 6" for a practice that counts them: today against the daily goal. */
+/**
+ * "4 done · goal: 6", or "4 malas · goal: 6" for a practice that counts them: today against the daily goal. With a
+ * weekly goal "2 / 3 this week".
+ */
 @Composable
 private fun goalText(row: TodayPracticeRow): String {
+    row.week?.let { return stringResource(Str.week_progress, it.done, it.target) }
     val text = when (row.goal.type) {
         PracticeType.TIMED, PracticeType.UNTIMED -> Str.today_goal_progress
         PracticeType.COUNT -> Str.today_goal_progress_malas

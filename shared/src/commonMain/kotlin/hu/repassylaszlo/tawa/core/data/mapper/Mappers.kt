@@ -7,7 +7,9 @@ import hu.repassylaszlo.tawa.core.data.entity.ReminderSlotEntity
 import hu.repassylaszlo.tawa.domain.model.Entry
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.MAX_DAILY_GOAL
+import hu.repassylaszlo.tawa.domain.model.MAX_WEEKLY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
+import hu.repassylaszlo.tawa.domain.model.MIN_WEEKLY_GOAL
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
@@ -31,6 +33,7 @@ fun PracticeEntity.toDomain(): Practice = Practice(
     practiceType = practiceTypeOf(practiceType),
     dailyGoal = dailyGoal.coerceIn(MIN_DAILY_GOAL, MAX_DAILY_GOAL),
     mantraGoal = mantraGoal,
+    weeklyGoal = weeklyGoal?.coerceIn(MIN_WEEKLY_GOAL, MAX_WEEKLY_GOAL),
 )
 
 /** An unknown name (a file or row from a newer version) falls back to a timed practice. */
@@ -49,6 +52,7 @@ fun Practice.toEntity(): PracticeEntity = PracticeEntity(
     practiceType = practiceType.name,
     dailyGoal = dailyGoal,
     mantraGoal = mantraGoal,
+    weeklyGoal = weeklyGoal,
 )
 
 fun ReminderSlotEntity.toDomain(): ReminderSlot = ReminderSlot(

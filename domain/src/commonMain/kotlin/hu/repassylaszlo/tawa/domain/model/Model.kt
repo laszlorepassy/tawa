@@ -16,6 +16,10 @@ const val MIN_DAILY_GOAL = 1
 const val MAX_DAILY_GOAL = 108
 const val MAX_SUGGESTED_DAILY_GOAL = 6
 
+/** Bounds of [Practice.weeklyGoal]: the days of a week. */
+const val MIN_WEEKLY_GOAL = 1
+const val MAX_WEEKLY_GOAL = 7
+
 /** The highest [Practice.mantraGoal]. */
 const val MAX_MANTRA_GOAL = 99_999_999
 
@@ -49,8 +53,13 @@ data class Practice(
     val dailyGoal: Int = MIN_DAILY_GOAL,
     /** The mantras, not malas, to be said in all, as for a ngöndro; `null` without such a goal. */
     val mantraGoal: Int? = null,
+    /**
+     * On how many days of a week (Monday to Sunday) it is to be done; `null` with a daily goal. With one, a single
+     * sitting makes a day complete.
+     */
+    val weeklyGoal: Int? = null,
 ) {
-    val goal: DailyGoal get() = DailyGoal(dailyGoal, practiceType)
+    val goal: DailyGoal get() = DailyGoal(if (weeklyGoal == null) dailyGoal else MIN_DAILY_GOAL, practiceType)
 }
 
 data class ReminderSlot(

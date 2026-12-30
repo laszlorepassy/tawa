@@ -35,6 +35,8 @@ data class PracticeEntity(
     @ColumnInfo(defaultValue = "0") val looseMantras: Int = 0,
     /** The mantras to be said in all; `null` without such a goal. */
     val mantraGoal: Int? = null,
+    /** See `Practice.weeklyGoal`. */
+    val weeklyGoal: Int? = null,
 )
 
 @Entity(

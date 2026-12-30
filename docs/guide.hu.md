@@ -18,6 +18,7 @@
 - **Ülés közben nem szól emlékeztető.** Megvárja az ülés végét, és ha az ülés megválaszolta, elmarad.
 - **Ne zavarjanak mód ülés közben.** Telefonon; választható, alapból ki van kapcsolva (a gyűrű alatti hold), és minden gyakorlatnál ugyanaz. Az ébresztések ilyenkor is megszólalnak, köztük a záró jelzés.
 - **Gyakorlat időmérés nélkül**, például egy qigong-, tai chi- vagy jógagyakorlatsorhoz: csak az számít, hogy megvolt-e, az idejét semmi nem méri. Megadható, naponta hányszor akarod megcsinálni; egy emlékeztetővel vagy anélkül az alapérték egyszer.
+- **Napi vagy heti cél.** Amit nem minden nap végzel, például jógát vagy qigongot, ahhoz a szerkesztőben válaszd a *Hetente* lehetőséget: hétfőtől vasárnapig hány napon akarod megcsinálni. Az egy napon végzett több alkalom egy napnak számít, és ha a hétre megvan a cél, a gyakorlat azon a héten már nem kér többet. Az emlékeztetők nem változnak.
 - **Gyakorlatminták.** Az első a *Gyakorlásom*: egy tetszőleges gyakorlat, 30 perc 07:00-kor. Utána a Zazen, 25 perc 06:45-kor és 20:00-kor; időmérés nélkül a *Qigong, tai chi vagy jóga*; málában számolva az Avalokitésvara, egy saját gyakorlat és a Ngöndro öt gyakorlata külön-külön, mindegyik 111 111-es céllal és 20:00-s emlékeztetővel; végül a Gompa, napi nyolc 5 perces ülés 06:00 és 22:00 között. Az új gyakorlat oldalán vannak: egy koppintás kitölti az oldalt, és mentés előtt bármit átírhatsz.
 
 ### Málában számolt gyakorlatok

@@ -43,6 +43,7 @@ class BackupImporterTest {
             mantraOrder = 2,
             looseMantras = 45,
             mantraGoal = 111_111,
+            weeklyGoal = 3,
         )
         val exported = entity.toBackup(file.slots, file.entries.map { it.copy(value = 7) })
 
@@ -57,6 +58,15 @@ class BackupImporterTest {
         assertEquals(null, practice.toEntity().mantraGoal)
         assertEquals(null, practice.copy(mantraGoal = 0).toEntity().mantraGoal)
         assertEquals(99_999_999, practice.copy(mantraGoal = Int.MAX_VALUE).toEntity().mantraGoal)
+    }
+
+    @Test
+    fun `a file of an earlier version has no weekly goal, and one that cannot be is left out or cut`() {
+        val practice = importer.parseAndValidate(validBackupJson()).practices.single()
+
+        assertNull(practice.toEntity().weeklyGoal)
+        assertNull(practice.copy(weeklyGoal = 0).toEntity().weeklyGoal)
+        assertEquals(7, practice.copy(weeklyGoal = 12).toEntity().weeklyGoal)
     }
 
     @Test

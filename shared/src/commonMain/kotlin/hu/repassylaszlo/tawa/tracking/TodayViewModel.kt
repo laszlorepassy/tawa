@@ -91,12 +91,12 @@ class TodayViewModel(
     private val dayState = dateView.flatMapLatest { view ->
         combine(
             practiceRepository.observeAll(),
-            entryDao.observeByDate(view.date.toString()),
+            entryDao.observeDayAndWeek(view.date),
             reminderOccurrenceDao.observeUnresolved(),
             expandedPracticeIds,
             permissionBanners,
-        ) { practices, entriesToday, unresolved, expanded, banners ->
-            val snapshot = TodaySnapshot(entriesToday, unresolved, view.date)
+        ) { practices, entries, unresolved, expanded, banners ->
+            val snapshot = TodaySnapshot(entries.day, unresolved, view.date, entries.week)
             val active = practices.filterNot { it.archived }
             // The others are only on their own pages.
             val rows = active.mapNotNull { practice ->

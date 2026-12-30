@@ -23,7 +23,7 @@ fun malasText(malas: Int): String =
     pluralStringResource(Plural.mantras_malas, malas, rememberNumberFormat().format(malas))
 
 /** One mala a day is what every mantra begins with, and says nothing as a goal. */
-val Practice.malaGoal: Int? get() = dailyGoal.takeIf { it > MIN_DAILY_GOAL }
+val Practice.malaGoal: Int? get() = goal.target.takeIf { it > MIN_DAILY_GOAL }
 
 /** "3 / 12 malas", or without a [goal] "3 malas". */
 @Composable

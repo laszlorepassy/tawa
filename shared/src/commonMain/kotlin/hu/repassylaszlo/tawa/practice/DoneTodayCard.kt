@@ -20,7 +20,7 @@ internal fun DoneTodayCard(
 ) = PageCard {
     Text(stringResource(Str.practice_today, doneText(row)), style = MaterialTheme.typography.headlineSmall)
     if (row.goal.target > 1) ProgressLine(row.done.toFloat() / row.goal.target)
-    PrimaryPillButton(stringResource(Str.practice_finish), onClick = { onFinish(row) }, enabled = !row.settled)
+    PrimaryPillButton(stringResource(Str.practice_finish), onClick = { onFinish(row) }, enabled = !row.settledToday)
     if (row.done > 0) TextButton(onClick = { onTakeBack(row) }) { Text(stringResource(Str.mantras_undo)) }
 }
 

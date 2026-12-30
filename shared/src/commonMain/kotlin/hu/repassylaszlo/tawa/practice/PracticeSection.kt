@@ -20,13 +20,17 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.MAX_MANTRA_GOAL
 import hu.repassylaszlo.tawa.domain.model.MAX_DAILY_GOAL
+import hu.repassylaszlo.tawa.domain.model.MAX_WEEKLY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
+import hu.repassylaszlo.tawa.domain.model.MIN_WEEKLY_GOAL
 import hu.repassylaszlo.tawa.domain.model.PracticeType
+
+private const val DEFAULT_WEEKLY_GOAL = 3
 
 /**
  * What a "Yes" means for this practice (a timed sitting, a number of malas, or only that it was done), how much of it
- * makes a day complete, and the malas from before the app and the goal of all the mantras for the second kind. The
- * length of the sittings is set on the page of the practice.
+ * makes a day or a week complete, and the malas from before the app and the goal of all the mantras for the second
+ * kind. The length of the sittings is set on the page of the practice.
  */
 @Composable
 fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAction) -> Unit) {
@@ -47,17 +51,47 @@ fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAct
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        NumberStepper(
-            label = stringResource(goalLabelOf(state.practiceType)),
-            value = state.dailyGoal,
-            onValueChange = { onPracticeChange(PracticeAction.DailyGoal(it)) },
-            modifier = Modifier.padding(top = Spacing.md),
-            range = MIN_DAILY_GOAL..MAX_DAILY_GOAL,
-        )
+        GoalFields(state, onPracticeChange)
         if (state.practiceType == PracticeType.COUNT) {
             EarlierMalasField(state.earlierMalas) { onPracticeChange(PracticeAction.EarlierMalas(it)) }
             MantraGoalField(state.mantraGoal) { onPracticeChange(PracticeAction.MantraGoal(it)) }
         }
+    }
+}
+
+/** A goal for each day, or on how many days of a week. */
+@Composable
+private fun GoalFields(state: PracticeEditorUiState, onPracticeChange: (PracticeAction) -> Unit) {
+    val days = state.weeklyGoal
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.md).selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
+    ) {
+        FilterChip(
+            selected = days == null,
+            onClick = { onPracticeChange(PracticeAction.WeeklyGoal(null)) },
+            label = { Text(stringResource(Str.practice_editor_per_day)) },
+        )
+        FilterChip(
+            selected = days != null,
+            onClick = { onPracticeChange(PracticeAction.WeeklyGoal(days ?: DEFAULT_WEEKLY_GOAL)) },
+            label = { Text(stringResource(Str.practice_editor_per_week)) },
+        )
+    }
+    if (days == null) {
+        NumberStepper(
+            label = stringResource(goalLabelOf(state.practiceType)),
+            value = state.dailyGoal,
+            onValueChange = { onPracticeChange(PracticeAction.DailyGoal(it)) },
+            range = MIN_DAILY_GOAL..MAX_DAILY_GOAL,
+        )
+    } else {
+        NumberStepper(
+            label = stringResource(Str.practice_editor_goal_days),
+            value = days,
+            onValueChange = { onPracticeChange(PracticeAction.WeeklyGoal(it)) },
+            range = MIN_WEEKLY_GOAL..MAX_WEEKLY_GOAL,
+        )
     }
 }
 

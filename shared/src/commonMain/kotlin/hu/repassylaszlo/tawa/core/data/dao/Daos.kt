@@ -105,6 +105,10 @@ interface EntryDao {
     @Query("SELECT * FROM entries WHERE date = :date")
     fun observeByDate(date: String): Flow<List<EntryEntity>>
 
+    /** Every practice's rows of some days, for the weekly goals. */
+    @Query("SELECT * FROM entries WHERE date BETWEEN :from AND :to")
+    fun observeBetweenDates(from: String, to: String): Flow<List<EntryEntity>>
+
     @Query("SELECT * FROM entries WHERE practiceId = :practiceId AND slotId = :slotId")
     suspend fun findBySlot(practiceId: Long, slotId: Long): List<EntryEntity>
 
