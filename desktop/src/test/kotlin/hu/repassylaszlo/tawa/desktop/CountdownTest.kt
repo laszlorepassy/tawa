@@ -176,7 +176,7 @@ class CountdownTest {
             text.performTouchInput { swipe(center, center - Offset(0f, 30f)) }
             waitForIdle()
             assertEquals(SittingText.OPENING, open())
-            text.performTouchInput { swipe(center, center - Offset(0f, 120f)) }
+            text.performTouchInput { swipe(center, center - Offset(0f, 240f)) }
             waitForIdle()
             assertEquals(null, open())
 
@@ -192,7 +192,21 @@ class CountdownTest {
             assertEquals(SittingText.DEDICATION, open())
             long.performMouseInput { repeat(60) { scroll(1f) } }
             waitForIdle()
-            long.performMouseInput { repeat(3) { scroll(1f) } }
+            // Neither the fine deltas of a trackpad nor single nudges of a wheel close it.
+            long.performMouseInput {
+                advanceEventTime(1_000)
+                repeat(40) { scroll(0.2f) }
+                repeat(8) {
+                    advanceEventTime(1_000)
+                    scroll(1f)
+                }
+            }
+            waitForIdle()
+            assertEquals(SittingText.DEDICATION, open())
+            long.performMouseInput {
+                advanceEventTime(1_000)
+                repeat(5) { scroll(1f) }
+            }
             waitForIdle()
             assertEquals(null, open())
         }

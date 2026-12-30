@@ -36,10 +36,6 @@ data class DailyGoal(val target: Int = MIN_DAILY_GOAL, val type: PracticeType = 
 /** The goal offered for a practice with [reminderCount] reminder times a day. */
 fun suggestedDailyGoal(reminderCount: Int): Int = reminderCount.coerceIn(MIN_DAILY_GOAL, MAX_SUGGESTED_DAILY_GOAL)
 
-/** An [PracticeType.UNTIMED] practice is only done at its [reminderCount] reminder times, or once without any. */
-fun highestDailyGoal(type: PracticeType, reminderCount: Int): Int =
-    if (type == PracticeType.UNTIMED) reminderCount.coerceIn(MIN_DAILY_GOAL, MAX_DAILY_GOAL) else MAX_DAILY_GOAL
-
 data class Practice(
     val id: Long,
     val name: String,

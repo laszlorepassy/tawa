@@ -29,6 +29,7 @@ import javax.inject.Inject
  * What the phone adds to [AppGraph]: the same platform parts Hilt already provides, handed over as they are.
  * The graph itself is made by [AppGraphModule].
  */
+@Suppress("LongParameterList")
 class AndroidAppParts @Inject constructor(
     @ApplicationContext private val context: Context,
     override val database: AppDatabase,

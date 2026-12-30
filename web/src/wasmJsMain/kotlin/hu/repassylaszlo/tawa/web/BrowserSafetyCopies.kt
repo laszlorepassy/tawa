@@ -26,7 +26,7 @@ private object NoFolder : BackupFolder {
 }
 
 /** The prefix of the copies in the local storage: each copy is one entry, named after its backup file. */
-private const val COPY_PREFIX = "tawa.copy."
+internal const val COPY_PREFIX = "tawa.copy."
 
 /**
  * The copies made before an import, kept in the browser's local storage, so that the import can be undone as on the

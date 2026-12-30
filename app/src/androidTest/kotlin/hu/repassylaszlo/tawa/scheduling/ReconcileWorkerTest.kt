@@ -41,6 +41,7 @@ class ReconcileWorkerTest {
     private lateinit var database: AppDatabase
     private lateinit var alarmScheduler: AlarmScheduler
     private val autoBackup = mockk<AutoBackup>(relaxed = true)
+    private val planner = mockk<OccurrencePlanner>(relaxed = true)
     private val now: Instant = Instant.parse("2026-09-02T01:00:00Z")
 
     @Before
@@ -65,7 +66,7 @@ class ReconcileWorkerTest {
         )
         val factory = object : WorkerFactory() {
             override fun createWorker(appContext: Context, workerClassName: String, workerParameters: WorkerParameters) =
-                ReconcileWorker(appContext, workerParameters, resolver, FakeTimeProvider(now), autoBackup)
+                ReconcileWorker(appContext, workerParameters, resolver, planner, FakeTimeProvider(now), autoBackup)
         }
         return TestListenableWorkerBuilder<ReconcileWorker>(context).setWorkerFactory(factory).build()
     }
@@ -82,6 +83,13 @@ class ReconcileWorkerTest {
         buildWorker().doWork()
 
         coVerify(exactly = 1) { autoBackup.saveIfDue() }
+    }
+
+    @Test
+    fun theComingDaysArePlannedWithoutTheAppBeingOpened() = runBlocking {
+        buildWorker().doWork()
+
+        coVerify(exactly = 1) { planner.replanAll() }
     }
 
     @Test

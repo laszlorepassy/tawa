@@ -4,7 +4,6 @@ import hu.repassylaszlo.tawa.domain.model.DailyGoal
 import hu.repassylaszlo.tawa.domain.model.Entry
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.domain.model.PracticeType
-import hu.repassylaszlo.tawa.domain.model.highestDailyGoal
 import hu.repassylaszlo.tawa.domain.model.suggestedDailyGoal
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -45,13 +44,11 @@ class DailyGoalTest {
     }
 
     @Test
-    fun `what is only done or not counts by the times, and no more can be asked for than its reminders`() {
+    fun `what is only done or not counts by the times, whatever its reminders`() {
         val goal = DailyGoal(target = 2, type = PracticeType.UNTIMED)
 
         assertFalse(goal.progressOn(today, sittings(0, 1)).met)
         assertTrue(goal.progressOn(today, sittings(0, 2)).met)
-        assertEquals(listOf(1, 1, 3), listOf(0, 1, 3).map { highestDailyGoal(PracticeType.UNTIMED, it) })
-        assertEquals(highestDailyGoal(PracticeType.COUNT, 0), highestDailyGoal(PracticeType.TIMED, 3))
     }
 
     @Test

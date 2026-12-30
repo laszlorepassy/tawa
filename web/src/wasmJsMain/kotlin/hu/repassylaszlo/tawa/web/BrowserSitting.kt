@@ -17,16 +17,33 @@ private const val SITTING_PREFIX = "tawa.sitting-"
 class LocalStorageSittingDisk : SittingDisk {
     override val boot: Int = 0
 
-    override fun read(key: String): String? = storedText(SITTING_PREFIX + key)
+    /** What did not fit into the storage; it lasts as long as the page. */
+    private val unstored = mutableMapOf<String, String>()
+
+    override fun read(key: String): String? = unstored[key] ?: storedText(SITTING_PREFIX + key)
 
     override fun write(key: String, value: String?) {
-        if (value == null) removeText(SITTING_PREFIX + key) else storeText(SITTING_PREFIX + key, value)
+        unstored.remove(key)
+        if (value == null) {
+            removeText(SITTING_PREFIX + key)
+        } else if (!storeMakingRoom(SITTING_PREFIX + key, value)) {
+            removeText(SITTING_PREFIX + key)
+            unstored[key] = value
+        }
         // A sitting that starts is signed at once, and one that ends has no sign left: a sign of an earlier sitting
         // must never be taken for the last sign of this one.
         if (SITTING_PREFIX + key == RUNNING_KEY) {
-            if (value == null) removeText(LAST_SIGN_KEY) else storeText(LAST_SIGN_KEY, wallClockMillis().toString())
+            if (value == null) removeText(LAST_SIGN_KEY) else storeTextIfRoom(LAST_SIGN_KEY, wallClockMillis().toString())
         }
     }
+}
+
+/** A full storage gives up its oldest safety copy for the running sitting. */
+private fun storeMakingRoom(key: String, value: String): Boolean {
+    if (storeTextIfRoom(key, value)) return true
+    val oldest = LocalStorageOwnFolder().names().minOrNull() ?: return false
+    removeText(COPY_PREFIX + oldest)
+    return storeTextIfRoom(key, value)
 }
 
 // The running sitting is on the disk under the keys of SittingStore, with the prefix of this file. The last sign of the
@@ -60,7 +77,7 @@ fun recoverAbandonedSitting(nowMillis: Long) {
 
 /** Keeps the last sign of the page while a sitting runs; called every few seconds, also when the page is in the background. */
 fun signSittingAlive(nowMillis: Long) {
-    if (storedText(RUNNING_KEY) != null) storeText(LAST_SIGN_KEY, nowMillis.toString())
+    if (storedText(RUNNING_KEY) != null) storeTextIfRoom(LAST_SIGN_KEY, nowMillis.toString())
 }
 
 /** The wall clock now, in epoch milliseconds. */

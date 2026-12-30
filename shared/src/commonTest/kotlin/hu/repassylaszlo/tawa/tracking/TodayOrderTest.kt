@@ -1,7 +1,9 @@
 package hu.repassylaszlo.tawa.tracking
 
+import hu.repassylaszlo.tawa.domain.model.DailyGoal
 import hu.repassylaszlo.tawa.domain.model.DayStatus
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
+import hu.repassylaszlo.tawa.domain.model.PracticeType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
@@ -49,6 +51,14 @@ class TodayOrderTest {
         val overdue = row(4, slot(eight))
 
         assertEquals(listOf(4L, 3L, 1L, 2L), order(done, missed, later, overdue))
+    }
+
+    @Test
+    fun `more wanted than there are times keeps a practice among the waiting ones`() {
+        val more = row(1, slot(eight, EntryStatus.COMPLETED))
+            .copy(goal = DailyGoal(target = 2, type = PracticeType.UNTIMED))
+
+        assertEquals(listOf(1L, 2L), order(row(2, slot(evening)), more))
     }
 
     @Test

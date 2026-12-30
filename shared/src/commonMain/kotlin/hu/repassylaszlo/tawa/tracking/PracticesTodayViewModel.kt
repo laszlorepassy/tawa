@@ -9,6 +9,7 @@ import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
 import hu.repassylaszlo.tawa.practice.PracticeRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -46,14 +47,24 @@ class PracticesTodayViewModel(
     /** What was just done, while its words can be added. */
     val finished = MutableStateFlow<Finished?>(null)
 
-    /** Done once more: it answers the first time of the day that waits for it. */
+    /** The writing of the last "done" of each practice. */
+    private val finishing = mutableMapOf<Long, Job>()
+
+    /** Done once more: it answers the first time of the day that waits for it, or counts beyond the times. */
     fun finish(row: TodayPracticeRow) {
-        val slot = row.slots.find { it.status == EntryStatus.UNKNOWN } ?: return
-        viewModelScope.launch {
-            val done = InAppEntryStatus.COMPLETED
+        val slot = row.slots.find { it.status == EntryStatus.UNKNOWN }
+        // A second tap before the first is written would count twice.
+        if ((slot == null && row.settled) || finishing[row.practiceId]?.isActive == true) return
+        finishing[row.practiceId] = viewModelScope.launch {
             val date = dates.today()
-            entryWriter.answerInApp(row.practiceId, date, slot.slotId, done, slot.occurrenceId)
-            val note = PracticeNote(row.practiceId, date, slot.slotId, slot.note.orEmpty())
+            val slotId = if (slot == null) {
+                entryWriter.addExtra(row.practiceId, date)
+            } else {
+                val done = InAppEntryStatus.COMPLETED
+                entryWriter.answerInApp(row.practiceId, date, slot.slotId, done, slot.occurrenceId)
+                slot.slotId
+            }
+            val note = PracticeNote(row.practiceId, date, slotId, slot?.note.orEmpty())
             finished.value = Finished(row.practiceName, note)
         }
     }
@@ -69,11 +80,21 @@ class PracticesTodayViewModel(
         }
     }
 
-    /** Takes the last "done" of the day back. */
+    /** Takes the last "done" of the day back: first one beyond the reminder times. */
     fun takeBack(row: TodayPracticeRow) {
-        val slot = row.slots.findLast { it.status == EntryStatus.COMPLETED } ?: return
         viewModelScope.launch {
-            entryWriter.clearAnswer(row.practiceId, dates.today(), slot.slotId, slot.occurrenceId)
+            val date = dates.today()
+            val times = row.slots.map { it.slotId ?: NO_SLOT }.toSet()
+            // Extra entries have falling slot ids, so the lowest is the last one.
+            val extra = entryDao.findByPracticeAndDate(row.practiceId, date.toString())
+                .filter { it.status == EntryStatus.COMPLETED.name && it.slotId !in times }
+                .minByOrNull { it.slotId }
+            if (extra != null) {
+                entryWriter.clearAnswer(row.practiceId, date, extra.slotId)
+            } else {
+                val slot = row.slots.findLast { it.status == EntryStatus.COMPLETED } ?: return@launch
+                entryWriter.clearAnswer(row.practiceId, date, slot.slotId, slot.occurrenceId)
+            }
         }
     }
 }

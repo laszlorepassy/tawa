@@ -41,6 +41,7 @@ import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.theme.ChosenTheme
 import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.Flow
@@ -141,17 +142,24 @@ private fun runReminders(
     scope.launch {
         var nextBackupCheck = 0.0
         while (true) {
-            if (isPageInFront()) {
-                graph.tick()
-                // At the start, and then every so often: a week's backup is due once in a week, the check is cheap.
-                if (nowMillis() >= nextBackupCheck) {
-                    nextBackupCheck = nowMillis() + BACKUP_CHECK_MILLIS
-                    weekly.checkDue()
+            // One failed round, for one with a full storage, must not be the last one.
+            try {
+                if (isPageInFront()) {
+                    graph.tick()
+                    // At the start, and then every so often: a week's backup is due once in a week, the check is cheap.
+                    if (nowMillis() >= nextBackupCheck) {
+                        nextBackupCheck = nowMillis() + BACKUP_CHECK_MILLIS
+                        weekly.checkDue()
+                    }
                 }
+                reminders.tick(paused = settings.choices.value.paused)
+                // Also in the background: the worker's timer keeps it going, so a running sitting's last sign stays recent.
+                signSittingAlive(nowMillis().toLong())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                println("Reminders: $e")
             }
-            reminders.tick(paused = settings.choices.value.paused)
-            // Also in the background: the worker's timer keeps it going, so a running sitting's last sign stays recent.
-            signSittingAlive(nowMillis().toLong())
             sleepInBackground(REMINDER_TICK_MILLIS)
         }
     }

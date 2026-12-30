@@ -19,6 +19,7 @@ import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 import hu.repassylaszlo.tawa.domain.model.MAX_MANTRA_GOAL
+import hu.repassylaszlo.tawa.domain.model.MAX_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.MIN_DAILY_GOAL
 import hu.repassylaszlo.tawa.domain.model.PracticeType
 
@@ -46,15 +47,13 @@ fun PracticeSection(state: PracticeEditorUiState, onPracticeChange: (PracticeAct
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        if (state.highestGoal > MIN_DAILY_GOAL) {
-            NumberStepper(
-                label = stringResource(goalLabelOf(state.practiceType)),
-                value = state.dailyGoal,
-                onValueChange = { onPracticeChange(PracticeAction.DailyGoal(it)) },
-                modifier = Modifier.padding(top = Spacing.md),
-                range = MIN_DAILY_GOAL..state.highestGoal,
-            )
-        }
+        NumberStepper(
+            label = stringResource(goalLabelOf(state.practiceType)),
+            value = state.dailyGoal,
+            onValueChange = { onPracticeChange(PracticeAction.DailyGoal(it)) },
+            modifier = Modifier.padding(top = Spacing.md),
+            range = MIN_DAILY_GOAL..MAX_DAILY_GOAL,
+        )
         if (state.practiceType == PracticeType.COUNT) {
             EarlierMalasField(state.earlierMalas) { onPracticeChange(PracticeAction.EarlierMalas(it)) }
             MantraGoalField(state.mantraGoal) { onPracticeChange(PracticeAction.MantraGoal(it)) }

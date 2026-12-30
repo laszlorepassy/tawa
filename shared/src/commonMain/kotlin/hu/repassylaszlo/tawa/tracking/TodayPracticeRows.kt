@@ -78,7 +78,7 @@ fun TodayPracticeRow(row: TodayPracticeRow, expanded: Boolean, minuteNow: Int, a
 private fun SingleSlotRow(row: TodayPracticeRow, slot: TodaySlot, actions: SlotActions) {
     val timeFormat = rememberTimeOfDayFormat()
     val subtitle = listOfNotNull(
-        goalText(row).takeIf { row.goal.type == PracticeType.COUNT },
+        goalText(row).takeIf { row.goal.type == PracticeType.COUNT || row.goal.target > 1 },
         slot.minuteOfDay?.takeIf { slot.status == EntryStatus.UNKNOWN }?.let(timeFormat::format),
     ).takeIf { it.isNotEmpty() }?.joinToString(SUBTITLE_SEPARATOR)
     val change = { actions.onOpenChangeDialog(row, slot) }

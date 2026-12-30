@@ -4,11 +4,13 @@ import app.cash.turbine.test
 import hu.repassylaszlo.tawa.core.data.dao.EntryDao
 import hu.repassylaszlo.tawa.core.data.dao.ReminderOccurrenceDao
 import hu.repassylaszlo.tawa.core.data.entity.EntryEntity
+import hu.repassylaszlo.tawa.core.data.entity.NO_SLOT
 import hu.repassylaszlo.tawa.core.data.entity.ReminderOccurrenceEntity
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.domain.minusDays
 import hu.repassylaszlo.tawa.domain.model.DayStatus
 import hu.repassylaszlo.tawa.domain.model.EntryStatus
+import hu.repassylaszlo.tawa.domain.model.PracticeType
 import hu.repassylaszlo.tawa.domain.model.Practice
 import hu.repassylaszlo.tawa.domain.model.ReminderSlot
 import hu.repassylaszlo.tawa.domain.plusDays
@@ -150,6 +152,18 @@ class TodayViewModelTest {
         assertEquals(listOf(EntryStatus.COMPLETED, EntryStatus.UNKNOWN), row.slots.map { it.status })
         assertEquals(listOf(null, OCCURRENCE_ID), row.slots.map { it.occurrenceId })
         assertEquals(PRACTICE_COLOR_ARGB, row.colorArgb)
+    }
+
+    @Test
+    fun `without a timer a practice can be done more times than it has reminder times`() {
+        val wanted = practice().copy(practiceType = PracticeType.UNTIMED, dailyGoal = 2)
+        val once = TodaySnapshot(listOf(entryEntity(NO_SLOT, EntryStatus.COMPLETED)), emptyList(), TODAY)
+
+        val row = buildTodayPracticeRow(wanted, emptyList(), once)
+
+        assertEquals(1, row.done)
+        assertEquals(false, row.settled)
+        assertEquals(true, buildTodayPracticeRow(wanted.copy(dailyGoal = 1), emptyList(), once).settled)
     }
 
     @Test

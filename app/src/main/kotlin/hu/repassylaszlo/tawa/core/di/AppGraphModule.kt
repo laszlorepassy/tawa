@@ -9,14 +9,6 @@ import hu.repassylaszlo.tawa.core.data.Daos
 import hu.repassylaszlo.tawa.core.time.CurrentDateSource
 import hu.repassylaszlo.tawa.core.time.TimeProvider
 import hu.repassylaszlo.tawa.portability.AutoBackup
-import hu.repassylaszlo.tawa.reminding.SittingRecorder
-import hu.repassylaszlo.tawa.reminding.SittingSettingsStore
-import hu.repassylaszlo.tawa.reminding.SittingStore
-import hu.repassylaszlo.tawa.reminding.SittingTimer
-import hu.repassylaszlo.tawa.reminding.SlotSittings
-import hu.repassylaszlo.tawa.scheduling.OccurrencePlanner
-import hu.repassylaszlo.tawa.scheduling.OccurrenceResolver
-import hu.repassylaszlo.tawa.scheduling.ReminderFireHandler
 import hu.repassylaszlo.tawa.sync.Sync
 import hu.repassylaszlo.tawa.tracking.EntryWriter
 import hu.repassylaszlo.tawa.update.SelfUpdate
@@ -62,28 +54,4 @@ object AppGraphModule {
 
     @Provides
     fun provideSelfUpdate(graph: AppGraph): SelfUpdate = graph.selfUpdate
-
-    @Provides
-    fun provideOccurrencePlanner(graph: AppGraph): OccurrencePlanner = graph.planner
-
-    @Provides
-    fun provideOccurrenceResolver(graph: AppGraph): OccurrenceResolver = graph.resolver
-
-    @Provides
-    fun provideReminderFireHandler(graph: AppGraph): ReminderFireHandler = graph.fireHandler
-
-    @Provides
-    fun provideSittingStore(graph: AppGraph): SittingStore = graph.sittingStore
-
-    @Provides
-    fun provideSittingTimer(graph: AppGraph): SittingTimer = graph.timer
-
-    @Provides
-    fun provideSittingRecorder(graph: AppGraph): SittingRecorder = graph.recorder
-
-    @Provides
-    fun provideSlotSittings(graph: AppGraph): SlotSittings = graph.slotSittings
-
-    @Provides
-    fun provideSittingSettingsStore(graph: AppGraph): SittingSettingsStore = graph.sittingSettings
 }

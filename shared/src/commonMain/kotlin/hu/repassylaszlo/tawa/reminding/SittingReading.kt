@@ -31,15 +31,22 @@ import hu.repassylaszlo.tawa.core.ui.icons.TawaIcons
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
+import kotlin.math.abs
 
 /** The dedication opens by itself when this much is left. */
 private const val LAST_MILLIS = 60_000L
 
 /** So far a finger goes on past the end of an open text to close it. */
-private val PAST_END = 64.dp
+private val PAST_END = 160.dp
 
 /** So many notches of the mouse wheel do the same. */
-private const val PAST_END_NOTCHES = 3
+private const val PAST_END_NOTCHES = 5
+
+/** A wheel that rests this long begins a new turn: the one that reached the end of a text does not close it. */
+private const val WHEEL_REST_MILLIS = 400L
+
+/** Less than this part of a notch is not a turn of a wheel. */
+private const val LEAST_NOTCH = 0.4f
 private val TOGGLE_ICON = 20.dp
 
 /** The texts of the running sitting: its [words], the [open] one, and [onOpen], where `null` closes it. */
@@ -108,12 +115,17 @@ private fun Modifier.onPastEnd(scroll: ScrollState, action: () -> Unit) = pointe
     val enough = PAST_END.toPx()
     awaitPointerEventScope {
         var past = 0f
+        val wheel = WheelTurn(scroll)
         while (true) {
             val event = awaitPointerEvent(PointerEventPass.Initial)
             val change = event.changes.first()
             val isTouch = change.type == PointerType.Touch
             val step = when {
-                event.type == PointerEventType.Scroll -> change.scrollDelta.y * enough / PAST_END_NOTCHES
+                event.type == PointerEventType.Scroll -> {
+                    // Small nudges do not add up from one turn to the next.
+                    if (wheel.restedBefore(change.uptimeMillis)) past = 0f
+                    wheel.notches(change.scrollDelta.y) * enough / PAST_END_NOTCHES
+                }
                 isTouch -> -change.positionChange().y
                 else -> 0f
             }
@@ -125,6 +137,27 @@ private fun Modifier.onPastEnd(scroll: ScrollState, action: () -> Unit) = pointe
             }
         }
     }
+}
+
+/** The turns of a mouse wheel over a text, which may be closed by one that begins at its end. */
+private class WheelTurn(private val scroll: ScrollState) {
+    private var last = 0L
+    private var isReading = false
+
+    /** To be called with every event of the wheel; says whether it begins a new turn. */
+    fun restedBefore(uptimeMillis: Long): Boolean {
+        val rested = uptimeMillis - last >= WHEEL_REST_MILLIS
+        isReading = scroll.canScrollForward || (isReading && !rested)
+        last = uptimeMillis
+        return rested
+    }
+
+    /**
+     * How many notches past the end this event is: one at most, however large a delta the platform reports. The fine
+     * deltas of a trackpad never close a text, as one flick would.
+     */
+    fun notches(delta: Float): Float =
+        if (isReading || abs(delta) < WHEEL_NOTCH * LEAST_NOTCH) 0f else (delta / WHEEL_NOTCH).coerceIn(-1f, 1f)
 }
 
 @Composable

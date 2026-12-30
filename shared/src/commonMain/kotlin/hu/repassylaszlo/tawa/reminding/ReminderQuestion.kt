@@ -1,7 +1,7 @@
 package hu.repassylaszlo.tawa.reminding
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -88,16 +88,20 @@ fun ReminderAnswerRow(
     onLater: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
+    // Where the three do not fit side by side, a button moves to a second line instead of breaking its word.
+    FlowRow(
         modifier,
         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        OutlinedButton(onClick = onLater) { Text(stringResource(Str.notification_action_later)) }
-        OutlinedButton(onClick = onNo) { Text(stringResource(Str.notification_action_no)) }
-        Button(onClick = onYes) { Text(stringResource(notice.yesText)) }
+        OutlinedButton(onClick = onLater) { AnswerText(Str.notification_action_later) }
+        OutlinedButton(onClick = onNo) { AnswerText(Str.notification_action_no) }
+        Button(onClick = onYes) { AnswerText(notice.yesText) }
     }
 }
+
+@Composable
+private fun AnswerText(text: Str) = Text(stringResource(text), maxLines = 1, softWrap = false)
 
 /**
  * The question of one reminder, over the app. After a "Yes" of a mantra practice it asks for the malas. [onAnswered]

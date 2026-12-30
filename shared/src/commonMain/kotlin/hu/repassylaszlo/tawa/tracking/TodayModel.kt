@@ -30,7 +30,10 @@ data class TodayPracticeRow(
     val goalMet: Boolean get() = dayStatus == DayStatus.ALL_COMPLETED
 
     /** Nothing more is asked of this practice today: its goal is met, or every time is answered. */
-    val settled: Boolean get() = goalMet || slots.none { it.status == EntryStatus.UNKNOWN }
+    val settled: Boolean get() = goalMet || (slots.none { it.status == EntryStatus.UNKNOWN } && !asksBeyondSlots)
+
+    /** A practice without a timer may be wanted more times a day than it has reminder times. */
+    private val asksBeyondSlots: Boolean get() = goal.type == PracticeType.UNTIMED && goal.target > slots.size
 }
 
 /**
@@ -149,8 +152,9 @@ private fun TodayPracticeRow.placement(today: LocalDate, zone: TimeZone, now: In
     }
     val withActionableTime = unanswered.map { it to it.actionableInstant(today, zone) }
     val overdueOrUntimed = withActionableTime.filter { (_, at) -> at == null || at <= now }
-    return if (overdueOrUntimed.isNotEmpty()) {
-        val untimed = overdueOrUntimed.any { (slot, _) -> slot.minuteOfDay == null }
+    // Every time answered and still more wanted: that may be done now, at no particular time.
+    return if (unanswered.isEmpty() || overdueOrUntimed.isNotEmpty()) {
+        val untimed = unanswered.isEmpty() || overdueOrUntimed.any { (slot, _) -> slot.minuteOfDay == null }
         val minute = overdueOrUntimed.mapNotNull { (slot, _) -> slot.minuteOfDay }.minOrNull()
         RowPlacement.Now(minute.takeUnless { untimed })
     } else {
