@@ -209,6 +209,9 @@ private fun OtherTabNotice() {
     }
 }
 
+/** For the texts site/index.html writes itself, such as the offer of a new version. */
+private fun tellPageLanguage(tag: String?): Unit = js("void (window.tawaSetLanguage && window.tawaSetLanguage(tag))")
+
 /** The app in the page: its language and theme, then the shared frame. */
 @Composable
 private fun WebApp(
@@ -228,6 +231,7 @@ private fun WebApp(
     val answers = rememberCoroutineScope()
     // The screens of the app use the BackHandler of the browser (see BrowserBack): Escape closes the screen on top there.
     val handlers = remember { BackHandlers() }
+    LaunchedEffect(choices.language) { tellPageLanguage(choices.language.tag) }
     CompositionLocalProvider(
         LocalTexts provides texts.of(choices.language),
         // The browser keeps no backup folder: the backups are downloads.
