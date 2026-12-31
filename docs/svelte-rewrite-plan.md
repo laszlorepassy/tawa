@@ -103,6 +103,7 @@ A sorrend kötött: előbb az átvétel, utána az ágcsere és a kiadás.
   - a `svelte-rewrite` ág lesz az új `main`, csak a webes változattal (a Kotlin- és natív kód nélkül);
   - a GitHubon az alapértelmezett ág az új `main`; a `latest` kiadáshoz és a fájljaihoz nem nyúlunk, a README `#download` és `#letöltés` címsora megmarad ([web-only-plan.md](web-only-plan.md));
   - a `tawa.repassylaszlo.hu` felülírása az új változattal, az 5. pont próbái után. Visszaállításhoz az `archive` ágból a Kotlin-web újra kiadható.
+- [ ] **Az első csak webes kiadás előtt: üdvözlő képernyő a telepítés után is.** A telepített (külön ablakos) app első megnyitásakor az üdvözlő képernyő egyszer jelenjen meg akkor is, ha a böngészőben a felhasználó már túljutott rajta. Valószínű ok: a telepített app ugyanazt a tárolót használja, mint a böngészőlap. A meglévő adatok maradjanak érintetlenek.
 
 ## Kockázatok
 
