@@ -9,7 +9,7 @@
   import { mantraSummary, sittingsTodaySentence } from './page-texts';
   import type { Runner } from './runner.svelte';
 
-  // What is done with the practice today: the timer's length and the begin (the sitting itself is a later task), the
+  // What is done with the practice today: the timer's length and the begin of a sitting, the
   // malas to count, or the "Done" of a practice that is only done or not. Every change is one write, a second tap waits.
   let { page, runner, onBeginSitting, onCounter, onDays, onMalas, onFinished }: {
     page: PracticePageData;
@@ -25,7 +25,6 @@
   const row = $derived(page.row);
 
   let lengthText = $state(untrack(() => String(page.practice.timerMinutes)));
-  let notice = $state<string | null>(null);
 
   const lengthValue = $derived(Number(lengthText));
   const lengthValid = $derived(
@@ -40,15 +39,15 @@
   );
   const settled = $derived(isSettledToday(row));
 
-  const saveLength = () => {
-    if (!lengthValid || runner.busy) return;
-    const minutes = lengthValue;
-    void runner.run(() => saveTimerLength(practice.id, minutes));
-  };
-
+  // A sitting lasts what the field shows: a changed length is kept first.
   const begin = () => {
-    onBeginSitting(practice.id);
-    notice = t('web_timer_later');
+    if (runner.busy || !lengthValid) return;
+    if (!lengthChanged) return onBeginSitting(practice.id);
+    const minutes = lengthValue;
+    void runner.run(async () => {
+      await saveTimerLength(practice.id, minutes);
+      onBeginSitting(practice.id);
+    });
   };
 
   const addMala = () => void runner.run(() => addOneMala(practice.id, page.today));
@@ -69,7 +68,7 @@
     class="timer"
     onsubmit={(event) => {
       event.preventDefault();
-      saveLength();
+      begin();
     }}
   >
     <label class="field">
@@ -86,10 +85,8 @@
         oninput={(event) => (lengthText = event.currentTarget.value)}
       />
     </label>
-    <button type="submit" class="secondary" disabled={runner.busy || !lengthChanged || !lengthValid}>{t('mala_count_save')}</button>
   </form>
-  <button type="button" class="primary" disabled={runner.busy} onclick={begin}>{t('timer_begin')}</button>
-  {#if notice}<p class="hint">{notice}</p>{/if}
+  <button type="button" class="primary" disabled={runner.busy || !lengthValid} onclick={begin}>{t('timer_begin')}</button>
   <p class="hint">{sittingsTodaySentence(row.done, row.goal.target)}</p>
 {:else if practice.practiceType === 'COUNT' && page.mantra}
   <p class="sentence">{mantraSummary(page.mantra, dailyGoal, page.today)}</p>

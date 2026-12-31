@@ -515,7 +515,13 @@
   "web_today_malas_range": "Type a number from 1 to 9999.",
   "web_today_minutes_range": "Type a number from 1 to 1440.",
   "web_today_no_time": "No time",
-  "web_timer_later": "Timing a sitting is not on the web yet. The length is kept."
+  "web_sitting_pause": "Pause",
+  "web_sitting_resume": "Resume",
+  "web_sitting_paused": "Paused",
+  "web_sitting_leave_blocked": "The sitting is still running. Stop it to leave.",
+  "web_sitting_under_minute": "Under a minute: nothing is recorded.",
+  "web_sitting_lost": "The practice of this sitting is gone, so the sitting is not recorded.",
+  "web_sitting_start_failed": "The sitting could not be started. Try again."
  },
  "hu": {
   "app_name": "Tawa",
@@ -1033,6 +1039,12 @@
   "web_today_malas_range": "Adj meg egy számot 1 és 9999 között.",
   "web_today_minutes_range": "Adj meg egy számot 1 és 1440 között.",
   "web_today_no_time": "Nincs időpont",
-  "web_timer_later": "Az ülés időzítése még nincs meg a weben. A hosszt megőrizzük."
+  "web_sitting_pause": "Szünet",
+  "web_sitting_resume": "Folytatás",
+  "web_sitting_paused": "Szünetel",
+  "web_sitting_leave_blocked": "Az ülés még tart. Állítsd le, hogy kiléphess.",
+  "web_sitting_under_minute": "Egy percnél rövidebb: nem rögzítjük.",
+  "web_sitting_lost": "Ennek az ülésnek a gyakorlata már nincs meg, ezért nincs rögzítve.",
+  "web_sitting_start_failed": "Az ülést nem lehetett elindítani. Próbáld újra."
  }
 }

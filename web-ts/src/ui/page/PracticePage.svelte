@@ -1,7 +1,7 @@
 <script lang="ts">
   // The page of one practice, as the Kotlin app's PracticePage.kt: what is done today on top, then the facts, the malas
   // when they are counted, and under them everything there has been of the practice: the chart, the days, the weeks,
-  // the months and the calendar, with the notes and the corrections. Starting a timed sitting is a later task.
+  // the months and the calendar, with the notes and the corrections.
   import { live, today } from '../../data/app-db.svelte';
   import { readPracticePage } from '../../data/practice-page';
   import type { LocalDate } from '../../domain/model';
@@ -30,7 +30,7 @@
     practiceId: number;
     /** The page the practice was opened from; Back returns to it. */
     from: Route;
-    /** Where a timed sitting is begun: a placeholder until the timer is built. */
+    /** Begins a timed sitting of the practice. */
     onBeginSitting: (practiceId: number) => void;
   } = $props();
 

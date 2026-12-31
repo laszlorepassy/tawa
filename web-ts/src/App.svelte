@@ -1,26 +1,34 @@
 <script lang="ts">
   // The route switching of TawaApp.kt: which page is shown, and which of them have the navigation.
-  // The feature screens are placeholders here, except the practice list and the practice editor.
+  // The feature screens are placeholders here, except the practice list, the practice editor and the sitting timer.
   import MainNavigation from './ui/MainNavigation.svelte';
   import MoreScreen from './ui/MoreScreen.svelte';
   import MenuPage from './ui/components/MenuPage.svelte';
   import PageWidth from './ui/components/PageWidth.svelte';
   import Snackbar from './ui/components/Snackbar.svelte';
   import PracticePage from './ui/page/PracticePage.svelte';
-  import { startSittingLater } from './ui/page/sitting-placeholder';
   import PracticeEditor from './ui/practice/PracticeEditor.svelte';
   import PracticeList from './ui/practice/PracticeList.svelte';
+  import SittingScreen from './ui/sitting/SittingScreen.svelte';
+  import FreeTimerPage from './ui/sitting/FreeTimerPage.svelte';
+  import { restoreSitting, sittingView, startPracticeSitting } from './ui/sitting/sitting.svelte';
   import StatisticsScreen from './ui/history/StatisticsScreen.svelte';
   import TodayScreen from './ui/today/TodayScreen.svelte';
   import { dbStatus } from './data/app-db.svelte';
   import { t } from './ui/i18n.svelte';
   import { back, go, nav } from './ui/nav.svelte';
   import { HOME, SCREEN_LABELS, isUnderMore, type MainScreen, type Route } from './ui/routes';
+  import { untrack } from 'svelte';
 
   const route = $derived(nav.route);
   const MORE: Route = { name: 'more' };
   const select = (screen: MainScreen) => go({ name: 'main', screen });
   const more = () => go(MORE);
+
+  // A sitting that was running when the page went away goes on, once the data is open (it is recorded from there).
+  $effect(() => {
+    if (dbStatus() === 'ready') untrack(restoreSitting);
+  });
 </script>
 
 {#if dbStatus() === 'opening'}
@@ -36,6 +44,9 @@
   <div class="state">
     <p role="alert">{t('web_database_failed')}</p>
   </div>
+{:else if sittingView.active}
+  <!-- A sitting covers the page: it runs, or its end is on the screen. The page under it stays where it is. -->
+  <SittingScreen />
 {:else if route.name === 'main' && route.screen === 'practices'}
   <MainNavigation selected="practices" onSelect={select} onMore={more}>
     <PageWidth>
@@ -76,14 +87,14 @@
   {#key route}
     <MainNavigation selected="practices" onSelect={select} onMore={more} swipes={false}>
       <PageWidth>
-        <PracticePage practiceId={route.practiceId} from={route.from} onBeginSitting={startSittingLater} />
+        <PracticePage practiceId={route.practiceId} from={route.from} onBeginSitting={(id) => void startPracticeSitting(id)} />
       </PageWidth>
     </MainNavigation>
   {/key}
 {:else if route.name === 'freeTimer'}
   <MainNavigation selected="practices" onSelect={select} onMore={more} swipes={false}>
     <PageWidth>
-      <MenuPage title={t('timer_open_practice')} onBack={() => back(HOME)} />
+      <FreeTimerPage onBack={() => back(HOME)} />
     </PageWidth>
   </MainNavigation>
 {:else if route.name === 'start'}

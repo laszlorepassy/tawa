@@ -21,6 +21,7 @@
   import { addUntimedTime, answerTime, clearTime, saveMalas, saveMinutes, saveNote, type Target } from './today-answers';
   import { openSlotOf, orderedRows, readToday, type QuickAction, type TodayData } from './today-data';
   import { dayLabel } from './today-texts';
+  import { startPracticeSitting } from '../sitting/sitting.svelte';
 
   /** The question open now, if any; each holds what it is about, as it was when it was opened. */
   type Dialog =
@@ -107,10 +108,10 @@
     go({ name: 'practice', practiceId, from: TODAY });
   }
 
-  /** A timed sitting is begun on the page of its practice, where the timer is. */
-  function begin(practiceId: number) {
+  /** A timed sitting is begun at its reminder time: it answers that time when it ends. */
+  function begin(target: Target) {
     dialog = null;
-    open(practiceId);
+    void startPracticeSitting(target.practiceId, { practiceId: target.practiceId, slotId: target.slot.slotId });
   }
 
   function openAnswer(row: TodayPracticeRow, slot: TodaySlot) {
@@ -120,7 +121,7 @@
 
   function chooseAnswer(target: Target, choice: AnswerChoice) {
     if (choice === 'begin') {
-      begin(target.practiceId);
+      begin(target);
     } else if (choice === 'minutes') {
       failure = null;
       dialog = { kind: 'minutes', target };
@@ -154,7 +155,7 @@
     if (!slot) return;
     const target = targetOf(row, slot);
     if (action === 'begin') {
-      begin(target.practiceId);
+      begin(target);
     } else if (action === 'malas') {
       failure = null;
       dialog = { kind: 'malas', target };
