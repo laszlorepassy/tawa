@@ -106,7 +106,8 @@ internal class Conversation(
     private suspend fun answer(message: SyncMessage) {
         when (message) {
             is SyncMessage.Hello -> hear(message)
-            is SyncMessage.State -> if (message.version == SYNC_VERSION) takeOver(message) else otherVersion()
+            is SyncMessage.State ->
+                if (message.version in OLDEST_READABLE_VERSION..SYNC_VERSION) takeOver(message) else otherVersion()
             is SyncMessage.Invite -> {
                 val isFree = pairings.pairing.first()?.isConfirmed == false
                 if (isFree && SyncSecret.parse(message.code) != null) join(message.code)
@@ -150,7 +151,9 @@ internal class Conversation(
         confirm()
         val merged = tables.receive(theirs, device)
         // The others heard it too, and come to the same by themselves if they know what this device said.
-        if (merged != theirs && merged != told) tell(merged)
+        // What an older version left there is replaced, but never what a newer one did.
+        val isNews = merged != theirs || message.version < SYNC_VERSION
+        if (isNews && merged != told && !hasOtherVersion) tell(merged)
         agreed = merged
         settled()
     }

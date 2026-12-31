@@ -33,8 +33,11 @@ private val QUIET_TIME = 2.seconds
 /** Everything is sent each time, so two changes made one after the other do not go at once. */
 private val SEND_GAP = 10.seconds
 
-/** How often the relay is asked what the other devices left there, and tried again when it could not be reached. */
+/** How often the relay is asked what the other devices left there. */
 private val CHECK_EVERY = 10.minutes
+
+/** After a failed exchange the next one comes sooner, the first times: the network may be just coming up. */
+private val RETRY_AFTER = listOf(30.seconds, 2.minutes)
 private val FLUSH_LIMIT = 5.seconds
 
 private val ONCE_LIMIT = 25.seconds
@@ -52,6 +55,8 @@ enum class SyncStatus {
 }
 
 enum class JoinResult { JOINED, NOT_A_CODE, NO_ANSWER }
+
+private enum class Exchange { DONE, FAILED, OTHER_VERSION }
 
 /**
  * Keeps the records of any number of devices the same. The relay keeps the last state sent, encrypted: a device leaves
@@ -81,6 +86,9 @@ class Sync(
     /** Shorter in the tests. */
     var checkEvery = CHECK_EVERY
 
+    /** Shorter in the tests. */
+    var retryAfter = RETRY_AFTER
+
     /** What this device and the relay had in common at the last exchange. */
     @Volatile
     private var synced: SyncState? = null
@@ -108,7 +116,7 @@ class Sync(
         // When run() is connected, it sends the changes too.
         if (pairing == null || !connecting.tryLock()) return
         try {
-            tables.read(pairing.device)
+            guarded { tables.read(pairing.device) }
             withTimeoutOrNull(ONCE_LIMIT) { attempt { connect(pairing) { it.exchangeOnce() } } }
         } finally {
             connecting.unlock()
@@ -148,7 +156,7 @@ class Sync(
     private suspend fun keepInSync(pairing: Pairing) = coroutineScope {
         val changes = Channel<Unit>(Channel.CONFLATED)
         launch {
-            tables.watch(database, pairing.device) {
+            tables.watch(database, onWrite = { guarded { tables.read(pairing.device) } }) {
                 changes.trySend(Unit)
                 connection?.events?.trySend(SyncEvent.LocalChange)
             }
@@ -156,15 +164,21 @@ class Sync(
         synced = null
         try {
             if (pairings.pairing.first()?.isConfirmed == false) awaitFirstDevice(pairing)
+            var failures = 0
             while (true) {
-                if (exchange(pairing)) {
-                    delay(SEND_GAP)
-                    withTimeoutOrNull(checkEvery - SEND_GAP) {
-                        do changes.receive() while (tables.read(pairing.device) == synced)
+                val result = exchange(pairing)
+                if (result != Exchange.FAILED) failures = 0
+                when (result) {
+                    Exchange.DONE -> {
+                        delay(SEND_GAP)
+                        withTimeoutOrNull(checkEvery - SEND_GAP) {
+                            // A database that cannot be read ends the wait too: the exchange tries it again.
+                            do changes.receive() while (guarded { tables.read(pairing.device) == synced } == true)
+                        }
                     }
-                } else {
-                    // Changes do not hurry this: there is no relay to take them.
-                    delay(checkEvery)
+                    // Changes do not hurry these: there is nobody to take them.
+                    Exchange.FAILED -> delay(retryAfter.getOrNull(failures++) ?: checkEvery)
+                    Exchange.OTHER_VERSION -> delay(checkEvery)
                 }
             }
         } catch (cancelled: CancellationException) {
@@ -184,31 +198,42 @@ class Sync(
         }
     }
 
-    /** `false` if the next one should not come before its time. */
-    private suspend fun exchange(pairing: Pairing): Boolean = connecting.withLock {
+    private suspend fun exchange(pairing: Pairing): Exchange = connecting.withLock {
         var isReached = false
-        var isDone = false
+        var result = Exchange.FAILED
         attempt {
             withTimeoutOrNull(ONCE_LIMIT) {
                 connect(pairing) {
                     it.exchangeOnce()
                     isReached = it.isJoined
-                    isDone = it.isJoined && !it.hasOtherVersion
+                    result = when {
+                        it.hasOtherVersion -> Exchange.OTHER_VERSION
+                        it.isJoined -> Exchange.DONE
+                        else -> Exchange.FAILED
+                    }
                     synced = it.agreed
                 }
             }
         }
         if (!isReached) mutableStatus.value = SyncStatus.OFFLINE
-        isDone
+        result
     }
 
     /** What is still waiting goes as the app goes away, but not to the room of a code that has been left. */
     private suspend fun flush(pairing: Pairing) {
         val current = pairings.pairing.first()
         if (current?.code != pairing.code || !current.isConfirmed) return
-        if (synced != null && tables.read(pairing.device) != synced) {
+        // With nothing exchanged yet it is not known what the relay has.
+        if (guarded { synced == null || tables.read(pairing.device) != synced } == true) {
             withTimeoutOrNull(FLUSH_LIMIT) { exchange(pairing) }
         }
+    }
+
+    /** `null` if [block] failed, which is in the log then: the sync goes on. */
+    private suspend fun <T> guarded(block: suspend () -> T): T? {
+        var result: T? = null
+        attempt { result = block() }
+        return result
     }
 
     @Suppress("TooGenericExceptionCaught") // Whatever goes wrong has to get into the log.
@@ -244,14 +269,14 @@ class Sync(
 }
 
 /** Calls [onQuiet] when something was written, and then nothing more for a moment. */
-private suspend fun SyncTables.watch(database: AppDatabase, device: String, onQuiet: () -> Unit) = coroutineScope {
+private suspend fun SyncTables.watch(database: AppDatabase, onWrite: suspend () -> Unit, onQuiet: () -> Unit) = coroutineScope {
     val tables = database.invalidationTracker.createFlow("practices", "reminder_slots", "entries")
     val changes = merge(tables.map { }, prayers.map { })
     launch {
         // Without a connection too: the journal has to know what happened when.
         changes.conflate().collect {
             delay(CHANGE_PAUSE)
-            read(device)
+            onWrite()
         }
     }
     changes.collectLatest {

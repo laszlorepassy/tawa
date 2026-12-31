@@ -54,6 +54,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
@@ -86,9 +87,11 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
     val state = DesktopState(reminders, scope, inTray)
     // Not after quit(), which leaves nothing running to keep.
     Runtime.getRuntime().addShutdownHook(Thread { graph.keepSitting() })
+    // Not on the thread of the windows: quit() blocks that one while the sync sends what waits.
+    val syncing = scope.launch(Dispatchers.Default) { graph.sync.run() }
     application {
         val quit: () -> Unit = {
-            runBlocking(Dispatchers.Default) { graph.close() }
+            runBlocking(Dispatchers.Default) { graph.close(syncing) }
             exitApplication()
         }
         LaunchedEffect(Unit) {
@@ -103,7 +106,6 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
             }
         }
         LaunchedEffect(Unit) { graph.followSittings() }
-        LaunchedEffect(Unit) { graph.sync.run() }
         LaunchedEffect(Unit) {
             // Apart from the reminders, which must not wait for a download.
             while (true) {

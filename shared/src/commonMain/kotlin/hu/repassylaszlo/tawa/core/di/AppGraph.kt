@@ -80,9 +80,16 @@ import hu.repassylaszlo.tawa.update.UpdateViewModel
 import hu.repassylaszlo.tawa.update.Updates
 import kotlin.reflect.KClass
 import kotlinx.coroutines.CoroutineScope
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+
+/** For the sync to send what waits as the app closes; it gives up by itself sooner. */
+private val SYNC_STOP_LIMIT = 8.seconds
 
 /**
  * What differs between the platforms. Each platform makes these and hands them to [AppGraph], which builds the rest
@@ -206,10 +213,14 @@ class AppGraph(
 
     suspend fun followSittings() = timer.followToEnd()
 
-    /** The app is closing: a sitting ends with it, and only its minutes so far are recorded. */
-    suspend fun close() {
+    /**
+     * The app is closing: a sitting ends with it, and only its minutes so far are recorded. [syncing] runs [Sync.run];
+     * it is stopped first, so that it can still send what waits.
+     */
+    suspend fun close(syncing: Job? = null) {
         timer.keepForRestart()
         recorder.settle()
+        withTimeoutOrNull(SYNC_STOP_LIMIT) { syncing?.cancelAndJoin() }
         database.close()
     }
 

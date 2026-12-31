@@ -1,5 +1,6 @@
 package hu.repassylaszlo.tawa.desktop
 
+import hu.repassylaszlo.tawa.core.data.entity.SyncItemEntity
 import hu.repassylaszlo.tawa.domain.model.MAX_TIMER_MINUTES
 import hu.repassylaszlo.tawa.sync.JoinResult
 import hu.repassylaszlo.tawa.sync.SyncLogKind
@@ -16,6 +17,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -31,6 +33,7 @@ import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import okio.ByteString
+import okio.ByteString.Companion.toByteString
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
@@ -165,6 +168,94 @@ class SyncRelayTest {
     }
 
     @Test
+    fun `a database that cannot be read does not stop the sync`() = connected(2) { (phone, pc) ->
+        phone.graph.sync.accept(pc.offer())
+        await { pc.graph.sync.pairing.first()?.isConfirmed == true }
+        // No app knows such a kind: reading the state of this device fails.
+        val bad = SyncItemEntity("NO_SUCH_KIND", "x", "", 1, null, null, null)
+        phone.graph.database.syncDao().saveItems(listOf(bad))
+        phone.addPractice("Shiné")
+        await { SyncLogKind.FAILED in phone.logged() }
+        phone.graph.database.syncDao().deleteItems(listOf(bad))
+        await { pc.names() == listOf("Shiné") }
+    }
+
+    @Test
+    fun `a failed exchange is tried again soon`() {
+        val relay = TestRelay()
+        relayed(relay) { url ->
+            TestApp(folder.newFolder(), NOON, url).use { phone ->
+                relay.refusals = 1
+                // Much later than the test waits.
+                phone.graph.sync.checkEvery = 10.minutes
+                phone.graph.sync.retryAfter = listOf(1.seconds)
+                phone.graph.sync.accept(SyncSecret.random().code)
+                val running = phone.scope.launch { phone.graph.sync.run() }
+                await { SyncLogKind.STORED in phone.logged() }
+                assertTrue(SyncLogKind.NO_SERVER in phone.logged())
+                running.cancel()
+                running.join()
+            }
+        }
+    }
+
+    @Test
+    fun `quitting sends what waits before the database is closed`() = relayed { url ->
+        val phone = TestApp(folder.newFolder(), NOON, url)
+        val secret = SyncSecret.random()
+        phone.graph.sync.accept(secret.code)
+        val running = phone.scope.launch { phone.graph.sync.run() }
+        await { SyncLogKind.STORED in phone.logged() }
+        phone.addPractice("Shiné")
+        phone.graph.close(running)
+        connected(1, url) { (tablet) ->
+            tablet.graph.sync.accept(secret.code)
+            await { tablet.names() == listOf("Shiné") }
+        }
+        phone.close()
+    }
+
+    @Test
+    fun `what a newer app left at the relay is not written over`() {
+        val relay = TestRelay()
+        relayed(relay) { url ->
+            TestApp(folder.newFolder(), NOON, url).use { phone ->
+                val secret = SyncSecret.random()
+                val newer = """{"type":"state","version":99,"items":[{"key":{"kind":"NEW_KIND","practice":"x"}}]}"""
+                val sealed = secret.seal(newer.toByteArray()).toByteString()
+                relay.kept[secret.room()] = sealed
+                phone.addPractice("Shiné")
+                phone.graph.sync.accept(secret.code)
+                phone.graph.sync.once()
+                assertTrue(SyncLogKind.OTHER_VERSION in phone.logged())
+                assertFalse(SyncLogKind.STORED in phone.logged())
+                assertEquals(sealed, relay.kept[secret.room()])
+            }
+        }
+    }
+
+    @Test
+    fun `what an older app left at the relay is taken over and replaced`() {
+        val relay = TestRelay()
+        relayed(relay) { url ->
+            TestApp(folder.newFolder(), NOON, url).use { phone ->
+                val secret = SyncSecret.random()
+                val practice = """{"type":"practice","name":"Old","colorArgb":0,"createdAt":"2026-01-01T00:00:00Z",""" +
+                    """"timerMinutes":20,"practiceType":"TIMED","dailyGoal":1}"""
+                val older = """{"type":"state","version":3,"items":[""" +
+                    """{"key":{"kind":"PRACTICE","practice":"x"},"at":1,"content":$practice}]}"""
+                relay.kept[secret.room()] = secret.seal(older.toByteArray()).toByteString()
+                phone.graph.sync.accept(secret.code)
+                phone.graph.sync.once()
+                assertEquals(listOf("Old"), phone.names())
+                assertFalse(SyncLogKind.OTHER_VERSION in phone.logged())
+                val kept = secret.open(checkNotNull(relay.kept[secret.room()]).toByteArray()).decodeToString()
+                assertTrue("\"version\":4" in kept)
+            }
+        }
+    }
+
+    @Test
     fun `the log says what happened, and that the relay could not be reached`() {
         connected(2) { (phone, pc) ->
             phone.graph.sync.accept(pc.offer())
@@ -208,7 +299,10 @@ class SyncRelayTest {
 
     private suspend fun connected(size: Int, url: String, block: suspend (List<TestApp>) -> Unit) {
         val apps = List(size) { TestApp(folder.newFolder(), LocalTime(12, it), url) }
-        apps.forEach { it.graph.sync.checkEvery = CHECK_EVERY }
+        apps.forEach {
+            it.graph.sync.checkEvery = CHECK_EVERY
+            it.graph.sync.retryAfter = listOf(1.seconds)
+        }
         val running = apps.map { app -> app.scope.launch { app.graph.sync.run() } }
         try {
             block(apps)
@@ -224,11 +318,15 @@ class SyncRelayTest {
         return checkNotNull(graph.sync.pairing.first()).code
     }
 
-    private fun relayed(block: suspend (String) -> Unit) = runBlocking {
+    private fun relayed(block: suspend (String) -> Unit) {
         val real = System.getenv("TAWA_TEST_RELAY")
-        if (real != null) return@runBlocking block(real)
+        if (real != null) runBlocking { block(real) } else relayed(TestRelay(), block)
+    }
+
+    /** For what only the copy of the relay can do: refuse, and show what it keeps. */
+    private fun relayed(relay: TestRelay, block: suspend (String) -> Unit) = runBlocking {
         MockWebServer().use { server ->
-            server.dispatcher = TestRelay()
+            server.dispatcher = relay
             server.start()
             block("ws://localhost:${server.port}")
         }
@@ -249,10 +347,18 @@ class SyncRelayTest {
 
 /** What `relay/relay.js` does. */
 private class TestRelay : Dispatcher() {
-    private val kept = ConcurrentHashMap<String, ByteString>()
+    val kept = ConcurrentHashMap<String, ByteString>()
+
+    /** So many of the next connections are turned away. */
+    @Volatile
+    var refusals = 0
     private val rooms = ConcurrentHashMap<String, CopyOnWriteArrayList<WebSocket>>()
 
     override fun dispatch(request: RecordedRequest): MockResponse {
+        if (refusals > 0) {
+            refusals--
+            return MockResponse.Builder().code(503).build()
+        }
         val room = request.url.encodedPathSegments[1]
         val sockets = rooms.getOrPut(room) { CopyOnWriteArrayList() }
         val listener = object : WebSocketListener() {

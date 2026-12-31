@@ -14,12 +14,21 @@ import hu.repassylaszlo.tawa.portability.isInstant
 import hu.repassylaszlo.tawa.portability.isTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 
 /**
  * Raised when an older app could misunderstand what this one sends. Since 3 there are untimed practices and mantra
  * goals, since 4 the prayers are synced.
  */
 const val SYNC_VERSION = 4
+
+/**
+ * The oldest version whose state can still be taken over: later ones only added to it. A state the relay kept from a
+ * device that is not used any more must not stop the others.
+ */
+internal const val OLDEST_READABLE_VERSION = 2
 
 /** What the devices say to each other, encrypted. Each message reaches all that are connected. */
 @Serializable
@@ -43,8 +52,17 @@ sealed interface SyncMessage {
 internal suspend fun SyncSecret.seal(message: SyncMessage): ByteArray =
     seal(SYNC_JSON.encodeToString(SyncMessage.serializer(), message).encodeToByteArray())
 
-internal suspend fun SyncSecret.openMessage(sealed: ByteArray): SyncMessage =
-    SYNC_JSON.decodeFromString(SyncMessage.serializer(), open(sealed).decodeToString())
+internal suspend fun SyncSecret.openMessage(sealed: ByteArray): SyncMessage {
+    val json = SYNC_JSON.parseToJsonElement(open(sealed).decodeToString())
+    // The version first: a newer app may send what this one cannot read, and that must not be taken for rubbish and
+    // written over.
+    val version = (json as? JsonObject)?.get("version")?.let { (it as? JsonPrimitive)?.intOrNull }
+    return if (version != null && version > SYNC_VERSION) {
+        SyncMessage.State(version, emptyList())
+    } else {
+        SYNC_JSON.decodeFromJsonElement(SyncMessage.serializer(), json)
+    }
+}
 
 /** Throws [IllegalArgumentException] if the app could not work with a value; nothing is taken over then. */
 internal fun SyncMessage.State.toState(): SyncState {
