@@ -49,21 +49,26 @@
 
 <MenuPage title={t('menu_about')} {onBack}>
   <div class="content">
-    <a
-      class="fact version"
-      href={__BUILD_COMMIT__ ? `${REPOSITORY_URL}/commit/${__BUILD_COMMIT__}` : REPOSITORY_URL}
-      target="_blank"
-      rel="noreferrer"
-      title={`${t('about_version_open')} · ${t('about_version_copy')}`}
-      oncontextmenu={copyVersion}
-    >
-      <span class="label">{t('about_version')}</span>
-      <span class="value">{versionLine}</span>
-    </a>
-    {#if canLook}
-      <div class="update">
+    <!-- The version, with the look for a newer one at its right. -->
+    <div class="versions">
+      <a
+        class="fact version"
+        href={__BUILD_COMMIT__ ? `${REPOSITORY_URL}/commit/${__BUILD_COMMIT__}` : REPOSITORY_URL}
+        target="_blank"
+        rel="noreferrer"
+        title={`${t('about_version_open')} · ${t('about_version_copy')}`}
+        oncontextmenu={copyVersion}
+      >
+        <span class="label">{t('about_version')}</span>
+        <span class="value">{versionLine}</span>
+      </a>
+      {#if canLook}
         <button type="button" class="look" disabled={looking} onclick={look}>{t(looking ? 'update_now_looking' : 'update_now')}</button>
-        {#if found}<p role="status">{t(FOUND_TEXT[found])}</p>{/if}
+      {/if}
+    </div>
+    {#if found}
+      <div class="update">
+        <p role="status">{t(FOUND_TEXT[found])}</p>
         {#if found === 'NEWER'}<button type="button" class="look" onclick={takeUpdate}>{t('update_banner_install')}</button>{/if}
       </div>
     {/if}
@@ -96,15 +101,23 @@
     padding: var(--space-md) var(--space-lg);
   }
 
+  .versions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding-right: var(--space-lg);
+  }
+
   .version {
-    padding-bottom: var(--space-sm);
+    min-width: 0;
     color: inherit;
     text-decoration: none;
   }
 
   .update {
     display: grid;
-    justify-items: start;
+    justify-items: end;
     gap: var(--space-xs);
     padding: 0 var(--space-lg) var(--space-md);
   }
@@ -115,6 +128,7 @@
   }
 
   .look {
+    flex: none;
     min-height: 2rem;
     padding: 0 var(--space-md);
     border: 1px solid var(--outline);

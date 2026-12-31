@@ -166,17 +166,21 @@
     {/if}
 
     {#if folderBackupSupported()}
-      <SettingsNavigationRow
-        title={t('web_folder_title')}
-        subtitle={folderBackup.name === null ? t('web_folder_supporting') : folderText()}
-        onclick={() => void chooseFolder()}
-      />
-      {#if folderBackup.needsPermission}
-        <SettingsNavigationRow title={t('web_folder_allow')} subtitle={t('web_folder_permission')} onclick={() => void allowFolder()} />
-      {/if}
-      {#if folderBackup.name !== null}
-        <SettingsNavigationRow title={t('web_folder_stop')} subtitle={t('web_folder_stop_supporting')} onclick={() => void forgetFolder()} />
-      {/if}
+      <!-- One block: what it does and where it stands, with its buttons under it. -->
+      <section class="folder">
+        <h2>{t('web_folder_title')}</h2>
+        <p>{folderBackup.name === null ? t('web_folder_supporting') : folderText()}</p>
+        {#if folderBackup.needsPermission}<p>{t('web_folder_permission')}</p>{/if}
+        <div class="choices">
+          {#if folderBackup.needsPermission}
+            <button type="button" onclick={() => void allowFolder()}>{t('web_folder_allow')}</button>
+          {/if}
+          <button type="button" onclick={() => void chooseFolder()}>{t('web_folder_choose')}</button>
+          {#if folderBackup.name !== null}
+            <button type="button" onclick={() => void forgetFolder()}>{t('web_folder_stop')}</button>
+          {/if}
+        </div>
+      </section>
       <SettingsRowDivider />
     {/if}
 
@@ -229,6 +233,43 @@
 
   .message .failed {
     color: var(--error);
+  }
+
+  .folder {
+    padding: var(--space-md) var(--space-lg);
+  }
+
+  .folder h2 {
+    margin: 0;
+    font-size: var(--type-body-large);
+    font-weight: 400;
+    line-height: 1.5rem;
+  }
+
+  .folder p {
+    margin: 0;
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-medium);
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-top: var(--space-sm);
+  }
+
+  .choices button {
+    min-height: var(--dimen-min-touch-target);
+    padding: 0 var(--space-md);
+    border: 1px solid var(--outline);
+    border-radius: 8px;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    cursor: pointer;
   }
 
   .actions {
