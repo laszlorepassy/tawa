@@ -8,6 +8,7 @@
   import Snackbar from './ui/components/Snackbar.svelte';
   import PracticeEditor from './ui/practice/PracticeEditor.svelte';
   import PracticeList from './ui/practice/PracticeList.svelte';
+  import TodayScreen from './ui/today/TodayScreen.svelte';
   import { dbStatus } from './data/app-db.svelte';
   import { t } from './ui/i18n.svelte';
   import { back, go, nav } from './ui/nav.svelte';
@@ -36,6 +37,12 @@
   <MainNavigation selected="practices" onSelect={select} onMore={more}>
     <PageWidth>
       <PracticeList />
+    </PageWidth>
+  </MainNavigation>
+{:else if route.name === 'main' && route.screen === 'reminders'}
+  <MainNavigation selected="reminders" onSelect={select} onMore={more}>
+    <PageWidth>
+      <TodayScreen />
     </PageWidth>
   </MainNavigation>
 {:else if route.name === 'main'}

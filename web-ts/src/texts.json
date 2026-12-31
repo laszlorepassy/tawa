@@ -510,7 +510,11 @@
   "web_change_failed": "The change could not be made. Try again.",
   "web_practice_not_found": "This practice no longer exists.",
   "web_load_failed": "The practice could not be read. Try again.",
-  "web_database_failed": "Tawa could not open its data on this device."
+  "web_database_failed": "Tawa could not open its data on this device.",
+  "web_today_answer": "Answer",
+  "web_today_malas_range": "Type a number from 1 to 9999.",
+  "web_today_minutes_range": "Type a number from 1 to 1440.",
+  "web_today_no_time": "No time"
  },
  "hu": {
   "app_name": "Tawa",
@@ -1023,6 +1027,10 @@
   "web_change_failed": "A módosítást nem sikerült elvégezni. Próbáld újra.",
   "web_practice_not_found": "Ez a gyakorlat már nem létezik.",
   "web_load_failed": "A gyakorlatot nem sikerült beolvasni. Próbáld újra.",
-  "web_database_failed": "A Tawa nem tudta megnyitni az adatait ezen az eszközön."
+  "web_database_failed": "A Tawa nem tudta megnyitni az adatait ezen az eszközön.",
+  "web_today_answer": "Válasz",
+  "web_today_malas_range": "Adj meg egy számot 1 és 9999 között.",
+  "web_today_minutes_range": "Adj meg egy számot 1 és 1440 között.",
+  "web_today_no_time": "Nincs időpont"
  }
 }
