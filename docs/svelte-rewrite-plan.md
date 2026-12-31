@@ -37,6 +37,8 @@ A séma az átírás alatt nem változik, ezért hiba esetén az előző (Kotlin
 - Tesztek: Vitest (logika), Playwright Chromiumban **és WebKitben** (képernyők).
 - Kevés függőség: `@sqlite.org/sqlite-wasm`, QR-kód rajzolás és olvasás; a titkosításhoz és a gziphez a böngésző saját eszközei.
 
+**Kinézet (László döntése, 2026-12-31):** nem kell mindenben a mostanit követni. Legyen természetesebb, egyszerűbb, gördülékenyebb és hibatűrőbb minden platformon: a böngésző saját elemei és viselkedése (görgetés, beviteli mezők, párbeszédablakok) az egyedi utánzatok helyett. A funkciók és az adatok maradnak.
+
 ## 3. Munkamegosztás
 
 A kódot **Haiku ágensek** írják. Egy erősebb modell csak ott dolgozik, ahol egy rossz döntés sok helyre terjedne vagy adatot veszíthet: a típusok és interfészek megírása, a mintaadatok, fázisonként egy átnézés.
