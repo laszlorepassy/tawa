@@ -314,7 +314,9 @@
   }
 
   select {
-    max-width: 55%;
+    flex: none;
+    width: min(15rem, 60%);
+    text-overflow: ellipsis;
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-sm);
     border: 1px solid var(--outline);
