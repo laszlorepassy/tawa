@@ -14,6 +14,13 @@
   import { restoreSitting, sittingView, startPracticeSitting } from './ui/sitting/sitting.svelte';
   import StatisticsScreen from './ui/history/StatisticsScreen.svelte';
   import TodayScreen from './ui/today/TodayScreen.svelte';
+  import SettingsScreen from './ui/settings/SettingsScreen.svelte';
+  import AboutScreen from './ui/settings/AboutScreen.svelte';
+  import BackupScreen from './ui/backup/BackupScreen.svelte';
+  import StartScreen from './ui/start/StartScreen.svelte';
+  import { applyAppearance } from './ui/settings/settings-store';
+  import { startWeeklyChecks } from './ui/backup/weekly-download.svelte';
+  import { isInstalledApp, isWelcomeDue, markWelcomeShown } from './ui/start/welcome';
   import { dbStatus } from './data/app-db.svelte';
   import { t } from './ui/i18n.svelte';
   import { back, go, nav } from './ui/nav.svelte';
@@ -25,9 +32,22 @@
   const select = (screen: MainScreen) => go({ name: 'main', screen });
   const more = () => go(MORE);
 
+  // The language, the theme and the text size are applied before the first page is drawn.
+  applyAppearance();
+  // The welcome is shown once after the first opening, and once more the first time the app runs installed.
+  if (isWelcomeDue()) {
+    markWelcomeShown(isInstalledApp());
+    go({ name: 'start' });
+  }
+
   // A sitting that was running when the page went away goes on, once the data is open (it is recorded from there).
+  // The weekly backup is checked then too.
   $effect(() => {
-    if (dbStatus() === 'ready') untrack(restoreSitting);
+    if (dbStatus() === 'ready')
+      untrack(() => {
+        restoreSitting();
+        startWeeklyChecks();
+      });
   });
 </script>
 
@@ -47,6 +67,24 @@
 {:else if sittingView.active}
   <!-- A sitting covers the page: it runs, or its end is on the screen. The page under it stays where it is. -->
   <SittingScreen />
+{:else if route.name === 'main' && route.screen === 'settings'}
+  <MainNavigation selected={null} onSelect={select} onMore={more}>
+    <PageWidth>
+      <SettingsScreen onBack={() => back(MORE)} onSelect={select} />
+    </PageWidth>
+  </MainNavigation>
+{:else if route.name === 'main' && route.screen === 'backup'}
+  <MainNavigation selected={null} onSelect={select} onMore={more}>
+    <PageWidth>
+      <BackupScreen onBack={() => back(MORE)} />
+    </PageWidth>
+  </MainNavigation>
+{:else if route.name === 'main' && route.screen === 'about'}
+  <MainNavigation selected={null} onSelect={select} onMore={more}>
+    <PageWidth>
+      <AboutScreen onBack={() => back(MORE)} />
+    </PageWidth>
+  </MainNavigation>
 {:else if route.name === 'main' && route.screen === 'practices'}
   <MainNavigation selected="practices" onSelect={select} onMore={more}>
     <PageWidth>
@@ -99,7 +137,12 @@
   </MainNavigation>
 {:else if route.name === 'start'}
   <PageWidth>
-    <MenuPage title={t('start_title')} onBack={() => back(HOME)} />
+    <StartScreen
+      onCreate={() => go({ name: 'editor', practiceId: null, from: HOME, addsReminder: false })}
+      onLater={() => back(HOME)}
+      onJoin={() => go({ name: 'joinSync' })}
+      onBack={() => back(HOME)}
+    />
   </PageWidth>
 {:else if route.name === 'editor'}
   {#key route}

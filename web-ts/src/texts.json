@@ -521,7 +521,8 @@
   "web_sitting_leave_blocked": "The sitting is still running. Stop it to leave.",
   "web_sitting_under_minute": "Under a minute: nothing is recorded.",
   "web_sitting_lost": "The practice of this sitting is gone, so the sitting is not recorded.",
-  "web_sitting_start_failed": "The sitting could not be started. Try again."
+  "web_sitting_start_failed": "The sitting could not be started. Try again.",
+  "web_settings_sitting_title": "Sittings"
  },
  "hu": {
   "app_name": "Tawa",
@@ -1045,6 +1046,7 @@
   "web_sitting_leave_blocked": "Az ülés még tart. Állítsd le, hogy kiléphess.",
   "web_sitting_under_minute": "Egy percnél rövidebb: nem rögzítjük.",
   "web_sitting_lost": "Ennek az ülésnek a gyakorlata már nincs meg, ezért nincs rögzítve.",
-  "web_sitting_start_failed": "Az ülést nem lehetett elindítani. Próbáld újra."
+  "web_sitting_start_failed": "Az ülést nem lehetett elindítani. Próbáld újra.",
+  "web_settings_sitting_title": "Ülések"
  }
 }
