@@ -25,3 +25,6 @@ captures/
 # The download counts of the earlier releases, written by publish.sh
 /download-counts.csv
 /web/.wrangler/
+
+/web-ts/node_modules/
+/web-ts/dist/
