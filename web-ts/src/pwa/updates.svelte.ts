@@ -6,6 +6,28 @@ import { isLookDue, LOOK_PERIOD_MS } from './notice-rules';
 /** The waiting new version, while the offer is to be shown. */
 export const updates = $state<{ waiting: ServiceWorker | null }>({ waiting: null });
 
+/** Looks for a new version now. One that is found is offered, as any other. */
+export const lookForUpdate = async (): Promise<'LATEST' | 'NEWER' | 'FAILED'> => {
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    if (!registration) return 'FAILED';
+    await registration.update();
+    const found = registration.installing;
+    if (found) {
+      await new Promise<void>((resolve) => {
+        const check = () => found.state !== 'installing' && resolve();
+        found.addEventListener('statechange', check);
+        check();
+      });
+    }
+    if (!registration.waiting) return 'LATEST';
+    updates.waiting = registration.waiting;
+    return 'NEWER';
+  } catch {
+    return 'FAILED';
+  }
+};
+
 /** Lets the waiting version take over; the page reloads when it does. */
 export const takeUpdate = (): void => {
   updates.waiting?.postMessage('activate');

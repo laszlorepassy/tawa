@@ -1,5 +1,6 @@
 <script lang="ts">
   import { t } from '../i18n.svelte';
+  import { canShareText, share } from '../share';
   import { showMessage } from '../snackbar.svelte';
   import SyncSheet from './SyncSheet.svelte';
   import QrPicture from './QrPicture.svelte';
@@ -8,7 +9,9 @@
   // [waiting] for the other device, the sheet stays open, and closing it takes the code back.
   let { code, waiting, onDismiss }: { code: string; waiting: boolean; onDismiss: () => void } = $props();
 
+  // The share sheet where there is one, so that the code can be sent straight away; else the clipboard.
   const copy = async () => {
+    if (canShareText() && (await share({ text: code }))) return;
     try {
       await navigator.clipboard.writeText(code);
       showMessage(t('web_sync_code_copied'));

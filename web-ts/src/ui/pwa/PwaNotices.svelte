@@ -86,8 +86,8 @@
       <button type="button" onclick={dismissInstallOffer}>{t('web_notifications_later')}</button>
       <button type="button" onclick={promptInstall}>{t('web_install_button')}</button>
     </Notice>
-  {:else if installNotice() === 'GUIDE'}
-    <Notice message={t('web_install_text')}>
+  {:else if installNotice() === 'GUIDE' || installNotice() === 'MAC'}
+    <Notice message={t(installNotice() === 'MAC' ? 'web_install_mac_text' : 'web_install_text')}>
       <button type="button" onclick={dismissInstallOffer}>{t('web_notifications_later')}</button>
     </Notice>
   {/if}

@@ -27,6 +27,10 @@ export const exportBackup = (): Promise<boolean> =>
     return saved;
   });
 
+/** The range of days as a Markdown file, to be saved or shared. */
+export const markdownFile = (range: ExportRange): Promise<{ name: string; text: string }> =>
+  write(async (db) => ({ name: markdownFileName(range), text: exportMarkdown(await loadData(db), range, markdownTexts()) }));
+
 /** Saves the range of days as a Markdown file. */
 export const exportMarkdownFile = (range: ExportRange): Promise<boolean> =>
   write(async (db) =>

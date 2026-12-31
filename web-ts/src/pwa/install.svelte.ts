@@ -15,6 +15,8 @@ export const isInstalled = (): boolean =>
 export const install = $state({
   installed: false,
   iphone: false,
+  /** Safari on a Mac: no prompt, but File, then Add to Dock. */
+  macSafari: false,
   canPrompt: false,
   dismissed: localStorage.getItem(INSTALL_DISMISSED_KEY) !== null,
 });
@@ -28,6 +30,9 @@ let deferred: InstallPromptEvent | null = null;
 export const startInstallWatch = (): void => {
   install.installed = isInstalled();
   install.iphone = isIphoneAgent(navigator.userAgent);
+  const agent = navigator.userAgent;
+  install.macSafari =
+    /Macintosh/.test(agent) && /Safari/.test(agent) && !/Chrome|Chromium|Edg|OPR|Firefox|FxiOS|CriOS/.test(agent) && navigator.maxTouchPoints <= 1;
   window.addEventListener('beforeinstallprompt', (event) => {
     // Kept, so that the offer's button can show the browser's own prompt from the click.
     event.preventDefault();
@@ -45,9 +50,10 @@ export const startInstallWatch = (): void => {
 export const installOption = (): InstallOption => installOptionOf(install);
 
 /** The notice over the app: the browser's own offer, or the iPhone guide, while it is not dismissed. */
-export const installNotice = (): 'PROMPT' | 'GUIDE' | 'NONE' => {
+export const installNotice = (): 'PROMPT' | 'GUIDE' | 'MAC' | 'NONE' => {
   if (install.dismissed || install.installed) return 'NONE';
   if (install.canPrompt) return 'PROMPT';
+  if (install.macSafari) return 'MAC';
   return installGuideDue({ iphone: install.iphone, installed: install.installed, dismissed: install.dismissed }) ? 'GUIDE' : 'NONE';
 };
 

@@ -167,6 +167,7 @@
               <span class="name">{practice.name}</span>
               <span class="info">{infoOf(practice)}</span>
             </span>
+            {#if isDone(practice)}<Icon name="Check" />{/if}
           </button>
         </PracticeRowGround>
       </li>

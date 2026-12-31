@@ -4,10 +4,11 @@
 
   // The welcome: the first screen without a practice. A new practice, a way to put the page off, and the connection with
   // another device, which is quieter. It is shown by the page itself, once (see welcome.ts).
-  let { onCreate, onLater, onJoin, onBack }: {
+  let { onCreate, onLater, onJoin, onRestore, onBack }: {
     onCreate: () => void;
     onLater: () => void;
     onJoin: () => void;
+    onRestore: () => void;
     onBack: () => void;
   } = $props();
 </script>
@@ -22,6 +23,7 @@
   <hr />
   <p class="supporting">{t('start_join_supporting')}</p>
   <button type="button" class="outlined" onclick={onJoin}>{t('start_join')}</button>
+  <button type="button" class="outlined" onclick={onRestore}>{t('start_restore')}</button>
 </section>
 
 <style>

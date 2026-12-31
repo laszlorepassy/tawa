@@ -6,7 +6,7 @@
   import SettingsRowDivider from '../components/SettingsRowDivider.svelte';
   import SettingsSwitchRow from '../components/SettingsSwitchRow.svelte';
   import { t, type TextKey } from '../i18n.svelte';
-  import { installOption, promptInstall } from '../../pwa/install.svelte';
+  import { install, installOption, promptInstall } from '../../pwa/install.svelte';
   import { askForNotifications, notificationStatus, refreshNotifications, notifications } from '../../pwa/notify.svelte';
   import { findPushKey, pushOffered, push, turnPushOff, turnPushOn } from '../../pwa/push.svelte';
   import { refreshPush } from '../../pwa/reminders.svelte';
@@ -71,7 +71,15 @@
 
 <SectionHeader title={t('web_settings_app_title')} />
 
-{#if installOption() !== 'NONE'}
+{#if install.macSafari && !install.installed}
+  <div class="row">
+    <span class="name">
+      {t('web_install_title')}
+      <span class="support">{t('web_install_mac_text')}</span>
+    </span>
+  </div>
+  <SettingsRowDivider />
+{:else if installOption() !== 'NONE'}
   <div class="row">
     <span class="name">
       {t('web_install_title')}

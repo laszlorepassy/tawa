@@ -3,7 +3,8 @@
   import { t } from '../i18n.svelte';
   import type { ExportRange } from '../../data/export';
   import { addDays } from '../../domain/dates';
-  import { exportMarkdownFile } from './backup-actions';
+  import { canShareFiles, shareFile } from '../share';
+  import { exportMarkdownFile, markdownFile } from './backup-actions';
 
   // The days to write as Markdown tables: both ends are included, and an end before the other takes it along.
   // Save makes the file; Cancel and Escape leave everything as it was. `onDone` says whether the file was saved.
@@ -14,6 +15,24 @@
   let busy = $state(false);
   let dialog: HTMLDialogElement;
   let closed = false;
+
+  // The file is made ahead: the share sheet opens only straight from the click.
+  const shares = canShareFiles();
+  let ready = $state.raw<{ name: string; text: string } | null>(null);
+  $effect(() => {
+    if (!shares || !from || !to) return;
+    let stale = false;
+    ready = null;
+    markdownFile({ from, to }).then(
+      (file) => !stale && (ready = file),
+      (failure) => console.error(failure),
+    );
+    return () => (stale = true);
+  });
+
+  const shareIt = async () => {
+    if (ready && (await shareFile(ready.name, ready.text, 'text/markdown'))) close();
+  };
 
   onMount(() => dialog.showModal());
 
@@ -66,6 +85,9 @@
   </div>
   <div class="buttons">
     <button type="button" class="cancel" onclick={close}>{t('action_cancel')}</button>
+    {#if shares}
+      <button type="button" class="cancel" disabled={!ready} onclick={shareIt}>{t('markdown_export_share')}</button>
+    {/if}
     <button type="button" class="save" disabled={busy} onclick={save}>{t('markdown_export_save')}</button>
   </div>
 </dialog>

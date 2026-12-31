@@ -10,6 +10,7 @@ import { keepScreenOnForSitting, sleepInBackground } from './sitting-device';
 import { signal as signalCue, unlockAudio } from './sitting-sound';
 import { clearInterruptedIf, clearRunningIf, recoverAbandonedSitting, loadInterrupted, loadRunning, saveInterrupted, saveRunning, signAlive, type SittingStorage } from './sitting-disk';
 import { loadUnassigned, saveUnassigned } from './sitting-unassigned';
+import { showNotification } from '../../pwa/notify.svelte';
 import { FREE_SETUP_KEY, freeMinutesOf, readGeneralSetup, readOwnSetups, readWordings, rememberFreeMinutes, setupFor } from './sitting-settings';
 import { countInStopped, readPractice, recordEnded, writeMinutes, writeNote } from './sitting-record';
 import {
@@ -165,6 +166,8 @@ const end = async (sitting: Sitting): Promise<void> => {
   state.openText = null;
   keepScreenOnForSitting(false);
   signalCue(cueOf(sitting.setup, 'END'));
+  // Shown only while the page is not the one in use.
+  showNotification(sitting.name ?? 'Tawa', t('web_notification_sitting_end'), `tawa-sitting-${sitting.startAt}`);
   const store = storage();
   // Kept on the disk until it is recorded: a failure leaves it there for the next start.
   if ((await place(sitting)) && store) clearRunningIf(store, sitting, Date.now());
