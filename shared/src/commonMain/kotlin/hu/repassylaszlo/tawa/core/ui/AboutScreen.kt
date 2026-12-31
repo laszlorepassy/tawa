@@ -48,7 +48,11 @@ fun websiteUrl(locale: AppLocale): String =
 
 /** The version, where the source is, where to write about the app, the licences and who made it. */
 @Composable
-fun AboutScreen(version: String = appVersion(), builtFrom: String = BUILT_FROM) {
+fun AboutScreen(
+    version: String = appVersion(),
+    builtFrom: String = BUILT_FROM,
+    updateNow: @Composable () -> Unit = {},
+) {
     var showsLicences by rememberSaveable { mutableStateOf(false) }
     if (showsLicences) {
         LicencesScreen(onBack = { showsLicences = false })
@@ -59,6 +63,7 @@ fun AboutScreen(version: String = appVersion(), builtFrom: String = BUILT_FROM) 
     Scaffold(topBar = { MenuTopBar(stringResource(Str.menu_about)) }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
             VersionFact(versionLine(version, builtFrom), commitUrl(builtFrom))
+            updateNow()
             SettingsRowDivider()
             SettingsNavigationRow(
                 title = stringResource(Str.about_source),

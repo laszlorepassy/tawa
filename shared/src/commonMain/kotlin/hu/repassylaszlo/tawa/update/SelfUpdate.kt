@@ -187,7 +187,10 @@ class SelfUpdate(
             lock.withLock {
                 // As in installIfDue; but without an answer the owner still gets the one that is offered.
                 updates.refresh(installed)
-                val file = newerFile(installed) ?: return
+                // Asked for by the owner, so also with the looking turned off.
+                val latest = updates.check.first().latest
+                if (installed == null || latest == null || !latest.isNewerThan(installed)) return
+                val file = fileOf(latest, updates.files.first()) ?: return
                 val here = onDisk { download.find(file) ?: download.fetch(file) }
                 if (here != null) ready.value = file.sha256
                 val result = here?.let { installer.install(it, byUser = true) }

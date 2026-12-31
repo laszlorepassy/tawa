@@ -6,6 +6,7 @@ import hu.repassylaszlo.tawa.domain.AppBuild
 import hu.repassylaszlo.tawa.domain.UpdateCheck
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -27,6 +28,15 @@ class UpdateViewModel(
             updates.look(installed)
             selfUpdate.prepare(installed)
         }
+    }
+
+    /** Asks for the latest release at once, and says how the [installed] build compares to it. */
+    suspend fun lookNow(installed: AppBuild?): UpdateFound {
+        if (installed == null || !updates.refresh(installed)) return UpdateFound.FAILED
+        val latest = updates.check.first().latest
+        if (latest == null || !latest.isNewerThan(installed)) return UpdateFound.LATEST
+        selfUpdate.refreshAllowed()
+        return UpdateFound.NEWER
     }
 
     fun install(installed: AppBuild?) {

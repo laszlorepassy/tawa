@@ -197,6 +197,11 @@
     <string name="update_banner_ready">A Tawa új változata készen áll: %1$s.</string>
     <string name="update_banner_install">Frissítés</string>
     <string name="update_banner_working">A Tawa frissül…</string>
+    <string name="update_now">Frissítés keresése</string>
+    <string name="update_now_looking">Keresés…</string>
+    <string name="update_now_latest">A legfrissebb változat van nálad.</string>
+    <string name="update_now_newer">Új változat érhető el.</string>
+    <string name="update_now_failed">Nem sikerült ellenőrizni. Van internet?</string>
     <string name="update_banner_working_closes">A Tawa frissül… A megjelenő telepítési ablakban nyomd meg a További lehetőségek, majd az Alkalmazás frissítése gombot, mert az app nem a Google Play Áruházból származik. Közben bezárul.</string>
     <string name="sync_title">Szinkronizálás</string>
     <string name="sync_show_code">Másik eszköz csatlakoztatása</string>

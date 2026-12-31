@@ -39,6 +39,7 @@ import hu.repassylaszlo.tawa.tracking.TodayRoute
 import hu.repassylaszlo.tawa.tracking.TodayViewModel
 import hu.repassylaszlo.tawa.update.LookForUpdates
 import hu.repassylaszlo.tawa.update.UpdateNotice
+import hu.repassylaszlo.tawa.update.UpdateNowRow
 import hu.repassylaszlo.tawa.update.UpdateViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -128,7 +129,7 @@ private fun RouteContent(
 ) {
     when (route) {
         is TawaRoute.Main -> NavigationAndNotice(route.screen, updates, onRoute) {
-            MainRoute(route.screen, settings, onRoute)
+            MainRoute(route.screen, settings, updates, onRoute)
         }
 
         is TawaRoute.More -> NavigationAndNotice(null, updates, onRoute) {
@@ -242,6 +243,7 @@ private fun isInSitting(sittings: SittingViewModel): Boolean {
 private fun MainRoute(
     screen: MainScreen,
     settings: AppSettings,
+    updates: UpdateViewModel,
     onRoute: (TawaRoute) -> Unit,
 ) {
     when (screen) {
@@ -265,7 +267,7 @@ private fun MainRoute(
 
         MainScreen.SETTINGS -> settings.screen()
 
-        MainScreen.ABOUT -> AboutScreen()
+        MainScreen.ABOUT -> AboutScreen { UpdateNowRow(updates) }
     }
 }
 

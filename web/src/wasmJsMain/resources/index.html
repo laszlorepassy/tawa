@@ -175,12 +175,13 @@
         navigator.serviceWorker.register('sw.js').then((registration) => {
           if (registration.waiting && hadController) offer(registration.waiting);
           lookNowAndThen(registration);
-          registration.addEventListener('updatefound', () => {
-            const worker = registration.installing;
-            worker.addEventListener('statechange', () => {
-              if (worker.state === 'installed' && navigator.serviceWorker.controller) offer(worker);
-            });
+          const watch = (worker) => worker.addEventListener('statechange', () => {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) offer(worker);
           });
+          // Opening the page starts a look, so a new version may be on its way before this is reached: the app's
+          // files are large, and the load event waits for them.
+          if (registration.installing) watch(registration.installing);
+          registration.addEventListener('updatefound', () => watch(registration.installing));
         }).catch(() => {
           // Without the service worker the app still works, only it cannot start offline.
         });
