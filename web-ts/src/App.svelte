@@ -6,6 +6,7 @@
   import MenuPage from './ui/components/MenuPage.svelte';
   import PageWidth from './ui/components/PageWidth.svelte';
   import Snackbar from './ui/components/Snackbar.svelte';
+  import PwaNotices from './ui/pwa/PwaNotices.svelte';
   import PracticePage from './ui/page/PracticePage.svelte';
   import PracticeEditor from './ui/practice/PracticeEditor.svelte';
   import PracticeList from './ui/practice/PracticeList.svelte';
@@ -20,6 +21,7 @@
   import StartScreen from './ui/start/StartScreen.svelte';
   import { applyAppearance } from './ui/settings/settings-store';
   import { startWeeklyChecks } from './ui/backup/weekly-download.svelte';
+  import { startReminders } from './pwa/reminders.svelte';
   import { isInstalledApp, isWelcomeDue, markWelcomeShown } from './ui/start/welcome';
   import { dbStatus } from './data/app-db.svelte';
   import { t } from './ui/i18n.svelte';
@@ -47,6 +49,7 @@
       untrack(() => {
         restoreSitting();
         startWeeklyChecks();
+        startReminders();
       });
   });
 </script>
@@ -152,6 +155,9 @@
   {/key}
 {/if}
 
+{#if dbStatus() === 'ready' && !sittingView.active}
+  <PwaNotices />
+{/if}
 <Snackbar />
 
 <style>

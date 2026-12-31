@@ -9,6 +9,7 @@
   import { EVERY_MINUTES, type GongSound, type IntervalGong, type SittingSignal, type SittingText } from '../sitting/sitting-types';
   import { TEXT_SIZE_STEPS } from '../theme';
   import { weeklyBackupOn, setWeeklyBackupOn } from '../backup/weekly-download.svelte';
+  import PwaSettings from './PwaSettings.svelte';
   import {
     COME_BACK_CHOICES,
     LANGUAGE_CHOICES,
@@ -206,6 +207,7 @@
       <input type="checkbox" checked={weekly} onchange={(event) => onWeekly(event.currentTarget.checked)} />
     </label>
     <SettingsRowDivider />
+    <PwaSettings />
 
     <SectionHeader title={t('web_settings_sitting_title')} />
     <label class="row">

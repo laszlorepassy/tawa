@@ -522,7 +522,14 @@
   "web_sitting_under_minute": "Under a minute: nothing is recorded.",
   "web_sitting_lost": "The practice of this sitting is gone, so the sitting is not recorded.",
   "web_sitting_start_failed": "The sitting could not be started. Try again.",
-  "web_settings_sitting_title": "Sittings"
+  "web_settings_sitting_title": "Sittings",
+  "web_update_offer": "A new version of Tawa is ready.",
+  "web_update_button": "Update",
+  "web_install_title": "Install Tawa",
+  "web_install_button": "Install",
+  "web_install_offer": "Install Tawa: it gets its own icon and window, and works without a network.",
+  "web_install_installed": "Tawa is installed on this device.",
+  "web_settings_app_title": "The app"
  },
  "hu": {
   "app_name": "Tawa",
@@ -1047,6 +1054,13 @@
   "web_sitting_under_minute": "Egy percnél rövidebb: nem rögzítjük.",
   "web_sitting_lost": "Ennek az ülésnek a gyakorlata már nincs meg, ezért nincs rögzítve.",
   "web_sitting_start_failed": "Az ülést nem lehetett elindítani. Próbáld újra.",
-  "web_settings_sitting_title": "Ülések"
+  "web_settings_sitting_title": "Ülések",
+  "web_update_offer": "Elkészült a Tawa új verziója.",
+  "web_update_button": "Frissítés",
+  "web_install_title": "Tawa telepítése",
+  "web_install_button": "Telepítés",
+  "web_install_offer": "Telepítsd a Tawát: saját ikont és ablakot kap, és internet nélkül is fut.",
+  "web_install_installed": "A Tawa telepítve van erre az eszközre.",
+  "web_settings_app_title": "Az alkalmazás"
  }
 }

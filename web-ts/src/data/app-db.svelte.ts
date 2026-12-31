@@ -45,13 +45,17 @@ export const dbStatus = (): DbState => state.status;
 export const now = (): number => state.minute;
 export const today = (): LocalDate => localClock(state.minute).date;
 
-/** Runs a change and then lets every live query run again. */
+/** How many rows the connection has changed so far: tells whether a `write` wrote anything. */
+const changes = async (db: Db): Promise<number> => Number((await db.exec('SELECT total_changes() AS n'))[0]?.n ?? 0);
+
+/** Runs a change and then, if rows were written, lets every live query run again. */
 export const write = async <T>(work: (db: Db) => Promise<T>): Promise<T> => {
   if (!opened) throw new Error('The database is not open');
+  const before = await changes(opened);
   try {
     return await work(opened);
   } finally {
-    state.revision++;
+    if ((await changes(opened)) !== before) state.revision++;
   }
 };
 
