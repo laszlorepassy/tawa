@@ -70,8 +70,7 @@
 </script>
 
 <svg
-  class="icon"
-  class:mirrored
+  class={["icon", { mirrored }]}
   width={size}
   height={size}
   viewBox="0 0 24 24"
