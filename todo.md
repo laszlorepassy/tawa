@@ -10,6 +10,7 @@ Az elkészült tételek: [2026-12-31](docs/todo-archive/2026-12-31.md), [2026-12
 - [ ] **Telepítés** Chrome-ban, Androidon, iPhone-on és Macen.
 - [ ] **Lapok közti húzás** telefonon.
 - [ ] **Zárt appos jelzés:** a felajánlás bekapcsolása, és az értesítésre koppintva feljön-e a kérdés.
+- [ ] **Napi mappás mentés** Chrome-ban és Edge-ben: megmarad-e a mappa újraindítás után, kell-e újra engedély, és a kikapcsolás.
 
 ## Egyéb
 
