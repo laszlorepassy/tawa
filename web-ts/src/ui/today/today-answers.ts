@@ -1,9 +1,10 @@
-// The changes the Today screen makes, one database write each. The mala records that they return are not kept here.
+// The changes the Today screen makes, one database write each.
 import { write } from '../../data/app-db.svelte';
 import { addExtra, answerInApp, clearAnswer, setSittingNotes } from '../../data/entries';
 import { NO_SLOT } from '../../data/rows';
 import type { LocalDate, PracticeType } from '../../domain/model';
 import type { TodaySlot } from '../../domain/today';
+import { change } from '../change';
 import { env } from '../env';
 
 /** A time of the day, as the screen opened it: the answers are written to this practice, this day and this slot. */
@@ -25,7 +26,7 @@ const lengthOf = (target: Target, status: InAppStatus): number | null =>
 
 /** Writes an answer for a time. An open occurrence of the time is closed with it. */
 export const answerTime = async (target: Target, status: InAppStatus): Promise<void> => {
-  await write((db) =>
+  await change((db) =>
     answerInApp(db, env, {
       practiceId: target.practiceId,
       date: target.date,
@@ -39,12 +40,12 @@ export const answerTime = async (target: Target, status: InAppStatus): Promise<v
 
 /** Takes the answer of a time back; an open occurrence of it is reopened. */
 export const clearTime = async (target: Target): Promise<void> => {
-  await write((db) => clearAnswer(db, env, target.practiceId, target.date, target.slot.slotId, target.slot.occurrenceId));
+  await change((db) => clearAnswer(db, env, target.practiceId, target.date, target.slot.slotId, target.slot.occurrenceId));
 };
 
 /** A "Yes" on a practice that counts malas: the number, and then the note, in one change of the screen. */
 export const saveMalas = async (target: Target, malas: number, note: string): Promise<void> => {
-  await write((db) =>
+  await change((db) =>
     answerInApp(db, env, {
       practiceId: target.practiceId,
       date: target.date,
@@ -59,7 +60,7 @@ export const saveMalas = async (target: Target, malas: number, note: string): Pr
 
 /** The length of a sitting, as the owner gives it; [minutes] is checked by the dialog first. */
 export const saveMinutes = async (target: Target, minutes: number): Promise<void> => {
-  await write((db) =>
+  await change((db) =>
     answerInApp(db, env, {
       practiceId: target.practiceId,
       date: target.date,
@@ -78,4 +79,4 @@ export const saveNote = async (practiceId: number, date: LocalDate, slotId: numb
 
 /** A "Done" for a practice that asks more times than it has: one more time today, with no reminder. Returns its slot. */
 export const addUntimedTime = (practiceId: number, date: LocalDate): Promise<number> =>
-  write((db) => addExtra(db, env, practiceId, date)).then((noted) => noted.value);
+  change((db) => addExtra(db, env, practiceId, date));

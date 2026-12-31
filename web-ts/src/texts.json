@@ -514,7 +514,8 @@
   "web_today_answer": "Answer",
   "web_today_malas_range": "Type a number from 1 to 9999.",
   "web_today_minutes_range": "Type a number from 1 to 1440.",
-  "web_today_no_time": "No time"
+  "web_today_no_time": "No time",
+  "web_timer_later": "Timing a sitting is not on the web yet. The length is kept."
  },
  "hu": {
   "app_name": "Tawa",
@@ -1031,6 +1032,7 @@
   "web_today_answer": "Válasz",
   "web_today_malas_range": "Adj meg egy számot 1 és 9999 között.",
   "web_today_minutes_range": "Adj meg egy számot 1 és 1440 között.",
-  "web_today_no_time": "Nincs időpont"
+  "web_today_no_time": "Nincs időpont",
+  "web_timer_later": "Az ülés időzítése még nincs meg a weben. A hosszt megőrizzük."
  }
 }

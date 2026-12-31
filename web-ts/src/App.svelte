@@ -6,6 +6,8 @@
   import MenuPage from './ui/components/MenuPage.svelte';
   import PageWidth from './ui/components/PageWidth.svelte';
   import Snackbar from './ui/components/Snackbar.svelte';
+  import PracticePage from './ui/page/PracticePage.svelte';
+  import { startSittingLater } from './ui/page/sitting-placeholder';
   import PracticeEditor from './ui/practice/PracticeEditor.svelte';
   import PracticeList from './ui/practice/PracticeList.svelte';
   import TodayScreen from './ui/today/TodayScreen.svelte';
@@ -64,11 +66,13 @@
     </PageWidth>
   </MainNavigation>
 {:else if route.name === 'practice'}
-  <MainNavigation selected="practices" onSelect={select} onMore={more} swipes={false}>
-    <PageWidth>
-      <MenuPage title={t('menu_practices')} onBack={() => back(route.from)} />
-    </PageWidth>
-  </MainNavigation>
+  {#key route}
+    <MainNavigation selected="practices" onSelect={select} onMore={more} swipes={false}>
+      <PageWidth>
+        <PracticePage practiceId={route.practiceId} from={route.from} onBeginSitting={startSittingLater} />
+      </PageWidth>
+    </MainNavigation>
+  {/key}
 {:else if route.name === 'freeTimer'}
   <MainNavigation selected="practices" onSelect={select} onMore={more} swipes={false}>
     <PageWidth>

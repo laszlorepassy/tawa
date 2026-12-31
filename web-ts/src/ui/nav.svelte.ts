@@ -23,10 +23,26 @@ export function guardLeaving(mayLeave: () => boolean): () => void {
   };
 }
 
+// A view inside a page (the mantra counter, the notes): it has its own history entry, so that Back closes only it.
+let closeSubView: (() => void) | null = null;
+
+/** Call when the current page opens a view of its own; [close] hides it. Leave the view with the returned function. */
+export function openSubView(close: () => void): () => void {
+  history.pushState({ route: state.route, prev: state.route } satisfies Entry, '');
+  closeSubView = close;
+  return () => history.back();
+}
+
 if (typeof window !== 'undefined') {
   if (!readEntry()) history.replaceState({ route: HOME, prev: null } satisfies Entry, '');
   window.addEventListener('popstate', (event) => {
     const entry = event.state as Entry | null;
+    if (closeSubView) {
+      const close = closeSubView;
+      closeSubView = null;
+      close();
+      return;
+    }
     if (leaveGuard && !leaveGuard()) {
       // Stay: the page goes back on top of the history, above the one the browser has just opened.
       history.pushState({ route: state.route, prev: entry?.route ?? HOME } satisfies Entry, '');
@@ -44,6 +60,7 @@ export const nav = {
 
 /** Opens [next] as a new page; the browser's Back returns to the current one. */
 export function go(next: Route): void {
+  closeSubView = null;
   if (same(state.route, next)) return;
   history.pushState({ route: next, prev: state.route } satisfies Entry, '');
   state.route = next;
