@@ -1,0 +1,100 @@
+# Terv: a webes Tawa átírása TypeScript + Svelte alapra
+
+Készült: 2026-12-31. **Még nincs elkezdve.** A [csak web terv](web-only-plan.md) bevezetése után jöhet.
+
+## 0. Mikor kezdhető el
+
+- [ ] A búcsúkiadás megjelent, a saját eszközök a webes appot használják.
+- [ ] Néhány hét napi használatból megvan, mi zavar a mostani appban (betöltés, beírás, görgetés). Ha semmi, az átírás elhagyható.
+- [ ] A natív kód törölve, a szövegek, hangok és tesztek átmentve: így csak egyféle forrást kell átírni.
+- [ ] Az átírás alatt a Kotlin-webappba csak hibajavítás kerül, és minden javítás a listára is felkerül.
+
+## 1. Aminek nem szabad változnia
+
+A felhasználók adatai a böngészőben vannak, ezért az új app ugyanazon a címen, ugyanazokat az adatokat nyitja meg.
+
+| Mi | Megkötés | Forrás |
+| --- | --- | --- |
+| Adatbázis | `sqlite-wasm`, `opfs-sahpool`, `tawa` nevű tároló, ugyanaz a fájlnév, 5-ös séma és migrációk. A `web/worker/worker.js` átvehető. | `AppDatabase.kt`, `shared/schemas` |
+| Egy lap egyszerre | ugyanaz a Web Lock név, hogy régi és új lap ne nyissa meg együtt | `DataLock.kt` |
+| Beállítások | ugyanazok a `localStorage` kulcsok és JSON-alak | `BrowserPreferences.kt`, `WebNotices.kt` |
+| Szinkron | a kód alakja (`tawa-sync:1:…`), HMAC-SHA256 kulcsszármaztatás, gzip, majd AES-GCM (nonce, rejtett szöveg, címke); üzenetformátum, összefésülés | `sync/` |
+| Régi appok | az `OLDEST_READABLE_VERSION` legfeljebb 4; a relay `/room/…` protokollja visszafelé kompatibilis | [web-only-plan.md](web-only-plan.md) |
+| Mentésfájl | a mostani és a korábbi mentések betölthetők | `portability/` |
+| Értesítés | a `push-tawa` gyorsítótár `plan` bejegyzése, a relay felé küldött kérések | `WebPush.kt`, `sw.js` |
+| Telepített app | ugyanaz a manifest-azonosság, ikonok; a `sw.js` `activate` üzenete és a `tawa-` gyorsítótár-előtag, hogy a régi verzió frissülni tudjon | `web/site` |
+
+A séma az átírás alatt nem változik, ezért hiba esetén az előző (Kotlin) változat visszatehető.
+
+## 2. Célfelépítés
+
+- Vite, Svelte 5, TypeScript `strict`; SvelteKit nélkül (egy oldal, statikus fájlok, a mostani Cloudflare-kiadás).
+- A mappa az átírás alatt `web-ts/`, a Kotlin-app mellett.
+- `src/domain` (tiszta logika, DOM nélkül), `src/data`, `src/sync`, `src/platform` (értesítés, hang, fájl, telepítés), `src/ui`.
+- Szövegek: egyszer lefuttatott szkript a `strings.xml`-ekből típusos JSON-t készít.
+- Ikonok, színek, betűméretek a `core/ui` alapján, CSS-változókkal.
+- Tesztek: Vitest (logika), Playwright Chromiumban **és WebKitben** (képernyők).
+- Kevés függőség: `@sqlite.org/sqlite-wasm`, QR-kód rajzolás és olvasás; a titkosításhoz és a gziphez a böngésző saját eszközei.
+
+## 3. Munkamegosztás
+
+A kódot **Haiku ágensek** írják. Egy erősebb modell csak ott dolgozik, ahol egy rossz döntés sok helyre terjedne vagy adatot veszíthet: a típusok és interfészek megírása, a mintaadatok, fázisonként egy átnézés.
+
+Egy Haiku-feladat leírása mindig tartalmazza:
+
+1. az átírandó Kotlin-fájlokat (legfeljebb kb. 500 sor egyszerre);
+2. a célfájlokat és a már kész típusokat, amelyeket nem módosíthat;
+3. a teszteket, amelyeket először kell átírni, és a mintaadatokat;
+4. a kész feltételét: `tsc --noEmit` és az érintett Vitest-tesztek zöldek;
+5. tiltást: teszt és mintaadat nem írható át, hogy zöld legyen.
+
+Szabályok: egyszerre egy ágens és egy build (13,8 GB RAM); két sikertelen próba után a feladatot erősebb modell veszi át; a kommitokban nincs társszerző-sor.
+
+## 4. Fázisok
+
+A sorszámok a mostani Kotlin-kód méretei, képernyőkkel együtt.
+
+| # | Fázis | Forrás, kb. sor | Ki | Kész, ha |
+| --- | --- | --- | --- | --- |
+| 1 | **Mintaadatok a Kotlin-kóddal** (lásd lent) | – | erős | a fájlok a repóban, a Kotlin-tesztek zöldek velük |
+| 2 | Váz: projekt, build, service worker, szövegek, típusok, interfészek | – | erős + Haiku | üres app települ és frissül |
+| 3 | Domain és ütemezés | 850 | Haiku | a tesztek zöldek |
+| 4 | Adatbázis és beállítások | 800 | Haiku, erős átnézés | a minta-adatbázis (minden régi séma) megnyílik és migrál |
+| 5 | Szinkron | 2700 | Haiku, erős átnézés | a minták egyeznek; TS és Kotlin app oda-vissza szinkronizál |
+| 6 | Mentés, visszatöltés, export | 1350 | Haiku | a régi mentések betöltődnek, az export egyezik |
+| 7 | Közös felület: téma, elemek, navigáció | 3100 | Haiku | képernyőképek mindkét témában, nagy betűvel is |
+| 8 | Gyakorlatok és követés (Ma, statisztika) | 7300 | Haiku | Playwright-forgatókönyvek zöldek |
+| 9 | Emlékeztetők, időzítő, kezdő képernyők | 4000 | Haiku | zárt appnál is jön a jelzés |
+| 10 | Webes rész: telepítés, tárolás, hang, push | 3000 | Haiku | kipróbálva valódi iPhone-on |
+| 11 | Átnézés, átállás | – | erős | lásd 5. pont |
+
+Minden fázis végén: teljes tesztfuttatás, átnézés, kommit.
+
+### Mintaadatok (1. fázis)
+
+Ezek döntik el, hogy a Haiku munkája jó-e, ezért a Kotlin-kódból **gépileg** kell előállítani őket:
+
+- titkosított szinkronüzenetek minden típusra (a `SyncSampleTest` mintáin felül);
+- összefésülési esetek: két állapot és a várt eredmény;
+- adatbázisfájlok az 1–5. sémával, mintaadatokkal;
+- mentésfájlok minden korábbi formátumban, a hozzájuk tartozó Markdown-export;
+- emlékeztető-ütemezés nyári időszámítás-váltással, éjféllel, időzónákkal;
+- statisztikák: bemenet és várt számok.
+
+A mostani tesztek nagy része az asztali appon keresztül ellenőriz. Amit ezek védenek, azt a törlés előtt mintaadattá vagy forgatókönyvvé kell alakítani.
+
+## 5. Átállás
+
+- [ ] Próbacím (külön cím, ezért külön adat): a saját mentés betöltése, majd szinkron a fő appal.
+- [ ] Egy-két hét napi használat a próbacímen.
+- [ ] Mentés az összes saját eszközön.
+- [ ] Frissítés kipróbálása helyben: Kotlin-app adatokkal, majd ugyanazon a címen az új build. Minden adat, beállítás és a szinkronpárosítás megmarad.
+- [ ] Kiadás a fő címre. A Kotlin-build megmarad visszaállításhoz.
+- [ ] Két-három hét hiba nélkül: a Gradle, a Kotlin-kód és a Docker-kép törlése, `web-ts/` a helyére, leírások frissítése.
+
+## Kockázatok
+
+- **Adatvesztés** az adatbázis, a beállítások vagy a migráció eltérése miatt: a 4. fázis mintái és a helyi frissítési próba védik ki.
+- **Csendes szinkronhiba** (rossz összefésülés): a Haiku itt a legkockázatosabb, ezért kötelező az erős átnézés.
+- **Kimaradó funkciók:** a 2. fázisban funkciólista készül az útmutató alapján, az átállás előtt tételesen ki kell pipálni.
+- **Időzóna és dátum:** a `kotlinx-datetime` viselkedését a minták rögzítik.
