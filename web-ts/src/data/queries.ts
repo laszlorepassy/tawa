@@ -70,7 +70,7 @@ const flag = (v: SqlValue | undefined): boolean => Number(v) !== 0;
 const PRACTICE_COLUMNS =
   'id, name, colorArgb, notes, archived, archivedAt, createdAt, timerMinutes, practiceType, dailyGoal, malaOffset, ' +
   'mantraOrder, looseMantras, mantraGoal, weeklyGoal';
-const SLOT_COLUMNS = 'id, practiceId, minuteOfDay, enabled';
+const SLOT_COLUMNS = 'id, practiceId, minuteOfDay, enabled, timerMinutes';
 const ENTRY_COLUMNS = 'practiceId, date, slotId, status, value, answeredAt, source, minutes, minuteOfDay, note';
 const OCCURRENCE_COLUMNS =
   'id, practiceId, slotId, scheduledDate, scheduledAtEpochMs, state, exact, notifiedAtEpochMs, resolveDeadlineMs';
@@ -98,6 +98,7 @@ const slotOf = (r: SqlRow): SlotRow => ({
   practiceId: r.practiceId as number,
   minuteOfDay: r.minuteOfDay as number,
   enabled: flag(r.enabled),
+  timerMinutes: (r.timerMinutes as number | null) ?? null,
 });
 
 const entryOf = (r: SqlRow): EntryRow => ({
@@ -189,15 +190,15 @@ export const deleteAllPractices = async (exec: Exec): Promise<void> => {
 
 export const insertSlot = async (exec: Exec, s: SlotRow): Promise<number> => {
   const [row] = await exec(
-    'INSERT INTO reminder_slots (id, practiceId, minuteOfDay, enabled) VALUES (?, ?, ?, ?) RETURNING id',
-    [autoId(s.id), s.practiceId, s.minuteOfDay, bit(s.enabled)],
+    'INSERT INTO reminder_slots (id, practiceId, minuteOfDay, enabled, timerMinutes) VALUES (?, ?, ?, ?, ?) RETURNING id',
+    [autoId(s.id), s.practiceId, s.minuteOfDay, bit(s.enabled), s.timerMinutes ?? null],
   );
   return row?.id as number;
 };
 
 export const updateSlot = async (exec: Exec, s: SlotRow): Promise<void> => {
-  await exec('UPDATE reminder_slots SET practiceId = ?, minuteOfDay = ?, enabled = ? WHERE id = ?', [
-    s.practiceId, s.minuteOfDay, bit(s.enabled), s.id,
+  await exec('UPDATE reminder_slots SET practiceId = ?, minuteOfDay = ?, enabled = ?, timerMinutes = ? WHERE id = ?', [
+    s.practiceId, s.minuteOfDay, bit(s.enabled), s.timerMinutes ?? null, s.id,
   ]);
 };
 

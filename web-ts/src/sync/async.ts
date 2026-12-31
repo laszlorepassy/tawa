@@ -1,0 +1,195 @@
+// Small stand-ins for the coroutine tools the Kotlin sync uses: a channel, a mutex, sleeps and timeouts that can be
+// cancelled through an AbortSignal (the CancellationException of Kotlin is an AbortError here), and the timing of the
+// sync. The timing values are those of Sync.kt, Conversation.kt, Relay.kt and Invitation.kt; tests shorten them.
+
+export interface Timing {
+  /** One tap writes several times: the journal is read this long after the first write of a burst. */
+  changePause: number;
+  /** After the last write, the connection is told of the change. */
+  quietTime: number;
+  /** Everything is sent each time, so two changes made one after the other do not go at once. */
+  sendGap: number;
+  /** How often the relay is asked what the other devices left there. */
+  checkEvery: number;
+  /** After a failed exchange the next one comes sooner, the first times. */
+  retryAfter: number[];
+  flushLimit: number;
+  onceLimit: number;
+  /** How long an exchange waits for another device, and then for what it says. */
+  peerWait: number;
+  answerWait: number;
+  inviteLimit: number;
+  /** How long the relay gets to answer a closing before the socket is dropped. */
+  closeWait: number;
+  /** Browsers cannot send WebSocket pings: a text message goes instead, this often. */
+  keepAlive: number;
+}
+
+export const TIMING: Timing = {
+  changePause: 1_000,
+  quietTime: 2_000,
+  sendGap: 10_000,
+  checkEvery: 600_000,
+  retryAfter: [30_000, 120_000],
+  flushLimit: 5_000,
+  onceLimit: 25_000,
+  peerWait: 6_000,
+  answerWait: 15_000,
+  inviteLimit: 15_000,
+  closeWait: 3_000,
+  keepAlive: 90_000,
+};
+
+/** What a cancelled wait throws: the same as Kotlin's CancellationException, and recognised as one. */
+export const cancelled = (): Error => {
+  const error = new Error('Cancelled');
+  error.name = 'AbortError';
+  return error;
+};
+
+export const isCancelled = (failure: unknown): boolean =>
+  failure instanceof Error && failure.name === 'AbortError';
+
+/** Resolves after [ms], or rejects with a cancellation when [signal] ends first. */
+export const sleep = (ms: number, signal?: AbortSignal): Promise<void> =>
+  new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) return reject(cancelled());
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(cancelled());
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+
+const TIMED_OUT = Symbol('timed out');
+
+/**
+ * Runs [block] for at most [ms]. Gives `null` when the time is up: the signal the block gets is then aborted, and what
+ * it was waiting for throws a cancellation, which is not an error here. A cancellation of [parent] is passed on to the
+ * block, and is then thrown, as Kotlin passes a cancelled coroutine on.
+ */
+export const withTimeoutOrNull = async <T>(
+  ms: number,
+  block: (signal: AbortSignal) => Promise<T>,
+  parent?: AbortSignal,
+): Promise<T | null> => {
+  const controller = new AbortController();
+  let timedOut = false;
+  const passOn = () => controller.abort();
+  if (parent?.aborted) controller.abort();
+  parent?.addEventListener('abort', passOn, { once: true });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<typeof TIMED_OUT>((resolve) => {
+    timer = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+      resolve(TIMED_OUT);
+    }, ms);
+  });
+  const work = block(controller.signal).catch((failure: unknown) => {
+    if (timedOut && isCancelled(failure)) return TIMED_OUT;
+    throw failure;
+  });
+  try {
+    const result = await Promise.race([work, timeout]);
+    return result === TIMED_OUT ? null : (result as T);
+  } finally {
+    clearTimeout(timer);
+    parent?.removeEventListener('abort', passOn);
+  }
+};
+
+/**
+ * A queue of values for one consumer at a time. Receivers get what was sent in order; after [close] the buffered values
+ * are still given, then the failure that closed it. A conflated channel keeps only the newest value.
+ */
+export class Channel<T> {
+  private readonly queue: T[] = [];
+  private readonly waiting: { resolve: (value: T) => void; reject: (failure: unknown) => void }[] = [];
+  private closedWith: { failure: unknown } | null = null;
+
+  constructor(private readonly conflated = false) {}
+
+  send(value: T): void {
+    if (this.closedWith) return;
+    const receiver = this.waiting.shift();
+    if (receiver) return receiver.resolve(value);
+    if (this.conflated) this.queue.length = 0;
+    this.queue.push(value);
+  }
+
+  receive(signal?: AbortSignal): Promise<T> {
+    if (this.queue.length > 0) return Promise.resolve(this.queue.shift() as T);
+    if (this.closedWith) return Promise.reject(this.closedWith.failure);
+    if (signal?.aborted) return Promise.reject(cancelled());
+    return new Promise<T>((resolve, reject) => {
+      const waiter = { resolve, reject };
+      this.waiting.push(waiter);
+      signal?.addEventListener(
+        'abort',
+        () => {
+          const at = this.waiting.indexOf(waiter);
+          if (at >= 0) this.waiting.splice(at, 1);
+          reject(cancelled());
+        },
+        { once: true },
+      );
+    });
+  }
+
+  close(failure: unknown = new Error('Closed')): void {
+    if (this.closedWith) return;
+    this.closedWith = { failure };
+    for (const waiter of this.waiting.splice(0)) waiter.reject(failure);
+  }
+}
+
+/** A lock that is taken, or waited for, by one holder at a time. */
+export class Mutex {
+  private held = false;
+  private readonly waiters: (() => void)[] = [];
+
+  /** Takes the lock if it is free; otherwise says so at once. */
+  tryLock(): boolean {
+    if (this.held) return false;
+    this.held = true;
+    return true;
+  }
+
+  async lock(): Promise<void> {
+    if (!this.held) {
+      this.held = true;
+      return;
+    }
+    await new Promise<void>((resolve) => this.waiters.push(resolve));
+  }
+
+  unlock(): void {
+    const next = this.waiters.shift();
+    if (next) next();
+    else this.held = false;
+  }
+
+  async withLock<T>(block: () => Promise<T>): Promise<T> {
+    await this.lock();
+    try {
+      return await block();
+    } finally {
+      this.unlock();
+    }
+  }
+}
+
+/** A signal that ends when any of [signals] ends. */
+export const linkedSignal = (...signals: AbortSignal[]): AbortSignal => {
+  const controller = new AbortController();
+  for (const signal of signals) {
+    if (signal.aborted) controller.abort();
+    else signal.addEventListener('abort', () => controller.abort(), { once: true });
+  }
+  return controller.signal;
+};

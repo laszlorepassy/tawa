@@ -5,6 +5,7 @@ import type { LocalDate } from '../domain/model';
 import type { Db } from './db';
 import { openSchema } from './schema';
 import { openWorkerDb, startDatabaseWorker } from './worker-db';
+import { notifyDataChanged } from './change-hooks';
 
 export type DbState = 'opening' | 'ready' | 'taken' | 'failed';
 
@@ -41,6 +42,9 @@ export const openAppDb = async (): Promise<void> => {
 };
 
 export const dbStatus = (): DbState => state.status;
+
+/** The open database, for the sync, which reads it in its own transactions. `null` until the page has it. */
+export const openedDb = (): Db | null => opened;
 /** The time, renewed now and then, and the day it is: both reactive. */
 export const now = (): number => state.minute;
 export const today = (): LocalDate => localClock(state.minute).date;
@@ -55,7 +59,10 @@ export const write = async <T>(work: (db: Db) => Promise<T>): Promise<T> => {
   try {
     return await work(opened);
   } finally {
-    if ((await changes(opened)) !== before) state.revision++;
+    if ((await changes(opened)) !== before) {
+      state.revision++;
+      notifyDataChanged();
+    }
   }
 };
 

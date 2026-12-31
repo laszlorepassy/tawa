@@ -28,6 +28,8 @@ export interface SlotRow {
   practiceId: number;
   minuteOfDay: number;
   enabled: boolean;
+  /** The length of a sitting begun at this time, when it has one of its own; `null` or missing is none. */
+  timerMinutes?: number | null;
 }
 
 export interface EntryRow {

@@ -152,7 +152,7 @@ const encodeKey = (key: SyncKey): Json =>
     ['uid', key.uid || null],
   ]);
 
-const encodeContent = (c: SyncContent): Json => {
+export const encodeContent = (c: SyncContent): Json => {
   switch (c.type) {
     case 'practice':
       return compact([

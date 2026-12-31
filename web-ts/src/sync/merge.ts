@@ -79,23 +79,23 @@ const entryOf = (item: SyncItem): EntryContent | null => {
   return c && c.type === 'entry' ? c : null;
 };
 /** `SyncItem.amount`: what an amount says, and 0 for anything else. */
-const amountOf = (item: SyncItem): number => {
+export const amountOf = (item: SyncItem): number => {
   const c = item.content;
   return c && c.type === 'amount' ? c.amount : 0;
 };
 
-const get = (state: SyncState, key: SyncKey): SyncItem | undefined => state.get(keyId(key));
-const put = (state: SyncState, item: SyncItem): void => {
+export const get = (state: SyncState, key: SyncKey): SyncItem | undefined => state.get(keyId(key));
+export const put = (state: SyncState, item: SyncItem): void => {
   state.set(keyId(item.key), item);
 };
-const drop = (state: SyncState, key: SyncKey): void => {
+export const drop = (state: SyncState, key: SyncKey): void => {
   state.delete(keyId(key));
 };
-const isLive = (state: SyncState, key: SyncKey): boolean => {
+export const isLive = (state: SyncState, key: SyncKey): boolean => {
   const item = get(state, key);
   return item !== undefined && item.content != null;
 };
-const ofKind = (state: SyncState, kind: string, practice?: string): SyncItem[] =>
+export const ofKind = (state: SyncState, kind: string, practice?: string): SyncItem[] =>
   [...state.values()].filter(
     (it) => it.key.kind === kind && (practice === undefined || it.key.practice === practice),
   );
@@ -115,7 +115,7 @@ const preference = (a: SyncItem, b: SyncItem): number =>
   cmp(JSON.stringify(encodeItem(a)), JSON.stringify(encodeItem(b)));
 
 /** `offer`: keeps the item if it is later than the one there, else the one there. */
-const offer = (state: SyncState, item: SyncItem): void => {
+export const offer = (state: SyncState, item: SyncItem): void => {
   const known = get(state, item.key);
   put(state, known === undefined ? item : preference(known, item) >= 0 ? known : item);
 };
@@ -123,7 +123,7 @@ const offer = (state: SyncState, item: SyncItem): void => {
 // ---- Names that changed
 
 /** The name [key] goes by now that some practices and reminder times are part of others. */
-const current = (state: SyncState, key: SyncKey): SyncKey => {
+export const current = (state: SyncState, key: SyncKey): SyncKey => {
   const practice = follow(state, key.practice, (p) => practiceKey(p));
   const slot = (uid: string): string => follow(state, uid, (u) => ({ kind: 'SLOT', practice, uid: u }));
   switch (key.kind) {
@@ -363,7 +363,7 @@ const dropMalasOfCopies = (
 };
 
 /** The malas of each day (by practice and date) in a state: DAY items and the malas of deleted reminder times. */
-const malaDays = (state: SyncState): Map<string, number> => {
+export const malaDays = (state: SyncState): Map<string, number> => {
   const days = new Map<string, number>();
   for (const item of state.values()) {
     if (item.key.kind === 'DAY') {

@@ -1,3 +1,4 @@
+import { isSyncedSetting, notifyDataChanged } from './change-hooks';
 // The settings, in localStorage as the Kotlin web app keeps them (BrowserPreferences.kt): one JSON object under
 // `tawa.settings`, each value as [type, value]. Keys this app does not know are kept as they are.
 export const SETTINGS_KEY = 'tawa.settings';
@@ -29,6 +30,7 @@ export const getInt = (key: string): number | null => {
 
 const put = (key: string, entry: [string, Value] | null): void => {
   const all = readAll();
+  if (isSyncedSetting(key)) queueMicrotask(notifyDataChanged);
   if (entry) all[key] = entry;
   else delete all[key];
   try {
