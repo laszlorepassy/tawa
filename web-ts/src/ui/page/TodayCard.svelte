@@ -1,12 +1,11 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
   import type { PracticePageData } from '../../data/practice-page';
-  import { MAX_TIMER_MINUTES, MIN_TIMER_MINUTES } from '../../domain/model';
   import { isSettledToday } from '../../domain/today';
   import { openSlotOf } from '../today/today-data';
   import { t } from '../i18n.svelte';
   import { addOneMala, finishToday, saveTimerLength, takeBackToday } from './page-actions';
   import Icon from '../Icon.svelte';
+  import TimerSetupCard from '../sitting/TimerSetupCard.svelte';
   import type { Runner } from './runner.svelte';
 
   // What is done with the practice today: the timer's length and the begin of a sitting, the
@@ -22,28 +21,15 @@
   const practice = $derived(page.practice);
   const row = $derived(page.row);
 
-  let lengthText = $state(untrack(() => String(page.practice.timerMinutes)));
-
-  const lengthValue = $derived(Number(lengthText));
-  const lengthValid = $derived(
-    lengthText.trim() !== '' && Number.isInteger(lengthValue) && lengthValue >= MIN_TIMER_MINUTES && lengthValue <= MAX_TIMER_MINUTES,
-  );
-  const lengthChanged = $derived(lengthText.trim() !== String(practice.timerMinutes));
-
   const doneText = $derived(
     row.goal.target > 1 ? `${row.done} / ${row.goal.target}` : row.done > 0 ? t('practice_done') : t('practice_not_done'),
   );
   const settled = $derived(isSettledToday(row));
 
-  // A sitting lasts what the field shows: a changed length is kept first.
+  // The length is kept as soon as it is chosen; a sitting begins when it is written.
+  const chooseMinutes = (minutes: number) => void runner.run(() => saveTimerLength(practice.id, minutes));
   const begin = () => {
-    if (runner.busy || !lengthValid) return;
-    if (!lengthChanged) return onBeginSitting(practice.id);
-    const minutes = lengthValue;
-    void runner.run(async () => {
-      await saveTimerLength(practice.id, minutes);
-      onBeginSitting(practice.id);
-    });
+    if (!runner.busy) onBeginSitting(practice.id);
   };
 
   const addMala = () => void runner.run(() => addOneMala(practice.id, page.today));
@@ -60,29 +46,7 @@
 </script>
 
 {#if practice.practiceType === 'TIMED'}
-  <form
-    class="timer"
-    onsubmit={(event) => {
-      event.preventDefault();
-      begin();
-    }}
-  >
-    <label class="field">
-      <span>{t('timer_length_field')}</span>
-      <input
-        type="number"
-        inputmode="numeric"
-        min={MIN_TIMER_MINUTES}
-        max={MAX_TIMER_MINUTES}
-        step="1"
-        value={lengthText}
-        disabled={runner.busy}
-        aria-invalid={lengthText.trim() !== '' && !lengthValid}
-        oninput={(event) => (lengthText = event.currentTarget.value)}
-      />
-    </label>
-  </form>
-  <button type="button" class="primary" disabled={runner.busy || !lengthValid} onclick={begin}>{t('timer_begin')}</button>
+  <TimerSetupCard minutes={practice.timerMinutes} disabled={runner.busy} onMinutes={chooseMinutes} onBegin={begin} />
 {:else if practice.practiceType === 'COUNT' && page.mantra}
   <div class="actions">
     <button type="button" class="primary" disabled={runner.busy} onclick={addMala}>{t('mantras_add_one')}</button>
@@ -101,37 +65,6 @@
 {/if}
 
 <style>
-  .timer {
-    display: flex;
-    align-items: end;
-    gap: var(--space-sm);
-  }
-
-  .field {
-    display: grid;
-    flex: 1;
-    gap: var(--space-xxs, 2px);
-    color: var(--on-surface-variant);
-    font-size: var(--type-body-medium);
-  }
-
-  .field input {
-    box-sizing: border-box;
-    width: 100%;
-    min-height: var(--dimen-min-touch-target);
-    padding: var(--space-sm) var(--space-md);
-    border: 1px solid var(--outline);
-    border-radius: 12px;
-    background: var(--surface-container-highest, var(--surface));
-    color: var(--on-surface);
-    font: inherit;
-    font-size: var(--type-body-large);
-  }
-
-  .field input[aria-invalid='true'] {
-    border-color: var(--error);
-  }
-
   .sentence {
     margin: 0;
     font-size: var(--type-title-medium);
