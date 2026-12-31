@@ -1,4 +1,4 @@
-// Makes src/texts.json from Android's strings.xml files, by the rules of GenerateTexts in shared/build.gradle.kts.
+// Makes src/texts.json from Android's strings.xml files and web-texts.json, by the rules of GenerateTexts in shared/build.gradle.kts.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const res = new URL('../../shared/src/androidMain/res/', import.meta.url);
@@ -27,7 +27,9 @@ function read(folder) {
   return texts;
 }
 
-const en = read('values');
+// Texts only this app has, in web-texts.json: {en, hu}.
+const own = JSON.parse(readFileSync(new URL('web-texts.json', import.meta.url), 'utf8'));
+const en = { ...read('values'), ...own.en };
 writeFileSync(new URL('../src/texts.json', import.meta.url),
-  JSON.stringify({ en, hu: { ...en, ...read('values-hu') } }, null, 1) + '\n');
+  JSON.stringify({ en, hu: { ...en, ...read('values-hu'), ...own.hu } }, null, 1) + '\n');
 console.log(`${Object.keys(en).length} texts`);

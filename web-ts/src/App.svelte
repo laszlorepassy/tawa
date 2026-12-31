@@ -1,11 +1,14 @@
 <script lang="ts">
   // The route switching of TawaApp.kt: which page is shown, and which of them have the navigation.
-  // The feature screens are placeholders here: each shows its title only.
+  // The feature screens are placeholders here, except the practice list and the practice editor.
   import MainNavigation from './ui/MainNavigation.svelte';
   import MoreScreen from './ui/MoreScreen.svelte';
   import MenuPage from './ui/components/MenuPage.svelte';
   import PageWidth from './ui/components/PageWidth.svelte';
   import Snackbar from './ui/components/Snackbar.svelte';
+  import PracticeEditor from './ui/practice/PracticeEditor.svelte';
+  import PracticeList from './ui/practice/PracticeList.svelte';
+  import { dbStatus } from './data/app-db.svelte';
   import { t } from './ui/i18n.svelte';
   import { back, go, nav } from './ui/nav.svelte';
   import { HOME, SCREEN_LABELS, isUnderMore, type MainScreen, type Route } from './ui/routes';
@@ -16,7 +19,26 @@
   const more = () => go(MORE);
 </script>
 
-{#if route.name === 'main'}
+{#if dbStatus() === 'opening'}
+  <!-- The data is being opened: nothing of the pages is shown yet, so that no screen reads an empty database. -->
+  <div class="state" aria-busy="true">
+    <progress></progress>
+  </div>
+{:else if dbStatus() === 'taken'}
+  <div class="state">
+    <p role="alert">{t('web_other_tab')}</p>
+  </div>
+{:else if dbStatus() === 'failed'}
+  <div class="state">
+    <p role="alert">{t('web_database_failed')}</p>
+  </div>
+{:else if route.name === 'main' && route.screen === 'practices'}
+  <MainNavigation selected="practices" onSelect={select} onMore={more}>
+    <PageWidth>
+      <PracticeList />
+    </PageWidth>
+  </MainNavigation>
+{:else if route.name === 'main'}
   <MainNavigation selected={route.screen} onSelect={select} onMore={more}>
     <PageWidth>
       <MenuPage title={t(SCREEN_LABELS[route.screen])} onBack={isUnderMore(route.screen) ? () => back(MORE) : undefined} />
@@ -51,12 +73,35 @@
     <MenuPage title={t('start_title')} onBack={() => back(HOME)} />
   </PageWidth>
 {:else if route.name === 'editor'}
-  <PageWidth>
-    <MenuPage
-      title={t(route.practiceId === null ? 'practice_editor_title_create' : 'practice_editor_title_edit')}
-      onBack={() => back(route.from)}
-    />
-  </PageWidth>
+  {#key route}
+    <PageWidth>
+      <PracticeEditor practiceId={route.practiceId} from={route.from} addsReminder={route.addsReminder} />
+    </PageWidth>
+  {/key}
 {/if}
 
 <Snackbar />
+
+<style>
+  .state {
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: var(--space-lg);
+    box-sizing: border-box;
+    background: var(--background);
+    color: var(--on-surface);
+    text-align: center;
+  }
+
+  .state p {
+    max-width: 28rem;
+    margin: 0;
+    font-size: var(--type-body-large);
+    line-height: 1.5rem;
+  }
+
+  .state progress {
+    width: 2.5rem;
+  }
+</style>

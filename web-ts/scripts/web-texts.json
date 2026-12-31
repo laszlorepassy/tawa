@@ -1,0 +1,16 @@
+{
+ "en": {
+  "web_save_failed": "The practice could not be saved. Check the storage, then try again.",
+  "web_change_failed": "The change could not be made. Try again.",
+  "web_practice_not_found": "This practice no longer exists.",
+  "web_load_failed": "The practice could not be read. Try again.",
+  "web_database_failed": "Tawa could not open its data on this device."
+ },
+ "hu": {
+  "web_save_failed": "A gyakorlatot nem sikerült menteni. Ellenőrizd a tárhelyet, aztán próbáld újra.",
+  "web_change_failed": "A módosítást nem sikerült elvégezni. Próbáld újra.",
+  "web_practice_not_found": "Ez a gyakorlat már nem létezik.",
+  "web_load_failed": "A gyakorlatot nem sikerült beolvasni. Próbáld újra.",
+  "web_database_failed": "A Tawa nem tudta megnyitni az adatait ezen az eszközön."
+ }
+}

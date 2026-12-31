@@ -12,10 +12,27 @@ const state = new (class {
   route = $state.raw<Route>(readEntry()?.route ?? HOME);
 })();
 
+// A page with unsaved input holds the browser's Back: the guard says whether the page may be left, and asks if not.
+let leaveGuard: (() => boolean) | null = null;
+
+/** Guards the current page; call the returned function to stop. */
+export function guardLeaving(mayLeave: () => boolean): () => void {
+  leaveGuard = mayLeave;
+  return () => {
+    if (leaveGuard === mayLeave) leaveGuard = null;
+  };
+}
+
 if (typeof window !== 'undefined') {
   if (!readEntry()) history.replaceState({ route: HOME, prev: null } satisfies Entry, '');
   window.addEventListener('popstate', (event) => {
-    state.route = (event.state as Entry | null)?.route ?? HOME;
+    const entry = event.state as Entry | null;
+    if (leaveGuard && !leaveGuard()) {
+      // Stay: the page goes back on top of the history, above the one the browser has just opened.
+      history.pushState({ route: state.route, prev: entry?.route ?? HOME } satisfies Entry, '');
+      return;
+    }
+    state.route = entry?.route ?? HOME;
   });
 }
 
@@ -34,6 +51,8 @@ export function go(next: Route): void {
 
 /** Leaves the current page for [to], the page it was opened from. Where the history says so, Back does it. */
 export function back(to: Route): void {
+  // The page itself leaves: it has already asked what it had to.
+  leaveGuard = null;
   if (same(readEntry()?.prev ?? null, to)) {
     history.back();
     return;
