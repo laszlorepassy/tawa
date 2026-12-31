@@ -2,7 +2,7 @@
 // a device leaves there what is new here, and now and then takes what the others left. While the page is shown and a
 // code is kept, the connection to the relay stays open, so that the devices meet; devices that can reach each other on
 // this network send their changes over a direct channel (direct.ts), and the relay is written once, later.
-import { type Bytes, codeOf, newSecret, parseCode } from './cipher';
+import { codeOf, newSecret, parseCode } from './cipher';
 import { Channel, Mutex, type Timing, cancelled, isCancelled, linkedSignal, sleep, withTimeoutOrNull } from './async';
 import { Conversation } from './conversation';
 import { DirectLinks } from './direct';

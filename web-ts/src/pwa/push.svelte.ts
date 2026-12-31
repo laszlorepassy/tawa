@@ -3,7 +3,6 @@
 // A port of WebPush.kt, with the same relay protocol: the key at /push/key, and POST /push/<id> with the endpoint and times.
 import {
   PUSH_CACHE,
-  PUSH_DAYS,
   PUSH_ID_KEY,
   PUSH_SENT_KEY,
   alreadySent,
@@ -13,7 +12,7 @@ import {
   type Plan,
   type SentTimes,
 } from './push-rules';
-import { RELAY_URL } from './relay';
+import { RELAY_URL } from '../sync/relay';
 
 const ADDRESS = pushAddressOf(RELAY_URL);
 
@@ -132,5 +131,3 @@ const sendPlan = async (text: string, times: readonly number[]): Promise<boolean
   }
 };
 
-/** How far ahead the relay is given reminders: after so long without opening the app, they stop (see PUSH_DAYS). */
-export const PUSH_HORIZON_MS = PUSH_DAYS * 24 * 60 * 60 * 1000;

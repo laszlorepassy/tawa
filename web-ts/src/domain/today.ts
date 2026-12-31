@@ -5,12 +5,11 @@ import type { Db } from '../data/db';
 import { entriesBetween, entriesOnDate, unresolvedOccurrences, type OccurrenceRow } from '../data/queries';
 import { NO_SLOT, type EntryRow, type PracticeRow, type SlotRow } from '../data/rows';
 import { localClock } from './dates';
-import { type DailyGoal, type DayStatus, type Entry, type EntryStatus, type LocalDate, type PracticeType } from './model';
+import { MIN_DAILY_GOAL, type DailyGoal, type DayStatus, type Entry, type EntryStatus, type LocalDate, type PracticeType } from './model';
 import { goalWeek, progressOn, rollupDay, weekProgressOn, type WeekProgress } from './progress';
 import { resolveOccurrenceInstant } from './reminders';
 
 const MINUTES_PER_DAY = 24 * 60;
-const MIN_DAILY_GOAL = 1;
 
 /** One reminder time of a practice on the Today screen, or the single untimed slot of a practice without times. */
 export interface TodaySlot {

@@ -20,7 +20,6 @@ import {
 
 const TODAY = '2026-09-06';
 const NOW = resolveOccurrenceInstant(TODAY, 14 * 60 + 42);
-const at = (minute: number, date = TODAY) => resolveOccurrenceInstant(date, minute);
 
 const slot = (minuteOfDay: number | null, status: EntryStatus = 'UNKNOWN', slotId: number | null = 1): TodaySlot => ({
   slotId,

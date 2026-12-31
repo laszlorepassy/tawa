@@ -24,7 +24,7 @@ confirmed. No card is needed.
 2. In this folder run `npx wrangler@4 login`, and allow the access in the browser.
 3. Run `npx wrangler@4 deploy`. For an address from Cloudflare it asks the first time for a `workers.dev` subdomain: any
    free name will do. It prints the address, such as `https://tawa-relay.NAME.workers.dev`.
-4. Put the address, with `wss` in place of `https`, into `web-ts/src/sync/app-sync.ts` and `web-ts/src/pwa/relay.ts`:
+4. Put the address, with `wss` in place of `https`, into `RELAY_URL` in `web-ts/src/sync/relay.ts`.
 5. Build and publish the web app (see docs/development.md). Only devices with the same relay can meet.
 
 After a change in `relay.js` only step 3 is needed.

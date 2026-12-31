@@ -1,7 +1,6 @@
 // Port of Rows.kt: the rows of the tables as the sync contents, and back.
 import type { EntryRow, PracticeRow, SlotRow } from '../data/rows';
 import type { EntryContent, PracticeContent, SlotContent } from './items';
-import { SYNC_KINDS } from './items';
 import type { PracticeType, EntryStatus } from '../domain/model';
 
 /** What `source` says of an answer given in the app. */
@@ -84,6 +83,3 @@ export const entryRowOf = (c: EntryContent, practiceId: number, slotId: number):
 
 /** A row of the malas said without a reminder, or at one deleted since (`EntryEntity.isMalaDay`). */
 export const isMalaDayRow = (row: EntryRow): boolean => row.slotId < 0 && row.value !== null;
-
-/** The order of kinds, as the sync sorts by it. */
-export const kindIndex = (kind: string): number => SYNC_KINDS.indexOf(kind as (typeof SYNC_KINDS)[number]);

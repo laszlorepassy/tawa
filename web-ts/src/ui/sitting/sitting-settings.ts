@@ -8,21 +8,7 @@ import { DEFAULT_SETUP, INTERVALS, SIGNALS, SOUNDS, overSetup, type SetupChoices
 /** The setup key of the free timer (FREE_SETUP_KEY). */
 export const FREE_SETUP_KEY = 'free';
 
-/** The settings keys this module reads, for the report and the settings screen to come. */
-export const READ_SETTING_KEYS = [
-  'sitting_signal',
-  'windows_sitting_gong',
-  'sitting_sound_start',
-  'sitting_sound_end',
-  'sitting_interval_gong',
-  'sitting_text_opening',
-  'sitting_text_dedication',
-  'sitting_text_opening_own',
-  'sitting_text_dedication_own',
-  'sitting_practice_setups',
-] as const;
-
-const PRACTICE_SETUPS_KEY = 'sitting_practice_setups';
+export const PRACTICE_SETUPS_KEY = 'sitting_practice_setups';
 
 const isOneOf = <T extends string>(values: readonly T[], value: unknown): value is T =>
   typeof value === 'string' && (values as readonly string[]).includes(value);

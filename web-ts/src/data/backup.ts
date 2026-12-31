@@ -2,6 +2,7 @@
 // `BackupImporter.kt`, `BackupMapper.kt`). Keep names, types, key order and defaults in step with those.
 import { MAX_DAILY_GOAL, MAX_MANTRA_GOAL, MAX_TIMER_MINUTES, MAX_WEEKLY_GOAL, MIN_DAILY_GOAL, MIN_TIMER_MINUTES, PRACTICE_TYPES } from '../domain/model';
 import type { EntryStatus, Instant, LocalDate, PracticeType } from '../domain/model';
+import { MANTRAS_PER_MALA } from '../domain/stats';
 import { type Data, type EntryRow, NO_SLOT, type PracticeRow } from './rows';
 import { type Settings, readSettings } from './export';
 
@@ -10,8 +11,6 @@ export const BACKUP_FORMAT_NAME = 'tawa.backup';
 export const CURRENT_BACKUP_FORMAT_VERSION = 2;
 /** The version of a file without an untimed practice: the apps from before those can still read it. */
 const FORMAT_VERSION_BEFORE_UNTIMED = 1;
-/** As `MANTRAS_PER_MALA` in the Kotlin code. */
-export const MANTRAS_PER_MALA = 108;
 const MINUTES_PER_DAY = 24 * 60;
 const ENTRY_STATUSES: readonly string[] = ['COMPLETED', 'MISSED', 'SKIPPED'];
 
@@ -295,7 +294,6 @@ const readList = (o: Obj, key: string): unknown[] => {
   const v = field(o, key);
   return Array.isArray(v) ? v : malformed();
 };
-const readObject = (o: Obj, key: string): Obj => asObject(field(o, key));
 
 /** A key that must be there, and may be `null`. */
 const orNull =

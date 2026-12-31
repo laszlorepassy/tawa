@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   LAST_SIGN_KEY,
   RUNNING_KEY,
-  INTERRUPTED_KEY,
   loadInterrupted,
   loadRunning,
   recoverAbandonedSitting,

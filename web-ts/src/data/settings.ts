@@ -23,10 +23,6 @@ export const getBoolean = (key: string): boolean | null => {
   const entry = readAll()[key];
   return entry?.[0] === 'b' ? (entry[1] as boolean) : null;
 };
-export const getInt = (key: string): number | null => {
-  const entry = readAll()[key];
-  return entry?.[0] === 'i' ? (entry[1] as number) : null;
-};
 
 let notSaved: () => void = () => {};
 
@@ -51,4 +47,3 @@ const put = (key: string, entry: [string, Value] | null): void => {
 /** `null` removes the setting. */
 export const setString = (key: string, value: string | null): void => put(key, value === null ? null : ['s', value]);
 export const setBoolean = (key: string, value: boolean | null): void => put(key, value === null ? null : ['b', value]);
-export const setInt = (key: string, value: number | null): void => put(key, value === null ? null : ['i', value]);

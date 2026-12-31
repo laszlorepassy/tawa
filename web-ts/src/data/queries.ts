@@ -249,15 +249,6 @@ export const entriesOfDay = async (exec: Exec, practiceId: number, date: LocalDa
 export const entriesOfPractice = async (exec: Exec, practiceId: number): Promise<EntryRow[]> =>
   (await exec(`SELECT ${ENTRY_COLUMNS} FROM entries WHERE practiceId = ? ORDER BY id`, [practiceId])).map(entryOf);
 
-/** ISO dates sort in the order of the days, so `BETWEEN` works on them. */
-export const entriesOfPracticeBetween = async (
-  exec: Exec, practiceId: number, from: LocalDate, to: LocalDate,
-): Promise<EntryRow[]> =>
-  (await exec(
-    `SELECT ${ENTRY_COLUMNS} FROM entries WHERE practiceId = ? AND date BETWEEN ? AND ? ORDER BY id`,
-    [practiceId, from, to],
-  )).map(entryOf);
-
 /** Every practice's rows of one date (the Today screen). */
 export const entriesOnDate = async (exec: Exec, date: LocalDate): Promise<EntryRow[]> =>
   (await exec(`SELECT ${ENTRY_COLUMNS} FROM entries WHERE date = ? ORDER BY id`, [date])).map(entryOf);
@@ -272,16 +263,6 @@ export const allEntries = async (exec: Exec): Promise<EntryRow[]> =>
 export const entriesOfSlot = async (exec: Exec, practiceId: number, slotId: number): Promise<EntryRow[]> =>
   (await exec(`SELECT ${ENTRY_COLUMNS} FROM entries WHERE practiceId = ? AND slotId = ? ORDER BY id`, [practiceId, slotId]))
     .map(entryOf);
-
-/** The length of the sitting behind a "Yes" that was recorded when the sitting began; an answer changed since has none. */
-export const setMinutes = async (
-  exec: Exec, practiceId: number, date: LocalDate, slotId: number, minutes: number,
-): Promise<void> => {
-  await exec(
-    "UPDATE entries SET minutes = ? WHERE practiceId = ? AND date = ? AND slotId = ? AND status = 'COMPLETED'",
-    [minutes, practiceId, date, slotId],
-  );
-};
 
 /** The length of a sitting as the owner gives it afterwards, of one stopped early too. */
 export const correctMinutes = async (
@@ -314,12 +295,6 @@ export const deleteEntriesOfSlot = async (exec: Exec, practiceId: number, slotId
 
 export const deleteEntry = async (exec: Exec, practiceId: number, date: LocalDate, slotId: number): Promise<void> => {
   await exec('DELETE FROM entries WHERE practiceId = ? AND date = ? AND slotId = ?', [practiceId, date, slotId]);
-};
-
-/** The last day anything was done: a sitting, one stopped early without a reminder too, or malas. */
-export const lastDoneDate = async (exec: Exec): Promise<LocalDate | null> => {
-  const [row] = await exec("SELECT MAX(date) AS date FROM entries WHERE status = 'COMPLETED' OR slotId < 0");
-  return (row?.date as string | null | undefined) ?? null;
 };
 
 /** How many entries each practice has. A practice without any is absent. */

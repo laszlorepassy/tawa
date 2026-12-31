@@ -9,14 +9,11 @@ import { getBoolean, getString, setBoolean, setString } from '../data/settings';
 import { onDataChanged } from '../data/change-hooks';
 import { TIMING, cancelled } from './async';
 import { PairingStore } from './pairing-store';
-import { Relay, type RelayTransport } from './relay';
+import { RELAY_URL, Relay, type RelayTransport } from './relay';
 import { browserRtc } from './rtc-browser';
 import { SyncLog, type LogStorage } from './sync-log';
 import { Sync } from './sync';
 import { SyncTables } from './sync-tables';
-
-/** Where the relay runs, see relay/. */
-export const RELAY_URL = 'wss://tawa-sync.repassylaszlo.hu';
 
 /** The settings are the storage of the pairing, the prayers and the log, as the Kotlin app keeps them. */
 const settings = { getString, getBoolean, setString, setBoolean };

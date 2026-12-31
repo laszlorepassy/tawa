@@ -3,14 +3,13 @@
 // stay on the device. The settings are read and written through `PrayerStorage`, the same keys as the Kotlin app.
 import type { PracticeRow } from '../data/rows';
 import type { SetupChoices, SittingText } from '../ui/sitting/sitting-types';
-import { parseOwnSetups } from '../ui/sitting/sitting-settings';
-import { type PrayerContent, type SyncItem, type SyncKey, type SyncState, keyId, practiceKey } from './items';
+import { FREE_SETUP_KEY, PRACTICE_SETUPS_KEY, parseOwnSetups } from '../ui/sitting/sitting-settings';
+import { type PrayerContent, type SyncKey, type SyncState, keyId, practiceKey } from './items';
 import { setupKeyOf } from './instants';
 import { ofKind, get } from './merge';
 
 /** The scope of the general setup; any other scope is a setup key or `free`. */
 export const GENERAL_SCOPE = '';
-export const FREE_SETUP_KEY = 'free';
 const WORDING = 'wording/';
 const FREE = 'free/';
 
@@ -29,8 +28,6 @@ export interface Prayers {
   wordings: Partial<Record<SittingText, string>>;
 }
 
-export const NO_PRAYERS: Prayers = { switches: [], wordings: {} };
-
 /** The settings the prayers are kept in, as the Kotlin app keeps them. */
 export interface PrayerStorage {
   getBoolean(key: string): boolean | null;
@@ -41,7 +38,6 @@ export interface PrayerStorage {
 
 const shownKey = (text: SittingText): string => `sitting_text_${text.toLowerCase()}`;
 const wordingKey = (text: SittingText): string => `sitting_text_${text.toLowerCase()}_own`;
-const PRACTICE_SETUPS_KEY = 'sitting_practice_setups';
 
 /** The prayer items of [prayers]: by name, the practice they are of, and the text. */
 export const prayerItems = (

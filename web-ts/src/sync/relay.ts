@@ -7,6 +7,9 @@ import { type Timing, Channel, cancelled, isCancelled, withTimeoutOrNull } from 
 import { type SyncMessage, openMessage, sealMessage } from './message';
 import { describeFailure } from './sync-log';
 
+/** The sync relay of the author's app, the one the released web app talks to (its push part is at the same host, under /push/). */
+export const RELAY_URL = 'wss://tawa-sync.repassylaszlo.hu';
+
 export const PEER_HERE = 'here';
 export const PEER_GONE = 'gone';
 export const STORED = 'stored';

@@ -25,7 +25,6 @@ import {
   updatePractice as updatePracticeRow,
   updateSlot,
 } from './queries';
-import type { PracticeRow } from './rows';
 
 /** What the editor gives of a new practice. The creation time is the clock's. */
 export interface NewPractice {

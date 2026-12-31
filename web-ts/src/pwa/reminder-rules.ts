@@ -3,6 +3,9 @@
 // page work around them.
 
 import type { LocalDate } from '../domain/model';
+import { COME_BACK_DEFAULT_MINUTE, LATEST_MINUTE } from '../domain/progress';
+
+export { COME_BACK_DEFAULT_MINUTE };
 
 /** A reminder occurrence, as far as the page needs it. */
 export interface DueCandidate {
@@ -26,10 +29,6 @@ export const timerDelay = (at: number, now: number): number => Math.min(Math.max
 
 // ---- The come-back reminder (ComeBack.kt) ----
 
-/** The time of the come-back reminder where no reminder time is set: 09:00. */
-export const COME_BACK_DEFAULT_MINUTE = 540;
-/** From 21:00 it waits for the next day, unless the owner's own reminder time is that late. */
-const LATEST_MINUTE = 1260;
 
 export interface ComeBackState {
   /** After how many whole days with nothing done; `null` while it is off. */

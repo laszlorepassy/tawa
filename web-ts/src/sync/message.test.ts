@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { UnreadableMessage, newSecret, seal, type Bytes } from './cipher';
+import { UnreadableMessage, newSecret, seal } from './cipher';
 import {
   type StateMessage,
   encodeMessage,

@@ -33,7 +33,7 @@ export const rollupDay = (date: LocalDate, goal: DailyGoal, entries: Entry[]): D
 export const COME_BACK_DEFAULT_MINUTE = 540;
 
 /** From 21:00 it waits for the next day, unless the owner's own reminder time is that late. */
-const LATEST_MINUTE = 1260;
+export const LATEST_MINUTE = 1260;
 
 /** What decides whether the come-back reminder sounds. */
 export interface ComeBack {

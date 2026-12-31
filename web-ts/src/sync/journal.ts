@@ -2,6 +2,7 @@
 // journal (`sync_items`) with the time it changed. Nothing that writes the tables has to know of the sync.
 import type { EntryRow, PracticeRow, SlotRow } from '../data/rows';
 import { NO_SLOT } from '../data/rows';
+import { slotContentOf } from './sync-rows';
 import {
   type EntryContent,
   type SyncContent,
@@ -13,7 +14,6 @@ import {
   answeredSlotOf,
   changedItem,
   dayKey,
-  daySourceOf,
   encodeContent,
   encodeItem,
   extraKey,
@@ -48,8 +48,6 @@ export interface TableRows {
   entries: EntryRow[];
   prayers: Prayers;
 }
-
-export const emptyJournal = (): Journal => ({ items: new Map(), localIds: new Map() });
 
 /** Whether two contents are the same, as the Kotlin data classes compare. */
 export const sameContent = (a: SyncContent | null, b: SyncContent | null): boolean =>
@@ -192,7 +190,7 @@ class Scan {
         known.get(row.id) ?? (get(this.items, ofMinute) !== undefined ? { ...ofMinute, uid: randomUuid() } : ofMinute);
       const isPracticeNew = !this.before.items.has(keyId(practiceKey(practice)));
       const practiceAt = get(this.items, practiceKey(practice))?.at;
-      const content = { type: 'slot' as const, minuteOfDay: row.minuteOfDay, enabled: row.enabled, timerMinutes: row.timerMinutes ?? null };
+      const content = slotContentOf(row);
       this.draft.record(key, content, isPracticeNew ? (practiceAt ?? this.draft.now) : this.draft.now);
       this.draft.setLocal(key, row.id);
       keys.set(row.id, key);
