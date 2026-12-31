@@ -118,7 +118,7 @@
     min-height: 2rem;
     padding: 0 var(--space-md);
     border: 1px solid var(--outline);
-    border-radius: 999px;
+    border-radius: 8px;
     background: none;
     color: var(--primary);
     font: inherit;

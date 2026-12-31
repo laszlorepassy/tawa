@@ -42,7 +42,7 @@
     width: min(90vw, 420px);
     padding: var(--space-xl);
     border: 0;
-    border-radius: 28px;
+    border-radius: 16px;
     background: var(--surface-container-high);
     color: var(--on-surface);
   }
@@ -76,7 +76,7 @@
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-md);
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: none;
     color: var(--primary);
     font: inherit;

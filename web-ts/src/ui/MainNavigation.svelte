@@ -94,10 +94,12 @@
     flex: 1 1 0;
     flex-direction: column;
     align-items: center;
-    gap: var(--space-xs);
+    gap: var(--space-xxs, 2px);
     min-width: 0;
-    padding: var(--space-md) var(--space-xs);
+    margin: var(--space-sm) 2px;
+    padding: var(--space-xs) 1px;
     border: 0;
+    border-radius: 8px;
     background: none;
     color: var(--on-surface-variant);
     font: inherit;
@@ -108,15 +110,10 @@
     display: grid;
     place-items: center;
     width: min(4rem, 100%);
-    height: 2rem;
-    border-radius: 1rem;
+    height: 1.75rem;
   }
 
   .entry.selected {
-    color: var(--on-surface);
-  }
-
-  .entry.selected .pill {
     background: var(--secondary-container);
     color: var(--on-secondary-container);
   }
@@ -151,6 +148,8 @@
 
     .entry {
       flex: none;
+      margin: 0;
+      padding: var(--space-sm) var(--space-xs);
     }
   }
 </style>

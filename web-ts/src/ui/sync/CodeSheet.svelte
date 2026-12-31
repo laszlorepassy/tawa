@@ -59,7 +59,7 @@
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-md);
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: none;
     color: var(--primary);
     font: inherit;

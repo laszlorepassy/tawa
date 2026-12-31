@@ -40,7 +40,7 @@
     padding: var(--space-xl);
     overflow-y: auto;
     border: 0;
-    border-radius: 28px;
+    border-radius: 16px;
     background: var(--surface-container-high);
     color: var(--on-surface);
   }
@@ -70,7 +70,7 @@
   button {
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-md);
-    border-radius: 999px;
+    border-radius: 8px;
     font: inherit;
     font-weight: 500;
     cursor: pointer;

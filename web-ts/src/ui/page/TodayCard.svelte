@@ -80,7 +80,7 @@
   .link {
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-lg);
-    border-radius: 999px;
+    border-radius: 8px;
     font: inherit;
     font-weight: 500;
     cursor: pointer;

@@ -44,7 +44,7 @@
     max-height: 85vh;
     padding: var(--space-xl) var(--space-lg) var(--space-lg);
     border: 0;
-    border-radius: 28px;
+    border-radius: 16px;
     background: var(--surface-container-high);
     color: var(--on-surface);
   }
@@ -109,7 +109,7 @@
     min-height: var(--dimen-min-touch-target);
     width: auto;
     padding: 0 var(--space-md);
-    border-radius: 999px;
+    border-radius: 8px;
     color: var(--primary);
     font-weight: 500;
   }

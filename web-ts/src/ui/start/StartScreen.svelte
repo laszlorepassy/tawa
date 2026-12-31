@@ -57,7 +57,7 @@
   button {
     min-height: var(--dimen-primary-button-height);
     padding: 0 var(--space-xl);
-    border-radius: 999px;
+    border-radius: 8px;
     font: inherit;
     cursor: pointer;
   }

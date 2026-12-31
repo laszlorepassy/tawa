@@ -29,7 +29,7 @@
     max-height: 88dvh;
     padding: 0;
     border: 0;
-    border-radius: 28px;
+    border-radius: 16px;
     background: var(--surface-container-high);
     color: var(--on-surface);
   }

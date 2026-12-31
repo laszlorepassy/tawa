@@ -140,7 +140,7 @@
     max-height: 80vh;
     padding: var(--space-xl) var(--space-xl) var(--space-md);
     border: 0;
-    border-radius: 28px;
+    border-radius: 16px;
     background: var(--surface-container-high);
     color: var(--on-surface);
     text-align: center;
@@ -180,7 +180,7 @@
     min-width: 8rem;
     height: var(--dimen-primary-button-height);
     padding: 0 var(--space-xl);
-    border-radius: 999px;
+    border-radius: 8px;
     font: inherit;
     font-size: var(--type-label-large);
     cursor: pointer;

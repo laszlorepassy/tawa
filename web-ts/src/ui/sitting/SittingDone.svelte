@@ -134,7 +134,7 @@
     place-items: center;
     width: 4.5rem;
     height: 4.5rem;
-    border-radius: 999px;
+    border-radius: 8px;
     background: var(--primary-container);
     color: var(--on-primary-container);
   }
@@ -212,7 +212,7 @@
     height: 2.75rem;
     padding: 0 var(--space-lg);
     border: 1px solid var(--outline);
-    border-radius: 999px;
+    border-radius: 8px;
     background: transparent;
     color: var(--primary);
     font: inherit;
@@ -229,7 +229,7 @@
     min-width: 12rem;
     padding: 0 var(--space-xl);
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: var(--primary);
     color: var(--on-primary);
     font: inherit;

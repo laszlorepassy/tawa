@@ -124,7 +124,7 @@
     justify-self: start;
     margin-top: var(--space-sm);
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: none;
     color: var(--primary);
     font: inherit;

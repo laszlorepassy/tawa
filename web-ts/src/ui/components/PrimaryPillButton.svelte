@@ -12,7 +12,7 @@
     height: var(--dimen-primary-button-height);
     padding: 0 var(--space-xl);
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: var(--primary);
     color: var(--on-primary);
     font: inherit;

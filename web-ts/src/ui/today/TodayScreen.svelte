@@ -202,7 +202,7 @@
 
 <ScreenTopBar title={t('menu_reminders')}>
   {#snippet actions()}
-    <button type="button" class="text-action" onclick={addReminder}>+ {t('today_add_reminder')}</button>
+    <button type="button" class="add" aria-label={t('today_add_reminder')} title={t('today_add_reminder')} onclick={addReminder}>+</button>
   {/snippet}
 </ScreenTopBar>
 
@@ -313,17 +313,30 @@
 {/if}
 
 <style>
-  .text-action,
   .primary,
   .today-button {
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-md);
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: none;
     color: var(--primary);
     font: inherit;
     font-weight: 500;
+    cursor: pointer;
+  }
+
+  .add {
+    width: var(--dimen-min-touch-target);
+    height: var(--dimen-min-touch-target);
+    padding: 0;
+    border: 1px solid var(--outline);
+    border-radius: 8px;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    font-size: 1.5rem;
+    line-height: 1;
     cursor: pointer;
   }
 
