@@ -28,7 +28,7 @@ A korábbi androidos, windowsos vagy linuxos appról váltasz? Ott exportáld az
 
 A Tawa szól a választott időpontokban, hanggal kezdi és zárja az ülést, és egyszerűen feljegyzi, mit gyakoroltál. Használhatod a nap során elosztott rövid ülésekhez, egyetlen hosszabb üléshez, málában számolt gyakorlatokhoz vagy olyan gyakorlatsorhoz is, amelyet csak kipipálsz. Eredetileg dzogcsen gyakorlóknak készült, de bárki használhatja meditációhoz, akár buddhista, akár nem.
 
-**Az emlékeztető lehetőség, nem kötelesség.** A napi cél lehet kevesebb, mint ahány emlékeztető van; az elmulasztott időpont nem számít kudarcnak, és ha a cél megvan, az aznapi többi emlékeztető már nem szól.
+Az emlékeztető lehetőség, nem kötelesség. A napi cél lehet kevesebb, mint ahány emlékeztető van; az elmulasztott időpont nem számít kudarcnak, és ha a cél megvan, az aznapi többi emlékeztető már nem szól.
 
 ## Mit tud?
 
