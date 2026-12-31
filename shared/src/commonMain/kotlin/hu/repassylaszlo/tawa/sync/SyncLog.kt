@@ -15,14 +15,18 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
 private const val MAX_ENTRIES = 100
-private const val MAX_DETAIL = 200
+private const val MAX_DETAIL = 900
 private const val MAX_CAUSES = 3
+private const val MAX_FRAMES = 8
 
 private val LOG = stringPreferencesKey("sync_log")
 private val ENTRIES = ListSerializer(SyncLogEntry.serializer())
 
 /** The path of a room, which tells the devices apart, stays out of the log, as it may be copied and sent to others. */
 private val ROOM = Regex("/room/[0-9a-f/]+")
+
+/** The address of the code, which makes each line of a stack trace long and says nothing. */
+private val CODE_ADDRESS = Regex("""(https?|wasm|file)://[^\s)]*/""")
 
 enum class SyncLogKind {
     SERVER_REACHED,
@@ -84,3 +88,11 @@ class SyncLog(private val dataStore: DataStore<Preferences>, private val timePro
 internal fun describe(failure: Throwable): String = generateSequence(failure) { it.cause }
     .take(MAX_CAUSES)
     .joinToString(" ← ") { "${it::class.simpleName}: ${it.message.orEmpty()}" }
+
+/** [describe] with where it was thrown: a failure that shows only on someone's device can be found no other way. */
+internal fun describeWithPlace(failure: Throwable): String {
+    val frames = generateSequence(failure) { it.cause }.take(MAX_CAUSES).last().stackTraceToString()
+        .lineSequence().drop(1).map { it.trim().removePrefix("at ").replace(CODE_ADDRESS, "") }
+        .filter { it.isNotEmpty() }.take(MAX_FRAMES)
+    return (sequenceOf(describe(failure)) + frames).joinToString("\n")
+}

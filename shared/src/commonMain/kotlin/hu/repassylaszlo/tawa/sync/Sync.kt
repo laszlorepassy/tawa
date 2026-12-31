@@ -246,7 +246,7 @@ class Sync(
         } catch (failure: CancellationException) {
             throw failure
         } catch (failure: Exception) {
-            log.add(SyncLogKind.FAILED, describe(failure))
+            log.add(SyncLogKind.FAILED, describeWithPlace(failure))
         }
     }
 
