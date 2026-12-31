@@ -86,13 +86,16 @@ Ezek döntik el, hogy a Haiku munkája jó-e, ezért a Kotlin-kódból **gépile
 
 A mostani tesztek nagy része az asztali appon keresztül ellenőriz. Amit ezek védenek, azt a törlés előtt mintaadattá vagy forgatókönyvvé kell alakítani.
 
-### A szinkron állása (5. fázis)
+### Állás (2026-12-31)
 
-Kész: titkosítás, üzenetek, ujjlenyomat (a kiadott appok mintájával ellenőrizve), összefésülés.
+Az átírás minden képernyője és a szinkron is megvan a `web-ts/` mappában; 454 teszt zöld, a lefordított változat böngészőben végigjárva. Nyitott:
 
-- [ ] Adatbázis-oldal (napló, sorok, táblaírás), kapcsolat a relayen, felület.
-- [ ] Az adatbázist igénylő esetek átírása a `SyncTest.kt` és az `UntimedSyncTest.kt` alapján (egyedi malák, mentés betöltése szinkron közben, több eszköz, alapgyakorlat). Ezek nélkül a szinkron nincs késznek tekintve.
-- [ ] A kész gyakorlatok neveinek keresése (`PresetNames.find`): az összefésülés most paraméterként kapja.
+- [ ] A `SyncRelayTest.kt` esetei többnyire egyszerűsítve vannak átírva; a „kilépéskor elküldi, ami vár” eset hiányzik.
+- [ ] Kotlinnal készült mintafájlok (mentés, szinkron-üzenet): Gradle-build kell hozzá.
+- [ ] Szinkron kipróbálása valódi szerveren, egy kiadott appal együtt; kamerás beolvasás iPhone-on és Androidon.
+- [ ] Telepítés, push-értesítés és az átállás a kiadott webappról valódi telefonon.
+- [ ] A Kotlin-app által írt valódi webes adatbázis megnyitása (és visszafelé).
+- [ ] Hiányok a Kotlin-apphoz képest: licencek oldala, gyakorlatonkénti ülésbeállítás szerkesztése, a mentés-emlékeztető értesítés, a hét első napja nyelv szerint.
 
 ## 5. Átállás
 
