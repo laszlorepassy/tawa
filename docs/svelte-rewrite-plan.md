@@ -84,6 +84,14 @@ Ezek döntik el, hogy a Haiku munkája jó-e, ezért a Kotlin-kódból **gépile
 
 A mostani tesztek nagy része az asztali appon keresztül ellenőriz. Amit ezek védenek, azt a törlés előtt mintaadattá vagy forgatókönyvvé kell alakítani.
 
+### A szinkron állása (5. fázis)
+
+Kész: titkosítás, üzenetek, ujjlenyomat (a kiadott appok mintájával ellenőrizve), összefésülés.
+
+- [ ] Adatbázis-oldal (napló, sorok, táblaírás), kapcsolat a relayen, felület.
+- [ ] Az adatbázist igénylő esetek átírása a `SyncTest.kt` és az `UntimedSyncTest.kt` alapján (egyedi malák, mentés betöltése szinkron közben, több eszköz, alapgyakorlat). Ezek nélkül a szinkron nincs késznek tekintve.
+- [ ] A kész gyakorlatok neveinek keresése (`PresetNames.find`): az összefésülés most paraméterként kapja.
+
 ## 5. Átállás
 
 - [ ] Próbacím (külön cím, ezért külön adat): a saját mentés betöltése, majd szinkron a fő appal.
