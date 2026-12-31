@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,6 +64,9 @@ private enum class ChartMeasure(val label: Str, val amount: (ChartBar) -> Int) {
     TIMES(Str.stats_chart_times, ChartBar::times),
 }
 
+/** Whether the chart of a timed practice was asked for its minutes, and how it is asked. */
+data class MinutesChoice(val isChosen: Boolean = false, val onChoose: (Boolean) -> Unit = {})
+
 /** The steps of the bars up to [today]; a week begins on [firstDay]. */
 data class ChartRange(val step: ChartStep, val today: LocalDate, val firstDay: DayOfWeek)
 
@@ -97,35 +102,44 @@ fun chartBars(
     }
 }
 
-/** A practice whose time was never measured, as in the records of former versions, has its times counted. */
-private fun measureOf(practice: PracticeOfDay, days: List<PracticeDay>): ChartMeasure = when (practice.type) {
-    PracticeType.COUNT -> ChartMeasure.MALAS
-    PracticeType.UNTIMED -> ChartMeasure.TIMES
+/**
+ * What can be counted, the one shown at first ahead. A timed practice has its sittings, as that one sat down counts for
+ * more than for how long, and its minutes, unless its time was never measured, as in the records of former versions.
+ */
+private fun measuresOf(practice: PracticeOfDay, days: List<PracticeDay>): List<ChartMeasure> = when (practice.type) {
+    PracticeType.COUNT -> listOf(ChartMeasure.MALAS)
+    PracticeType.UNTIMED -> listOf(ChartMeasure.TIMES)
     PracticeType.TIMED -> {
         val isMeasured = days.any { day -> day.practices.any { it.minutes != null } }
-        if (isMeasured) ChartMeasure.MINUTES else ChartMeasure.TIMES
+        listOfNotNull(ChartMeasure.TIMES, ChartMeasure.MINUTES.takeIf { isMeasured })
     }
 }
 
 /**
- * One [practice] in the last days, weeks or months as bars, as many as there is room for, in its minutes, malas or
- * times. [onOpenMalas] leads to the malas of each day, where there are any.
+ * One [practice] in the last days, weeks or months as bars, as many as there is room for, in its malas, times or
+ * minutes, as [inMinutes] says. [onOpenMalas] leads to the malas of each day, where there are any.
  */
 @Composable
 fun PracticeChart(
     practice: PracticeOfDay,
     days: List<PracticeDay>,
     range: ChartRange,
+    inMinutes: MinutesChoice = MinutesChoice(),
     onOpenMalas: (() -> Unit)? = null,
 ) {
     val own = remember(practice.practiceId, days) { days.onlyOf(setOf(practice.practiceId)) }
-    val measure = measureOf(practice, own)
+    val measures = measuresOf(practice, own)
+    val measure = ChartMeasure.MINUTES.takeIf { inMinutes.isChosen && it in measures } ?: measures.first()
     StatisticsCard(practice.name) {
-        Text(
-            stringResource(measure.label),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+        if (measures.size > 1) {
+            MeasureChips(measures, measure) { inMinutes.onChoose(it == ChartMeasure.MINUTES) }
+        } else {
+            Text(
+                stringResource(measure.label),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val place = range.step.place * LocalDensity.current.fontScale
             val count = (maxWidth / place).toInt().coerceIn(MIN_BARS, range.step.most)
@@ -141,6 +155,19 @@ fun PracticeChart(
             }
         }
         onOpenMalas?.let { TextButton(onClick = it) { Text(stringResource(Str.mantras_days)) } }
+    }
+}
+
+@Composable
+private fun MeasureChips(measures: List<ChartMeasure>, chosen: ChartMeasure, onChoose: (ChartMeasure) -> Unit) {
+    Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
+        measures.forEach { measure ->
+            FilterChip(
+                selected = measure == chosen,
+                onClick = { onChoose(measure) },
+                label = { Text(stringResource(measure.label)) },
+            )
+        }
     }
 }
 

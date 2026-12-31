@@ -133,6 +133,8 @@ private fun Statistics(
     malasOf: (Long) -> (() -> Unit)?,
 ) {
     var view by rememberSaveable { mutableStateOf(StatisticsView.DAYS) }
+    // Kept here, as each view has its own charts.
+    var inMinutes by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     // Empty while all of them are shown.
     var chosenIds by rememberSaveable { mutableStateOf(emptyList<Long>()) }
     var changing by remember { mutableStateOf<Pair<LocalDate, PracticeOfDay>?>(null) }
@@ -162,7 +164,13 @@ private fun Statistics(
     }
     StatisticsContent(view, shownDays, today, changeOf, corrections.onAdd?.let { { date -> adding = date } }) { range ->
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            shown.forEach { PracticeChart(it, shownDays, range, malasOf(it.practiceId)) }
+            shown.forEach { practice ->
+                val id = practice.practiceId
+                val minutes = MinutesChoice(id in inMinutes) {
+                    inMinutes = if (it) inMinutes + id else inMinutes - id
+                }
+                PracticeChart(practice, shownDays, range, minutes, malasOf(id))
+            }
         }
     }
 }

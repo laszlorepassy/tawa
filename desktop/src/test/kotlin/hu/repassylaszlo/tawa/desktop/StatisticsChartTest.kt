@@ -10,6 +10,7 @@ import androidx.compose.ui.test.runDesktopComposeUiTest
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
 import hu.repassylaszlo.tawa.core.ui.text.AppLocale
+import hu.repassylaszlo.tawa.core.ui.text.Plural
 import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.text.localizedDateFormat
 import hu.repassylaszlo.tawa.domain.minusDays
@@ -40,7 +41,7 @@ class StatisticsChartTest {
     }
 
     @Test
-    fun `the chart shows minutes, and only without any the malas`() =
+    fun `the chart of a timed practice counts the sittings, and the minutes on request`() =
         runDesktopComposeUiTest(width = 1200, height = 800) {
             show(TestApp(folder.root, now = LocalTime(20, 0))) { app ->
                 val mantra = runBlocking { app.addPractice("Tara", type = "COUNT") }
@@ -55,6 +56,9 @@ class StatisticsChartTest {
                 val sat = runBlocking { app.addPractice("Shiné") }
                 runBlocking { app.graph.entryWriter.addExtra(sat, TODAY.minusDays(1), minutes = 25) }
                 await(texts.get(Str.stats_chart_minutes))
+                val once = texts.plural(Plural.markdown_times, 1, 1)
+                awaitDescription("${date("yMMMMd", TODAY.minusDays(1))}: $once")
+                click(texts.get(Str.stats_chart_minutes))
                 awaitDescription("${date("yMMMMd", TODAY.minusDays(1))}: ${texts.get(Str.minutes_value, 25)}")
                 click(texts.get(Str.stats_view_months))
                 awaitDescription("${date("yMMMM", TODAY)}: ${texts.get(Str.minutes_value, 25)}")
