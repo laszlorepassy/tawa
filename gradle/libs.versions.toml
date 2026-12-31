@@ -12,8 +12,8 @@ hilt = "2.60.1"
 hiltWork = "1.4.0"
 room3 = "3.0.3"
 sqlite = "2.6.2"
-# The browser's SQLite driver: the version that web-proba runs with Room 3.0.3.
-sqliteWeb = "2.7.1"
+# The browser's SQLite driver. Not below 2.8: before it, only the first row of a result told which columns were empty.
+sqliteWeb = "2.8.0-alpha01"
 workRuntime = "2.11.2"
 datastore = "1.2.1"
 coreKtx = "1.19.0"

@@ -25,25 +25,25 @@ internal class Conversation(
     private var isSettled = false
 
     /** The relay has said who is here, and what it kept, if anything, came before that. */
-    private var isJoined = false
+    var isJoined = false
+        private set
     private var isStoring = false
 
     /** A newer or older app has written what the relay keeps, or is here: it is not written over. */
-    private var hasOtherVersion = false
+    var hasOtherVersion = false
+        private set
 
     /** What this device said last since somebody arrived. */
     private var told: SyncState? = null
 
     /** What this device and those it heard of, or the relay, have in common. */
-    private var agreed: SyncState? = null
+    var agreed: SyncState? = null
+        private set
 
-    suspend fun follow() {
-        while (true) handle(opened.events.receive())
-    }
-
-    /** Before the connection closes: what waits for the next send goes now. */
-    suspend fun tellWaiting() {
-        if (isJoined) tellNews()
+    /** For a code that is shown: until a device that took it has what is here. */
+    suspend fun followUntilPaired() {
+        while (!isSettled || pairings.pairing.first()?.isConfirmed != true) handle(opened.events.receive())
+        receiveWithin(ANSWER_WAIT) { !isStoring }
     }
 
     /** Takes what the relay kept, leaves there what is new here, and hears out a device that is there now. */

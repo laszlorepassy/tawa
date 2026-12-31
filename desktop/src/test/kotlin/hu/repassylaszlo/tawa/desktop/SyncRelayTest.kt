@@ -16,6 +16,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -33,7 +34,10 @@ import okio.ByteString
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
-private const val WAIT_MILLIS = 20_000L
+private const val WAIT_MILLIS = 40_000L
+
+/** Not below the pause between two sends. */
+private val CHECK_EVERY = 11.seconds
 
 /** The whole way from one database to the other. `TAWA_TEST_RELAY` can name the real relay, as run by wrangler. */
 class SyncRelayTest {
@@ -48,7 +52,7 @@ class SyncRelayTest {
         assertEquals(JoinResult.JOINED, phone.graph.sync.accept(code))
         await { pc.names() == listOf("Shiné") }
         await { pc.graph.sync.pairing.first()?.isConfirmed == true }
-        await { listOf(phone, pc).all { it.graph.sync.status.value == SyncStatus.CONNECTED } }
+        await { listOf(phone, pc).all { it.graph.sync.status.value != SyncStatus.OFFLINE } }
 
         pc.addPractice("Vajrasattva")
         await { phone.names() == listOf("Shiné", "Vajrasattva") }
@@ -143,13 +147,12 @@ class SyncRelayTest {
                 phone.graph.sync.once()
                 await { pc.graph.sync.pairing.first()?.isConfirmed == true }
             }
-            // Alone from the start: after the first look at the records, the next send is minutes away.
             val running = phone.scope.launch { phone.graph.sync.run() }
             await { phone.graph.sync.status.value == SyncStatus.WAITING }
             delay(5_000)
             phone.graph.sync.log.clear()
+            // Closed before the change would be sent by itself.
             phone.addPractice("Shiné")
-            delay(5_000)
             assertFalse(SyncLogKind.STORED in phone.logged())
             val code = checkNotNull(phone.graph.sync.pairing.first()).code
             running.cancel()
@@ -205,6 +208,7 @@ class SyncRelayTest {
 
     private suspend fun connected(size: Int, url: String, block: suspend (List<TestApp>) -> Unit) {
         val apps = List(size) { TestApp(folder.newFolder(), LocalTime(12, it), url) }
+        apps.forEach { it.graph.sync.checkEvery = CHECK_EVERY }
         val running = apps.map { app -> app.scope.launch { app.graph.sync.run() } }
         try {
             block(apps)

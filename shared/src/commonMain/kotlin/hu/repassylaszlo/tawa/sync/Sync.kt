@@ -30,17 +30,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 private val CHANGE_PAUSE = 1.seconds
 private val QUIET_TIME = 2.seconds
 
-/** Everything is sent each time, and counting slowly leaves a quiet moment after every bead. */
+/** Everything is sent each time, so two changes made one after the other do not go at once. */
 private val SEND_GAP = 10.seconds
 
-/**
- * While no other device is connected, only the relay takes what is sent, and every time it stores it: that waits, to
- * spare the relay. What is waiting when the connection is closed goes then.
- */
-private val SEND_GAP_ALONE = 5.minutes
+/** How often the relay is asked what the other devices left there, and tried again when it could not be reached. */
+private val CHECK_EVERY = 10.minutes
 private val FLUSH_LIMIT = 5.seconds
-private val FIRST_RETRY = 5.seconds
-private val LAST_RETRY = 5.minutes
 
 private val ONCE_LIMIT = 25.seconds
 
@@ -59,8 +54,9 @@ enum class SyncStatus {
 enum class JoinResult { JOINED, NOT_A_CODE, NO_ANSWER }
 
 /**
- * Keeps the records of any number of devices the same. The relay passes the messages of those that are connected on to
- * each other, and keeps the last state sent, encrypted, for those that connect later.
+ * Keeps the records of any number of devices the same. The relay keeps the last state sent, encrypted: a device leaves
+ * there what is new here, and now and then takes what the others left. Only while a code waits for its first device does
+ * the connection stay open.
  */
 class Sync(
     private val relay: Relay,
@@ -82,16 +78,24 @@ class Sync(
     @Volatile
     private var connection: RelayConnection? = null
 
+    /** Shorter in the tests. */
+    var checkEvery = CHECK_EVERY
+
+    /** What this device and the relay had in common at the last exchange. */
+    @Volatile
+    private var synced: SyncState? = null
+
     /**
-     * Stays connected for as long as it runs and the device has a code. When it is cancelled, as the browser does when
-     * the page is hidden, the connection is closed and the status is offline.
+     * Syncs for as long as it runs and the device has a code: at once, soon after a change, and otherwise every
+     * [checkEvery]. When it is cancelled, as the browser does when the page is hidden, what waits is sent and the status
+     * is offline.
      */
     @Suppress("InjectDispatcher") // Merging and encrypting years of records takes a while.
     suspend fun run() = withContext(Dispatchers.Default) {
         if (!isAvailable) return@withContext
         try {
             pairings.pairing.map { it?.copy(isConfirmed = true) }.distinctUntilChanged().collectLatest { pairing ->
-                pairing?.let { stayConnected(it) }
+                pairing?.let { keepInSync(it) }
             }
         } finally {
             mutableStatus.value = SyncStatus.OFFLINE
@@ -141,27 +145,74 @@ class Sync(
         pairings.save(pairing)
     }
 
-    private suspend fun stayConnected(pairing: Pairing) = connecting.withLock {
-        coroutineScope {
-            launch {
-                tables.watch(database, pairing.device, { gap(status) }) {
-                    connection?.events?.trySend(SyncEvent.LocalChange)
+    private suspend fun keepInSync(pairing: Pairing) = coroutineScope {
+        val changes = Channel<Unit>(Channel.CONFLATED)
+        launch {
+            tables.watch(database, pairing.device) {
+                changes.trySend(Unit)
+                connection?.events?.trySend(SyncEvent.LocalChange)
+            }
+        }
+        synced = null
+        try {
+            if (pairings.pairing.first()?.isConfirmed == false) awaitFirstDevice(pairing)
+            while (true) {
+                if (exchange(pairing)) {
+                    delay(SEND_GAP)
+                    withTimeoutOrNull(checkEvery - SEND_GAP) {
+                        do changes.receive() while (tables.read(pairing.device) == synced)
+                    }
+                } else {
+                    // Changes do not hurry this: there is no relay to take them.
+                    delay(checkEvery)
                 }
             }
-            var pause = FIRST_RETRY
-            while (true) {
-                if (attempt { connect(pairing) { it.follow() } }) pause = FIRST_RETRY
-                // At once: during the pause no other device is being looked for.
+        } catch (cancelled: CancellationException) {
+            withContext(NonCancellable) { flush(pairing) }
+            throw cancelled
+        }
+    }
+
+    /** Stays connected until a device has taken the code and has what is here. */
+    private suspend fun awaitFirstDevice(pairing: Pairing) {
+        while (pairings.pairing.first()?.isConfirmed == false) {
+            connecting.withLock { attempt { connect(pairing) { it.followUntilPaired() } } }
+            if (pairings.pairing.first()?.isConfirmed == false) {
                 mutableStatus.value = SyncStatus.OFFLINE
-                delay(pause)
-                pause = minOf(pause * 2, LAST_RETRY)
+                delay(checkEvery)
             }
         }
     }
 
-    /** Whether [connect] got as far as the relay before the connection broke. */
+    /** `false` if the next one should not come before its time. */
+    private suspend fun exchange(pairing: Pairing): Boolean = connecting.withLock {
+        var isReached = false
+        var isDone = false
+        attempt {
+            withTimeoutOrNull(ONCE_LIMIT) {
+                connect(pairing) {
+                    it.exchangeOnce()
+                    isReached = it.isJoined
+                    isDone = it.isJoined && !it.hasOtherVersion
+                    synced = it.agreed
+                }
+            }
+        }
+        if (!isReached) mutableStatus.value = SyncStatus.OFFLINE
+        isDone
+    }
+
+    /** What is still waiting goes as the app goes away, but not to the room of a code that has been left. */
+    private suspend fun flush(pairing: Pairing) {
+        val current = pairings.pairing.first()
+        if (current?.code != pairing.code || !current.isConfirmed) return
+        if (synced != null && tables.read(pairing.device) != synced) {
+            withTimeoutOrNull(FLUSH_LIMIT) { exchange(pairing) }
+        }
+    }
+
     @Suppress("TooGenericExceptionCaught") // Whatever goes wrong has to get into the log.
-    private suspend fun attempt(connect: suspend () -> Unit): Boolean {
+    private suspend fun attempt(connect: suspend () -> Unit) {
         try {
             connect()
         } catch (failure: RelayFailure) {
@@ -171,10 +222,7 @@ class Sync(
             throw failure
         } catch (failure: Exception) {
             log.add(SyncLogKind.FAILED, describe(failure))
-            // As if the relay had not been reached, so the pause grows and this does not repeat every few seconds.
-            return false
         }
-        return mutableStatus.value != SyncStatus.OFFLINE
     }
 
     private suspend fun connect(pairing: Pairing, talk: suspend (Conversation) -> Unit) {
@@ -183,21 +231,11 @@ class Sync(
             connection = opened
             try {
                 log.add(SyncLogKind.SERVER_REACHED)
-                val conversation = Conversation(opened, pairing.device, tables, pairings, mutableStatus, log) { code ->
-                    start(Pairing(code, isConfirmed = true))
-                }
-                try {
-                    talk(conversation)
-                } catch (cancelled: CancellationException) {
-                    // What is still waiting goes as the app goes away or the page is hidden, but not to the room of a
-                    // code that has been left.
-                    withContext(NonCancellable) {
-                        if (pairings.pairing.first()?.code == pairing.code) {
-                            attempt { withTimeoutOrNull(FLUSH_LIMIT) { conversation.tellWaiting() } }
-                        }
-                    }
-                    throw cancelled
-                }
+                talk(
+                    Conversation(opened, pairing.device, tables, pairings, mutableStatus, log) { code ->
+                        start(Pairing(code, isConfirmed = true))
+                    },
+                )
             } finally {
                 connection = null
             }
@@ -205,21 +243,8 @@ class Sync(
     }
 }
 
-/** Waits after something was sent. A device that connects meanwhile gets the next change soon. */
-private suspend fun gap(status: Flow<SyncStatus>) {
-    delay(SEND_GAP)
-    withTimeoutOrNull(SEND_GAP_ALONE - SEND_GAP) { status.first { it == SyncStatus.CONNECTED } }
-}
-
-/**
- * Calls [onQuiet] when something was written, and then nothing more for a moment; and not again before [gap] is over.
- */
-private suspend fun SyncTables.watch(
-    database: AppDatabase,
-    device: String,
-    gap: suspend () -> Unit,
-    onQuiet: () -> Unit,
-) = coroutineScope {
+/** Calls [onQuiet] when something was written, and then nothing more for a moment. */
+private suspend fun SyncTables.watch(database: AppDatabase, device: String, onQuiet: () -> Unit) = coroutineScope {
     val tables = database.invalidationTracker.createFlow("practices", "reminder_slots", "entries")
     val changes = merge(tables.map { }, prayers.map { })
     launch {
@@ -229,16 +254,8 @@ private suspend fun SyncTables.watch(
             read(device)
         }
     }
-    val quiet = Channel<Unit>(Channel.CONFLATED)
-    launch {
-        while (true) {
-            quiet.receive()
-            onQuiet()
-            gap()
-        }
-    }
     changes.collectLatest {
         delay(QUIET_TIME)
-        quiet.send(Unit)
+        onQuiet()
     }
 }
