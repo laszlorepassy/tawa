@@ -142,7 +142,7 @@
 
   .grid {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: var(--space-xxs, 2px);
     justify-items: center;
   }
@@ -155,11 +155,13 @@
   .cell {
     display: grid;
     place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
+    width: 100%;
+    max-width: 2.75rem;
+    aspect-ratio: 1;
   }
 
   .day {
+    padding: 0;
     border: 0;
     border-radius: 50%;
     background: none;

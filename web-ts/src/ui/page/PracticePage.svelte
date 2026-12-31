@@ -1,29 +1,25 @@
 <script lang="ts">
-  // The page of one practice, as the Kotlin app's PracticePage.kt: what is done today on top, then the facts, the malas
-  // when they are counted, and under them everything there has been of the practice: the chart, the days, the weeks,
-  // the months and the calendar, with the notes and the corrections.
+  // The page of one practice, as the Kotlin app's PracticePage.kt: what is done today on top, then the facts and the
+  // malas' times when they are counted, and at the foot the way to the counter. Its history is on the History screen.
   import { live, today } from '../../data/app-db.svelte';
   import { readPracticePage } from '../../data/practice-page';
   import type { LocalDate } from '../../domain/model';
   import { goalOfPractice } from '../../domain/today';
-  import type { PracticeOfDay } from '../../domain/stats';
+  import MoreButton from '../components/MoreButton.svelte';
   import ScreenTopBar from '../components/ScreenTopBar.svelte';
+  import Icon from '../Icon.svelte';
   import { clockText } from '../practice/practice-texts';
   import { t } from '../i18n.svelte';
+  import { LIGHT_SCHEME, contrastingInk, parseHex, practiceFill, toHex } from '../theme';
   import { back, go, openSubView } from '../nav.svelte';
   import type { Route } from '../routes';
   import NoteDialog from '../today/NoteDialog.svelte';
   import ChangeMalasDialog from './ChangeMalasDialog.svelte';
-  import DayAdditionDialog from './DayAdditionDialog.svelte';
-  import DayCorrectionDialog from './DayCorrectionDialog.svelte';
-  import History from './History.svelte';
   import MalaRecords from './MalaRecords.svelte';
   import MantraCounter from './MantraCounter.svelte';
-  import MantraDays from './MantraDays.svelte';
-  import NotesView from './NotesView.svelte';
   import TodayCard from './TodayCard.svelte';
   import { countOneMantra, saveNoteOfSlot, setMalasOfDay } from './page-actions';
-  import { weekText } from './page-texts';
+  import { mantraSummary, sittingsTodaySentence, weekText } from './page-texts';
   import { createRunner } from './runner.svelte';
 
   let { practiceId, from, onBeginSitting }: {
@@ -52,8 +48,8 @@
 
   const runner = createRunner();
 
-  /** The parts of the page: the practice itself, or one of the counter's and the mantra screens. */
-  type View = 'page' | 'counter' | 'days' | 'notes';
+  /** The page itself, or the counter over it. */
+  type View = 'page' | 'counter';
   let view = $state<View>('page');
   let closeView = $state.raw<() => void>(() => {});
   function show(next: View) {
@@ -61,15 +57,9 @@
     view = next;
   }
 
-  /** The question open now, with what it is about as it was when it was opened. */
-  type Dialog =
-    | { kind: 'correct'; date: LocalDate; practice: PracticeOfDay }
-    | { kind: 'add'; date: LocalDate }
-    | { kind: 'malas'; date: LocalDate }
-    | { kind: 'note'; date: LocalDate; slotId: number };
+  /** The question open now: the malas of a day, or the note of a finished one, as it was when it was opened. */
+  type Dialog = { kind: 'malas'; date: LocalDate } | { kind: 'note'; date: LocalDate; slotId: number };
   let dialog = $state.raw<Dialog | null>(null);
-  const correcting = $derived(dialog?.kind === 'correct' ? dialog : null);
-  const adding = $derived(dialog?.kind === 'add' ? dialog : null);
   const changingMalas = $derived(dialog?.kind === 'malas' ? dialog : null);
   const noting = $derived(dialog?.kind === 'note' ? dialog : null);
 
@@ -99,10 +89,16 @@
     go({ name: 'editor', practiceId, from: { name: 'practice', practiceId, from }, addsReminder: false });
   }
 
+  const dailyGoal = $derived.by(() => {
+    const target = page ? goalOfPractice(page.practice).target : 1;
+    return target > 1 ? target : null;
+  });
   const facts = $derived.by(() => {
     if (!page) return [];
     const items: { label: string | null; text: string }[] = [];
     if (page.row.week) items.push({ label: null, text: t('week_progress', page.row.week.done, page.row.week.target) });
+    if (page.mantra) items.push({ label: null, text: mantraSummary(page.mantra, dailyGoal, page.today) });
+    if (page.practice.practiceType === 'TIMED') items.push({ label: null, text: sittingsTodaySentence(page.row.done, page.row.goal.target) });
     if (page.practice.practiceType !== 'COUNT') items.push({ label: t('practice_week'), text: weekText(page.days, page.today) });
     const times = page.slots
       .filter((s) => s.enabled)
@@ -114,10 +110,7 @@
     return items;
   });
 
-  const dailyGoal = $derived.by(() => {
-    const target = page ? goalOfPractice(page.practice).target : 1;
-    return target > 1 ? target : null;
-  });
+  const fill = $derived(practiceFill(page?.practice.colorArgb ?? 0, parseHex(LIGHT_SCHEME.surfaceContainer)));
 </script>
 
 {#if page === undefined}
@@ -138,70 +131,55 @@
     onCount={() => countOneMantra(practiceId, page.today)}
     onBack={closeView}
   />
-{:else if view === 'days' && page.mantra}
-  <MantraDays mantra={page.mantra} onBack={closeView} onChangeDay={(date) => open({ kind: 'malas', date })} />
-{:else if view === 'notes'}
-  <NotesView days={page.days} onBack={closeView} />
 {:else}
-  <ScreenTopBar title={page.practice.name} onBack={() => back(from)}>
-    {#snippet actions()}
-      <button type="button" class="text-action" onclick={edit}>{t('practice_edit')}</button>
-    {/snippet}
-  </ScreenTopBar>
-  <div class="body">
-    {#if page.practice.notes}<p class="description">{page.practice.notes}</p>{/if}
-    {#if runner.failure && !dialog}<p class="failure" role="alert">{runner.failure}</p>{/if}
+  <div class="page">
+    <ScreenTopBar title={page.practice.name} onBack={() => back(from)}>
+      {#snippet actions()}
+        <MoreButton items={[{ label: t('practice_edit'), onClick: edit }]} />
+      {/snippet}
+    </ScreenTopBar>
+    <div class="body">
+      {#if page.practice.notes}<p class="description">{page.practice.notes}</p>{/if}
+      {#if runner.failure && !dialog}<p class="failure" role="alert">{runner.failure}</p>{/if}
 
-    <section class="card">
-      <h2 class="heading">{t('practice_facts_today')}</h2>
-      <TodayCard
-        {page}
-        {runner}
-        {onBeginSitting}
-        onCounter={() => show('counter')}
-        onDays={() => show('days')}
-        onMalas={() => open({ kind: 'malas', date: page.today })}
-        onFinished={(slotId) => open({ kind: 'note', date: page.today, slotId })}
-      />
-    </section>
+      <section class="card">
+        <TodayCard
+          {page}
+          {runner}
+          {onBeginSitting}
+          onMalas={() => open({ kind: 'malas', date: page.today })}
+          onFinished={(slotId) => open({ kind: 'note', date: page.today, slotId })}
+        />
+      </section>
 
-    <section class="card low">
-      <ul class="facts">
-        {#each facts as fact, index (index)}
-          <li>
-            {#if fact.label}<span class="label">{fact.label}</span>{/if}
-            <span>{fact.text}</span>
-          </li>
-        {/each}
-      </ul>
-    </section>
+      <section class="card low">
+        <ul class="facts">
+          {#each facts as fact, index (index)}
+            <li>
+              {#if fact.label}<span class="label">{fact.label}</span>{/if}
+              <span>{fact.text}</span>
+            </li>
+          {/each}
+        </ul>
+      </section>
 
-    {#if page.mantra}<MalaRecords records={page.records} today={page.today} />{/if}
+      {#if page.mantra}<MalaRecords records={page.records} today={page.today} />{/if}
+    </div>
 
-    <section class="history">
-      <div class="history-head">
-        <h2 class="heading">{t('menu_statistics')}</h2>
-        <button type="button" class="secondary" onclick={() => show('notes')}>{t('notes_title')}</button>
+    {#if page.mantra}
+      <!-- At the foot of the screen, apart from the keeping of the malas. -->
+      <div class="foot">
+        <button type="button" class="counter-bar" style:background={toHex(fill)} style:color={toHex(contrastingInk(fill))} onclick={() => show('counter')}>
+          <Icon name="Beads" />
+          <span>{t('mantras_counter')}</span>
+          <Icon name="ChevronEnd" />
+        </button>
       </div>
-      <History
-        type={page.practice.practiceType}
-        color={page.practice.colorArgb}
-        days={page.days}
-        today={page.today}
-        onChange={(date, practice) => open({ kind: 'correct', date, practice })}
-        onAdd={(date) => open({ kind: 'add', date })}
-      />
-    </section>
+    {/if}
   </div>
 {/if}
 
 {#if page}
-  {#if correcting}
-    <DayCorrectionDialog practice={correcting.practice} date={correcting.date} mantra={page.mantra} {runner} onDone={close} />
-  {/if}
-  {#if adding}
-    <DayAdditionDialog practice={page.practice} date={adding.date} {runner} onDone={close} />
-  {/if}
   {#if changingMalas && page.mantra}
     <ChangeMalasDialog
       mantra={page.mantra}
@@ -225,6 +203,40 @@
 {/if}
 
 <style>
+  /* Fills the screen above the navigation bar, so that the counter's bar is at its foot. */
+  .page {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100dvh - var(--navigation-height, 0px));
+  }
+
+  .foot {
+    position: sticky;
+    bottom: var(--navigation-height, 0px);
+    margin-top: auto;
+    padding: var(--space-md) var(--space-lg);
+    background: var(--background);
+  }
+
+  .counter-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    width: 100%;
+    min-height: var(--dimen-min-touch-target);
+    padding: var(--space-lg);
+    border: 0;
+    border-radius: 16px;
+    font: inherit;
+    font-size: var(--type-title-medium);
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .counter-bar span {
+    flex: 1;
+  }
+
   .body {
     display: grid;
     gap: var(--space-lg);
@@ -239,8 +251,7 @@
     overflow-wrap: anywhere;
   }
 
-  .card,
-  .history {
+  .card {
     display: grid;
     gap: var(--space-md);
     padding: var(--space-lg);
@@ -251,20 +262,6 @@
 
   .card.low {
     background: var(--surface-container-low);
-  }
-
-  .heading {
-    margin: 0;
-    font-size: var(--type-title-medium);
-    font-weight: 500;
-  }
-
-  .history-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-sm);
   }
 
   .facts {
@@ -309,20 +306,4 @@
     margin: var(--space-xl) auto;
   }
 
-  .text-action,
-  .secondary {
-    min-height: var(--dimen-min-touch-target);
-    padding: 0 var(--space-md);
-    border: 1px solid var(--outline);
-    border-radius: 999px;
-    background: none;
-    color: var(--primary);
-    font: inherit;
-    font-weight: 500;
-    cursor: pointer;
-  }
-
-  .text-action {
-    border: 0;
-  }
 </style>

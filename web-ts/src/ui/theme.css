@@ -182,6 +182,12 @@ html {
   font-size: 100%;
 }
 
+/* A grid without columns of its own is as wide as its place, not as its widest content: a long row (a chart, a row of
+   chips) scrolls inside it instead of pushing the page wider than a narrow screen. */
+* {
+  grid-auto-columns: minmax(0, 1fr);
+}
+
 body {
   margin: 0;
   background: var(--background);

@@ -6,17 +6,15 @@
   import { openSlotOf } from '../today/today-data';
   import { t } from '../i18n.svelte';
   import { addOneMala, finishToday, saveTimerLength, takeBackToday } from './page-actions';
-  import { mantraSummary, sittingsTodaySentence } from './page-texts';
+  import Icon from '../Icon.svelte';
   import type { Runner } from './runner.svelte';
 
   // What is done with the practice today: the timer's length and the begin of a sitting, the
   // malas to count, or the "Done" of a practice that is only done or not. Every change is one write, a second tap waits.
-  let { page, runner, onBeginSitting, onCounter, onDays, onMalas, onFinished }: {
+  let { page, runner, onBeginSitting, onMalas, onFinished }: {
     page: PracticePageData;
     runner: Runner;
     onBeginSitting: (practiceId: number) => void;
-    onCounter: () => void;
-    onDays: () => void;
     onMalas: () => void;
     onFinished: (slotId: number) => void;
   } = $props();
@@ -31,8 +29,6 @@
     lengthText.trim() !== '' && Number.isInteger(lengthValue) && lengthValue >= MIN_TIMER_MINUTES && lengthValue <= MAX_TIMER_MINUTES,
   );
   const lengthChanged = $derived(lengthText.trim() !== String(practice.timerMinutes));
-
-  const dailyGoal = $derived(row.goal.target > 1 ? row.goal.target : null);
 
   const doneText = $derived(
     row.goal.target > 1 ? `${row.done} / ${row.goal.target}` : row.done > 0 ? t('practice_done') : t('practice_not_done'),
@@ -87,16 +83,12 @@
     </label>
   </form>
   <button type="button" class="primary" disabled={runner.busy || !lengthValid} onclick={begin}>{t('timer_begin')}</button>
-  <p class="hint">{sittingsTodaySentence(row.done, row.goal.target)}</p>
 {:else if practice.practiceType === 'COUNT' && page.mantra}
-  <p class="sentence">{mantraSummary(page.mantra, dailyGoal, page.today)}</p>
   <div class="actions">
     <button type="button" class="primary" disabled={runner.busy} onclick={addMala}>{t('mantras_add_one')}</button>
-    <button type="button" class="secondary" disabled={runner.busy} onclick={onMalas}>{t('mantras_change')}</button>
-  </div>
-  <div class="actions">
-    <button type="button" class="secondary" onclick={onCounter}>{t('mantras_counter')}</button>
-    <button type="button" class="secondary" onclick={onDays}>{t('mantras_days')}</button>
+    <button type="button" class="pencil" aria-label={t('mantras_change')} disabled={runner.busy} onclick={onMalas}>
+      <Icon name="Pencil" />
+    </button>
   </div>
 {:else}
   <p class="sentence">{t('practice_today', doneText)}</p>
@@ -145,12 +137,6 @@
     font-size: var(--type-title-medium);
   }
 
-  .hint {
-    margin: 0;
-    color: var(--on-surface-variant);
-    font-size: var(--type-body-medium);
-  }
-
   .actions {
     display: flex;
     flex-wrap: wrap;
@@ -158,7 +144,6 @@
   }
 
   .primary,
-  .secondary,
   .link {
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-lg);
@@ -175,10 +160,16 @@
     color: var(--on-primary);
   }
 
-  .secondary {
+  .pencil {
+    display: grid;
+    place-items: center;
+    width: var(--dimen-min-touch-target);
+    height: var(--dimen-min-touch-target);
     border: 1px solid var(--outline);
+    border-radius: 50%;
     background: none;
     color: var(--primary);
+    cursor: pointer;
   }
 
   .link {

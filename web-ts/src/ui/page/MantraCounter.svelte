@@ -7,6 +7,7 @@
   import { t } from '../i18n.svelte';
   import { LIGHT_SCHEME, contrastingInk, parseHex, practiceFill, toHex } from '../theme';
   import { looseSentence, malasOfGoalText } from './page-texts';
+  import { getBoolean, setBoolean } from '../../data/settings';
 
   // One mantra on the whole screen: a tap anywhere counts one, and the ring fills with the mala. Taps are never dropped:
   // each one counts, the writes wait in turn. A vibration tells when a mala is full, where the device can vibrate. The
@@ -19,7 +20,13 @@
     onBack: () => void;
   } = $props();
 
-  let helpOpen = $state(false);
+  // Open by itself the first time, until it is closed.
+  const HINT_SEEN = 'counter_hint_seen';
+  let helpOpen = $state(getBoolean(HINT_SEEN) !== true);
+  const toggleHelp = () => {
+    if (helpOpen) setBoolean(HINT_SEEN, true);
+    helpOpen = !helpOpen;
+  };
   let failure = $state<string | null>(null);
 
   const fill = $derived(practiceFill(mantra.colorArgb, parseHex(LIGHT_SCHEME.surfaceContainer)));
@@ -73,31 +80,37 @@
       <Icon name="ChevronStart" />
     </button>
     <h2 class="name">{mantra.name}</h2>
-    <button type="button" class="help" aria-pressed={helpOpen} onclick={() => (helpOpen = !helpOpen)}>
-      {t('mantras_counter_help')}
+    <button type="button" class="icon" aria-label={t('mantras_counter_help')} aria-pressed={helpOpen} onclick={toggleHelp}>
+      <Icon name="Help" />
     </button>
   </header>
   {#if helpOpen}
-    <p class="help-text">{t('mantras_counter_hint_tap')}</p>
+    <div class="help-text">
+      <p>{t('mantras_counter_hint_tap')}</p>
+      <button type="button" class="dismiss" onclick={toggleHelp}>{t('action_dismiss')}</button>
+    </div>
   {/if}
-  <button type="button" class="count" aria-describedby="loose-sentence" onclick={countOne}>
+  <button type="button" class="count" aria-label={t('mantras_count_one')} aria-describedby="loose-sentence" onclick={countOne}>
     <span class="ring" style:--progress={`${progress}%`}>
       <span class="loose">{mantra.looseMantras}</span>
     </span>
     <span class="today">{todayText}</span>
     <span class="total">{totalText}</span>
-    <span class="sentence" id="loose-sentence">{looseSentence(mantra.looseMantras)}</span>
-    <span class="tap">{t('mantras_count_one')}</span>
+    <span class="hidden" id="loose-sentence">{looseSentence(mantra.looseMantras)}</span>
   </button>
   {#if failure}<p class="failure" role="alert">{failure}</p>{/if}
 </div>
 
 <style>
   .counter {
+    /* The whole screen, over the navigation bar too. */
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    overflow: auto;
     display: flex;
     flex-direction: column;
     gap: var(--space-md);
-    min-height: 100dvh;
     padding: var(--space-sm) var(--space-lg) var(--space-lg);
     box-sizing: border-box;
     background: var(--fill);
@@ -121,8 +134,7 @@
     font-weight: 400;
   }
 
-  .icon,
-  .help {
+  .icon {
     min-height: var(--dimen-min-touch-target);
     border: 1px solid currentColor;
     background: none;
@@ -133,23 +145,33 @@
 
   .icon {
     display: grid;
+    flex: none;
     place-items: center;
     width: var(--dimen-min-touch-target);
+    padding: 0;
     border-radius: 50%;
   }
 
-  .help {
-    padding: 0 var(--space-md);
-    border-radius: 999px;
-  }
-
-  .help[aria-pressed='true'] {
-    background: color-mix(in srgb, currentColor 18%, transparent);
-  }
-
   .help-text {
-    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
     font-size: var(--type-body-medium);
+  }
+
+  .help-text p {
+    flex: 1;
+    margin: 0;
+  }
+
+  .dismiss {
+    min-height: var(--dimen-min-touch-target);
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
   }
 
   .count {
@@ -172,7 +194,7 @@
   .ring {
     display: grid;
     place-items: center;
-    width: min(70vw, 260px);
+    width: min(70vw, 240px);
     aspect-ratio: 1;
     border-radius: 50%;
     background: conic-gradient(var(--ink) var(--progress), color-mix(in srgb, var(--ink) 18%, transparent) 0);
@@ -192,11 +214,17 @@
     font-size: var(--type-headline-small);
   }
 
-  .total,
-  .sentence,
-  .tap {
+  .total {
     font-size: var(--type-body-medium);
     opacity: 0.85;
+  }
+
+  .hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 
   .failure {

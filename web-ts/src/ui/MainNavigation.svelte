@@ -73,6 +73,11 @@
     min-width: 0;
   }
 
+  /* For what is to stay above the bar. */
+  .shell {
+    --navigation-height: calc(5rem + env(safe-area-inset-bottom));
+  }
+
   nav {
     position: sticky;
     bottom: 0;
@@ -100,7 +105,7 @@
   .pill {
     display: grid;
     place-items: center;
-    width: 4rem;
+    width: min(4rem, 100%);
     height: 2rem;
     border-radius: 1rem;
   }
@@ -126,6 +131,7 @@
 
   @media (min-width: 600px) {
     .shell {
+      --navigation-height: 0px;
       flex-direction: row;
     }
 
