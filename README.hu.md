@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Segítő a napi meditációhoz: emlékeztetők, időmérő az ülésekhez és málászámláló.</strong><br>
-  Mindenhol működik: bármely böngészőben, és appként Androidon, Windowson és Linuxon. Ingyenes, nyílt forráskódú, nincs benne reklám, és fiók sem kell hozzá.
+  Egy app minden eszközre: telefonra, táblagépre és számítógépre, a böngészőből telepíthető, alkalmazásbolt nélkül. Ingyenes, nyílt forráskódú, nincs benne reklám, és fiók sem kell hozzá.
 </p>
 
 <p align="center">
@@ -22,14 +22,22 @@
 
 ## Letöltés
 
-| Hol? | Itt éred el | Indulás |
-| --- | --- | --- |
-| **Bármely böngészőben** (iPhone-on, Macen is) | [**tawa.repassylaszlo.hu**](https://tawa.repassylaszlo.hu) | Nem kell telepíteni. iPhone-on: *Megosztás*, majd *Főképernyőhöz adás*. |
-| **Android** 12 vagy újabb | [**tawa-2026-12-31.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-31.apk) | Nyisd meg a telefonon, és engedélyezd a telepítést. |
-| **Windows** 11 | [**Tawa-setup-2026-12-31.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-31.exe) | Futtasd; ha a Windows figyelmeztet: *További információ*, majd *Futtatás mindenképpen*. |
-| **Linux**, 64 bites Intel vagy AMD | [**Tawa-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage) | Engedélyezd a futtatását (`chmod +x Tawa-x86_64.AppImage`), majd kattints rá duplán. |
+**Egy app minden eszközre.** Nincs telepítőfájl és nincs alkalmazásbolt: nyisd meg a [**tawa.repassylaszlo.hu**](https://tawa.repassylaszlo.hu) címet, és telepítsd a böngészőből. Saját ikonja és ablaka lesz, internet nélkül is fut, és magától frissül.
 
-Az appok maguktól frissülnek. Böngészőben az emlékeztetők csak addig jönnek, amíg az oldal nyitva van.
+<p align="center"><strong><a href="https://tawa.repassylaszlo.hu">▶ A Tawa telepítése</a></strong></p>
+
+| Eszköz | Telepítés |
+| --- | --- |
+| **Android** | Chrome-ban: a *Telepítés* gomb, vagy a menüben *Alkalmazás telepítése*. |
+| **iPhone, iPad** | Safariban: *Megosztás*, majd *Főképernyőhöz adás*. |
+| **Windows, Linux, ChromeOS** | Chrome-ban vagy Edge-ben: a *Telepítés* gomb, vagy a címsor telepítés ikonja. |
+| **Mac** | Safariban: *Fájl*, majd *Hozzáadás a Dockhoz*; Chrome-ban: a *Telepítés* gomb. |
+
+Ahol a böngésző nem tud telepíteni (például asztali Firefox), az app a böngészőben is teljes értékűen fut. Az emlékeztetők addig jönnek, amíg az app nyitva van; ha a Beállításokban bekapcsolod ezt: *Jelzés bezárt appnál*, bezárva is jönnek, az utolsó megnyitás után 14 napig.
+
+### A régi Android-, Windows- vagy Linux-appról váltasz?
+
+Mivel a legtöbben a webes változatot használják, a többit nyugdíjazzuk. A régi appban: *További › Mentés és visszatöltés › Adatok exportálása*. Aztán telepítsd a Tawát a fenti módon, töltsd vissza benne a fájlt, és távolítsd el a régit.
 
 <p align="center">
   <img src="docs/screenshots/reminders.png" width="24%" alt="Emlékeztetők: a mai gyakorlatok, az időpontjaik, és hogy mennyi van meg a napi célokból">

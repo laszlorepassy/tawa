@@ -27,20 +27,24 @@ Ami már van: web app manifest (`web/src/wasmJsMain/resources/index.html`), `isI
 - [ ] **Útmutató:** `docs/guide.md` és `docs/guide.hu.md`, *A webes app* rész.
 - [ ] **Kipróbálás:** Chrome vagy Edge (telepítés, *Most nem*, újratöltés, *Beállítások*), Android, iPhone, iPad, Mac Safari, Firefox; telepített ablakban ne jelenjen meg semmi.
 
-## Csak web: az asztali és az Android app megszüntetése (szándék, törölni még nem kell)
+## Csak web: az asztali és az Android app megszüntetése (eldöntve)
 
-Cél: kevesebb build-probléma, és a saját napi használat is a webes appot próbálja, hogy az iPhone-os és Maces felhasználóknak biztosan jó legyen.
+Egyetlen kiadás marad, a web (`https://tawa.repassylaszlo.hu`). A részletek: [docs/web-only-plan.md](docs/web-only-plan.md).
 
-Tudni kell hozzá:
+### A búcsúkiadás (2026-12-31)
 
-- Az Android Chrome nem ugyanaz, mint az iPhone Safarija: az értesítés, a tárolás, a telepítés és a hang eltérhet. Az iPhone-os és Maces működést valódi Apple-eszközön is ki kell próbálni.
-- Androidon is elvész a megbízható emlékeztető zárt appnál (helyette Web Push, 14 napig) és a hangerőgombos malaszámlálás.
+- [ ] Web elsőként: telepítés felajánlása, visszatöltés a kezdőlapról, a frissítés nem kapcsolható ki.
+- [ ] Búcsúváltozat Androidra, Windowsra és Linuxra: mentés fájlba, útmutató a webre, eltávolítás (mindig elérhető).
+- [ ] README, repassylaszlo.hu: egy app minden eszközre.
 
-Teendők, ebben a sorrendben:
+### A kiadás után
 
-- [ ] **Átállás kipróbálása:** a saját telefonon a webes app napi használatra, az adatok szinkronnal átvéve.
-- [ ] **Közös fájlok kiköltöztetése:** a szövegek a `shared/src/androidMain/res/values*/strings.xml`-ben, a hangok az `app/src/main/res/raw`-ban vannak, a webes build is innen veszi őket. Törlés előtt át kell tenni (`shared/build.gradle.kts`, `web/build.gradle.kts`, `scripts/make_chime.sh`, `ChimeTest.kt`).
-- [ ] **Tesztek átmentése:** a `desktop/src/test` 193 tesztjéből csak kb. 21 szól egyértelműen asztali dologról, a többi nagyrészt közös viselkedést ellenőriz; új tesztkörnyezet kell nekik (`TestApp`, `DesktopState` helyett). A `shared` `desktop` JVM-célja a tesztekhez maradhat. Az `app` tesztjeit is át kell nézni, mielőtt törlődnek.
-- [ ] **Búcsúkiadás** asztalra és Androidra: nincs több frissítés, az adatok szinkronnal vagy exporttal átvihetők a webre. Enélkül a régi appok nem létező kézi letöltést ajánlanának.
-- [ ] **Törlés és átírás:** az `app` és a `desktop` modul, a `shared` `androidMain` és `desktopMain` éles része, az önfrissítő; `docker/windows`, `docker/linux`, az emulátoros tesztek, az Android SDK a Docker-képből; `scripts/build_windows.sh`, `scripts/build_linux.sh`, a kiadási kulcs szkriptje, a `dev.sh` és a `scripts/publish.sh` érintett részei; `.github/workflows/build.yml`.
-- [ ] **Leírások:** README, útmutató és fejlesztői leírás mindkét nyelven, a hibabejelentő sablon, valamint a repassylaszlo.hu oldala.
+- [ ] A saját eszközök átállítása még aznap (a régi appok két nap múlva maguktól is frissülnek).
+- [ ] `publish` alapból csak web (`scripts/publish.sh`, `dev.sh`, `dev.cmd`), még az első webes javítás előtt; a `latest` kiadás és a fájljai örökre változatlanok.
+- [ ] `.github/workflows/build.yml` törlése, `utolso-nativ` címke.
+- [ ] A webes szinkronhiba (`ClassCastException: Cannot cast null to kotlin.String` a telefonos webappban): még nincs javítva. A napló most a lépést is kiírja; kell a telefon típusa és naplója.
+- [ ] `docs/guide*.md`, `docs/development*.md`, a film szövegei: a natív appok nélkül.
+- [ ] Az elveszett funkciók (rezgés, „Ne zavarj”, gong zárolt telefonon) felsorolása az útmutatóban.
+- [ ] Webes visszatöltés: a fájlválasztó `.json` kiterjesztést is fogadjon el.
+- [ ] A weben egyszerre csak egy figyelmeztető kártya.
+- [ ] Néhány héttel később: a natív kód törlése (előtte a szövegek, hangok és tesztek átmentése).

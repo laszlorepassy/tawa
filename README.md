@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>A helper for daily meditation: reminders, a sitting timer and a mala counter.</strong><br>
-  Works everywhere: in any browser, and as an app for Android, Windows and Linux. Free, open source, without ads or an account.
+  One app for every device: phone, tablet and computer, installed from the browser, with no app store. Free, open source, without ads or an account.
 </p>
 
 <p align="center">
@@ -22,14 +22,22 @@
 
 ## Download
 
-| Where | Get it | To start |
-| --- | --- | --- |
-| **Any browser** (iPhone, Mac too) | [**Open tawa.repassylaszlo.hu**](https://tawa.repassylaszlo.hu) | Nothing to install. On an iPhone: *Share*, then *Add to Home Screen*. |
-| **Android** 12 or newer | [**tawa-2026-12-31.apk**](https://github.com/laszlorepassy/tawa/releases/latest/download/tawa-2026-12-31.apk) | Open it on the phone and allow the installation. |
-| **Windows** 11 | [**Tawa-setup-2026-12-31.exe**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-setup-2026-12-31.exe) | Run it; if Windows warns: *More info*, then *Run anyway*. |
-| **Linux**, 64-bit Intel or AMD | [**Tawa-x86_64.AppImage**](https://github.com/laszlorepassy/tawa/releases/latest/download/Tawa-x86_64.AppImage) | Allow it to run (`chmod +x Tawa-x86_64.AppImage`), then double-click it. |
+**One app for every device.** No installer file and no app store: open [**tawa.repassylaszlo.hu**](https://tawa.repassylaszlo.hu) and install it from your browser. It gets its own icon and window, works without internet, and updates itself.
 
-The apps update themselves. In a browser, reminders only come while the page is open.
+<p align="center"><strong><a href="https://tawa.repassylaszlo.hu">▶ Install Tawa</a></strong></p>
+
+| Device | How to install |
+| --- | --- |
+| **Android** | In Chrome: the *Install* button, or *Install app* in the menu. |
+| **iPhone, iPad** | In Safari: *Share*, then *Add to Home Screen*. |
+| **Windows, Linux, ChromeOS** | In Chrome or Edge: the *Install* button, or the install icon in the address bar. |
+| **Mac** | In Safari: *File*, then *Add to Dock*; in Chrome: the *Install* button. |
+
+Where a browser cannot install apps (desktop Firefox, for example), Tawa runs fully in the browser. Reminders come while the app is open; turn on *Reminders while closed* in the settings to get them while it is closed too, for up to 14 days after you last opened it.
+
+### Moving from the old Android, Windows or Linux app?
+
+Most people use the web version, so we are retiring the others. In the old app: *More › Backup and restore › Export data*. Then install Tawa as above, load the file in it, and uninstall the old app.
 
 <p align="center">
   <img src="docs/screenshots/reminders.png" width="24%" alt="Reminders: today's practices, their times and the progress towards each goal">
