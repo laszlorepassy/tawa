@@ -25,7 +25,7 @@ import { restoreBackup } from "../../data/restore";
 import { loadData } from "../../data/store";
 import { MANTRAS_PER_MALA } from "../../domain/stats";
 import type { LocalDate, PracticeType } from "../../domain/model";
-import { fireDue } from "../../pwa/fire-due";
+import { createSittingWait, fireDue } from "../../pwa/fire-due";
 import { GENERAL_SCOPE, readPrayers, setPrayerChoices, setPrayerWording, type PrayerStorage } from "../prayers";
 import { setupKeyOf } from "../instants";
 import type { SyncState } from "../items";
@@ -282,7 +282,8 @@ export class Device {
   async tick(minute?: number): Promise<void> {
     if (minute !== undefined) this.clock.now = msOf(minute);
     await reconcile(this.db, this.env);
-    await fireDue(this.db, this.clock.now, false);
+    // No sitting runs in these tests, so no reminder waits for one.
+    await fireDue(this.db, this.clock.now, false, createSittingWait(() => false));
   }
 
   /** The names of the practices whose reminders are on the screen: fired, and not answered. */

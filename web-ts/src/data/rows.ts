@@ -1,5 +1,5 @@
 // The rows of the database, column for column as in Entities.kt. Nullable columns are `null`, never missing.
-import type { EntryStatus, LocalDate, PracticeType } from '../domain/model';
+import type { Entry, EntryStatus, LocalDate, PracticeType } from '../domain/model';
 
 /** `slotId` of an entry that belongs to no reminder time. */
 export const NO_SLOT = 0;
@@ -51,3 +51,13 @@ export interface Data {
   slots: SlotRow[];
   entries: EntryRow[];
 }
+
+/** An entry row as the domain sees it: no slot is `null`, not `NO_SLOT`. */
+export const entryOfRow = (e: EntryRow): Entry => ({
+  practiceId: e.practiceId,
+  date: e.date,
+  slotId: e.slotId === NO_SLOT ? null : e.slotId,
+  status: e.status,
+  value: e.value,
+  minutes: e.minutes,
+});

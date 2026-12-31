@@ -58,7 +58,8 @@ export class Conversation {
     // What the relay kept comes first: it is taken over before anything is sent, or it would be written over.
     await this.receiveWithin(this.d.timing.peerWait, () => this.isJoined);
     if (this.isPeerHere) await this.receiveWithin(this.d.timing.answerWait, () => this.isSettled || !this.isPeerHere);
-    await this.tellNews();
+    // Until the relay has said who is here, what it kept is not known yet: telling now would write over it.
+    if (this.isJoined) await this.tellNews();
     await this.receiveWithin(this.d.timing.answerWait, () => !this.isStoring);
   }
 

@@ -14,15 +14,12 @@ export interface DueCandidate {
 /** The longest a browser timer may wait (a 32-bit signed delay); a later time is looked at again when it comes. */
 export const MAX_TIMER_DELAY = 2_147_483_647;
 
-/** The occurrences that are due now: armed, and their time has come. Nothing is due while the reminders are paused. */
-export const dueOccurrences = <T extends DueCandidate>(rows: readonly T[], now: number, paused: boolean): T[] =>
-  paused ? [] : rows.filter((row) => row.state === 'ARMED' && row.scheduledAtEpochMs <= now);
-
-/** The armed occurrences still to come, the earliest first: what the push plan lists. */
-export const upcomingOccurrences = <T extends DueCandidate>(rows: readonly T[], now: number): T[] =>
-  rows
-    .filter((row) => row.state === 'ARMED' && row.scheduledAtEpochMs > now)
-    .sort((a, b) => a.scheduledAtEpochMs - b.scheduledAtEpochMs);
+/**
+ * The occurrences that are due now: armed, and their time has come. Pausing does not stop them being due; they are
+ * fired silently (see fire-due.ts).
+ */
+export const dueOccurrences = <T extends DueCandidate>(rows: readonly T[], now: number): T[] =>
+  rows.filter((row) => row.state === 'ARMED' && row.scheduledAtEpochMs <= now);
 
 /** The delay of a timer for [at]: none when it is past, and at most [MAX_TIMER_DELAY]. */
 export const timerDelay = (at: number, now: number): number => Math.min(Math.max(0, at - now), MAX_TIMER_DELAY);

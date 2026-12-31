@@ -10,12 +10,16 @@
   import { askForNotifications, notificationStatus, refreshNotifications, notifications } from '../../pwa/notify.svelte';
   import { findPushKey, pushOffered, push, turnPushOff, turnPushOn } from '../../pwa/push.svelte';
   import { refreshPush } from '../../pwa/reminders.svelte';
+  import { gongOn, remindersPaused, setGongOn, setRemindersPaused } from '../../pwa/reminder-settings';
   import { dismissPersistOffer, readPersistState, requestPersist } from '../../pwa/persist';
   import { persistHintFor, type PersistState } from '../../pwa/persist-rules';
   import type { NotificationStatus } from '../../pwa/notice-rules';
   import { withHint } from '../pwa/pwa-texts';
 
   let persist = $state<PersistState | null>(null);
+  // The reminders' switches, as WebReminders.kt has them; the state is read when shown.
+  let paused = $state(remindersPaused());
+  let gong = $state(gongOn());
 
   onMount(() => {
     refreshNotifications();
@@ -39,6 +43,17 @@
     void turnPushOn().then((done) => {
       if (done) void refreshPush();
     });
+  };
+
+  // Paused, no reminder is posted and the plan for the closed app is empty; the plan is made again at once.
+  const onPaused = (on: boolean) => {
+    setRemindersPaused(on);
+    paused = on;
+    void refreshPush();
+  };
+  const onGong = (on: boolean) => {
+    setGongOn(on);
+    gong = on;
   };
 
   // The request goes out at once, from the click; its answer is shown when it comes.
@@ -81,6 +96,21 @@
   {/if}
 </div>
 <SettingsRowDivider />
+
+<SectionHeader title={t('menu_reminders')} />
+
+<SettingsSwitchRow title={t('web_reminders_pause')} checked={paused} onchange={onPaused} />
+<SettingsRowDivider />
+<SettingsSwitchRow title={t('web_reminders_sound')} checked={gong} onchange={onGong} />
+<SettingsRowDivider />
+
+{#if paused}
+  <div class="row">
+    <span class="name">{t('today_paused')}</span>
+    <button type="button" class="action" onclick={() => onPaused(false)}>{t('web_sitting_resume')}</button>
+  </div>
+  <SettingsRowDivider />
+{/if}
 
 {#if pushOffered()}
   <SettingsSwitchRow

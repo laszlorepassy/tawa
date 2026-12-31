@@ -6,7 +6,6 @@ import {
   daysFrom,
   dueOccurrences,
   timerDelay,
-  upcomingOccurrences,
   type ComeBackState,
 } from './reminder-rules';
 
@@ -20,15 +19,7 @@ const rows = [
 
 describe('the occurrences due', () => {
   it('are the armed ones whose time has come', () => {
-    expect(dueOccurrences(rows, NOW, false).map((r) => r.id)).toEqual([1, 2]);
-  });
-
-  it('are none while the reminders are paused', () => {
-    expect(dueOccurrences(rows, NOW, true)).toEqual([]);
-  });
-
-  it('are the armed ones still to come, earliest first', () => {
-    expect(upcomingOccurrences([rows[2]!, rows[0]!, { id: 5, state: 'ARMED', scheduledAtEpochMs: NOW + 1 }], NOW).map((r) => r.id)).toEqual([5, 3]);
+    expect(dueOccurrences(rows, NOW).map((r) => r.id)).toEqual([1, 2]);
   });
 });
 

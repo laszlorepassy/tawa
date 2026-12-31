@@ -7,14 +7,11 @@ export const parseInstant = (text: string): number => {
   return ms;
 };
 
-/** The text of an instant as Kotlin's `Instant.toString()` gives it. */
-export const instantText = (ms: number): string => {
-  const iso = new Date(ms).toISOString();
-  return ms % 1000 === 0 ? iso.replace('.000Z', 'Z') : iso;
-};
-
-/** The setup key of a practice: its creation, in the form every device writes. */
-export const setupKeyOf = (createdAt: string): string => instantText(parseInstant(createdAt));
+/**
+ * The setup key of a practice: its creation exactly as stored, which is `createdAt.toString()` in the Kotlin app (the
+ * `Practice.setupKey`). Not cut to milliseconds: a text of 7 or 9 fraction digits is the key as it is.
+ */
+export const setupKeyOf = (createdAt: string): string => createdAt;
 
 const ONE_DAY_MS = 86_400_000;
 export const addOneDay = (ms: number): number => ms + ONE_DAY_MS;

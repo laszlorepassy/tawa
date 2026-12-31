@@ -58,7 +58,7 @@ export interface Entry {
 /** A sitting stopped before its end: its minutes count, but it is no sitting done. */
 export const interrupted = (e: Entry): boolean => e.status === 'SKIPPED' && e.slotId != null && e.slotId < 0;
 
-export const goalOf = (p: Practice): DailyGoal => ({
+export const goalOf = (p: Pick<Practice, 'weeklyGoal' | 'dailyGoal' | 'practiceType'>): DailyGoal => ({
   target: p.weeklyGoal == null ? p.dailyGoal : MIN_DAILY_GOAL,
   type: p.practiceType,
 });

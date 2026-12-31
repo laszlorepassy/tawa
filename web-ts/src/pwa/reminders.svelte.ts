@@ -1,14 +1,13 @@
 // The reminders of the page, as WebReminders.kt has them: the occurrences that are due are fired (the sound, a notification
 // when the page is not in use, or the snackbar when it is), the come-back reminder after some missed days, and the plan of
-// the reminders for the service worker and the relay (push.svelte.ts). The timers are alarms.ts; this module also looks
-// now and then, because a browser holds back the timers of a page in the background. Reconciled at the start and whenever
-// the page comes back to the front.
+// the reminders for the service worker and the relay (push.svelte.ts). The loop (reminder-loop.ts) makes the plan at the
+// start, on return to the page, hourly and at a day change; the timers are alarms.ts. This module also looks now and then,
+// because a browser holds back the timers of a page in the background.
 import { dbStatus, write } from '../data/app-db.svelte';
-import { reconcile } from '../data/planner';
-import { allPractices, unresolvedOccurrences } from '../data/queries';
-import { getBoolean, getString, setString } from '../data/settings';
-import { localClock } from '../domain/dates';
+import { addDays, localClock } from '../domain/dates';
 import { pushTimes } from '../domain/reminders';
+import { allPractices, allSlots, entriesBetween } from '../data/queries';
+import { getString, setString } from '../data/settings';
 import { env } from '../ui/env';
 import { t } from '../ui/i18n.svelte';
 import { comeBackDays } from '../ui/settings/settings-store';
@@ -17,22 +16,19 @@ import { sittingView } from '../ui/sitting/sitting.svelte';
 import { showMessage } from '../ui/snackbar.svelte';
 import { alarms, setOnDue } from './alarms';
 import { shouldNotify } from './notice-rules';
-import { planFor, timesOf, type PlanReminder } from './push-rules';
-import { push, PUSH_HORIZON_MS, updatePush } from './push.svelte';
+import { planFor, PUSH_DAYS, timesOf, type PlanReminder } from './push-rules';
+import { push, updatePush } from './push.svelte';
 import { showNotification } from './notify.svelte';
-import {
-  COME_BACK_DEFAULT_MINUTE,
-  comeBackDue,
-  upcomingOccurrences,
-  type ComeBackState,
-} from './reminder-rules';
-import { fireDue } from './fire-due';
+import { COME_BACK_DEFAULT_MINUTE, comeBackDue, type ComeBackState } from './reminder-rules';
+import { gongOn, remindersPaused } from './reminder-settings';
+import { createSittingWait, type Fired } from './fire-due';
+import { loopTick, type PlanMark } from './reminder-loop';
+import { upcomingReminders } from './upcoming';
 
-/** The stored switches of the reminders, the same keys as the released web app (WebSettings.kt). */
-const PAUSED_KEY = 'windows_reminders_paused';
-const GONG_KEY = 'windows_reminder_gong';
 /** The day the come-back reminder last sounded. */
 const COME_BACK_SOUNDED_KEY = 'come_back_sounded';
+/** The reminders that came due during a sitting, kept across a reload of the page. */
+const HELD_KEY = 'tawa.reminders.held';
 
 /** How often the reminders are looked at while the page is open. */
 const LOOK_EVERY_MS = 30_000;
@@ -47,7 +43,29 @@ export const dismissComeBack = (): void => {
   comeBack.shown = false;
 };
 
-const gongOn = (): boolean => getBoolean(GONG_KEY) !== false;
+const loadHeld = (): number[] => {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(HELD_KEY) ?? '[]');
+    return Array.isArray(value) ? value.filter((id): id is number => typeof id === 'number') : [];
+  } catch {
+    return [];
+  }
+};
+
+const saveHeld = (ids: number[]): void => {
+  try {
+    localStorage.setItem(HELD_KEY, JSON.stringify(ids));
+  } catch {
+    // No room in the browser: the held reminders are only kept until the page is closed.
+  }
+};
+
+/** The sitting as the reminders see it: while one runs, the reminders that come due wait for its end. */
+const sittingWait = createSittingWait(() => sittingView.sitting !== null, loadHeld(), saveHeld);
+
+/** The plan last made, and whether the next round must make it again (on return to the page). */
+let planMark: PlanMark | null = null;
+let forcePlan = false;
 
 /** The reminder itself: the sound, and the notice on the page or a notification when the page is not in use. */
 const announce = (id: number, name: string): void => {
@@ -61,7 +79,10 @@ const announce = (id: number, name: string): void => {
 let checking = false;
 let again = false;
 
-/** Fires the occurrences that are due, and checks the come-back reminder. Calls that overlap are run again after. */
+/**
+ * Makes the plan when it is due, fires the reminders that are due, and checks the come-back reminder. Calls that overlap
+ * are run again after.
+ */
 export const checkReminders = async (): Promise<void> => {
   if (dbStatus() !== 'ready') return;
   if (checking) {
@@ -71,11 +92,15 @@ export const checkReminders = async (): Promise<void> => {
   checking = true;
   try {
     const nowMs = Date.now();
-    const paused = getBoolean(PAUSED_KEY) === true;
-    const fired = await write((db) => fireDue(db, nowMs, paused));
-    for (const { occurrence, name } of fired) {
+    const paused = remindersPaused();
+    const force = forcePlan;
+    forcePlan = false;
+    const round = await write((db) => loopTick(db, env, sittingWait, paused, planMark, nowMs, force));
+    planMark = round.plan;
+    const fired: Fired[] = round.fired;
+    for (const { occurrence, name, posted } of fired) {
       void alarms.cancel(occurrence.id);
-      announce(occurrence.id, name);
+      if (posted) announce(occurrence.id, name);
     }
     if (fired.length > 0) await refreshPush();
     if (!paused) await checkComeBack(nowMs);
@@ -120,40 +145,46 @@ const checkComeBack = async (nowMs: number): Promise<void> => {
   setString(COME_BACK_SOUNDED_KEY, clock.date);
 };
 
-/** The plan of the reminders for the service worker and the times for the relay, when Web Push is on. */
+/**
+ * The plan of the reminders for the service worker and the times for the relay, when Web Push is on: the reminders of the
+ * next PUSH_DAYS, none while they are paused (upcoming.ts).
+ */
 export const refreshPush = async (): Promise<void> => {
   if (dbStatus() !== 'ready' || !push.on) return;
   try {
     const nowMs = Date.now();
-    const reminders: PlanReminder[] = await write((db) =>
+    const paused = remindersPaused();
+    const data = await write((db) =>
       db.transaction(async (exec) => {
-        const names = new Map((await allPractices(exec)).map((p) => [p.id, p.name] as const));
-        return upcomingOccurrences(await unresolvedOccurrences(exec), nowMs)
-          .filter((o) => o.scheduledAtEpochMs <= nowMs + PUSH_HORIZON_MS)
-          .map((o) => ({ at: o.scheduledAtEpochMs, name: names.get(o.practiceId) ?? 'Tawa' }));
+        const today = localClock(nowMs).date;
+        return {
+          practices: await allPractices(exec),
+          slots: await allSlots(exec),
+          entries: await entriesBetween(exec, today, addDays(today, PUSH_DAYS - 1)),
+        };
       }),
     );
+    const reminders: PlanReminder[] = upcomingReminders(data, nowMs, PUSH_DAYS, paused).map((r) => ({
+      at: r.at,
+      name: r.name,
+    }));
     updatePush(planFor(t('web_notification_reminder'), reminders), pushTimes(timesOf(reminders)));
   } catch (failure) {
     console.error(failure);
   }
 };
 
-/** Brings the armed timers and the due occurrences up to date with the clock, and the push plan too. */
+/** On return to the page: the plan is made again at once, then the reminders are looked at. */
 const resume = async (): Promise<void> => {
   if (dbStatus() !== 'ready') return;
-  try {
-    await write((db) => reconcile(db, env));
-  } catch (failure) {
-    console.error(failure);
-  }
+  forcePlan = true;
   await checkReminders();
   await refreshPush();
 };
 
 let started = false;
 
-/** Starts the reminders once the database is open: the timers, the looks, and the reconcile at the start and on return. */
+/** Starts the reminders once the database is open: the timers, the looks, and the plan at the start and on return. */
 export const startReminders = (): void => {
   if (started) return;
   started = true;
