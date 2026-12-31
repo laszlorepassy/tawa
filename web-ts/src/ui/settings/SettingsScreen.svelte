@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { SIGNAL_LABEL, SOUND_LABEL, intervalLabel } from '../sitting/signal-texts';
   import MenuPage from '../components/MenuPage.svelte';
   import SectionHeader from '../components/SectionHeader.svelte';
   import SettingsNavigationRow from '../components/SettingsNavigationRow.svelte';
@@ -6,7 +7,7 @@
   import { language, t, type TextKey } from '../i18n.svelte';
   import type { MainScreen } from '../routes';
   import { playSound } from '../sitting/sitting-sound';
-  import { EVERY_MINUTES, type GongSound, type IntervalGong, type SittingSignal, type SittingText } from '../sitting/sitting-types';
+  import { INTERVALS, SIGNALS, SOUNDS, type GongSound, type IntervalGong, type SittingSignal, type SittingText } from '../sitting/sitting-types';
   import { TEXT_SIZE_STEPS } from '../theme';
   import { weeklyBackupOn, setWeeklyBackupOn } from '../backup/weekly-download.svelte';
   import PwaSettings from './PwaSettings.svelte';
@@ -55,27 +56,6 @@
     system: 'settings_theme_system',
     light: 'settings_theme_light',
     dark: 'settings_theme_dark',
-  };
-  const SIGNAL_LABEL: Record<SittingSignal, TextKey> = {
-    CHIME: 'settings_sitting_signal_chime',
-    VIBRATION: 'settings_sitting_signal_vibration',
-    CHIME_AND_VIBRATION: 'settings_sitting_signal_both',
-  };
-  const SOUND_LABEL: Record<GongSound, TextKey> = {
-    SMALL_BOWL: 'gong_sound_small_bowl',
-    LARGE_BOWL: 'gong_sound_large_bowl',
-    GONG: 'gong_sound_gong',
-    TEMPLE_BELL: 'gong_sound_temple_bell',
-    TINGSHA: 'gong_sound_tingsha',
-  };
-  const SOUNDS: GongSound[] = ['SMALL_BOWL', 'LARGE_BOWL', 'GONG', 'TEMPLE_BELL', 'TINGSHA'];
-  const SIGNALS: SittingSignal[] = ['CHIME', 'VIBRATION', 'CHIME_AND_VIBRATION'];
-  const INTERVALS: IntervalGong[] = ['OFF', 'HALFWAY', 'EVERY_5', 'EVERY_10', 'EVERY_15', 'EVERY_20', 'EVERY_30', 'EVERY_60'];
-
-  const intervalLabel = (interval: IntervalGong): string => {
-    if (interval === 'OFF') return t('settings_off');
-    if (interval === 'HALFWAY') return t('settings_sitting_interval_halfway');
-    return t('settings_sitting_interval_every', EVERY_MINUTES[interval] ?? 0);
   };
   const comeBackLabel = (days: number | null): string =>
     days === null ? t('settings_come_back_off') : t('settings_come_back_after', days);

@@ -5,7 +5,7 @@
   import { t } from '../i18n.svelte';
   import TimerSetupCard from './TimerSetupCard.svelte';
   import { startFreeSitting, freeTimerMinutes } from './sitting.svelte';
-  import { rememberFreeMinutes } from './sitting-settings';
+  import { FREE_SETUP_KEY, rememberFreeMinutes } from './sitting-settings';
 
   let { onBack }: { onBack: () => void } = $props();
 
@@ -20,7 +20,7 @@
 <MenuPage title={t('timer_open_practice')} {onBack}>
   <div class="free">
     <p class="unrecorded">{t('free_timer_unrecorded')}</p>
-    <TimerSetupCard {minutes} onMinutes={choose} onBegin={() => startFreeSitting(minutes)} />
+    <TimerSetupCard setupKey={FREE_SETUP_KEY} {minutes} onMinutes={choose} onBegin={() => startFreeSitting(minutes)} />
   </div>
 </MenuPage>
 

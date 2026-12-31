@@ -88,11 +88,10 @@ export const freeMinutesOf = (own: Record<string, SetupChoices>): number => {
 };
 
 /**
- * Keeps the length chosen on the free timer, as the Kotlin app does. The other setups in the stored text stay as they
- * are, including what this version does not know.
+ * Keeps what was chosen for one practice (by its setup key) or for the free timer. The other setups in the stored text
+ * stay as they are, including what this version does not know.
  */
-export const rememberFreeMinutes = (minutes: number): void => {
-  const clamped = Math.min(Math.max(Math.round(minutes), MIN_TIMER_MINUTES), MAX_TIMER_MINUTES);
+export const rememberChoices = (key: string, choices: SetupChoices): void => {
   let raw: Record<string, unknown> = {};
   try {
     const value: unknown = JSON.parse(getString(PRACTICE_SETUPS_KEY) ?? '{}');
@@ -100,10 +99,14 @@ export const rememberFreeMinutes = (minutes: number): void => {
   } catch {
     raw = {};
   }
-  const free = isRecord(raw[FREE_SETUP_KEY]) ? raw[FREE_SETUP_KEY] : {};
-  raw[FREE_SETUP_KEY] = { ...free, minutes: clamped };
+  const own = isRecord(raw[key]) ? raw[key] : {};
+  raw[key] = { ...own, ...choices };
   setString(PRACTICE_SETUPS_KEY, JSON.stringify(raw));
 };
+
+/** Keeps the length chosen on the free timer, as the Kotlin app does. */
+export const rememberFreeMinutes = (minutes: number): void =>
+  rememberChoices(FREE_SETUP_KEY, { minutes: Math.min(Math.max(Math.round(minutes), MIN_TIMER_MINUTES), MAX_TIMER_MINUTES) });
 
 /** Parses a stored running or interrupted sitting; `null` when it cannot be read as one. */
 export const parseSitting = (json: string): Sitting | null => {

@@ -46,7 +46,7 @@
 </script>
 
 {#if practice.practiceType === 'TIMED'}
-  <TimerSetupCard minutes={practice.timerMinutes} disabled={runner.busy} onMinutes={chooseMinutes} onBegin={begin} />
+  <TimerSetupCard setupKey={practice.createdAt} minutes={practice.timerMinutes} disabled={runner.busy} onMinutes={chooseMinutes} onBegin={begin} />
 {:else if practice.practiceType === 'COUNT' && page.mantra}
   <div class="actions">
     <button type="button" class="primary" disabled={runner.busy} onclick={addMala}>{t('mantras_add_one')}</button>

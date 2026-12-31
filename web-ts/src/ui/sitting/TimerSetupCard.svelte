@@ -6,11 +6,12 @@
   import Stepper from '../page/Stepper.svelte';
   import TodayDialog from '../today/TodayDialog.svelte';
   import CountdownRing from './CountdownRing.svelte';
+  import TimerQuickSettings from './TimerQuickSettings.svelte';
   import { clockText } from './timing';
 
-  // The next sitting, as TimerSetup.kt: its length in the ring, which is also the button that changes it, and the
-  // button that begins it. A length chosen counts at once.
-  let { minutes, disabled = false, onMinutes, onBegin }: {
+  // The next sitting, as TimerSetup.kt: its length in the ring, which is also the button that changes it, the icons of
+  // its settings, and the button that begins it. What is chosen counts at once.
+  let { setupKey, minutes, disabled = false, onMinutes, onBegin }: {
     minutes: number;
     disabled?: boolean;
     onMinutes: (minutes: number) => void;
@@ -32,6 +33,7 @@
     <CountdownRing fraction={1} text={clockText(minutes * 60)} />
     <span class="down"><Icon name="ChevronDown" /></span>
   </button>
+  <TimerQuickSettings {setupKey} />
   <PrimaryPillButton text={t('timer_begin')} onclick={onBegin} />
 </div>
 
