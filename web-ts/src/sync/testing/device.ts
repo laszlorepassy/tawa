@@ -12,6 +12,7 @@ import { sameState } from '../sync-tables';
 import { SyncLog, type LogStorage } from '../sync-log';
 import { SyncTables } from '../sync-tables';
 import type { FakeRelay } from './fake-relay';
+import type { RtcFactory } from '../rtc';
 
 /** The Timing the tests run with: the same steps, scaled down so that a test takes a second or two. */
 export const TEST_TIMING: Timing = {
@@ -80,7 +81,13 @@ export interface Clock {
 export const newClock = (): Clock => ({ now: Date.UTC(2026, 11, 1, 7, 0, 0) });
 
 /** Makes a device with its own database, which is empty and has the schema. */
-export const createDevice = async (name: string, relay: FakeRelay, clock: Clock = newClock(), timing: Timing = TEST_TIMING): Promise<TestDevice> => {
+export const createDevice = async (
+  name: string,
+  relay: FakeRelay,
+  clock: Clock = newClock(),
+  timing: Timing = TEST_TIMING,
+  rtc: RtcFactory | null = null,
+): Promise<TestDevice> => {
   const db = openNodeDb();
   await openSchema(db);
   const env: Env = { alarms: { schedule: async () => true, cancel: async () => {} }, now: () => clock.now };
@@ -107,6 +114,7 @@ export const createDevice = async (name: string, relay: FakeRelay, clock: Clock 
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
+    rtc,
   });
   return {
     name,

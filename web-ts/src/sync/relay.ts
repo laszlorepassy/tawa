@@ -20,8 +20,16 @@ export type SyncEvent =
   | { type: 'peerHere' }
   | { type: 'peerGone' }
   | { type: 'stored' }
-  | { type: 'received'; sealed: Bytes }
-  | { type: 'localChange' };
+  /** `direct`: it came over a direct channel, not from the relay. */
+  | { type: 'received'; sealed: Bytes; direct?: boolean }
+  | { type: 'localChange' }
+  /** A direct channel to a device opened, or closed. */
+  | { type: 'directOpen' }
+  | { type: 'directClosed' }
+  /** A change sent over a direct channel was not confirmed in time: it goes to the relay now. */
+  | { type: 'directLate'; fingerprint: string }
+  /** The changes that went directly are due at the relay. */
+  | { type: 'storeLater' };
 
 /** The relay could not be reached (`isAtOpening`), or the connection to it broke. The sync waits, and tries again later. */
 export class RelayFailure extends Error {

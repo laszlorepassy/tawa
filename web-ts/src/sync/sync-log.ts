@@ -13,7 +13,10 @@ export type SyncLogKind =
   | 'OTHER_VERSION'
   | 'NO_ANSWER'
   | 'FAILED'
-  | 'STORED';
+  | 'STORED'
+  | 'DIRECT_OPEN'
+  | 'DIRECT'
+  | 'DIRECT_FAILED';
 
 /** [count] times in a row, the last one at [time], in milliseconds since 1970. */
 export interface SyncLogEntry {

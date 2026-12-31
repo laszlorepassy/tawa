@@ -14,6 +14,8 @@ export const newDeviceName = (): string => crypto.randomUUID().replace(/-/g, '')
 export const CODE_KEY = 'sync_code';
 export const DEVICE_KEY = 'sync_device';
 export const CONFIRMED_KEY = 'sync_confirmed';
+/** Set while the changes that went directly to another device are not yet at the relay. */
+export const RELAY_BEHIND_KEY = 'sync_relay_behind';
 
 export interface PairingStorage {
   getString(key: string): string | null;
@@ -45,7 +47,18 @@ export class PairingStore {
     this.storage.setString(CODE_KEY, null);
     this.storage.setString(DEVICE_KEY, null);
     this.storage.setBoolean(CONFIRMED_KEY, null);
+    this.storage.setBoolean(RELAY_BEHIND_KEY, null);
     this.notify();
+  }
+
+  /** Whether the relay lacks what was sent directly to the other devices, so that it is written there once. */
+  isRelayBehind(): boolean {
+    return this.storage.getBoolean(RELAY_BEHIND_KEY) === true;
+  }
+
+  setRelayBehind(behind: boolean): void {
+    if (this.isRelayBehind() === behind) return;
+    this.storage.setBoolean(RELAY_BEHIND_KEY, behind ? true : null);
   }
 
   /** Forgets a code nobody used. */

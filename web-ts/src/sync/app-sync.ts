@@ -10,6 +10,7 @@ import { onDataChanged } from '../data/change-hooks';
 import { TIMING, cancelled } from './async';
 import { PairingStore } from './pairing-store';
 import { Relay, type RelayTransport } from './relay';
+import { browserRtc } from './rtc-browser';
 import { SyncLog, type LogStorage } from './sync-log';
 import { Sync } from './sync';
 import { SyncTables } from './sync-tables';
@@ -99,6 +100,7 @@ export const createAppSync = (options: AppSyncOptions): Sync => {
     log: new SyncLog(logStorage, () => Date.now()),
     timing: TIMING,
     onDataChanged,
+    rtc: browserRtc(),
   });
   current = sync;
   return sync;

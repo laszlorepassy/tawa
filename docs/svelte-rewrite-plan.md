@@ -88,7 +88,7 @@ A mostani tesztek nagy része az asztali appon keresztül ellenőriz. Amit ezek 
 
 ### Állás (2026-12-31)
 
-Az átírás minden képernyője és a szinkron is megvan a `web-ts/` mappában; 476 teszt zöld, a lefordított változat böngészőben végigjárva. Nyitott:
+Az átírás minden képernyője és a szinkron is megvan a `web-ts/` mappában; 533 teszt zöld, a lefordított változat böngészőben végigjárva. Nyitott:
 
 - [ ] A `SyncRelayTest.kt` esetei többnyire egyszerűsítve vannak átírva; a „kilépéskor elküldi, ami vár” eset hiányzik.
 - [ ] Kotlinnal készült mintafájlok (mentés, szinkron-üzenet): Gradle-build kell hozzá.
@@ -130,18 +130,19 @@ A sorrend kötött: előbb az átvétel, utána az ágcsere és a kiadás.
   - Ha a csomag közvetlenül átment, a szerverre nem minden változás után kerül fel, hanem csak egyszer: 60 mp nyugalom után vagy az app elhagyásakor. Erre azért van szükség, mert nem tudható, van-e egy harmadik, éppen kikapcsolt eszköz. Ha nem sikerül a közvetlen út (5 mp), azonnal a szerverre megy, mint ma.
   - Csak akkor működik, ha mindkét eszközön fut az app. A kiadott Kotlin appokkal a szinkron a szerveren át marad (az `rtc` üzenetet olvashatatlannak naplózzák, és eldobják).
   - Ki kell próbálni iPhone-nal, és olyan hálózaton is, amely tiltja az eszközök közötti forgalmat (vendég-wifi).
+  - **Elkészült** (533 teszt; a böngésző valódi WebRTC-je egy gépen belül kipróbálva). Két valódi eszköz között és Kotlin appal még nincs kipróbálva.
 
 ### Az Opus-átnézés javaslatai (2026-12-31), László dönt
 
-A kiadást akadályozó hibák (az emlékeztetők tervezése, szüneteltetése és szabályai, a gyakorlatonkénti beállítás kulcsa) és a relay-csomag felülírása javítva (476 teszt zöld); valódi telefonon még nincs kipróbálva.
+A kiadást akadályozó hibák (az emlékeztetők tervezése, szüneteltetése és szabályai, a gyakorlatonkénti beállítás kulcsa) és a relay-csomag felülírása javítva (533 teszt zöld); valódi telefonon még nincs kipróbálva.
 
-- [ ] 7. Az emlékeztető kérdést tegyen fel (Igen/Kezdés, Nem, Később), ne eltűnő üzenetet (`pwa/reminders.svelte.ts`).
-- [ ] 8. Időtúllépés után ne fusson tovább a megszakított munka (`sync/async.ts`).
-- [ ] 9. Rögzítés közben indított új ülés ne törlődjön a lemezről (`ui/sitting/sitting.svelte.ts`).
-- [ ] 10. A mala-napló maradjon ki a mentésből, mint a Kotlinban (`data/export.ts`).
-- [ ] 11. Törölt gyakorlat ülése ne vesszen el: kérdezzük meg, melyikhez tartozott.
-- [ ] 12. Második lapon „Újra” gomb, és magától próbálja, ha a zár felszabadul (`data/app-db.svelte.ts`).
-- [ ] 13. Apróságok: régi napló `count` nélkül, ROLLBACK hibája elfedi az eredetit, betelt tárnál szó nélkül vész el a beállítás.
+- [x] 7. Az emlékeztető kérdést tegyen fel (Igen/Kezdés, Nem, Később), ne eltűnő üzenetet (`pwa/reminders.svelte.ts`).
+- [x] 8. Időtúllépés után ne fusson tovább a megszakított munka (`sync/async.ts`).
+- [x] 9. Rögzítés közben indított új ülés ne törlődjön a lemezről (`ui/sitting/sitting.svelte.ts`).
+- [x] 10. A mala-napló maradjon ki a mentésből, mint a Kotlinban (`data/export.ts`).
+- [x] 11. Törölt gyakorlat ülése ne vesszen el: kérdezzük meg, melyikhez tartozott.
+- [x] 12. Második lapon „Újra” gomb, és magától próbálja, ha a zár felszabadul (`data/app-db.svelte.ts`).
+- [x] 13. Apróságok: régi napló `count` nélkül, ROLLBACK hibája elfedi az eredetit, betelt tárnál szó nélkül vész el a beállítás.
 - [ ] 14. Egyszerűsítés: duplikált állandók és függvények, elavult megjegyzés, `svelte-check` felvétele.
 - [ ] A `sync.test.ts` egyszerűsített eseteit a Kotlin-tesztek teljes lépéseire bővíteni.
 

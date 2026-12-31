@@ -16,6 +16,9 @@ export const LOG_TEXT: Record<SyncLogKind, TextKey> = {
   NO_ANSWER: 'sync_log_no_answer',
   FAILED: 'sync_log_failed',
   STORED: 'sync_log_stored',
+  DIRECT_OPEN: 'web_sync_log_direct_open',
+  DIRECT: 'web_sync_log_direct',
+  DIRECT_FAILED: 'web_sync_log_direct_failed',
 };
 
 /** The kinds that say the sync did not work. */

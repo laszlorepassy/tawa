@@ -49,7 +49,20 @@ export interface InviteMessage {
   code: string;
 }
 
-export type SyncMessage = HelloMessage | StateMessage | InviteMessage;
+/**
+ * What two devices say to each other to connect directly (WebRTC, on the local network): sealed like the others, but
+ * never kept by the relay. `ready` is said by a device that can connect directly; the one with the lower name offers,
+ * and the other answers, with `to` set. The released apps cannot read it, and drop it.
+ */
+export interface RtcMessage {
+  type: 'rtc';
+  from: string;
+  kind: 'ready' | 'offer' | 'answer';
+  to?: string;
+  sdp?: string;
+}
+
+export type SyncMessage = HelloMessage | StateMessage | InviteMessage | RtcMessage;
 
 type Json = Record<string, unknown>;
 
@@ -71,6 +84,8 @@ export const encodeMessage = (m: SyncMessage): string => {
       return JSON.stringify({ type: m.type, version: m.version, items: m.items.map(encodeItem) });
     case 'invite':
       return JSON.stringify({ type: m.type, code: m.code });
+    case 'rtc':
+      return JSON.stringify({ type: m.type, from: m.from, kind: m.kind, to: m.to, sdp: m.sdp });
   }
 };
 
@@ -86,6 +101,13 @@ const decodeMessage = (v: unknown): SyncMessage => {
     case 'invite':
       if (!isText(v.code)) return fail('invite');
       return { type: 'invite', code: v.code };
+    case 'rtc': {
+      const { from, kind, to, sdp } = v;
+      if (!isText(from) || (kind !== 'ready' && kind !== 'offer' && kind !== 'answer')) return fail('rtc');
+      if (to !== undefined && !isText(to)) return fail('rtc to');
+      if (kind !== 'ready' && (!isText(sdp) || !isText(to))) return fail('rtc sdp');
+      return { type: 'rtc', from, kind, to: isText(to) ? to : undefined, sdp: isText(sdp) ? sdp : undefined };
+    }
     default:
       return fail(`message type ${String(v.type)}`);
   }

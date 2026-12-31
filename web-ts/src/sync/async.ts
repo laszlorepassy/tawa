@@ -23,6 +23,12 @@ export interface Timing {
   closeWait: number;
   /** Browsers cannot send WebSocket pings: a text message goes instead, this often. */
   keepAlive: number;
+  /** A direct channel to a device is given this long to open and to confirm a change; then the server takes it. */
+  directLimit: number;
+  /** The candidates of a direct connection are gathered this long at most, before the offer or answer is sent. */
+  iceLimit: number;
+  /** After the last change that went directly, the server is given the state this long later, once. */
+  relayLater: number;
 }
 
 export const TIMING: Timing = {
@@ -38,6 +44,9 @@ export const TIMING: Timing = {
   inviteLimit: 15_000,
   closeWait: 3_000,
   keepAlive: 90_000,
+  directLimit: 5_000,
+  iceLimit: 3_000,
+  relayLater: 60_000,
 };
 
 /** What a cancelled wait throws: the same as Kotlin's CancellationException, and recognised as one. */

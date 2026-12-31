@@ -29,6 +29,8 @@ export class FakeRelay {
   refusals = 0;
   /** While true, every connection is refused: the relay cannot be reached. */
   down = false;
+  /** Messages the relay was asked to keep (the sealed state), so far. */
+  keeps = 0;
 
   readonly transport: RelayTransport = async (url, handlers) => {
     if (this.down) throw new Error('The relay cannot be reached');
@@ -75,6 +77,7 @@ export class FakeRelay {
         if (!keepNext) return;
         room.kept = bytes;
         keepNext = false;
+        this.keeps++;
         later(() => handlers.text('stored'));
       },
       close: (code, reason) => {
