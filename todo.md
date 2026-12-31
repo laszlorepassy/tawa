@@ -8,8 +8,9 @@ Az elkészült tételek: [2026-12-31](docs/todo-archive/2026-12-31.md), [2026-12
 - [ ] **QR-kód beolvasása kamerával.**
 - [ ] **Web Push iPhone-on:** a kezdőképernyőre tett appnál bezárva is megjön-e a jelzés.
 - [ ] **Telepítés** Chrome-ban, Androidon, iPhone-on és Macen.
+- [ ] **Lapok közti húzás** telefonon.
+- [ ] **Zárt appos jelzés:** a felajánlás bekapcsolása, és az értesítésre koppintva feljön-e a kérdés.
 
 ## Egyéb
 
-- [ ] **Új, kétperces bemutató** a weboldal Tawa oldalára (magyarul és angolul).
 - [ ] **A weboldal** (repassylaszlo.hu) Tawa oldalának átnézése: a csak webes változatot írja-e le.
