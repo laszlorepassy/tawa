@@ -10,11 +10,13 @@
 
   // A month at a time: the days with something done are filled, and a tap on a day shows it below. A day that is not
   // today or before can be chosen too, to add what was forgotten.
-  let { days, today, onChange, onAdd }: {
+  let { days, today, onChange, onAdd, canChange = () => true }: {
     days: PracticeDay[];
     today: LocalDate;
     onChange: (date: LocalDate, practice: PracticeOfDay) => void;
     onAdd: (date: LocalDate) => void;
+    /** Whether a practice of a day can be changed; one that cannot shows no change button. */
+    canChange?: (practice: PracticeOfDay) => boolean;
   } = $props();
 
   const FIRST_DAY = 1;
@@ -32,6 +34,10 @@
 
   let month = $state(untrack(() => monthOf(today)));
   let chosen = $state<LocalDate | null>(null);
+  /** The chosen day, when something was done on it. */
+  const chosenDay = $derived(chosen === null ? undefined : byDate.get(chosen));
+  /** The chosen day, when it is not after today: a forgotten day can be added to it. */
+  const addableDay = $derived(chosen !== null && chosen <= today ? chosen : null);
 
   const weeks = $derived(calendarWeeks(Number(month.slice(0, 4)), Number(month.slice(5, 7)), FIRST_DAY));
   const weekdays = Array.from({ length: 7 }, (_, index) =>
@@ -65,9 +71,7 @@
         {:else}
           <button
             type="button"
-            class="cell day"
-            class:done={byDate.has(date)}
-            class:today={date === today}
+            class={['cell day', byDate.has(date) && 'done', date === today && 'today']}
             aria-pressed={chosen === date}
             aria-label={dayTitle(date)}
             disabled={date > today}
@@ -82,15 +86,19 @@
   {#if chosen === null}
     <p class="hint">{t('stats_calendar_hint')}</p>
   {:else}
-    {@const date = chosen}
-    {@const practice = byDate.get(date)?.practices[0]}
-    {#if practice}
-      <DayCard {date} {practice} onChange={() => onChange(date, practice)} />
+    {#if chosenDay}
+      {#each chosenDay.practices as practice (practice.practiceId)}
+        <DayCard
+          date={chosenDay.date}
+          {practice}
+          onChange={canChange(practice) ? () => onChange(chosenDay.date, practice) : undefined}
+        />
+      {/each}
     {:else}
       <p class="hint">{t('stats_day_empty')}</p>
     {/if}
-    {#if date <= today}
-      <button type="button" class="add" onclick={() => onAdd(date)}>{t('stats_add_practice')}</button>
+    {#if addableDay}
+      <button type="button" class="add" onclick={() => onAdd(addableDay)}>{t('stats_add_practice')}</button>
     {/if}
   {/if}
 </div>

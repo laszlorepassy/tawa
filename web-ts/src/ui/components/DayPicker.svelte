@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { t } from '../i18n.svelte';
 
   // Asks for a day as YYYY-MM-DD; no day after `lastDay`. Cancel and Escape dismiss it.
@@ -10,7 +10,7 @@
     onDismiss: () => void;
   } = $props();
 
-  let value = $state(initial);
+  let value = $state(untrack(() => initial));
   let picked = false;
   let dialog: HTMLDialogElement;
 

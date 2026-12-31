@@ -28,7 +28,7 @@
       <div class="bar">
         <span class="value">{day.malas}</span>
         <div class="column">
-          <div class="fill" class:empty={day.malas === 0} style:height={`${Math.max(2, (48 * day.malas) / most)}px`}></div>
+          <div class={['fill', day.malas === 0 && 'empty']} style:height={`${Math.max(2, (48 * day.malas) / most)}px`}></div>
         </div>
         <span class="label">{weekday(day.date)}</span>
       </div>

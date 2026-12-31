@@ -11,11 +11,13 @@
   import Stepper from './Stepper.svelte';
 
   // Adds what was forgotten on a day: the minutes of a sitting, the malas, or the times. A note goes with it.
-  let { practice, date, runner, onDone }: {
+  let { practice, date, runner, onDone, onSaved }: {
     practice: PracticeRow;
     date: LocalDate;
     runner: Runner;
     onDone: () => void;
+    /** Called once the addition is written, before the dialog closes. */
+    onSaved?: () => void;
   } = $props();
 
   const type = untrack(() => practice.practiceType);
@@ -32,6 +34,7 @@
     if (amount === null || runner.busy) return;
     void runner.run(async () => {
       await addToDayOf(practice, date, amount, note);
+      onSaved?.();
       onDone();
     });
   };

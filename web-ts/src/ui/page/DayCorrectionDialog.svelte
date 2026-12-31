@@ -142,10 +142,9 @@
     {onDone}
   >
     {#each sittings as sitting (sitting.slotId)}
-      {@const gone = removed.includes(sitting.slotId)}
-      <div class="sitting" class:gone>
+      <div class={['sitting', removed.includes(sitting.slotId) && 'gone']}>
         <p class="name">{sittingName(sitting) ?? t('stats_extra')}</p>
-        {#if !gone}
+        {#if !removed.includes(sitting.slotId)}
           <label class="field">
             <span>{t('stats_minutes')}</span>
             <input
@@ -161,7 +160,7 @@
           </label>
         {/if}
         <button type="button" class="link" disabled={runner.busy} onclick={() => toggleRemoved(sitting.slotId)}>
-          {gone ? t('mantras_undo') : t('practice_list_delete')}
+          {removed.includes(sitting.slotId) ? t('mantras_undo') : t('practice_list_delete')}
         </button>
       </div>
     {/each}

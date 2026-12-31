@@ -6,19 +6,30 @@
   import { t } from '../i18n.svelte';
   import { barAmountText, barLabel, measureLabel, weekdayLabel } from './page-texts';
 
-  // The last days, weeks or months of the practice as bars. The step and the measure are chosen with the buttons above.
-  let { type, color, days, today }: { type: PracticeType; color: number; days: PracticeDay[]; today: LocalDate } = $props();
+  // The last days, weeks or months of the practice as bars. The step and the measure are chosen with the buttons above,
+  // unless the step is given: then it is the view's, as on the Statistics screen. `onOpenMalas` leads to the malas of
+  // each day of a counted practice.
+  let { type, color, days, today, step: fixedStep, onOpenMalas }: {
+    type: PracticeType;
+    color: number;
+    days: PracticeDay[];
+    today: LocalDate;
+    step?: ChartStep;
+    onOpenMalas?: () => void;
+  } = $props();
 
   const onLight = $derived(toHex(practiceColorOn(color, parseHex(LIGHT_SCHEME.surfaceContainer))));
   const onDark = $derived(toHex(practiceColorOn(color, parseHex(DARK_SCHEME.surfaceContainer))));
 
   const measures = $derived(measuresOf(type, days));
-  let step = $state<ChartStep>('DAY');
+  let chosenStep = $state<ChartStep>('DAY');
+  const step = $derived(fixedStep ?? chosenStep);
   let picked = $state<ChartMeasure | null>(null);
   const measure = $derived<ChartMeasure>(picked !== null && measures.includes(picked) ? picked : (measures[0] ?? 'TIMES'));
 
   const bars = $derived(chartBars(days, step, today, 1, CHART_BARS[step]));
-  const most = $derived(Math.max(1, ...bars.map((bar) => amountOf(bar, measure))));
+  const amounts = $derived(bars.map((bar) => amountOf(bar, measure)));
+  const most = $derived(Math.max(1, ...amounts));
   const anything = $derived(bars.some((bar) => amountOf(bar, measure) > 0));
   const spoken = $derived(
     bars
@@ -36,11 +47,18 @@
 
 <section class="chart" style:--light={onLight} style:--dark={onDark}>
   <h3 class="title">{measureLabel(measure)}</h3>
-  <div class="chips">
-    {#each STEPS as item (item.id)}
-      <button type="button" class="chip" aria-pressed={step === item.id} onclick={() => (step = item.id)}>{t(item.label)}</button>
-    {/each}
-  </div>
+  {#if fixedStep === undefined}
+    <div class="chips">
+      {#each STEPS as item (item.id)}
+        <button type="button" class="chip" aria-pressed={step === item.id} onclick={() => (chosenStep = item.id)}>{t(item.label)}</button>
+      {/each}
+    </div>
+  {/if}
+  {#if onOpenMalas}
+    <div class="chips">
+      <button type="button" class="chip" onclick={onOpenMalas}>{t('mantras_days')}</button>
+    </div>
+  {/if}
   {#if measures.length > 1}
     <div class="chips">
       {#each measures as item (item)}
@@ -50,12 +68,11 @@
   {/if}
   {#if anything}
     <div class="bars" role="img" aria-label={spoken}>
-      {#each bars as bar (bar.first)}
-        {@const amount = amountOf(bar, measure)}
+      {#each bars as bar, index (bar.first)}
         <div class="bar">
-          <span class="value">{amount > 0 ? amount : ''}</span>
+          <span class="value">{amounts[index] > 0 ? amounts[index] : ''}</span>
           <div class="column">
-            <div class="fill" class:empty={amount === 0} style:height={`${Math.max(2, (80 * amount) / most)}px`}></div>
+            <div class={['fill', amounts[index] === 0 && 'empty']} style:height={`${Math.max(2, (80 * amounts[index]) / most)}px`}></div>
           </div>
           <span class="label">{barLabel(bar.first, step)}</span>
           {#if step === 'DAY'}<span class="label">{weekdayLabel(bar.first)}</span>{/if}

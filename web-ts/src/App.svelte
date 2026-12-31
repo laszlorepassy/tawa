@@ -10,6 +10,7 @@
   import { startSittingLater } from './ui/page/sitting-placeholder';
   import PracticeEditor from './ui/practice/PracticeEditor.svelte';
   import PracticeList from './ui/practice/PracticeList.svelte';
+  import StatisticsScreen from './ui/history/StatisticsScreen.svelte';
   import TodayScreen from './ui/today/TodayScreen.svelte';
   import { dbStatus } from './data/app-db.svelte';
   import { t } from './ui/i18n.svelte';
@@ -45,6 +46,12 @@
   <MainNavigation selected="reminders" onSelect={select} onMore={more}>
     <PageWidth>
       <TodayScreen />
+    </PageWidth>
+  </MainNavigation>
+{:else if route.name === 'main' && route.screen === 'statistics'}
+  <MainNavigation selected="statistics" onSelect={select} onMore={more}>
+    <PageWidth>
+      <StatisticsScreen />
     </PageWidth>
   </MainNavigation>
 {:else if route.name === 'main'}

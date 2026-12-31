@@ -59,6 +59,7 @@
     // Auto-mirrored in right-to-left text, see the rule below.
     ChevronStart: [REGULAR, 'M15 6l-6 6 6 6'],
     ChevronEnd: [REGULAR, 'M9 6l6 6-6 6'],
+    Search: [REGULAR, 'M10.5 4.5a6 6 0 1 0 0 12a6 6 0 1 0 0-12M15 15l4.5 4.5'],
   } satisfies Record<string, [number, string]>;
 
   type IconName = keyof typeof ICONS;
