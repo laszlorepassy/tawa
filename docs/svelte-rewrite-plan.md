@@ -116,6 +116,7 @@ A sorrend kötött: előbb az átvétel, utána az ágcsere és a kiadás.
 - [ ] **A mostani webes adatok átkerülnek az új appba:** ugyanazon a címen az adatbázis, a beállítások és a szinkronpárosítás megmarad. Valódi adatok másolatával kell kipróbálni.
 - [ ] **A régi appokból mentett JSON betölthető marad**, mert a búcsúképernyő ezt ígéri. Android-, Windows- és Linux-verzióból mentett valódi fájllal kell kipróbálni.
 - [ ] **„Szinkronizálás most”** a szinkron menü első, új elemeként.
+- [ ] **Teljes átnézés Opus ügynökkel** a kiadás előtt, amikor az átírás kész: a teljes új webes változat (helyesség, adatvesztés kockázata, egyezés a Kotlin-appal, egyszerűsítés), javaslatokkal. A javaslatok közül László dönt.
 
 ## Kockázatok
 
