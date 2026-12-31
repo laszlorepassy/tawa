@@ -1,6 +1,6 @@
 // The choices of the settings screen, read from and written to the same keys as the released web app (BrowserPreferences
 // and AppChoices.kt): language, theme, text size, come-back reminder and the sitting signals and texts.
-import { RECORD_KEYS, SWITCH_KEYS, TEXT_KEYS, type Settings } from '../../data/export';
+import { SWITCH_KEYS, TEXT_KEYS, type Settings } from '../../data/export';
 import { getBoolean, getString, setBoolean, setString } from '../../data/settings';
 import { readGeneralSetup, readWordings } from '../sitting/sitting-settings';
 import type { GongSound, IntervalGong, SittingSetup, SittingSignal, SittingText } from '../sitting/sitting-types';
@@ -129,11 +129,11 @@ const readOne = (key: string): boolean | string | null => {
 
 /** Every setting a backup carries, as it is stored; `null` where it was never set. */
 export const readAllSettings = (): Settings =>
-  Object.fromEntries([...SWITCH_KEYS, ...TEXT_KEYS, ...RECORD_KEYS].map((key) => [key, readOne(key)]));
+  Object.fromEntries([...SWITCH_KEYS, ...TEXT_KEYS].map((key) => [key, readOne(key)]));
 
 /** Writes [next] back to the stored settings: each key as a switch, a text, or removed where `null`. */
 export const writeAllSettings = (next: Settings): void => {
-  for (const key of [...SWITCH_KEYS, ...TEXT_KEYS, ...RECORD_KEYS]) {
+  for (const key of [...SWITCH_KEYS, ...TEXT_KEYS]) {
     const value = next[key] ?? null;
     if ((SWITCH_KEYS as readonly string[]).includes(key)) setBoolean(key, typeof value === 'boolean' ? value : null);
     else setString(key, typeof value === 'string' ? value : null);

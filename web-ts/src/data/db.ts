@@ -30,7 +30,12 @@ export const dbOf = (raw: Exec): Db => {
           await raw('COMMIT');
           return result;
         } catch (failure) {
-          await raw('ROLLBACK');
+          // A ROLLBACK that fails (the connection is gone, say) must not hide what made the change fail.
+          try {
+            await raw('ROLLBACK');
+          } catch (rollbackFailure) {
+            console.error(rollbackFailure);
+          }
           throw failure;
         }
       }),

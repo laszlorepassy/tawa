@@ -51,7 +51,7 @@ export class SyncLog {
   entries(): SyncLogEntry[] {
     try {
       const value: unknown = JSON.parse(this.storage.read() ?? '[]');
-      return Array.isArray(value) ? (value as SyncLogEntry[]) : [];
+      return Array.isArray(value) ? value.filter(isEntryLike).map(withCount) : [];
     } catch {
       return [];
     }
@@ -92,6 +92,23 @@ export class SyncLog {
     for (const listener of this.listeners) listener();
   }
 }
+
+type StoredEntry = Partial<SyncLogEntry> & Pick<SyncLogEntry, 'kind'>;
+
+const isEntryLike = (value: unknown): value is StoredEntry =>
+  typeof value === 'object' && value !== null && typeof (value as { kind?: unknown }).kind === 'string';
+
+/** An entry stored before `count` was kept counts once; a count that is not a whole number from 1 is read as 1. */
+const withCount = (entry: StoredEntry): SyncLogEntry => {
+  const count = entry.count;
+  const usable = typeof count === 'number' && Number.isInteger(count) && count >= 1;
+  return {
+    time: typeof entry.time === 'number' ? entry.time : 0,
+    kind: entry.kind,
+    detail: typeof entry.detail === 'string' ? entry.detail : '',
+    count: usable ? count : 1,
+  };
+};
 
 /** The chain of causes of a failure, as text: the first few, each with its name and message. */
 export const describeFailure = (failure: unknown): string => {

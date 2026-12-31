@@ -28,6 +28,13 @@ export const getInt = (key: string): number | null => {
   return entry?.[0] === 'i' ? (entry[1] as number) : null;
 };
 
+let notSaved: () => void = () => {};
+
+/** Told when a setting cannot be kept because the browser has no room for it, so that the page can say so. */
+export const onSettingsNotSaved = (listener: () => void): void => {
+  notSaved = listener;
+};
+
 const put = (key: string, entry: [string, Value] | null): void => {
   const all = readAll();
   if (isSyncedSetting(key)) queueMicrotask(notifyDataChanged);
@@ -36,7 +43,8 @@ const put = (key: string, entry: [string, Value] | null): void => {
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(all));
   } catch {
-    // No room in the browser: the setting stays as it was.
+    // No room in the browser: the setting stays as it was, and the owner is told.
+    notSaved();
   }
 };
 

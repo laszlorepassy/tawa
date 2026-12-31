@@ -8,7 +8,8 @@ import { showMessage } from '../snackbar.svelte';
 import { t } from '../i18n.svelte';
 import { keepScreenOnForSitting, sleepInBackground } from './sitting-device';
 import { signal as signalCue, unlockAudio } from './sitting-sound';
-import { recoverAbandonedSitting, loadInterrupted, loadRunning, saveInterrupted, saveRunning, signAlive, type SittingStorage } from './sitting-disk';
+import { clearInterruptedIf, clearRunningIf, recoverAbandonedSitting, loadInterrupted, loadRunning, saveInterrupted, saveRunning, signAlive, type SittingStorage } from './sitting-disk';
+import { loadUnassigned, saveUnassigned } from './sitting-unassigned';
 import { FREE_SETUP_KEY, freeMinutesOf, readGeneralSetup, readOwnSetups, readWordings, rememberFreeMinutes, setupFor } from './sitting-settings';
 import { countInStopped, readPractice, recordEnded, writeMinutes, writeNote } from './sitting-record';
 import {
@@ -42,6 +43,8 @@ const state = $state({
   outcome: null as SittingOutcome | null,
   openText: null as SittingText | null,
   now: Date.now(),
+  /** The sittings whose practice was deleted, oldest first: each waits for the owner to say which practice it was. */
+  unassigned: [] as Sitting[],
 });
 
 /** The sitting stopped early that can still be counted in; kept until its outcome is closed. */
@@ -68,6 +71,10 @@ export const sittingView = {
   },
   get now(): number {
     return state.now;
+  },
+  /** The sittings that wait for the owner to say which practice they belonged to; the first one is asked about. */
+  get unassigned(): readonly Sitting[] {
+    return state.unassigned;
   },
   /** Whether the sitting screen is shown: a sitting runs, or its outcome is still on the screen. */
   get active(): boolean {
@@ -160,7 +167,7 @@ const end = async (sitting: Sitting): Promise<void> => {
   signalCue(cueOf(sitting.setup, 'END'));
   const store = storage();
   // Kept on the disk until it is recorded: a failure leaves it there for the next start.
-  if ((await place(sitting)) && store) saveRunning(store, null, Date.now());
+  if ((await place(sitting)) && store) clearRunningIf(store, sitting, Date.now());
   updateGuard();
 };
 
@@ -178,7 +185,8 @@ const place = async (sitting: Sitting): Promise<boolean> => {
     }
     const practice = await readPractice(sitting.practiceId);
     if (!practice) {
-      showMessage(t('web_sitting_lost'));
+      // The practice is gone: the sitting is kept, and the owner is asked which practice it belonged to.
+      keepUnassigned(sitting);
       return true;
     }
     const slotId = await recordEnded(sitting, sitting.practiceId);
@@ -191,6 +199,39 @@ const place = async (sitting: Sitting): Promise<boolean> => {
     showMessage(t('web_change_failed'));
     return false;
   }
+};
+
+/** Keeps a sitting whose practice is gone, until the owner says which practice it belonged to. */
+const keepUnassigned = (sitting: Sitting): void => {
+  state.unassigned = [...state.unassigned, sitting];
+  const store = storage();
+  if (store && !saveUnassigned(store, state.unassigned)) showMessage(t('web_sitting_lost'));
+};
+
+/**
+ * The answer to "which practice was it?" about the first waiting sitting: its practice is recorded on its day, and its
+ * outcome is shown. `null` leaves it unrecorded. The sitting is dropped from the waiting ones only once the answer is
+ * written, so that a failure leaves it there to ask again.
+ */
+export const answerUnassigned = async (practiceId: number | null): Promise<void> => {
+  const sitting = state.unassigned[0];
+  if (!sitting) return;
+  if (practiceId !== null) {
+    try {
+      const slotId = await recordEnded(sitting, practiceId);
+      const practice = await readPractice(practiceId);
+      state.outcome = outcomeOf(sitting, practiceId, practice?.name ?? '', slotId);
+      stopped = sitting.interrupted ? sitting : null;
+      updateGuard();
+    } catch (failure) {
+      console.error(failure);
+      showMessage(t('web_change_failed'));
+      return;
+    }
+  }
+  state.unassigned = state.unassigned.slice(1);
+  const store = storage();
+  if (store) saveUnassigned(store, state.unassigned);
 };
 
 const outcomeOf = (sitting: Sitting, practiceId: number, name: string, slotId: number): SittingOutcome => ({
@@ -327,7 +368,7 @@ export const stopEarly = async (): Promise<void> => {
     saveInterrupted(store, cut);
     saveRunning(store, null, now);
   }
-  if ((await place(cut)) && store) saveInterrupted(store, null);
+  if ((await place(cut)) && store) clearInterruptedIf(store, cut);
 };
 
 /** Opens or closes a text of the sitting; one at a time. */
@@ -392,12 +433,13 @@ export const restoreSitting = (): void => {
   if (!store) return;
   const now = Date.now();
   recoverAbandonedSitting(store, now);
+  state.unassigned = loadUnassigned(store);
   const running = loadRunning(store);
   const interrupted = loadInterrupted(store);
   if (running !== null) {
     if (isSittingOver(running, now)) {
       void (async () => {
-        if (await place(running)) saveRunning(store, null, Date.now());
+        if (await place(running)) clearRunningIf(store, running, Date.now());
       })();
     } else {
       state.sitting = running;
@@ -412,7 +454,7 @@ export const restoreSitting = (): void => {
   }
   if (interrupted !== null) {
     void (async () => {
-      if (await place(interrupted)) saveInterrupted(store, null);
+      if (await place(interrupted)) clearInterruptedIf(store, interrupted);
     })();
   }
 };

@@ -7,7 +7,7 @@ import { findPreset } from '../data/presets';
 import { noteMalaRecords } from '../data/mala-log';
 import { getBoolean, getString, setBoolean, setString } from '../data/settings';
 import { onDataChanged } from '../data/change-hooks';
-import { TIMING } from './async';
+import { TIMING, cancelled } from './async';
 import { PairingStore } from './pairing-store';
 import { Relay, type RelayTransport } from './relay';
 import { SyncLog, type LogStorage } from './sync-log';
@@ -25,14 +25,34 @@ const logStorage: LogStorage = {
   write: (text) => setString(LOG_KEY, text),
 };
 
-/** A WebSocket to [url], with binary frames as the relay sends them. Rejects if the socket cannot be opened. */
-export const webSocketTransport: RelayTransport = (url, handlers) =>
+/**
+ * A WebSocket to [url], with binary frames as the relay sends them. Rejects if the socket cannot be opened. Once [signal]
+ * is aborted the socket is closed at once, also one that opens after that.
+ */
+export const webSocketTransport: RelayTransport = (url, handlers, signal) =>
   new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(cancelled());
     const socket = new WebSocket(url);
     socket.binaryType = 'arraybuffer';
     let isOpen = false;
+    let isGivenUp = false;
+    let isClosing = false;
+    const onAbort = () => {
+      isGivenUp = true;
+      if (!isOpen) {
+        isClosing = true;
+        socket.close(1000, '');
+      }
+      reject(cancelled());
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
     socket.onopen = () => {
+      if (isGivenUp) {
+        if (!isClosing) socket.close(1000, '');
+        return;
+      }
       isOpen = true;
+      signal?.removeEventListener('abort', onAbort);
       resolve({
         sendText: (text) => socket.send(text),
         sendBinary: (bytes) => socket.send(bytes),
@@ -44,6 +64,7 @@ export const webSocketTransport: RelayTransport = (url, handlers) =>
       else if (event.data instanceof ArrayBuffer) handlers.binary(new Uint8Array(event.data));
     };
     socket.onclose = (event: CloseEvent) => {
+      signal?.removeEventListener('abort', onAbort);
       if (isOpen) handlers.closed(event.code, event.reason);
       else reject(new Error(`The relay closed the connection (${event.code})`));
     };

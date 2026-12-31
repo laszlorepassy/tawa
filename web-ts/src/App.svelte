@@ -26,7 +26,11 @@
   import SyncScreen from './ui/sync/SyncScreen.svelte';
   import JoinSyncScreen from './ui/sync/JoinSyncScreen.svelte';
   import { isInstalledApp, isWelcomeDue, markWelcomeShown } from './ui/start/welcome';
-  import { dbStatus } from './data/app-db.svelte';
+  import { dbStatus, retryOpen } from './data/app-db.svelte';
+  import { onSettingsNotSaved } from './data/settings';
+  import ReminderQuestion from './ui/pwa/ReminderQuestion.svelte';
+  import UnassignedSittingDialog from './ui/sitting/UnassignedSittingDialog.svelte';
+  import { showMessage } from './ui/snackbar.svelte';
   import { t } from './ui/i18n.svelte';
   import { back, go, nav } from './ui/nav.svelte';
   import { HOME, SCREEN_LABELS, isUnderMore, type MainScreen, type Route } from './ui/routes';
@@ -39,6 +43,8 @@
 
   // The language, the theme and the text size are applied before the first page is drawn.
   applyAppearance();
+  // A setting the browser has no room for is said so, rather than dropped without a word.
+  onSettingsNotSaved(() => showMessage(t('web_settings_not_saved')));
   // The welcome is shown once after the first opening, and once more the first time the app runs installed.
   if (isWelcomeDue()) {
     markWelcomeShown(isInstalledApp());
@@ -67,10 +73,13 @@
 {:else if dbStatus() === 'taken'}
   <div class="state">
     <p role="alert">{t('web_other_tab')}</p>
+    <p>{t('web_database_taken_hint')}</p>
+    <button type="button" class="retry" onclick={() => void retryOpen()}>{t('web_retry')}</button>
   </div>
 {:else if dbStatus() === 'failed'}
   <div class="state">
     <p role="alert">{t('web_database_failed')}</p>
+    <button type="button" class="retry" onclick={() => void retryOpen()}>{t('web_retry')}</button>
   </div>
 {:else if sittingView.active}
   <!-- A sitting covers the page: it runs, or its end is on the screen. The page under it stays where it is. -->
@@ -166,6 +175,10 @@
   {/key}
 {/if}
 
+{#if dbStatus() === 'ready'}
+  <ReminderQuestion />
+  <UnassignedSittingDialog />
+{/if}
 {#if dbStatus() === 'ready' && !sittingView.active}
   <PwaNotices />
 {/if}
@@ -192,5 +205,17 @@
 
   .state progress {
     width: 2.5rem;
+  }
+
+  .state .retry {
+    min-height: var(--dimen-min-touch-target);
+    padding: 0 var(--space-xl);
+    border: 0;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
   }
 </style>

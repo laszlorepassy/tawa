@@ -6,40 +6,53 @@ import type { Db } from './db';
 import { openSchema } from './schema';
 import { openWorkerDb, startDatabaseWorker } from './worker-db';
 import { notifyDataChanged } from './change-hooks';
+import { takeDataLock, waitForDataLock } from './db-lock';
 
 export type DbState = 'opening' | 'ready' | 'taken' | 'failed';
 
 const state = $state({ status: 'opening' as DbState, revision: 0, minute: Date.now() });
 let opened: Db | null = null;
 
-/** One page at a time may hold the file; the same lock name as the Kotlin app's, so that the two keep apart too. */
-const takeLock = (): Promise<boolean> =>
-  navigator.locks
-    ? new Promise((resolve) => {
-        navigator.locks.request('tawa-data', { ifAvailable: true }, (lock) => {
-          resolve(lock !== null);
-          return lock ? new Promise(() => {}) : undefined;
-        });
-      })
-    : Promise.resolve(true);
+/** Whether a page is waiting for the lock of the other one: only one such wait at a time. */
+let waiting = false;
 
-export const openAppDb = async (): Promise<void> => {
+/** Opens the data, while this page holds its lock. `true` once it is open, so that the lock is kept. */
+const openData = async (): Promise<boolean> => {
+  waiting = false;
+  if (opened) return true;
   try {
-    if (!(await takeLock())) {
-      state.status = 'taken';
-      return;
-    }
     const db = await openWorkerDb(startDatabaseWorker());
     await openSchema(db);
     opened = db;
     state.status = 'ready';
     setInterval(() => (state.minute = Date.now()), 15_000);
     document.addEventListener('visibilitychange', () => (state.minute = Date.now()));
+    return true;
   } catch (failure) {
     console.error(failure);
     state.status = 'failed';
+    return false;
   }
 };
+
+/**
+ * Opens the data. When another page holds it, the status is 'taken' and the data opens by itself once that page lets go
+ * (never two pages on the database at once). Also the way to retry after 'taken' or 'failed' (see `retryOpen`).
+ */
+export const openAppDb = async (): Promise<void> => {
+  if (state.status !== 'ready') state.status = 'opening';
+  const outcome = await takeDataLock(navigator.locks, openData);
+  if (outcome === 'busy') {
+    state.status = 'taken';
+    if (navigator.locks && !waiting) {
+      waiting = true;
+      void waitForDataLock(navigator.locks, openData);
+    }
+  }
+};
+
+/** The button of 'taken' and 'failed': tries to open the data again. */
+export const retryOpen = (): Promise<void> => (state.status === 'ready' ? Promise.resolve() : openAppDb());
 
 export const dbStatus = (): DbState => state.status;
 

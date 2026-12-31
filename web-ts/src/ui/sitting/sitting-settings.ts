@@ -127,6 +127,11 @@ export const parseSitting = (json: string): Sitting | null => {
   } catch {
     return null;
   }
+  return parseSittingValue(value);
+};
+
+/** A sitting already read from its JSON, as [parseSitting] reads it; `null` when the value is not one. */
+export const parseSittingValue = (value: unknown): Sitting | null => {
   if (!isRecord(value)) return null;
   const endAt = value.endAt;
   const minutes = value.minutes;

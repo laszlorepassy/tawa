@@ -7,7 +7,7 @@ import type { Db, Exec } from '../data/db';
 import { OCCURRENCE, answersSlot } from '../data/planner';
 import { entriesOfDay, findOccurrence, findPractice, unresolvedOccurrences, upsertOccurrence, type OccurrenceRow } from '../data/queries';
 import { entryOfRow, type PracticeRow } from '../data/rows';
-import { goalOf } from '../domain/model';
+import { goalOf, type PracticeType } from '../domain/model';
 import { progressOn } from '../domain/progress';
 import { dueOccurrences } from './reminder-rules';
 
@@ -53,10 +53,11 @@ export const createSittingWait = (
   };
 };
 
-/** A reminder that has just been fired: the occurrence as it is now, its practice's name, and whether it was posted. */
+/** A reminder that has just been fired: the occurrence as it is now, its practice (name and type), and whether it was posted. */
 export interface Fired {
   occurrence: OccurrenceRow;
   name: string;
+  type: PracticeType;
   posted: boolean;
 }
 
@@ -135,5 +136,5 @@ const decide = async (
     notifiedAtEpochMs: mayPost ? nowMs : null,
   };
   await upsertOccurrence(exec, fired);
-  return { occurrence: fired, name: practice.name, posted: mayPost };
+  return { occurrence: fired, name: practice.name, type: practice.practiceType, posted: mayPost };
 };

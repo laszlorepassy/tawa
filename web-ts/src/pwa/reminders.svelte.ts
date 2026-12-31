@@ -13,7 +13,6 @@ import { t } from '../ui/i18n.svelte';
 import { comeBackDays } from '../ui/settings/settings-store';
 import { playSound } from '../ui/sitting/sitting-sound';
 import { sittingView } from '../ui/sitting/sitting.svelte';
-import { showMessage } from '../ui/snackbar.svelte';
 import { alarms, setOnDue } from './alarms';
 import { shouldNotify } from './notice-rules';
 import { planFor, PUSH_DAYS, timesOf, type PlanReminder } from './push-rules';
@@ -22,8 +21,11 @@ import { showNotification } from './notify.svelte';
 import { COME_BACK_DEFAULT_MINUTE, comeBackDue, type ComeBackState } from './reminder-rules';
 import { gongOn, remindersPaused } from './reminder-settings';
 import { createSittingWait, type Fired } from './fire-due';
+import { NO_SLOT } from '../data/rows';
 import { loopTick, type PlanMark } from './reminder-loop';
 import { upcomingReminders } from './upcoming';
+import { ReminderQuestion, type Notice } from './reminder-question';
+import { reminderAnswers } from './reminder-answers';
 
 /** The day the come-back reminder last sounded. */
 const COME_BACK_SOUNDED_KEY = 'come_back_sounded';
@@ -67,13 +69,49 @@ const sittingWait = createSittingWait(() => sittingView.sitting !== null, loadHe
 let planMark: PlanMark | null = null;
 let forcePlan = false;
 
-/** The reminder itself: the sound, and the notice on the page or a notification when the page is not in use. */
-const announce = (id: number, name: string): void => {
-  const text = t('web_notification_reminder');
+/** The reminders on the page that wait for an answer, oldest first; the first one is asked about. */
+const asked = $state({ list: [] as Notice[] });
+export const pendingReminders = {
+  get list(): readonly Notice[] {
+    return asked.list;
+  },
+};
+
+/** Takes a reminder off the page: it is answered, or closed. It stays open on Today unless it was answered. */
+const takeDown = (occurrenceId: number): void => {
+  asked.list = asked.list.filter((n) => n.occurrenceId !== occurrenceId);
+};
+
+/** The question of a reminder on the page, as ReminderQuestion.kt has it (see reminder-question.ts). */
+export const reminderQuestion = new ReminderQuestion(reminderAnswers, takeDown);
+
+/** Closed without an answer (Escape): the reminder stays open on Today. */
+export const closeReminderQuestion = (occurrenceId: number): void => takeDown(occurrenceId);
+
+const ask = (notice: Notice): void => {
+  if (asked.list.some((n) => n.occurrenceId === notice.occurrenceId)) return;
+  asked.list = [...asked.list, notice];
+};
+
+/**
+ * The reminder itself: the sound, then either the question on the page (when the page is in use: it waits for an
+ * answer) or a notification (when it is not).
+ */
+const announce = (fired: Fired): void => {
+  const { occurrence, name, type } = fired;
   if (gongOn()) playSound('SMALL_BOWL');
   const inUse = !shouldNotify({ visible: document.visibilityState === 'visible', focused: document.hasFocus() });
-  if (inUse) showMessage(`${name}: ${text}`);
-  else showNotification(name, text, `tawa-reminder-${id}`);
+  if (inUse) {
+    ask({
+      occurrenceId: occurrence.id,
+      practiceId: occurrence.practiceId,
+      practiceName: name,
+      practiceType: type,
+      slotId: occurrence.slotId === NO_SLOT ? null : occurrence.slotId,
+    });
+  } else {
+    showNotification(name, t('web_notification_reminder'), `tawa-reminder-${occurrence.id}`);
+  }
 };
 
 let checking = false;
@@ -98,9 +136,9 @@ export const checkReminders = async (): Promise<void> => {
     const round = await write((db) => loopTick(db, env, sittingWait, paused, planMark, nowMs, force));
     planMark = round.plan;
     const fired: Fired[] = round.fired;
-    for (const { occurrence, name, posted } of fired) {
-      void alarms.cancel(occurrence.id);
-      if (posted) announce(occurrence.id, name);
+    for (const f of fired) {
+      void alarms.cancel(f.occurrence.id);
+      if (f.posted) announce(f);
     }
     if (fired.length > 0) await refreshPush();
     if (!paused) await checkComeBack(nowMs);

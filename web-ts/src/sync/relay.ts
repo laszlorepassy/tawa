@@ -3,7 +3,7 @@
 // is text (here, gone, stored) or binary (the messages of the other devices, sealed); a text "keep" before a binary
 // message asks the relay to keep it for those who come later.
 import { type Bytes, roomOf } from './cipher';
-import { type Timing, Channel, isCancelled, withTimeoutOrNull } from './async';
+import { type Timing, Channel, cancelled, isCancelled, withTimeoutOrNull } from './async';
 import { type SyncMessage, openMessage, sealMessage } from './message';
 import { describeFailure } from './sync-log';
 
@@ -55,8 +55,11 @@ export interface RelayHandlers {
   closed(code: number, reason: string): void;
 }
 
-/** Opens a socket to [url]; rejects if it cannot be opened. */
-export type RelayTransport = (url: string, handlers: RelayHandlers) => Promise<RelayPeer>;
+/**
+ * Opens a socket to [url]; rejects if it cannot be opened. Once [signal] is aborted the socket is not wanted: it is not
+ * opened, or if it opens late it is closed at once, and the promise rejects with a cancellation.
+ */
+export type RelayTransport = (url: string, handlers: RelayHandlers, signal?: AbortSignal) => Promise<RelayPeer>;
 
 /** One connection to the relay. `events` fails with a [RelayFailure] when the connection breaks. */
 export class RelayConnection {
@@ -128,10 +131,15 @@ export class Relay {
     };
     let peer: RelayPeer;
     try {
-      peer = await this.transport(url, handlers);
+      peer = await this.transport(url, handlers, signal);
     } catch (failure) {
       if (isCancelled(failure)) throw failure;
       throw new RelayFailure(failure, true);
+    }
+    // A transport that opened after the connection was given up on: it is closed, and nothing is done with it.
+    if (signal.aborted) {
+      closePeer(peer);
+      throw cancelled();
     }
     // A browser cannot send a WebSocket ping: a text message keeps the connection alive instead.
     const keepAlive = setInterval(() => {
@@ -146,12 +154,25 @@ export class Relay {
     } finally {
       clearInterval(keepAlive);
       // What is still waiting is sent first, and the relay's answer to the closing is waited for a little.
-      try {
-        peer.close(1000, '');
-      } catch {
-        // Already closed: nothing to send.
-      }
-      await withTimeoutOrNull(this.timing.closeWait, () => closed);
+      closePeer(peer);
+      await withTimeoutOrNull(this.timing.closeWait, (waitSignal) => untilClosed(closed, waitSignal));
     }
   }
 }
+
+/** Closes a socket, which may be closed already: nothing is sent then. */
+const closePeer = (peer: RelayPeer): void => {
+  try {
+    peer.close(1000, '');
+  } catch {
+    // Already closed: nothing to send.
+  }
+};
+
+/** Resolves when [closed] does, and is cancelled when [signal] ends first: a wait that gives up must not hold on. */
+const untilClosed = (closed: Promise<void>, signal: AbortSignal): Promise<void> =>
+  new Promise<void>((resolve, reject) => {
+    if (signal.aborted) return reject(cancelled());
+    signal.addEventListener('abort', () => reject(cancelled()), { once: true });
+    closed.then(resolve);
+  });

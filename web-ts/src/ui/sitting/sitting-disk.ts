@@ -78,3 +78,26 @@ export const recoverAbandonedSitting = (storage: SittingStorage, now: number): v
   put(storage, LAST_SIGN_KEY, null);
   if (outcome.kept !== null) saveInterrupted(storage, outcome.kept);
 };
+
+/**
+ * Whether [a] and [b] are the same sitting, as Kotlin's `==` on a Sitting: the same start, end, practice and length. A
+ * sitting that started meanwhile is never the same one.
+ */
+export const isSameSitting = (a: Sitting, b: Sitting): boolean =>
+  a.startAt === b.startAt && a.endAt === b.endAt && a.practiceId === b.practiceId && a.minutes === b.minutes && a.interrupted === b.interrupted;
+
+/**
+ * Removes the running sitting only while it is still [sitting]: recording one that has ended must not delete a sitting
+ * started while it was being recorded (SittingStore.settle compares the same way). Returns whether it was removed.
+ */
+export const clearRunningIf = (storage: SittingStorage, sitting: Sitting, now: number): boolean => {
+  const current = loadRunning(storage);
+  if (current === null || !isSameSitting(current, sitting)) return false;
+  return saveRunning(storage, null, now);
+};
+
+/** Removes the stopped sitting only while it is still [sitting] (see [clearRunningIf]). */
+export const clearInterruptedIf = (storage: SittingStorage, sitting: Sitting): void => {
+  const current = loadInterrupted(storage);
+  if (current !== null && isSameSitting(current, sitting)) saveInterrupted(storage, null);
+};

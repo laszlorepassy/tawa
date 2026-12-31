@@ -67,10 +67,13 @@ export const sleep = (ms: number, signal?: AbortSignal): Promise<void> =>
 
 const TIMED_OUT = Symbol('timed out');
 
+type Settled<T> = { ok: true; value: T } | { ok: false; failure: unknown };
+
 /**
  * Runs [block] for at most [ms]. Gives `null` when the time is up: the signal the block gets is then aborted, and what
- * it was waiting for throws a cancellation, which is not an error here. A cancellation of [parent] is passed on to the
- * block, and is then thrown, as Kotlin passes a cancelled coroutine on.
+ * it was waiting for throws a cancellation, which is not an error here. The block is waited for after that, so that it
+ * does no more work once this has returned (a block that ignores its signal holds this back). A cancellation of [parent]
+ * is passed on to the block, and is then thrown, as Kotlin passes a cancelled coroutine on.
  */
 export const withTimeoutOrNull = async <T>(
   ms: number,
@@ -90,13 +93,23 @@ export const withTimeoutOrNull = async <T>(
       resolve(TIMED_OUT);
     }, ms);
   });
-  const work = block(controller.signal).catch((failure: unknown) => {
-    if (timedOut && isCancelled(failure)) return TIMED_OUT;
-    throw failure;
-  });
+  const settled: Promise<Settled<T>> = (async (): Promise<Settled<T>> => {
+    try {
+      return { ok: true, value: await block(controller.signal) };
+    } catch (failure) {
+      return { ok: false, failure };
+    }
+  })();
   try {
-    const result = await Promise.race([work, timeout]);
-    return result === TIMED_OUT ? null : (result as T);
+    const result = await Promise.race([settled, timeout]);
+    if (timedOut) {
+      // Given up on: the block was told to stop, and its end is waited for.
+      await settled;
+      return null;
+    }
+    if (result === TIMED_OUT) return null;
+    if (!result.ok) throw result.failure;
+    return result.value;
   } finally {
     clearTimeout(timer);
     parent?.removeEventListener('abort', passOn);
@@ -107,17 +120,27 @@ export const withTimeoutOrNull = async <T>(
  * A queue of values for one consumer at a time. Receivers get what was sent in order; after [close] the buffered values
  * are still given, then the failure that closed it. A conflated channel keeps only the newest value.
  */
+interface Waiter<T> {
+  signal: AbortSignal | undefined;
+  resolve(value: T): void;
+  reject(failure: unknown): void;
+}
+
 export class Channel<T> {
   private readonly queue: T[] = [];
-  private readonly waiting: { resolve: (value: T) => void; reject: (failure: unknown) => void }[] = [];
+  private readonly waiting: Waiter<T>[] = [];
   private closedWith: { failure: unknown } | null = null;
 
   constructor(private readonly conflated = false) {}
 
   send(value: T): void {
     if (this.closedWith) return;
-    const receiver = this.waiting.shift();
-    if (receiver) return receiver.resolve(value);
+    // A receiver that was cancelled is not given the value: it is gone, and the next one gets it.
+    for (let receiver = this.waiting.shift(); receiver; receiver = this.waiting.shift()) {
+      if (receiver.signal?.aborted) continue;
+      receiver.resolve(value);
+      return;
+    }
     if (this.conflated) this.queue.length = 0;
     this.queue.push(value);
   }
@@ -127,17 +150,23 @@ export class Channel<T> {
     if (this.closedWith) return Promise.reject(this.closedWith.failure);
     if (signal?.aborted) return Promise.reject(cancelled());
     return new Promise<T>((resolve, reject) => {
-      const waiter = { resolve, reject };
-      this.waiting.push(waiter);
-      signal?.addEventListener(
-        'abort',
-        () => {
-          const at = this.waiting.indexOf(waiter);
-          if (at >= 0) this.waiting.splice(at, 1);
-          reject(cancelled());
+      const onAbort = () => {
+        this.forget(waiter);
+        reject(cancelled());
+      };
+      const waiter: Waiter<T> = {
+        signal,
+        resolve: (value) => {
+          signal?.removeEventListener('abort', onAbort);
+          resolve(value);
         },
-        { once: true },
-      );
+        reject: (failure) => {
+          signal?.removeEventListener('abort', onAbort);
+          reject(failure);
+        },
+      };
+      this.waiting.push(waiter);
+      signal?.addEventListener('abort', onAbort, { once: true });
     });
   }
 
@@ -145,6 +174,11 @@ export class Channel<T> {
     if (this.closedWith) return;
     this.closedWith = { failure };
     for (const waiter of this.waiting.splice(0)) waiter.reject(failure);
+  }
+
+  private forget(waiter: Waiter<T>): void {
+    const at = this.waiting.indexOf(waiter);
+    if (at >= 0) this.waiting.splice(at, 1);
   }
 }
 

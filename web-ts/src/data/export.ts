@@ -30,22 +30,11 @@ export const TEXT_KEYS: readonly string[] = [
 ];
 
 /**
- * Written only when set, and read back when the file has them as text: the mala records (MalaLog.kt), which the Kotlin
- * apps keep apart from their settings. A backup keeps them, so the malas recorded are still known after a restore.
+ * What a backup writes of [settings]: every key, `null` where it was never set. Keys outside the lists are left out. The
+ * mala log is left out too: it is of this device only (MalaLog.kt), and its practice ids mean other practices elsewhere.
  */
-export const RECORD_KEYS: readonly string[] = ['mala_log'];
-
-/** What a backup writes of [settings]: every key, `null` where it was never set. Keys outside the lists are left out. */
-export const readSettings = (settings: Settings): Record<string, SettingValue> => {
-  const out: Record<string, SettingValue> = Object.fromEntries(
-    [...SWITCH_KEYS, ...TEXT_KEYS].map((key) => [key, settings[key] ?? null] as const),
-  );
-  for (const key of RECORD_KEYS) {
-    const value = settings[key] ?? null;
-    if (value !== null) out[key] = value;
-  }
-  return out;
-};
+export const readSettings = (settings: Settings): Record<string, SettingValue> =>
+  Object.fromEntries([...SWITCH_KEYS, ...TEXT_KEYS].map((key) => [key, settings[key] ?? null] as const));
 
 /**
  * The settings after restoring [saved]. A key the file lacks, or has in a form not read here, keeps its value; `null`
@@ -66,11 +55,6 @@ export const restoreSettings = (current: Settings, saved: Record<string, unknown
     const value = saved[key];
     if (value === null) next[key] = null;
     else if (typeof value === 'string') next[key] = value;
-  }
-  // The records are kept when the file has none: only the text they are written as is taken.
-  for (const key of RECORD_KEYS) {
-    const value = saved[key];
-    if (typeof value === 'string') next[key] = value;
   }
   return next;
 };
