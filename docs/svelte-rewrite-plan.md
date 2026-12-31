@@ -1,6 +1,6 @@
 # Terv: a webes Tawa átírása TypeScript + Svelte alapra
 
-Készült: 2026-12-31. **Még nincs elkezdve.** A [csak web terv](web-only-plan.md) bevezetése után jöhet.
+Készült: 2026-12-31. **Elkezdve** a `svelte-rewrite` ágon, a `web-ts/` mappában. A kiadásra a [csak web terv](web-only-plan.md) bevezetése után kerülhet sor.
 
 ## 0. Mikor kezdhető el
 
@@ -30,7 +30,8 @@ A séma az átírás alatt nem változik, ezért hiba esetén az előző (Kotlin
 
 - Vite, Svelte 5, TypeScript `strict`; SvelteKit nélkül (egy oldal, statikus fájlok, a mostani Cloudflare-kiadás).
 - A mappa az átírás alatt `web-ts/`, a Kotlin-app mellett.
-- `src/domain` (tiszta logika, DOM nélkül), `src/data`, `src/sync`, `src/platform` (értesítés, hang, fájl, telepítés), `src/ui`.
+- **Egyszerűsítés, ahol lehet:** sima függvények, kevés fájl, nincs osztályhierarchia, nincs függőség-befecskendezés, nincs dátumkönyvtár (a dátum `ÉÉÉÉ-HH-NN` szöveg, az időzóna a böngészőé). Ami csak a natív appoknak kellett (önfrissítés, `UpdateCheck`), nem íródik át.
+- `src/domain` (tiszta logika), `src/data`, `src/sync`, `src/ui`.
 - Szövegek: egyszer lefuttatott szkript a `strings.xml`-ekből típusos JSON-t készít.
 - Ikonok, színek, betűméretek a `core/ui` alapján, CSS-változókkal.
 - Tesztek: Vitest (logika), Playwright Chromiumban **és WebKitben** (képernyők).
