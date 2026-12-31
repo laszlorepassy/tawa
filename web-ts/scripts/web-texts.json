@@ -49,7 +49,13 @@
   "web_settings_not_saved": "A setting could not be saved: the browser has no room left for it. Free some space, then change it again.",
   "web_sitting_unassigned_note": "The practice of this sitting was deleted. The sitting waits until you say which practice it belonged to.",
   "web_sitting_unassigned_skip": "Do not record it",
-  "web_database_taken_hint": "The data opens here by itself once the other tab is closed."
+  "web_database_taken_hint": "The data opens here by itself once the other tab is closed.",
+  "web_persist_text": "Allow permanent storage to keep your data safe.",
+  "web_persist_refused": "It did not work this time. Try again after installing.",
+  "web_persist_hint_chromium": "Installing helps.",
+  "web_persist_hint_ios": "On an iPhone, first add Tawa to the Home Screen (Share, then “Add to Home Screen”).",
+  "web_persist_off": "Not allowed yet.",
+  "web_install_text": "To install Tawa on an iPhone, tap Share in Safari, then “Add to Home Screen”."
  },
  "hu": {
   "web_save_failed": "A gyakorlatot nem sikerült menteni. Ellenőrizd a tárhelyet, aztán próbáld újra.",
@@ -101,6 +107,12 @@
   "web_settings_not_saved": "Egy beállítás nem mentődött: a böngészőben nincs már hely. Szabadíts fel helyet, majd módosítsd újra.",
   "web_sitting_unassigned_note": "Ennek az ülésnek a gyakorlatát törölték. Az ülés addig vár, amíg meg nem mondod, melyik gyakorlathoz tartozott.",
   "web_sitting_unassigned_skip": "Ne rögzítsd",
-  "web_database_taken_hint": "Ha a másik lap bezárul, az adatok magától megnyílnak itt."
+  "web_database_taken_hint": "Ha a másik lap bezárul, az adatok magától megnyílnak itt.",
+  "web_persist_text": "Engedélyezd a tartós tárolást, hogy az adataid biztosan megmaradjanak.",
+  "web_persist_refused": "Most nem sikerült. Telepítés után próbáld újra.",
+  "web_persist_hint_chromium": "A telepítés segít.",
+  "web_persist_hint_ios": "iPhone-on előbb tedd a Tawát a főképernyőre (Megosztás, majd „Főképernyőhöz adás”).",
+  "web_persist_off": "Még nincs engedélyezve.",
+  "web_install_text": "A Tawa telepítéséhez koppints a Safari Megosztás gombjára, majd a „Főképernyőhöz adás” pontra."
  }
 }

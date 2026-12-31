@@ -1,5 +1,5 @@
-// The service worker of the page: it is registered on the production build only, and a new version waits until the user
-// takes it from the offer. Taking it sends 'activate' (the released worker's message), and the page reloads once when the
+// The service worker of the page: it is registered on the production build only, and a new version found while the page is open
+// waits until the user takes it from the offer; one already waiting at a page load is taken at once. Taking it sends 'activate' (the released worker's message), and the page reloads once when the
 // new worker takes control. A first install, with no page controlled before, does not reload.
 import { isLookDue, LOOK_PERIOD_MS } from './notice-rules';
 
@@ -13,6 +13,18 @@ export const takeUpdate = (): void => {
 
 const offer = (worker: ServiceWorker): void => {
   updates.waiting = worker;
+};
+
+/** A version that was already waiting when the page opened is taken at once, as the released app does. If that was done less
+ * than a minute ago it is only offered, so that a worker which does not take over cannot reload the page again and again. */
+const takeOverAtOnce = (worker: ServiceWorker): void => {
+  const last = Number(sessionStorage.getItem('tawa.takeOverAt') ?? 0);
+  if (Date.now() - last < 60 * 1000) {
+    offer(worker);
+    return;
+  }
+  sessionStorage.setItem('tawa.takeOverAt', String(Date.now()));
+  worker.postMessage('activate');
 };
 
 /** The browser looks for a new version only when the page is opened, and an app may stay open for days: so it is asked for
@@ -47,7 +59,7 @@ export const registerServiceWorker = (): void => {
     container
       .register('sw.js')
       .then((registration) => {
-        if (registration.waiting && hadController) offer(registration.waiting);
+        if (registration.waiting && hadController) takeOverAtOnce(registration.waiting);
         lookNowAndThen(registration);
         const watch = (worker: ServiceWorker): void =>
           worker.addEventListener('statechange', () => {

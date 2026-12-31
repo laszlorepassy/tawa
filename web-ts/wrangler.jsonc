@@ -1,0 +1,11 @@
+// The web app's site on Cloudflare. Build it first (npm run build), then in this folder: npx wrangler@4 deploy
+{
+  "name": "tawa",
+  "compatibility_date": "2026-04-07",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "tawa.repassylaszlo.hu", "custom_domain": true }],
+  "assets": { "directory": "./dist" },
+  // No logs: they would say when the app is used.
+  "observability": { "enabled": false },
+}
