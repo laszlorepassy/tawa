@@ -164,7 +164,7 @@
       onCreate={() => go({ name: 'editor', practiceId: null, from: HOME, addsReminder: false })}
       onLater={() => back(HOME)}
       onJoin={() => go({ name: 'joinSync' })}
-      onRestore={() => go({ name: 'backup' })}
+      onRestore={() => go({ name: 'main', screen: 'backup' })}
       onBack={() => back(HOME)}
     />
   </PageWidth>
