@@ -128,6 +128,20 @@ A sorrend kötött: előbb az átvétel, utána az ágcsere és a kiadás.
   - Csak akkor működik, ha mindkét eszközön fut az app. Ha a másik nem elérhető, a titkosított csomag a szerveren várja, mint ma.
   - A kiadott Kotlin appokkal való szinkron a szerveren át marad. Ki kell próbálni iPhone-nal, és olyan hálózaton is, amely tiltja az eszközök közötti forgalmat (vendég-wifi).
 
+### Az Opus-átnézés javaslatai (2026-12-31), László dönt
+
+A kiadást akadályozó hibák (az emlékeztetők tervezése, szüneteltetése és szabályai, a gyakorlatonkénti beállítás kulcsa) javítás alatt, a relay-csomag felülírásával együtt.
+
+- [ ] 7. Az emlékeztető kérdést tegyen fel (Igen/Kezdés, Nem, Később), ne eltűnő üzenetet (`pwa/reminders.svelte.ts`).
+- [ ] 8. Időtúllépés után ne fusson tovább a megszakított munka (`sync/async.ts`).
+- [ ] 9. Rögzítés közben indított új ülés ne törlődjön a lemezről (`ui/sitting/sitting.svelte.ts`).
+- [ ] 10. A mala-napló maradjon ki a mentésből, mint a Kotlinban (`data/export.ts`).
+- [ ] 11. Törölt gyakorlat ülése ne vesszen el: kérdezzük meg, melyikhez tartozott.
+- [ ] 12. Második lapon „Újra” gomb, és magától próbálja, ha a zár felszabadul (`data/app-db.svelte.ts`).
+- [ ] 13. Apróságok: régi napló `count` nélkül, ROLLBACK hibája elfedi az eredetit, betelt tárnál szó nélkül vész el a beállítás.
+- [ ] 14. Egyszerűsítés: duplikált állandók és függvények, elavult megjegyzés, `svelte-check` felvétele.
+- [ ] A `sync.test.ts` egyszerűsített eseteit a Kotlin-tesztek teljes lépéseire bővíteni.
+
 ## Kockázatok
 
 - **Adatvesztés** az adatbázis, a beállítások vagy a migráció eltérése miatt: a 4. fázis mintái és a helyi frissítési próba védik ki.
