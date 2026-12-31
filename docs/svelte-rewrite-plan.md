@@ -124,9 +124,12 @@ A sorrend kötött: előbb az átvétel, utána az ágcsere és a kiadás.
 - [ ] **Teljes átnézés Opus ügynökkel** a kiadás előtt, amikor az átírás kész: a teljes új webes változat (helyesség, adatvesztés kockázata, egyezés a Kotlin-appal, egyszerűsítés), javaslatokkal. A javaslatok közül László dönt.
 - [ ] **Új kétperces bemutató a weblapra** (repassylaszlo.hu Tawa-oldala, `tawa-film` shortcode, magyarul és angolul), az új webes változat kiadása előtt.
 - [ ] **Szinkron a helyi hálózaton, a szerver kímélésével** (László, 2026-12-31). Először mindig közvetlenül, a helyi hálózaton próbáljuk átküldeni az adatot a másik eszközre, tárolás nélkül; csak ha ez nem megy, kerüljön titkosított csomagként a szerverre.
-  - Megvalósítás: a böngésző a helyi hálózat eszközeit nem tudja maga megkeresni, ezért WebRTC adatcsatorna kell. A kapcsolat felépítéséhez a mostani átvezető szerveren át néhány apró üzenetet vált a két eszköz, maga az adat már köztük megy.
-  - Csak akkor működik, ha mindkét eszközön fut az app. Ha a másik nem elérhető, a titkosított csomag a szerveren várja, mint ma.
-  - A kiadott Kotlin appokkal való szinkron a szerveren át marad. Ki kell próbálni iPhone-nal, és olyan hálózaton is, amely tiltja az eszközök közötti forgalmat (vendég-wifi).
+  - Megvalósítás: WebRTC adatcsatorna `iceServers: []` beállítással (csak helyi hálózat, külső szolgáltatás nincs). A felépítéshez a két eszköz az átvezető szerveren át vált pár titkosított üzenetet (`rtc` típus, nem tárolva).
+  - Amíg az app látszik, a kapcsolat a szerver szobájához nyitva marad, különben a két eszköz ritkán találkozna. A tétlen kapcsolat a szervernek gyakorlatilag ingyen van.
+  - A csatornán ugyanaz a hello/state protokoll megy, ugyanazzal a titkosítással.
+  - Ha a csomag közvetlenül átment, a szerverre nem minden változás után kerül fel, hanem csak egyszer: 60 mp nyugalom után vagy az app elhagyásakor. Erre azért van szükség, mert nem tudható, van-e egy harmadik, éppen kikapcsolt eszköz. Ha nem sikerül a közvetlen út (5 mp), azonnal a szerverre megy, mint ma.
+  - Csak akkor működik, ha mindkét eszközön fut az app. A kiadott Kotlin appokkal a szinkron a szerveren át marad (az `rtc` üzenetet olvashatatlannak naplózzák, és eldobják).
+  - Ki kell próbálni iPhone-nal, és olyan hálózaton is, amely tiltja az eszközök közötti forgalmat (vendég-wifi).
 
 ### Az Opus-átnézés javaslatai (2026-12-31), László dönt
 
