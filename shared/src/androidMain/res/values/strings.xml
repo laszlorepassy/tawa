@@ -140,6 +140,7 @@
     <string name="start_later">Later</string>
     <string name="start_join">Connect</string>
     <string name="start_join_supporting">Would you like to use Tawa on more than one device? You can connect them, and your data stays in sync while the app is running on both.</string>
+    <string name="start_restore">Restore from a backup</string>
     <!-- The templates in the editor of a new practice. -->
     <string name="presets_title">Practice templates</string>
     <!-- The templates' names: Gompa and Zazen are names in every language. A practice made from a template keeps the
@@ -242,11 +243,8 @@
     <string name="settings_come_back_off">Off</string>
     <string name="settings_come_back_after">After %1$d missed days</string>
     <string name="come_back_message">It has been a few days. Your practice is here whenever you are ready.</string>
-    <string name="settings_update_check">Look for new versions</string>
-    <string name="settings_update_check_supporting">Asks GitHub at every start, then every two hours at most, and tells you if there is one.</string>
-    <string name="settings_update_automatic">Update automatically</string>
-    <string name="settings_update_automatic_supporting">Installs a new version by itself two days after its release, while the app is not in use.</string>
-    <string name="settings_update_automatic_not_allowed">For this you have to allow Tawa to install apps.</string>
+    <string name="settings_update_allow">Allow Tawa to install new versions</string>
+    <string name="settings_update_allow_supporting">New versions are installed by the app itself, so the system has to let it do so.</string>
     <!-- The version, such as 2026-12-23. -->
     <string name="update_banner">There is a new version of Tawa: %1$s.</string>
     <string name="update_banner_same_version">There is a corrected build of Tawa %1$s.</string>
@@ -450,8 +448,17 @@
     <string name="settings_sitting_dnd_toggle_supporting">Only alarms get through, the end signal among them. Needs Do Not Disturb access.</string>
     <string name="menu_reminders">Reminders</string>
     <string name="web_other_tab">Tawa is already open in another tab. Close that tab, then reload this one.</string>
-    <string name="web_install_text">To install Tawa on an iPhone: tap the Share button in Safari, then “Add to Home Screen”. Safari may remove the data of a page that is not installed, so install it before you enter anything.</string>
-    <string name="web_install_dismiss">Got it</string>
+    <string name="web_install_title">Install Tawa</string>
+    <string name="web_install_pitch">Once installed, Tawa has its own window and icon, works without a connection, and its reminders reach you. A browser is also less likely to delete the data of an installed app.</string>
+    <string name="web_install_button">Install</string>
+    <string name="web_install_text">To install Tawa on an iPhone or iPad: tap the Share button in Safari, then “Add to Home Screen”. Safari may remove the data of a page that is not installed, so install it before you enter anything. If you have a backup, install Tawa first and restore it inside the installed app, because that has its own storage.</string>
+    <string name="web_install_mac_text">To install Tawa on a Mac: in Safari, choose File, then “Add to Dock”. Tawa then opens in its own window.</string>
+    <string name="web_install_menu_text">To install Tawa: open the browser menu (⋮) and choose “Install Tawa” or “Install app”. Tawa then opens in its own window.</string>
+    <string name="web_install_dismiss">Not now</string>
+    <string name="web_install_row_title">Install the app</string>
+    <string name="web_install_row_prompt">The browser opens its install dialog.</string>
+    <string name="web_install_row_steps">Shows how to install it.</string>
+    <string name="web_install_row_menu">Install it from the browser menu.</string>
     <string name="web_backup_text">It has been more than 14 days since your last backup. Keep a copy of your data.</string>
     <string name="web_backup_dismiss">OK</string>
     <string name="web_backup_open">Back up</string>
@@ -590,4 +597,21 @@
     <string name="practice_move_up">Move up: %1$s</string>
     <string name="practice_move_down">Move down: %1$s</string>
     <string name="mantras_delete_body">The total so far (%1$s), the daily history and any reminders will be permanently deleted. This cannot be undone.</string>
+    <!-- The farewell of the last native version: the page that asks its owner to move to the web. -->
+    <string name="farewell_title">Tawa is moving to the web</string>
+    <string name="farewell_body">Most people use the web version, so we are retiring the others. Please move to the web version. This app gets no more updates.</string>
+    <string name="farewell_step_export">1. Save your data to a file.</string>
+    <string name="farewell_step_open">2. Open tawa.repassylaszlo.hu in your browser, and install it or add it to your home screen.</string>
+    <string name="farewell_step_import">3. In the app opened that way, load the file: More › Backup and restore › Import data.</string>
+    <string name="farewell_step_signal">4. Turn on the reminders in the web app: More › Settings › Reminders while closed.</string>
+    <string name="farewell_step_check">5. When everything is there, uninstall this app.</string>
+    <string name="farewell_many">Restoring replaces what is in the web app. If it is already in sync with this device, do not load the file. Sync several old devices first, and save from only one of them.</string>
+    <string name="farewell_notes">After saving, do not record anything more in this app: it will not be carried over. While it is installed, it may still remind you. Always use the web app in the same browser you loaded the file into: each browser stores its own data.</string>
+    <string name="farewell_uninstall">Uninstall this app</string>
+    <string name="farewell_save_first">Save first</string>
+    <string name="farewell_anyway">Uninstall without saving</string>
+    <string name="farewell_warning_android">Uninstalling deletes your data from this phone. Unless you saved it, it is lost.</string>
+    <string name="farewell_warning_desktop">Save your data first: the web app gets it only from the file.</string>
+    <string name="farewell_manual">Remove this copy by deleting its folder.</string>
+    <string name="farewell_later">Later</string>
 </resources>

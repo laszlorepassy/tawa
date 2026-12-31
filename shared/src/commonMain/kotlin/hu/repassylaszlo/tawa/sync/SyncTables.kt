@@ -51,23 +51,23 @@ class SyncTables(
         val closed = mutableListOf<Long>()
         var entries = emptyList<EntryEntity>() to emptyList<EntryEntity>()
         val result = database.inTransaction {
-            val rows = readRows()
-            val journal = scan(device, rows)
-            val merged = merge.merge(journal.items, theirs).settleMalas()
+            val rows = stage("read rows") { readRows() }
+            val journal = stage("scan") { scan(device, rows) }
+            val merged = stage("merge") { merge.merge(journal.items, theirs).settleMalas() }
             isChanged = merged != journal.items
             if (isChanged) {
-                val occurrences = syncDao.findOccurrences()
-                save(journal, Journal(merged, TableWriter(daos, journal, merged, rows).write()))
-                sittings.follow(journal, merged, rows.practices)
-                val written = readRows()
-                closed += closeOccurrences(occurrences, rows, written)
+                val occurrences = stage("occurrences") { syncDao.findOccurrences() }
+                stage("write") { save(journal, Journal(merged, TableWriter(daos, journal, merged, rows).write())) }
+                stage("prayers") { sittings.follow(journal, merged, rows.practices) }
+                val written = stage("read rows") { readRows() }
+                closed += stage("occurrences") { closeOccurrences(occurrences, rows, written) }
                 entries = rows.entries to written.entries
             }
             merged
         }
         closed.forEach { reminders.alarms.cancel(it) }
-        malaLog.noteReceived(entries.first, entries.second)
-        if (isChanged) reminders.planner.replanAll()
+        stage("mala log") { malaLog.noteReceived(entries.first, entries.second) }
+        if (isChanged) stage("replan") { reminders.planner.replanAll() }
         return result
     }
 

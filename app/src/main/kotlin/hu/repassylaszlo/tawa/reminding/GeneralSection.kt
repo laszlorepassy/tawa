@@ -7,9 +7,9 @@ import androidx.compose.ui.platform.LocalContext
 import hu.repassylaszlo.tawa.core.ui.TextSizeRow
 import hu.repassylaszlo.tawa.core.ui.appLanguage
 import hu.repassylaszlo.tawa.core.ui.appTextSize
-import hu.repassylaszlo.tawa.update.UpdateCheckRow
+import hu.repassylaszlo.tawa.update.UpdatePermissionRow
 
-/** The [GeneralSectionContent] of the phone, and the switch of the look for new versions. */
+/** The [GeneralSectionContent] of the phone, and the permission to install new versions, if it is missing. */
 @Composable
 fun GeneralSection() {
     val context = LocalContext.current
@@ -27,7 +27,7 @@ fun GeneralSection() {
             context.appTextSize = it
             activity?.recreate()
         }
-        UpdateCheckRow()
+        UpdatePermissionRow()
         ComeBackRow()
     }
 }

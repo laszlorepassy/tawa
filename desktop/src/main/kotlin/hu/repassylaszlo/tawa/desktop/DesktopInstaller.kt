@@ -4,6 +4,8 @@ import com.sun.jna.platform.win32.Advapi32Util
 import com.sun.jna.platform.win32.WinReg.HKEY_CURRENT_USER
 import hu.repassylaszlo.tawa.core.ui.platform.isLinux
 import hu.repassylaszlo.tawa.core.ui.platform.runningBuild
+import hu.repassylaszlo.tawa.core.ui.text.Str
+import hu.repassylaszlo.tawa.farewell.Farewell
 import hu.repassylaszlo.tawa.update.InstallResult
 import hu.repassylaszlo.tawa.update.NoInstaller
 import hu.repassylaszlo.tawa.update.UpdateInstaller
@@ -54,6 +56,41 @@ private fun installedFolder(): File? =
 private fun linuxInstaller(): UpdateInstaller {
     val app = replaceableAppImage(System.getProperty(APP_IMAGE_PROPERTY)) ?: return NoInstaller
     return DesktopInstaller({ "Tawa-x86_64.AppImage" }) { file, byUser -> linuxCommand(file, app, byUser) }
+}
+
+/**
+ * What the farewell of the last version offers on this copy. A trial run leaves the installed app alone, and a copy
+ * that cannot be removed from inside it is only told how. [quit] closes the app, which the Linux removal ends with.
+ */
+internal fun desktopFarewell(folder: DataFolder, autostart: Autostart, quit: () -> Unit): Farewell {
+    if (folder.isTrial) return Farewell(Str.farewell_warning_desktop, uninstall = null)
+    return if (isLinux) linuxFarewell(autostart, quit) else windowsFarewell()
+}
+
+/** Only the installed copy: its own uninstaller closes the app and asks about the data, which is kept unless said. */
+private fun windowsFarewell(): Farewell {
+    val app = System.getProperty("jpackage.app-path")?.let { File(it).parentFile }
+    if (app == null || app != installedFolder()) return Farewell(Str.farewell_warning_desktop, uninstall = null)
+    val uninstaller = File(app, "uninstall.exe")
+    return Farewell(Str.farewell_warning_desktop, uninstall = {
+        try {
+            // In the temporary folder, not in the one it removes.
+            ProcessBuilder(uninstaller.path).directory(File(System.getProperty("java.io.tmpdir"))).start()
+        } catch (_: IOException) {
+            // A virus scanner may forbid it.
+        }
+    })
+}
+
+/** The start at login goes, then the AppImage itself, and the app closes: it has nothing left to start from. */
+private fun linuxFarewell(autostart: Autostart, quit: () -> Unit): Farewell {
+    val app = replaceableAppImage(System.getProperty(APP_IMAGE_PROPERTY))
+        ?: return Farewell(Str.farewell_warning_desktop, uninstall = null)
+    return Farewell(Str.farewell_warning_desktop, uninstall = {
+        autostart.set(false)
+        app.delete()
+        quit()
+    }, confirms = true)
 }
 
 /** `null` where the user may not write, for example if an administrator put it there for everyone. */

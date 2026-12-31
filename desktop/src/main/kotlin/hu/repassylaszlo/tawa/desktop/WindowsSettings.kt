@@ -24,7 +24,6 @@ import hu.repassylaszlo.tawa.reminding.SetupEditor
 import hu.repassylaszlo.tawa.reminding.SignalSettings
 import hu.repassylaszlo.tawa.reminding.SittingSoundRows
 import hu.repassylaszlo.tawa.tracking.ReminderControls
-import hu.repassylaszlo.tawa.update.UpdateCheckRow
 
 /** The Settings screen with the sections of the PC. */
 @Composable
@@ -40,7 +39,6 @@ fun WindowsSettingsScreen(
                 GeneralSectionContent(choices.language, settings::setLanguage)
                 ThemeRow(choices.theme, systemLabel = ownTexts().themeSystem, onSelect = settings::setTheme)
                 TextSizeRow(choices.textSize, settings::setTextSize)
-                UpdateCheckRow()
                 ComeBackRow()
                 if (autostart.isAvailable) WindowsSection(autostart)
                 if (onQuit != null) QuitRow(onQuit)

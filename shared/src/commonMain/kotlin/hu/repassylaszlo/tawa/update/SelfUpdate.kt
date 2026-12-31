@@ -75,8 +75,9 @@ enum class UpdateStep {
 }
 
 /**
- * Downloads the newer build that [updates] found and installs it: at the push of a button at once, by itself only some
- * days after the release, see [hu.repassylaszlo.tawa.domain.UpdateCheck.isToInstall]. One for the whole app.
+ * Downloads the newer build that [updates] found and installs it: at the push of a button at once, by itself at the
+ * next start of the app after its notice was shown, or else some days after the release, see
+ * [hu.repassylaszlo.tawa.domain.UpdateCheck.isToInstall]. One for the whole app.
  */
 class SelfUpdate(
     private val updates: Updates,
@@ -136,7 +137,7 @@ class SelfUpdate(
                 file == null -> onDisk { download.clear() }
                 ready.value == file.sha256 -> Unit
                 onDisk { download.find(file) } != null -> ready.value = file.sha256
-                updates.check.first().isAutomatic && mayDownload() -> {
+                mayDownload() -> {
                     lastDownload = timeProvider.now()
                     if (onDisk { download.fetch(file) } != null) ready.value = file.sha256
                 }

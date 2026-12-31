@@ -147,7 +147,7 @@ class AppGraph(
     )
     val counter = MantraCounter(database.mantraDao(), database.entryDao(), malaLog)
     private val settingsBackup = SettingsBackup(
-        dataStore, SittingSettingsStore.KEYS + parts.settingKeys + Updates.KEYS + ComeBackStore.KEYS,
+        dataStore, SittingSettingsStore.KEYS + parts.settingKeys + ComeBackStore.KEYS,
     )
     val exporter = BackupExporter(daos, timeProvider, settingsBackup)
     val importer = BackupImporter(daos, database, alarms, planner, settingsBackup)

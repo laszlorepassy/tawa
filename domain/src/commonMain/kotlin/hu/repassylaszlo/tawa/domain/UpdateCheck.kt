@@ -14,7 +14,10 @@ private val BUILD_TIME = Regex("""^Build time: (\S+)\s*$""", RegexOption.MULTILI
 
 private val LOOK_PERIOD: Duration = 2.hours
 
-/** A faulty release can be taken back or replaced in this time, before the app installs it by itself. */
+/**
+ * A faulty release can be taken back or replaced in this time, before the app installs it by itself. A build whose
+ * notice was there in an earlier run is not waited for: see [UpdateCheck.isOfferedBefore].
+ */
 private val INSTALL_DELAY: Duration = 2.days
 
 /** Every release starts the delay again. After waiting this long for a quiet two days, a shorter one is enough. */
@@ -62,37 +65,39 @@ fun releasedBuild(title: String, notes: String): AppBuild? = RELEASE_TITLE.match
 
 /** What the app knows about newer versions of itself. */
 data class UpdateCheck(
-    /** Whether it may look for them at all. */
-    val isOn: Boolean = true,
     /** When it last looked, with or without success. */
     val lastLook: Instant? = null,
     /** The latest build it found. */
     val latest: AppBuild? = null,
     /** The build whose notice was closed. */
     val dismissed: AppBuild? = null,
-    /** Whether it may install them by itself. */
-    val isAutomatic: Boolean = true,
     /** Since when it has known of a newer build than the installed one. */
     val waitingSince: Instant? = null,
     /** When it last began to install one by itself. */
     val lastTry: Instant? = null,
+    /**
+     * Whether the [latest] build was already offered, with its notice, by an earlier run of the app, and has not been
+     * installed since. The owner did not press the button then, so the next start installs it at once.
+     */
+    val isOfferedBefore: Boolean = false,
 ) {
     /** At every start, and then every two hours. A run from the source has no version to compare. */
     fun isDue(installed: AppBuild?, now: Instant, isStarting: Boolean = false): Boolean {
         // The clock may have been ahead when it last looked.
         val isFresh = lastLook != null && lastLook <= now && now - lastLook < LOOK_PERIOD
-        return isOn && installed != null && (isStarting || !isFresh)
+        return installed != null && (isStarting || !isFresh)
     }
 
     /** The latest build, if it is newer than the [installed] one. */
     fun newer(installed: AppBuild?): AppBuild? =
-        latest?.takeIf { isOn && installed != null && it.isNewerThan(installed) }
+        latest?.takeIf { installed != null && it.isNewerThan(installed) }
 
     /** Whether the app may now install the latest build by itself. [uploaded]: when its file was put on the release. */
     fun isToInstall(installed: AppBuild?, uploaded: Instant, now: Instant): Boolean {
-        if (!isAutomatic || newer(installed) == null) return false
+        if (newer(installed) == null) return false
         // The clock may have been ahead at the last try.
         if (lastTry != null && lastTry <= now && now - lastTry < TRY_PERIOD) return false
+        if (isOfferedBefore) return true
         val hasWaitedLong = waitingSince != null && now - waitingSince >= LONG_WAIT
         return now - uploaded >= if (hasWaitedLong) SHORT_DELAY else INSTALL_DELAY
     }

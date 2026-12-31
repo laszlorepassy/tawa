@@ -67,18 +67,23 @@ class SelfUpdateTest {
     private val installer = FakeInstaller()
     private var latest: Release? = null
 
-    private val updates by lazy {
-        val store = PreferenceDataStoreFactory.create { folder.root.resolve("settings.preferences_pb") }
-        Updates(store, LatestRelease { latest }, time)
-    }
+    private val store by lazy { PreferenceDataStoreFactory.create { folder.root.resolve("settings.preferences_pb") } }
     private val downloads by lazy { folder.root.resolve("updates") }
-    private val selfUpdate by lazy { SelfUpdate(updates, installer, UpdateDownload(downloads), time) }
+    private lateinit var updates: Updates
+    private lateinit var selfUpdate: SelfUpdate
+
+    /** Starts the app: each start has its own [Updates], and they share the store, as the starts of the app do. */
+    private fun startApp(run: String) {
+        updates = Updates(store, LatestRelease { latest }, time, run)
+        selfUpdate = SelfUpdate(updates, installer, UpdateDownload(downloads), time)
+    }
 
     @BeforeTest
     fun start() {
         server.start()
         latest = release(CONTENT)
         server.enqueue(MockResponse(body = CONTENT))
+        startApp(run = "first")
     }
 
     @AfterTest
@@ -173,15 +178,30 @@ class SelfUpdateTest {
     }
 
     @Test
-    fun `turned off, it only downloads at the push of the button`() = runBlocking {
-        updates.setAutomatic(false)
+    fun `a build whose notice was shown in an earlier run is installed at the next start, without the delay`() =
+        runBlocking {
+            work()
+            assertEquals(UpdateStep.READY, step())
+            // Its notice is on the screen of this start.
+            updates.noteOffered(AppBuild(TODAY))
+            // The same start does not install it.
+            work()
+            assertEquals(emptyList(), installer.installed)
+            time.date = TODAY.plusDays(1)
+            startApp(run = "second")
+            work()
+            assertEquals(listOf("$CONTENT, by itself"), installer.installed)
+        }
+
+    @Test
+    fun `a build whose notice was never shown is not installed at the next start`() = runBlocking {
+        // Found, and downloaded, by a start that showed no notice: the delay still applies.
         work()
-        time.date = TODAY.plusDays(5)
+        time.date = TODAY.plusDays(1)
+        startApp(run = "second")
         work()
-        assertEquals(0, server.requestCount)
-        assertEquals(UpdateStep.FOUND, step())
-        selfUpdate.installNow(INSTALLED)
-        assertEquals(listOf("$CONTENT, asked for"), installer.installed)
+        assertEquals(emptyList(), installer.installed)
+        assertEquals(UpdateStep.READY, step())
     }
 
     @Test

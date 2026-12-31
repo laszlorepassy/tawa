@@ -30,9 +30,18 @@ import hu.repassylaszlo.tawa.core.ui.text.stringResource
 import hu.repassylaszlo.tawa.core.ui.theme.Dimens
 import hu.repassylaszlo.tawa.core.ui.theme.Spacing
 
-/** The first screen without a practice: a new one, and quieter, the connection with another device. */
+/**
+ * The first screen without a practice: a new one, and quieter, the connection with another device, and the restore
+ * of a backup.
+ */
 @Composable
-fun StartScreen(onCreate: () -> Unit, onLater: () -> Unit, onJoin: () -> Unit, onBack: () -> Unit) {
+fun StartScreen(
+    onCreate: () -> Unit,
+    onLater: () -> Unit,
+    onJoin: () -> Unit,
+    onRestore: () -> Unit,
+    onBack: () -> Unit,
+) {
     BackHandler(onBack = onBack)
     Scaffold(
         topBar = {
@@ -64,6 +73,7 @@ fun StartScreen(onCreate: () -> Unit, onLater: () -> Unit, onJoin: () -> Unit, o
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedButton(onClick = onJoin) { Text(stringResource(Str.start_join)) }
+            OutlinedButton(onClick = onRestore) { Text(stringResource(Str.start_restore)) }
         }
     }
 }

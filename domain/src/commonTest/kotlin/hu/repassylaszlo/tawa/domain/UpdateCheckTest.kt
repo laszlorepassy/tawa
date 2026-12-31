@@ -57,8 +57,7 @@ class UpdateCheckTest {
     }
 
     @Test
-    fun `it does not look when turned off or without a version`() {
-        assertFalse(UpdateCheck(isOn = false).isDue(INSTALLED, TIME, isStarting = true))
+    fun `it does not look without a version`() {
         assertFalse(UpdateCheck().isDue(null, TIME, isStarting = true))
     }
 
@@ -69,7 +68,6 @@ class UpdateCheckTest {
         assertNull(UpdateCheck(latest = INSTALLED).offer(NEWER))
         assertNull(UpdateCheck().offer(INSTALLED))
         assertNull(UpdateCheck(latest = NEWER).offer(null))
-        assertNull(UpdateCheck(isOn = false, latest = NEWER).offer(INSTALLED))
     }
 
     @Test
@@ -87,17 +85,33 @@ class UpdateCheckTest {
     }
 
     @Test
-    fun `it installs by itself two days after the upload, if that is wanted`() {
+    fun `it installs by itself two days after the upload`() {
         val check = UpdateCheck(latest = NEWER)
         val uploaded = TIME
         fun UpdateCheck.after(hours: Long) = isToInstall(INSTALLED, uploaded, uploaded.plus(hours.hours))
         assertFalse(check.after(47))
         assertTrue(check.after(48))
-        assertFalse(check.copy(isAutomatic = false).after(48))
-        assertFalse(check.copy(isOn = false).after(48))
         assertFalse(check.copy(latest = INSTALLED).after(48))
         // The clock of the phone may be behind.
         assertFalse(check.after(-1))
+    }
+
+    @Test
+    fun `a build whose notice an earlier run offered is installed at the next start, without the delay`() {
+        val now = TIME.plus(1.hours)
+        val offered = UpdateCheck(latest = NEWER, isOfferedBefore = true)
+        assertTrue(offered.isToInstall(INSTALLED, now, now))
+        // Only for a newer build.
+        assertFalse(UpdateCheck(latest = INSTALLED, isOfferedBefore = true).isToInstall(INSTALLED, now, now))
+        // A failed installation still waits for its period.
+        assertFalse(offered.copy(lastTry = now.minus(5.hours)).isToInstall(INSTALLED, now, now))
+        assertTrue(offered.copy(lastTry = now.minus(6.hours)).isToInstall(INSTALLED, now, now))
+    }
+
+    @Test
+    fun `a build whose notice is only shown in this run waits for the delay`() {
+        val now = TIME.plus(1.hours)
+        assertFalse(UpdateCheck(latest = NEWER).isToInstall(INSTALLED, now, now))
     }
 
     @Test

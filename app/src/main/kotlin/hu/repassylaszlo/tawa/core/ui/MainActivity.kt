@@ -14,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -26,7 +27,9 @@ import hu.repassylaszlo.tawa.core.di.AppGraph
 import hu.repassylaszlo.tawa.core.ui.platform.LocalViewModelFactory
 import hu.repassylaszlo.tawa.core.ui.platform.VolumeKeys
 import hu.repassylaszlo.tawa.core.ui.platform.VolumeKeysOwner
+import hu.repassylaszlo.tawa.core.ui.text.Str
 import hu.repassylaszlo.tawa.core.ui.theme.TawaTheme
+import hu.repassylaszlo.tawa.farewell.Farewell
 import hu.repassylaszlo.tawa.reminding.ActionIntentContract
 import hu.repassylaszlo.tawa.reminding.GeneralSection
 import hu.repassylaszlo.tawa.reminding.Notice
@@ -92,6 +95,12 @@ class MainActivity : ComponentActivity(), VolumeKeysOwner {
                                 screen = { SettingsScreen(general = { GeneralSection() }) },
                                 signal = phoneSignal(),
                                 scanSyncCode = { onCode -> ScanRow(onCode) },
+                                farewell = Farewell(
+                                    warning = Str.farewell_warning_android,
+                                    uninstall = {
+                                        startActivity(Intent(Intent.ACTION_DELETE, "package:$packageName".toUri()))
+                                    },
+                                ),
                             ),
                             openToday = openToday,
                             resetToTodaySignal = resetToTodaySignal,

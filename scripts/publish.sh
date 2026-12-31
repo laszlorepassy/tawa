@@ -200,6 +200,9 @@ git push --force origin "refs/tags/$TAG"
 title="Tawa $version" # The apps read the latest version from it, see UpdateCheck.kt.
 notes="Version $version, built locally from $commit on $built_local.
 
+Tawa költözik a webre (https://tawa.repassylaszlo.hu). Mentsd el az adataidat ebben az appban (További › Mentés és visszatöltés), töltsd vissza a webes appban, majd távolítsd el ezt.
+Tawa is moving to the web (https://tawa.repassylaszlo.hu). Save your data in this app (More › Backup and restore), load it in the web app, then uninstall this one.
+
 Build time: $built_time"
 if ! gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
   gh release create "$TAG" --repo "$REPO" --verify-tag --title "$title" --notes "$notes"

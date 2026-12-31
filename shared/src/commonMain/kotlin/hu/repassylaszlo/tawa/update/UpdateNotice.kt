@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -17,8 +18,8 @@ import hu.repassylaszlo.tawa.core.ui.AppLanguage
 import hu.repassylaszlo.tawa.core.ui.REPOSITORY_URL
 import hu.repassylaszlo.tawa.core.ui.appLocale
 import hu.repassylaszlo.tawa.core.ui.component.Banner
+import hu.repassylaszlo.tawa.core.ui.component.SettingsNavigationRow
 import hu.repassylaszlo.tawa.core.ui.component.SettingsRowDivider
-import hu.repassylaszlo.tawa.core.ui.component.SettingsSwitchRow
 import hu.repassylaszlo.tawa.core.ui.platform.installedBuild
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
 import hu.repassylaszlo.tawa.core.ui.text.AppLocale
@@ -45,6 +46,7 @@ fun UpdateNotice(viewModel: UpdateViewModel) {
     val check by viewModel.check.collectAsState()
     val installed = installedBuild()
     val offered = check.offer(installed) ?: return
+    LaunchedEffect(offered) { viewModel.noteOffered(offered) }
     val step by viewModel.step.collectAsState()
     val message = when {
         step == UpdateStep.WORKING && viewModel.reopens -> Str.update_banner_working
@@ -71,37 +73,18 @@ fun UpdateNotice(viewModel: UpdateViewModel) {
     }
 }
 
-/** The switches in the General section of Settings; the second one only where the app can install by itself. */
+/**
+ * In the General section of Settings. The app always looks for new versions and installs them, so there is no switch
+ * for it; only where the system does not let the app install yet is there a row that asks for that permission.
+ */
 @Composable
-fun UpdateCheckRow(viewModel: UpdateViewModel = tawaViewModel()) {
-    val check by viewModel.check.collectAsState()
+fun UpdatePermissionRow(viewModel: UpdateViewModel = tawaViewModel()) {
     val isAllowed by viewModel.isAllowed.collectAsState()
-    UpdateCheckRow(check.isOn, viewModel::setOn)
-    if (check.isOn && viewModel.canInstall) {
-        AutomaticUpdateRow(check.isAutomatic && isAllowed, isAllowed, viewModel::setAutomatic)
-    }
-}
-
-@Composable
-fun AutomaticUpdateRow(isOn: Boolean, isAllowed: Boolean, onSwitch: (Boolean) -> Unit) {
-    val about =
-        if (isAllowed) Str.settings_update_automatic_supporting else Str.settings_update_automatic_not_allowed
-    SettingsSwitchRow(
-        title = stringResource(Str.settings_update_automatic),
-        subtitle = stringResource(about),
-        checked = isOn,
-        onCheckedChange = onSwitch,
-    )
-    SettingsRowDivider()
-}
-
-@Composable
-fun UpdateCheckRow(isOn: Boolean, onSwitch: (Boolean) -> Unit) {
-    SettingsSwitchRow(
-        title = stringResource(Str.settings_update_check),
-        subtitle = stringResource(Str.settings_update_check_supporting),
-        checked = isOn,
-        onCheckedChange = onSwitch,
+    if (isAllowed || !viewModel.canInstall) return
+    SettingsNavigationRow(
+        title = stringResource(Str.settings_update_allow),
+        subtitle = stringResource(Str.settings_update_allow_supporting),
+        onClick = viewModel::askToAllow,
     )
     SettingsRowDivider()
 }

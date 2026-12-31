@@ -2,8 +2,9 @@
 // This file is a template: web/build.gradle.kts (task siteWithServiceWorker) puts the cache name, which is made of the
 // hash of the build's files, and the list of those files in place of the two markers below.
 //
-// A new version is installed in the background and waits. It takes over only when the page asks for it ('activate',
-// sent after the user taps the offer in index.html); the page then reloads once.
+// A new version is installed in the background and waits. It takes over only when the page asks for it ('activate'):
+// at once if it was already waiting at a page load, else after the user taps the offer in index.html. The page then
+// reloads once.
 
 const CACHE = '__TAWA_CACHE__';
 // The page is listed as its folder ('./'), not as 'index.html': the site redirects /index.html to /, and a redirected

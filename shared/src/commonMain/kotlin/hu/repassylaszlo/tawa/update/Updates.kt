@@ -3,7 +3,6 @@ package hu.repassylaszlo.tawa.update
 import kotlin.concurrent.Volatile
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -12,7 +11,7 @@ import hu.repassylaszlo.tawa.domain.AppBuild
 import hu.repassylaszlo.tawa.domain.UpdateCheck
 import hu.repassylaszlo.tawa.domain.buildOf
 import hu.repassylaszlo.tawa.domain.releasedBuild
-import hu.repassylaszlo.tawa.portability.SettingKeys
+import kotlin.random.Random
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -21,16 +20,20 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
 
+/** Tells the runs of the app apart: the one of this start of the app. */
+private val THIS_RUN: String = Random.nextLong().toString()
+
 /**
  * Looks for newer versions of the app, and keeps what it found in the app's shared store. [SelfUpdate] installs
- * them.
+ * them. [run] tells this start of the app from the earlier ones, see [UpdateCheck.isOfferedBefore].
  */
 class Updates(
     private val dataStore: DataStore<Preferences>,
     private val release: LatestRelease,
     private val timeProvider: TimeProvider,
+    private val run: String = THIS_RUN,
 ) {
-    val check: Flow<UpdateCheck> = dataStore.data.map(::checkIn)
+    val check: Flow<UpdateCheck> = dataStore.data.map(this::checkIn)
 
     /** The files of the latest release. */
     val files: Flow<List<ReleaseFile>> = dataStore.data.map(::filesIn)
@@ -79,14 +82,6 @@ class Updates(
         return isDue
     }
 
-    suspend fun setOn(isOn: Boolean) {
-        dataStore.edit { it[ON_KEY] = isOn }
-    }
-
-    suspend fun setAutomatic(isAutomatic: Boolean) {
-        dataStore.edit { it[AUTOMATIC_KEY] = isAutomatic }
-    }
-
     /** An automatic installation begins now; see [UpdateCheck.lastTry]. */
     suspend fun noteTry() {
         val now = timeProvider.now().toEpochMilliseconds()
@@ -98,29 +93,39 @@ class Updates(
         dataStore.edit { it[DISMISSED_KEY] = build.toString() }
     }
 
+    /**
+     * The notice of [build] is on the screen, in this run of the app. If the owner does not press its button, the next
+     * start of the app installs it at once, see [UpdateCheck.isOfferedBefore].
+     */
+    suspend fun noteOffered(build: AppBuild) {
+        dataStore.edit {
+            if (it[OFFERED_KEY] != build.toString()) {
+                it[OFFERED_KEY] = build.toString()
+                it[OFFERED_RUN_KEY] = run
+            }
+        }
+    }
+
+    private fun checkIn(stored: Preferences): UpdateCheck = UpdateCheck(
+        lastLook = stored[LAST_LOOK_KEY]?.let(Instant::fromEpochMilliseconds),
+        latest = stored[LATEST_KEY]?.let(::buildOf),
+        dismissed = stored[DISMISSED_KEY]?.let(::buildOf),
+        waitingSince = stored[WAITING_SINCE_KEY]?.let(Instant::fromEpochMilliseconds),
+        lastTry = stored[LAST_TRY_KEY]?.let(Instant::fromEpochMilliseconds),
+        isOfferedBefore = stored[OFFERED_KEY] != null && stored[OFFERED_KEY] == stored[LATEST_KEY] &&
+            stored[OFFERED_RUN_KEY] != run,
+    )
+
     companion object {
-        private val ON_KEY = booleanPreferencesKey("update_check")
         private val LAST_LOOK_KEY = longPreferencesKey("update_last_look")
         private val LATEST_KEY = stringPreferencesKey("update_latest")
         private val DISMISSED_KEY = stringPreferencesKey("update_dismissed")
-        private val AUTOMATIC_KEY = booleanPreferencesKey("update_automatic")
         private val FILES_KEY = stringPreferencesKey("update_files")
         private val WAITING_SINCE_KEY = longPreferencesKey("update_waiting_since")
         private val LAST_TRY_KEY = longPreferencesKey("update_last_try")
+        private val OFFERED_KEY = stringPreferencesKey("update_offered")
+        private val OFFERED_RUN_KEY = stringPreferencesKey("update_offered_run")
         private val FILES = ListSerializer(ReleaseFile.serializer())
-
-        /** For the backups. */
-        val KEYS = SettingKeys(switches = listOf(ON_KEY, AUTOMATIC_KEY))
-
-        private fun checkIn(stored: Preferences) = UpdateCheck(
-            isOn = stored[ON_KEY] ?: true,
-            lastLook = stored[LAST_LOOK_KEY]?.let(Instant::fromEpochMilliseconds),
-            latest = stored[LATEST_KEY]?.let(::buildOf),
-            dismissed = stored[DISMISSED_KEY]?.let(::buildOf),
-            isAutomatic = stored[AUTOMATIC_KEY] ?: true,
-            waitingSince = stored[WAITING_SINCE_KEY]?.let(Instant::fromEpochMilliseconds),
-            lastTry = stored[LAST_TRY_KEY]?.let(Instant::fromEpochMilliseconds),
-        )
 
         private fun filesIn(stored: Preferences): List<ReleaseFile> = try {
             stored[FILES_KEY]?.let { Json.decodeFromString(FILES, it) }.orEmpty()

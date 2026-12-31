@@ -135,8 +135,9 @@
       writeOffer();
     };
 
-    // The service worker keeps the app for offline use. A new version waits; the offer lets the user take it, and only
-    // then does the page reload. A first install (no page was controlled before) does not reload.
+    // The service worker keeps the app for offline use. A new version found while the page is open waits; the offer
+    // lets the user take it, and only then does the page reload. A version already waiting at a page load is taken at
+    // once. A first install (no page was controlled before) does not reload.
     if ('serviceWorker' in navigator) {
       const hadController = !!navigator.serviceWorker.controller;
       let reloading = false;
@@ -152,6 +153,20 @@
         const button = document.getElementById('update-offer-button');
         button.onclick = () => worker.postMessage('activate');
         document.getElementById('update-offer').hidden = false;
+      };
+
+      // A version that was already waiting when the page opened is taken at once, and the reload follows the
+      // controllerchange above. The time of the last such take-over is kept: if it was less than a minute ago, the
+      // version is only offered, so that a worker which does not take over cannot reload the page again and again.
+      const TAKE_OVER_GUARD = 60 * 1000;
+      const takeOverAtOnce = (worker) => {
+        const last = Number(sessionStorage.getItem('tawa.takeOverAt') || 0);
+        if (Date.now() - last < TAKE_OVER_GUARD) {
+          offer(worker);
+          return;
+        }
+        sessionStorage.setItem('tawa.takeOverAt', String(Date.now()));
+        worker.postMessage('activate');
       };
 
       // The browser looks for a new version only when the page is opened, and an installed app may stay open for days.
@@ -173,7 +188,7 @@
 
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('sw.js').then((registration) => {
-          if (registration.waiting && hadController) offer(registration.waiting);
+          if (registration.waiting && hadController) takeOverAtOnce(registration.waiting);
           lookNowAndThen(registration);
           const watch = (worker) => worker.addEventListener('statechange', () => {
             if (worker.state === 'installed' && navigator.serviceWorker.controller) offer(worker);
@@ -187,6 +202,35 @@
         });
       });
     }
+  </script>
+  <script>
+    // The Chromium browsers (Chrome, Edge) offer the install with an event, which the app shows as a button. The event is
+    // kept here, because it can come before the app is drawn. The browser lets the dialog open only from a click, so the
+    // app asks for it only from its button, and the dialog uses the event up: it is used once.
+    window.tawaInstallPrompt = null;
+    window.tawaAppInstalled = false;
+    const tellInstallChange = () => window.dispatchEvent(new Event('tawa-install-change'));
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      window.tawaInstallPrompt = event;
+      tellInstallChange();
+    });
+    window.addEventListener('appinstalled', () => {
+      window.tawaInstallPrompt = null;
+      window.tawaAppInstalled = true;
+      tellInstallChange();
+    });
+    // Called by the app's install button, straight from the click. The answer is 'accepted', 'dismissed' or 'unavailable'.
+    window.tawaRunInstall = () => {
+      const event = window.tawaInstallPrompt;
+      if (!event) return Promise.resolve('unavailable');
+      window.tawaInstallPrompt = null;
+      tellInstallChange();
+      return event.prompt()
+        .then(() => event.userChoice)
+        .then((choice) => choice.outcome)
+        .catch(() => 'unavailable');
+    };
   </script>
   <script src="tawa.js" onerror="loadingText('failed')"></script>
 </body>

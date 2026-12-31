@@ -16,6 +16,8 @@ import hu.repassylaszlo.tawa.core.ui.component.PageWidth
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandler
 import hu.repassylaszlo.tawa.core.ui.platform.Storable
 import hu.repassylaszlo.tawa.core.ui.platform.tawaViewModel
+import hu.repassylaszlo.tawa.farewell.Farewell
+import hu.repassylaszlo.tawa.farewell.FarewellRoute
 import hu.repassylaszlo.tawa.onboarding.OnboardingRoute
 import hu.repassylaszlo.tawa.onboarding.StartScreen
 import hu.repassylaszlo.tawa.portability.BackupRoute
@@ -78,33 +80,45 @@ private sealed interface TawaRoute : Storable {
 /**
  * The settings, which each system has its own of: the Settings [screen], the [signal] of the sittings, and
  * those of the [reminders], `null` where there are none; and the row that scans the code of another device, where
- * there is a camera.
+ * there is a camera. The [farewell] of the last native version, `null` where there is none.
  */
 class AppSettings(
     val screen: @Composable () -> Unit,
     val signal: SignalSettings,
     val reminders: ReminderControls? = null,
     val scanSyncCode: @Composable (onCode: (String) -> Unit) -> Unit = {},
+    val farewell: Farewell? = null,
 )
 
-/** A sitting covers whatever is shown, and when it is closed that is there again. */
+/**
+ * A sitting covers whatever is shown, and when it is closed that is there again. The [farewell] comes before the
+ * screens, until it is put off; a reminder that was tapped is never covered by it.
+ */
 @Composable
 private fun TawaNavigation(
     startRoute: TawaRoute,
     settings: AppSettings,
+    openToday: Boolean = false,
     resetToTodaySignal: Int = 0,
     openTimerSignal: Int = 0,
 ) {
     var route by rememberSaveable { mutableStateOf(startRoute) }
+    var isFarewellPutOff by rememberSaveable { mutableStateOf(openToday) }
     val sittingViewModel: SittingViewModel = tawaViewModel()
     if (resetToTodaySignal > 0) {
         OpenTodayEffect(resetToTodaySignal) {
             route = TODAY
+            isFarewellPutOff = true
             sittingViewModel.closeOutcome()
         }
     }
     // The sitting of a reminder: it is there by itself, and after it come the reminders.
-    LaunchedEffect(openTimerSignal) { if (openTimerSignal > 0) route = TODAY }
+    LaunchedEffect(openTimerSignal) {
+        if (openTimerSignal > 0) {
+            route = TODAY
+            isFarewellPutOff = true
+        }
+    }
     SittingQuestion(sittingViewModel)
     val updateViewModel: UpdateViewModel = tawaViewModel()
     LookForUpdates(updateViewModel)
@@ -112,8 +126,11 @@ private fun TawaNavigation(
     BeginWhenEmpty(isHome = route == HOME) {
         route = if (canJoin) TawaRoute.Start else TawaRoute.PracticeEditor(practiceId = null)
     }
+    val farewell = settings.farewell
     if (isInSitting(sittingViewModel)) {
         TimerRoute(sittingViewModel)
+    } else if (farewell != null && !isFarewellPutOff) {
+        PageWidth { FarewellRoute(farewell, onLater = { isFarewellPutOff = true }) }
     } else {
         RouteContent(route, sittingViewModel, updateViewModel, settings, onRoute = { route = it })
     }
@@ -148,6 +165,7 @@ private fun RouteContent(
                     onRoute(HOME)
                 },
                 onJoin = { onRoute(TawaRoute.JoinSync) },
+                onRestore = { onRoute(TawaRoute.Main(MainScreen.BACKUP)) },
                 onBack = { onRoute(HOME) },
             )
         }
@@ -338,6 +356,7 @@ fun TawaApp(
         true -> TawaNavigation(
             startRoute = if (openToday) TODAY else HOME,
             settings = settings,
+            openToday = openToday,
             resetToTodaySignal = resetToTodaySignal,
             openTimerSignal = openTimerSignal,
         )

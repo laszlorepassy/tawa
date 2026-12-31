@@ -3,8 +3,6 @@ package hu.repassylaszlo.tawa.desktop
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.runDesktopComposeUiTest
 import hu.repassylaszlo.tawa.core.ui.MainScreen
 import hu.repassylaszlo.tawa.core.ui.platform.BackHandlers
@@ -14,7 +12,6 @@ import hu.repassylaszlo.tawa.practice.PracticePreset
 import hu.repassylaszlo.tawa.update.Release
 import hu.repassylaszlo.tawa.update.ReleaseFile
 import kotlin.test.Test
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalTime
 import org.junit.Rule
@@ -27,7 +24,7 @@ class UpdateScreensTest {
     val folder = TemporaryFolder()
 
     @Test
-    fun `a new version is installed from its notice, and by itself unless that is turned off`() =
+    fun `a new version is offered with a button that installs it`() =
         runDesktopComposeUiTest(width = 460, height = 780) {
             val property = "jpackage.app-version"
             System.setProperty(property, TODAY.minusDays(3).toString())
@@ -44,13 +41,6 @@ class UpdateScreensTest {
                     await(texts.get(Str.update_banner, TODAY.toString()))
                     await(texts.get(Str.update_banner_install))
                     picture("update-notice-install")
-                    open(MainScreen.SETTINGS)
-                    onNodeWithText(texts.get(Str.settings_update_automatic_supporting)).performScrollTo()
-                    picture("update-automatic-settings")
-                    onNodeWithText(texts.get(Str.settings_update_automatic)).performClick()
-                    waitUntil(timeoutMillis = SCREEN_WAIT) {
-                        runBlocking { !app.graph.updates.check.first().isAutomatic }
-                    }
                     // The file cannot be downloaded, so it has to be done by hand.
                     click(texts.get(Str.update_banner_install))
                     await(texts.get(Str.update_banner_action))
@@ -79,11 +69,6 @@ class UpdateScreensTest {
                 open(MainScreen.SETTINGS)
                 onNodeWithText(notice).assertExists()
                 picture("update-notice-settings")
-                val switch = onNodeWithText(texts.get(Str.settings_update_check))
-                switch.performScrollTo().performClick()
-                waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(hasText(notice)).fetchSemanticsNodes().isEmpty() }
-                switch.performClick()
-                await(notice)
                 click(texts.get(Str.action_dismiss))
                 waitUntil(timeoutMillis = SCREEN_WAIT) { onAllNodes(hasText(notice)).fetchSemanticsNodes().isEmpty() }
                 open(MainScreen.REMINDERS)

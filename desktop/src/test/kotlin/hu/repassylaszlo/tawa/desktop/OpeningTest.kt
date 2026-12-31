@@ -154,4 +154,16 @@ class OpeningTest {
                 assertTrue(isGone(texts.get(Str.start_title)))
             }
         }
+
+    @Test
+    fun `the first page leads to the restore of a backup`() =
+        runDesktopComposeUiTest(width = 460, height = 780) {
+            show(TestApp(folder.root, now = LocalTime(20, 0), relay = "ws://localhost:1")) { app ->
+                val state = DesktopState(app.reminders, app.scope, inTray = false)
+                setContent { Themed { WindowContent(app.graph, app.parts, state, BackHandlers(), app.viewModels) } }
+                await(texts.get(Str.start_title))
+                click(texts.get(Str.start_restore))
+                awaitScreen(MainScreen.BACKUP)
+            }
+        }
 }

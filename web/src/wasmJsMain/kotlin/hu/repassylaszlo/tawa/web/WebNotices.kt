@@ -45,7 +45,7 @@ import hu.repassylaszlo.tawa.reminding.SettingsScreen
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsString
 
-/** The local storage key of the install guide: set once the user has dismissed it. */
+/** The local storage key of the install offer: set once the user has said no to it, for good. */
 private const val INSTALL_DISMISSED_KEY = "tawa.install-guide-dismissed"
 
 /**
@@ -60,9 +60,10 @@ private const val BACKUP_REMINDER_DAYS = 14.0
 private const val MILLIS_PER_DAY = 24.0 * 60 * 60 * 1000
 
 /**
- * The notes over the app: the offer of the notifications, while the browser was not asked yet, the install guide, while
- * the page is not installed, and the backup reminder, every 14 days without a backup. The offer and the install guide
- * have a button that hides them; the reminder has one that opens the backup screen ([onBackup]) and one that hides it.
+ * The notes over the app: the offer of the notifications, while the browser was not asked yet, the offer to install
+ * the page, while the browser can install it and it is not installed, and the backup reminder, every 14 days without a
+ * backup. The offers have a button that hides them; the reminder has one that opens the backup screen ([onBackup]) and
+ * one that hides it.
  * None of them blocks the app underneath.
  *
  * [backupOpen] tells whether the backup screen is open; when it closes, the reminder is checked again, as a backup
@@ -77,11 +78,14 @@ fun WebNotices(
     onBackup: () -> Unit,
 ) {
     val missed by comeBack.shown.collectAsState()
-    var installShown by remember { mutableStateOf(installGuideDue()) }
+    var installDismissed by remember { mutableStateOf(loadNotice(INSTALL_DISMISSED_KEY) != null) }
     var backupShown by remember { mutableStateOf(backupReminderDue()) }
     val downloaded by weekly.downloaded.collectAsState()
     // Put off until the page is loaded again: the next start checks and offers again.
     var notificationsLater by remember { mutableStateOf(false) }
+    // The browser says when its install dialog comes or goes, and the offer to install is read again then.
+    WatchInstall()
+    val installWay = BrowserInstall.way
     LaunchedEffect(backupOpen) {
         if (!backupOpen) backupShown = backupReminderDue()
     }
@@ -109,10 +113,10 @@ fun WebNotices(
             if (missed) {
                 Notice(stringResource(Str.come_back_message), stringResource(Str.web_backup_dismiss), comeBack::dismiss)
             }
-            if (installShown) {
-                Notice(stringResource(Str.web_install_text), stringResource(Str.web_install_dismiss), onAction = {
+            if (installWay != InstallWay.NONE && !installDismissed) {
+                InstallNotice(installWay, onLater = {
                     storeNotice(INSTALL_DISMISSED_KEY, "1")
-                    installShown = false
+                    installDismissed = true
                 })
             }
             if (downloaded) {
@@ -159,6 +163,7 @@ fun WebSettingsScreen(settings: WebSettings, onBackup: () -> Unit) {
                     icon = TawaIcons.Export,
                 )
                 SettingsRowDivider()
+                InstallRow()
                 PersistentStorageRow()
                 SettingsRowDivider()
                 WeeklyDownloadRow()
@@ -205,13 +210,6 @@ internal fun Notice(
     }
 }
 /**
- * Shown on an iPhone or iPod while the page is not installed (not started from the home screen), until it is dismissed.
- * The guide is about adding the page to the iPhone's home screen, so other browsers do not get it.
- */
-private fun installGuideDue(): Boolean =
-    isIphone() && !isInstalled() && loadNotice(INSTALL_DISMISSED_KEY) == null
-
-/**
  * Shown when the last backup, or the last time the reminder was checked or dismissed, is 14 days or more ago. The first
  * check starts the count, so a new user is not reminded at once.
  */
@@ -227,9 +225,6 @@ internal fun isInstalled(): Boolean = js(
     """(() => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
         || window.navigator.standalone === true)()""",
 )
-
-/** Whether the browser is on an iPhone or iPod (any browser there, not only Safari), from the user agent. */
-private fun isIphone(): Boolean = js("/iPhone|iPod/.test(navigator.userAgent)")
 
 private fun nowMillis(): Double = js("Date.now()")
 

@@ -66,8 +66,6 @@ import hu.repassylaszlo.tawa.tracking.TodayUiState
 import hu.repassylaszlo.tawa.tracking.mantraSummary
 import hu.repassylaszlo.tawa.tracking.minuteReached
 import hu.repassylaszlo.tawa.tracking.orderTodayRows
-import hu.repassylaszlo.tawa.update.AutomaticUpdateRow
-import hu.repassylaszlo.tawa.update.UpdateCheckRow
 import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -283,8 +281,6 @@ internal object SampleScreens {
             general = {
                 Column {
                     GeneralSectionContent(language, onSelectLanguage = {})
-                    UpdateCheckRow(isOn = true, onSwitch = {})
-                    AutomaticUpdateRow(isOn = true, isAllowed = true, onSwitch = {})
                 }
             },
         )

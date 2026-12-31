@@ -15,7 +15,9 @@ import hu.repassylaszlo.tawa.update.Updates
 import hu.repassylaszlo.tawa.update.downloadUrl
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -138,16 +140,32 @@ class UpdatesTest {
     }
 
     @Test
-    fun `turned off, it neither asks nor tells`() = runBlocking {
-        val updates = updates()
-        updates.look(INSTALLED)
-        updates.setOn(false)
-        assertNull(updates.offer())
-        time.date = TODAY.plusDays(1)
-        updates.look(INSTALLED)
-        assertEquals(1, asked)
-        updates.setOn(true)
-        assertEquals(LATEST, updates.offer())
+    fun `a notice shown by a start counts for the next start, and a later build starts again`() = runBlocking {
+        val store = PreferenceDataStoreFactory.create { folder.root.resolve("settings.preferences_pb") }
+        fun start(run: String) = Updates(store, LatestRelease { latest.also { asked++ } }, time, run)
+        // The start that finds the build, and shows its notice.
+        val first = start("first")
+        first.look(INSTALLED)
+        assertFalse(first.check.first().isOfferedBefore)
+        first.noteOffered(LATEST)
+        assertFalse(first.check.first().isOfferedBefore)
+        // The next start: the notice was shown before, and the owner did not install the build.
+        val second = start("second")
+        second.look(INSTALLED)
+        assertTrue(second.check.first().isOfferedBefore)
+        // A later build is found by this start, and its notice is shown by it.
+        latest = Release("Tawa ${TODAY.plusDays(1)}")
+        second.refresh(INSTALLED)
+        assertFalse(second.check.first().isOfferedBefore)
+        second.noteOffered(AppBuild(TODAY.plusDays(1)))
+        assertTrue(start("third").check.first().isOfferedBefore)
+    }
+
+    @Test
+    fun `a build found by a start, whose notice is not shown, is not offered before`() = runBlocking {
+        val store = PreferenceDataStoreFactory.create { folder.root.resolve("settings.preferences_pb") }
+        Updates(store, LatestRelease { latest }, time, run = "first").look(INSTALLED)
+        assertFalse(Updates(store, LatestRelease { latest }, time, run = "second").check.first().isOfferedBefore)
     }
 
     @Test

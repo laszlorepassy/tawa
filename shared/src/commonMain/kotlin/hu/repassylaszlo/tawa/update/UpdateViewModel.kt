@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-/** The notice about a new version, and its switch in Settings. */
+/** The notice about a new version, and the permission to install it. */
 class UpdateViewModel(
     private val updates: Updates,
     private val selfUpdate: SelfUpdate,
@@ -43,17 +43,15 @@ class UpdateViewModel(
         viewModelScope.launch { selfUpdate.installNow(installed) }
     }
 
-    /** Without the system's permission it stays off, so that is asked for too. */
-    fun setAutomatic(isAutomatic: Boolean) {
-        viewModelScope.launch { updates.setAutomatic(isAutomatic) }
-        if (isAutomatic && !isAllowed.value) selfUpdate.askToAllow()
-    }
-
-    fun setOn(isOn: Boolean) {
-        viewModelScope.launch { updates.setOn(isOn) }
-    }
+    /** Where the system lets the owner allow the app to install: see [SelfUpdate.askToAllow]. */
+    fun askToAllow() = selfUpdate.askToAllow()
 
     fun dismiss(build: AppBuild) {
         viewModelScope.launch { updates.dismiss(build) }
+    }
+
+    /** The notice of [build] is on the screen now; see [Updates.noteOffered]. */
+    fun noteOffered(build: AppBuild) {
+        viewModelScope.launch { updates.noteOffered(build) }
     }
 }

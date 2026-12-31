@@ -41,6 +41,7 @@ import hu.repassylaszlo.tawa.core.ui.text.LocalTexts
 import hu.repassylaszlo.tawa.core.ui.text.toJava
 import hu.repassylaszlo.tawa.core.ui.ScaledText
 import hu.repassylaszlo.tawa.core.ui.theme.ChosenTheme
+import hu.repassylaszlo.tawa.farewell.Farewell
 import hu.repassylaszlo.tawa.tracking.MalaCountDialog
 import java.awt.Dimension
 import java.awt.EventQueue
@@ -94,6 +95,8 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
             runBlocking(Dispatchers.Default) { graph.close(syncing) }
             exitApplication()
         }
+        // Made from the real quit: state.quit is empty where the tray offers the quit instead.
+        val farewell = remember { desktopFarewell(folder, parts.autostart, quit) }
         LaunchedEffect(Unit) {
             instance.listen { request ->
                 EventQueue.invokeLater {
@@ -128,7 +131,7 @@ fun runDesktop(folder: DataFolder, instance: SingleInstance, inTray: Boolean) {
                     DesktopTheme(choices.theme, choices.textSize, content)
                 }
             }
-            if (state.hasWindow) MainWindow(graph, parts, state, icon, choices)
+            if (state.hasWindow) MainWindow(graph, parts, state, icon, choices, farewell)
             Reminding(reminders, state, choices, presenting)
         }
     }
@@ -213,6 +216,7 @@ private fun MainWindow(
     state: DesktopState,
     icon: Painter,
     choices: DesktopChoices,
+    farewell: Farewell,
 ) {
     val free = remember { GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds }
     val windowState = rememberWindowState(
@@ -238,11 +242,16 @@ private fun MainWindow(
             window.toFront()
             window.requestFocus()
         }
-        DesktopTheme(choices.theme, choices.textSize) { WindowContent(graph, parts, state, handlers) }
+        DesktopTheme(choices.theme, choices.textSize) {
+            WindowContent(graph, parts, state, handlers, farewell = farewell)
+        }
     }
 }
 
-/** What is in the main window: the app, and the question of a mantra reminder over it. */
+/**
+ * What is in the main window: the app, and the question of a mantra reminder over it. [farewell]: the page of the last
+ * native version over the app, `null` where there is none; only the main window has one.
+ */
 @Composable
 fun WindowContent(
     graph: AppGraph,
@@ -250,6 +259,7 @@ fun WindowContent(
     state: DesktopState,
     handlers: BackHandlers,
     owner: ViewModelStoreOwner = rememberAppViewModels(),
+    farewell: Farewell? = null,
 ) {
     AppFrame(
         graph = graph,
@@ -260,6 +270,7 @@ fun WindowContent(
             screen = { WindowsSettingsScreen(parts.settings, parts.autostart, state.quit) },
             signal = gongSettings(),
             reminders = reminderControls(parts.settings),
+            farewell = farewell,
         ),
         openTimerSignal = state.timerSignal,
         overlay = {

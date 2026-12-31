@@ -40,7 +40,9 @@ class SettingsUpgradeTest {
     @Test
     fun `everything that was changed stays so`() = runBlocking {
         val stored = switches(isOn = true) + mapOf<Preferences.Key<*>, Any>(
-            // Not a setting any more, but still in the files.
+            // Not settings any more, but still in the files: the updates cannot be switched off.
+            Pair(booleanPreferencesKey("update_check"), true),
+            Pair(booleanPreferencesKey("update_automatic"), false),
             Pair(intPreferencesKey("sitting_preparation_seconds"), 20),
             Pair(stringPreferencesKey("sitting_signal"), "CHIME_AND_VIBRATION"),
             Pair(stringPreferencesKey("sitting_interval_gong"), "EVERY_15"),
@@ -100,8 +102,7 @@ class SettingsUpgradeTest {
 
     private fun switches(isOn: Boolean): Map<Preferences.Key<*>, Any> = listOf(
         "sitting_do_not_disturb", "sitting_text_opening", "sitting_text_dedication", "windows_reminder_gong",
-        "windows_sitting_gong", "windows_reminders_paused", "update_check", "update_automatic",
-        "onboarding_done",
+        "windows_sitting_gong", "windows_reminders_paused", "onboarding_done",
     ).associate { Pair(booleanPreferencesKey(it), isOn) }
 
     /** Runs [check] in the app of today, which must not have rewritten anything by the end. */
