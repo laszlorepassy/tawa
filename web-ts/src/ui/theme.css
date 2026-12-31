@@ -20,7 +20,7 @@
   --dimen-color-dot-touch-target: 44px;
   --dimen-settings-row: 56px;
   --dimen-stepper: 40px;
-  --dimen-primary-button-height: 44px;
+  --dimen-primary-button-height: 36px;
   --dimen-picker-track: 12px;
   --dimen-picker-preview: 56px;
   --dimen-status-glyph: 18px;
@@ -31,7 +31,8 @@
   --dimen-progress-bar: 4px;
   --dimen-reminder-segment-width: 22px;
   --dimen-reminder-segment-height: 4px;
-  --dimen-min-touch-target: 40px;
+  --dimen-min-touch-target: 32px;
+  --dimen-field: 40px;
 }
 
 /* Light scheme (LightColors). */

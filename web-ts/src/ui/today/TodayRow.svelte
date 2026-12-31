@@ -197,14 +197,14 @@
     justify-content: flex-end;
     gap: var(--space-xs);
     margin-left: auto;
-    padding: 0 var(--space-md);
+    padding: var(--space-sm) var(--space-md);
   }
 
   .quick,
   .plain {
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-md);
-    border: 0;
+    border: 1px solid var(--primary);
     border-radius: 8px;
     background: none;
     color: var(--primary);
@@ -241,7 +241,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--space-sm);
-    min-height: var(--dimen-min-touch-target);
+    min-height: 3rem;
     border-top: 0;
   }
 

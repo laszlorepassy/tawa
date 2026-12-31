@@ -50,7 +50,7 @@
   input {
     box-sizing: border-box;
     width: 100%;
-    min-height: var(--dimen-min-touch-target);
+    min-height: var(--dimen-field);
     padding: 0 var(--space-md);
     border: 1px solid var(--outline);
     border-radius: 12px;

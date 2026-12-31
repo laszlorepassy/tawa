@@ -308,7 +308,7 @@
   }
 
   input[type='text'] {
-    min-height: var(--dimen-min-touch-target);
+    min-height: var(--dimen-field);
     padding: 0 var(--space-md);
   }
 
