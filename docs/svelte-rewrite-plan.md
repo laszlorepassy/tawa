@@ -88,7 +88,7 @@ A mostani tesztek nagy része az asztali appon keresztül ellenőriz. Amit ezek 
 
 ### Állás (2026-12-31)
 
-Az átírás minden képernyője és a szinkron is megvan a `web-ts/` mappában; 454 teszt zöld, a lefordított változat böngészőben végigjárva. Nyitott:
+Az átírás minden képernyője és a szinkron is megvan a `web-ts/` mappában; 476 teszt zöld, a lefordított változat böngészőben végigjárva. Nyitott:
 
 - [ ] A `SyncRelayTest.kt` esetei többnyire egyszerűsítve vannak átírva; a „kilépéskor elküldi, ami vár” eset hiányzik.
 - [ ] Kotlinnal készült mintafájlok (mentés, szinkron-üzenet): Gradle-build kell hozzá.
@@ -130,7 +130,7 @@ A sorrend kötött: előbb az átvétel, utána az ágcsere és a kiadás.
 
 ### Az Opus-átnézés javaslatai (2026-12-31), László dönt
 
-A kiadást akadályozó hibák (az emlékeztetők tervezése, szüneteltetése és szabályai, a gyakorlatonkénti beállítás kulcsa) javítás alatt, a relay-csomag felülírásával együtt.
+A kiadást akadályozó hibák (az emlékeztetők tervezése, szüneteltetése és szabályai, a gyakorlatonkénti beállítás kulcsa) és a relay-csomag felülírása javítva (476 teszt zöld); valódi telefonon még nincs kipróbálva.
 
 - [ ] 7. Az emlékeztető kérdést tegyen fel (Igen/Kezdés, Nem, Később), ne eltűnő üzenetet (`pwa/reminders.svelte.ts`).
 - [ ] 8. Időtúllépés után ne fusson tovább a megszakított munka (`sync/async.ts`).
