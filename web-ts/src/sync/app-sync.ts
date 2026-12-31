@@ -87,4 +87,6 @@ export const createAppSync = (options: AppSyncOptions): Sync => {
  * One quick exchange with the relay and the devices that are there, now: what the page calls when it is about to be
  * hidden, so that a change made just before is not left behind. Does nothing without a code, or while a sync runs.
  */
-export const syncNow = (): Promise<void> => (current ? current.once() : Promise.resolve());
+export const syncNow = async (): Promise<void> => {
+  await current?.once();
+};

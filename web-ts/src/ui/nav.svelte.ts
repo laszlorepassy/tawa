@@ -74,6 +74,13 @@ export function back(to: Route): void {
     history.back();
     return;
   }
+  // The entry of an open view is replaced here, so the view has no entry of its own to close with Back.
+  closeSubView = null;
   history.replaceState({ route: to, prev: null } satisfies Entry, '');
   state.route = to;
+}
+
+/** The page this one was opened from, if the history knows it. */
+export function previousRoute(): Route | null {
+  return readEntry()?.prev ?? null;
 }

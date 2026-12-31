@@ -12,7 +12,7 @@ import { type SyncLog, describeWithPlace } from './sync-log';
 import { type JoinResult, type SyncStatus } from './sync-types';
 import { type SyncTables, sameState } from './sync-tables';
 
-type Exchange = 'DONE' | 'FAILED' | 'OTHER_VERSION';
+export type Exchange = 'DONE' | 'FAILED' | 'OTHER_VERSION';
 
 export interface SyncDeps {
   relay: Relay;
@@ -32,6 +32,10 @@ export class Sync {
   private connection: RelayConnection | null = null;
   /** What this device and the relay had in common at the last exchange. */
   private synced: SyncState | null = null;
+  /** Set while run() keeps the devices in sync: ends its pause, so that the next exchange is at once. */
+  private poke: (() => void) | null = null;
+  /** Who waits for that exchange. */
+  private waiters: ((result: Exchange) => void)[] = [];
 
   constructor(private readonly d: SyncDeps) {}
 
@@ -116,20 +120,35 @@ export class Sync {
     }
   }
 
-  /** One quick exchange, with the relay and with a device that is there. */
-  async once(): Promise<void> {
+  /**
+   * One exchange now, with the relay and with a device that is there. `null` when there is nobody to sync with. While
+   * run() is going, it is its next exchange, which starts at once.
+   */
+  async once(): Promise<Exchange | null> {
     const pairing = this.d.pairings.get();
-    if (!this.isAvailable || !pairing || !pairing.isConfirmed) return;
-    // When run() is connected, it sends the changes too.
-    if (!this.connecting.tryLock()) return;
+    if (!this.isAvailable || !pairing || !pairing.isConfirmed) return null;
+    const poke = this.poke;
+    if (poke) {
+      return new Promise<Exchange>((resolve) => {
+        this.waiters.push(resolve);
+        poke();
+      });
+    }
+    await this.connecting.withLock(async () => {});
+    if (!this.connecting.tryLock()) return null;
+    let result: Exchange = 'FAILED';
     try {
       await this.guarded(() => this.d.tables.read(pairing.device));
       await withTimeoutOrNull(this.d.timing.onceLimit, (signal) =>
-        this.attempt(() => this.connect(pairing, signal, (conversation) => conversation.exchangeOnce())),
+        this.attempt(() => this.connect(pairing, signal, async (conversation) => {
+          await conversation.exchangeOnce();
+          result = conversation.hasOtherVersion ? 'OTHER_VERSION' : conversation.isJoined ? 'DONE' : 'FAILED';
+        })),
       );
     } finally {
       this.connecting.unlock();
     }
+    return result;
   }
 
   /** Makes a code for the first other device to join with. */
@@ -184,37 +203,52 @@ export class Sync {
       if (this.d.pairings.get()?.isConfirmed === false) await this.awaitFirstDevice(pairing, signal);
       let failures = 0;
       for (;;) {
+        const poked = new AbortController();
+        this.poke = () => poked.abort();
         const result = await this.exchange(pairing, signal);
+        this.answerWaiters(result);
         if (result !== 'FAILED') failures = 0;
-        if (result === 'DONE') {
-          // Changes do not come faster than this: each one is sent as the last one is out.
-          await sleep(this.d.timing.sendGap, signal);
-          await withTimeoutOrNull(
-            this.d.timing.checkEvery - this.d.timing.sendGap,
-            async (waitSignal) => {
-              // Waits for a change that is not yet what the relay has; a database that cannot be read ends the wait.
-              do {
-                await changes.receive(waitSignal);
-              } while (
-                (await this.guarded(async () => this.synced !== null && sameState(await this.d.tables.read(pairing.device), this.synced))) === true
-              );
-            },
-            signal,
-          );
-        } else if (result === 'FAILED') {
-          // Changes do not hurry these: there is nobody to take them.
-          await sleep(this.d.timing.retryAfter[failures] ?? this.d.timing.checkEvery, signal);
-          failures++;
-        } else {
-          await sleep(this.d.timing.checkEvery, signal);
+        const pause = linkedSignal(signal, poked.signal);
+        try {
+          if (result === 'DONE') {
+            // Changes do not come faster than this: each one is sent as the last one is out.
+            await sleep(this.d.timing.sendGap, pause);
+            await withTimeoutOrNull(
+              this.d.timing.checkEvery - this.d.timing.sendGap,
+              async (waitSignal) => {
+                // Waits for a change that is not yet what the relay has; a database that cannot be read ends the wait.
+                do {
+                  await changes.receive(waitSignal);
+                } while (
+                  (await this.guarded(async () => this.synced !== null && sameState(await this.d.tables.read(pairing.device), this.synced))) === true
+                );
+              },
+              pause,
+            );
+          } else if (result === 'FAILED') {
+            // Changes do not hurry these: there is nobody to take them.
+            await sleep(this.d.timing.retryAfter[failures] ?? this.d.timing.checkEvery, pause);
+            failures++;
+          } else {
+            await sleep(this.d.timing.checkEvery, pause);
+          }
+        } catch (failure) {
+          // A poke only ends the pause.
+          if (!isCancelled(failure) || signal.aborted) throw failure;
         }
       }
     } catch (failure) {
       if (isCancelled(failure)) await this.flush(pairing);
       throw failure;
     } finally {
+      this.poke = null;
+      this.answerWaiters('FAILED');
       stopWatching();
     }
+  }
+
+  private answerWaiters(result: Exchange): void {
+    for (const resolve of this.waiters.splice(0)) resolve(result);
   }
 
   /** Stays connected until a device has taken the code and has what is here. */

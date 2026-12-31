@@ -18,6 +18,8 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@sqlite.org/sqlite-wasm": "^3.55.0-build1"
+    "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
+    "jsqr": "1.4.0",
+    "qrcode-generator": "1.4.4"
   }
 }

@@ -22,6 +22,9 @@
   import { applyAppearance } from './ui/settings/settings-store';
   import { startWeeklyChecks } from './ui/backup/weekly-download.svelte';
   import { startReminders } from './pwa/reminders.svelte';
+  import { startSync } from './ui/sync/sync-service.svelte';
+  import SyncScreen from './ui/sync/SyncScreen.svelte';
+  import JoinSyncScreen from './ui/sync/JoinSyncScreen.svelte';
   import { isInstalledApp, isWelcomeDue, markWelcomeShown } from './ui/start/welcome';
   import { dbStatus } from './data/app-db.svelte';
   import { t } from './ui/i18n.svelte';
@@ -50,6 +53,8 @@
         restoreSitting();
         startWeeklyChecks();
         startReminders();
+        // The sync runs while the page is visible, so that the pairings made by the released app go on by themselves.
+        startSync();
       });
   });
 </script>
@@ -88,6 +93,12 @@
       <AboutScreen onBack={() => back(MORE)} />
     </PageWidth>
   </MainNavigation>
+{:else if route.name === 'main' && route.screen === 'sync'}
+  <MainNavigation selected={null} onSelect={select} onMore={more}>
+    <PageWidth>
+      <SyncScreen onBack={() => back(MORE)} />
+    </PageWidth>
+  </MainNavigation>
 {:else if route.name === 'main' && route.screen === 'practices'}
   <MainNavigation selected="practices" onSelect={select} onMore={more}>
     <PageWidth>
@@ -121,7 +132,7 @@
 {:else if route.name === 'joinSync'}
   <MainNavigation selected="sync" onSelect={select} onMore={more}>
     <PageWidth>
-      <MenuPage title={t('sync_title')} />
+      <JoinSyncScreen />
     </PageWidth>
   </MainNavigation>
 {:else if route.name === 'practice'}
