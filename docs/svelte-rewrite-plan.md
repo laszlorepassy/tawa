@@ -120,6 +120,10 @@ A sorrend kötött: előbb az átvétel, utána az ágcsere és a kiadás.
 - [ ] **„Szinkronizálás most”** a szinkron menü első, új elemeként.
 - [ ] **Teljes átnézés Opus ügynökkel** a kiadás előtt, amikor az átírás kész: a teljes új webes változat (helyesség, adatvesztés kockázata, egyezés a Kotlin-appal, egyszerűsítés), javaslatokkal. A javaslatok közül László dönt.
 - [ ] **Új kétperces bemutató a weblapra** (repassylaszlo.hu Tawa-oldala, `tawa-film` shortcode, magyarul és angolul), az új webes változat kiadása előtt.
+- [ ] **Szinkron a helyi hálózaton, a szerver kímélésével** (László, 2026-12-31). Először mindig közvetlenül, a helyi hálózaton próbáljuk átküldeni az adatot a másik eszközre, tárolás nélkül; csak ha ez nem megy, kerüljön titkosított csomagként a szerverre.
+  - Megvalósítás: a böngésző a helyi hálózat eszközeit nem tudja maga megkeresni, ezért WebRTC adatcsatorna kell. A kapcsolat felépítéséhez a mostani átvezető szerveren át néhány apró üzenetet vált a két eszköz, maga az adat már köztük megy.
+  - Csak akkor működik, ha mindkét eszközön fut az app. Ha a másik nem elérhető, a titkosított csomag a szerveren várja, mint ma.
+  - A kiadott Kotlin appokkal való szinkron a szerveren át marad. Ki kell próbálni iPhone-nal, és olyan hálózaton is, amely tiltja az eszközök közötti forgalmat (vendég-wifi).
 
 ## Kockázatok
 
