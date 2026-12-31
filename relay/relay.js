@@ -1,7 +1,7 @@
 // The relay between the devices of one person. It passes their encrypted messages on to each other while they are
 // connected, and keeps the last one it was asked to keep for those that connect later. It cannot read any of them.
 // It also wakes the closed web app at the times of its reminders, see push.js.
-// shared/.../sync/Relay.kt is its client.
+// web-ts/src/sync/relay.ts is its client.
 import { DurableObject } from "cloudflare:workers";
 import { push } from "./push.js";
 

@@ -7,7 +7,7 @@ import { IDENTITY_HASH, openSchema } from './schema';
 import { entriesOfPractice, malaDays, malaTotal, findPractice, slotsOfPractice, unresolvedOccurrences } from './queries';
 
 // The schemas Room exported: the same files the Kotlin tests read.
-const SCHEMAS = fileURLToPath(new URL('../../../shared/schemas/hu.repassylaszlo.tawa.core.data.AppDatabase/', import.meta.url));
+const SCHEMAS = fileURLToPath(new URL('./schemas/', import.meta.url));
 
 interface ExportedTable {
   tableName: string;

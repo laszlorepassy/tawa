@@ -15,7 +15,7 @@ import { SyncLog, type LogStorage } from './sync-log';
 import { Sync } from './sync';
 import { SyncTables } from './sync-tables';
 
-/** Where the relay runs: the `tawa.syncRelay` of gradle.properties. */
+/** Where the relay runs, see relay/. */
 export const RELAY_URL = 'wss://tawa-sync.repassylaszlo.hu';
 
 /** The settings are the storage of the pairing, the prayers and the log, as the Kotlin app keeps them. */

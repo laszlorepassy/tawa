@@ -1,4 +1,2 @@
 *.sh text eol=lf
-docker/Dockerfile text eol=lf
 *.wav binary
-*.cmd text eol=crlf

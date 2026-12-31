@@ -18,8 +18,10 @@ body:
     attributes:
       label: Where?
       options:
+        - iPhone or iPad
         - Android
         - Windows
+        - Mac
         - Linux
         - More than one of these
     validations:
@@ -28,13 +30,13 @@ body:
     id: version
     attributes:
       label: Version of Tawa
-      description: It is on the About screen.
+      description: It is on the About screen, if you see one there.
       placeholder: "2026-12-23"
   - type: input
     id: device
     attributes:
       label: Device and system
-      placeholder: Pixel 9, Android 17, or a laptop with Ubuntu 26.04 and GNOME
+      placeholder: iPhone 17 with Safari, or a laptop with Windows 11 and Chrome
   - type: textarea
     id: more
     attributes:

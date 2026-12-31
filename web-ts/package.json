@@ -3,7 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "texts": "node scripts/texts.mjs",
     "dev": "vite",
     "build": "vite build",
     "check": "tsc --noEmit",
