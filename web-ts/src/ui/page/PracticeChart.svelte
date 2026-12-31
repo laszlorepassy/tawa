@@ -38,6 +38,12 @@
       .join('; '),
   );
 
+  // Where the bars do not fit, the chart opens at the newest.
+  let strip = $state<HTMLElement>();
+  $effect(() => {
+    if (strip && bars.length > 0) strip.scrollLeft = strip.scrollWidth;
+  });
+
   const STEPS: { id: ChartStep; label: 'stats_view_days' | 'stats_view_weeks' | 'stats_view_months' }[] = [
     { id: 'DAY', label: 'stats_view_days' },
     { id: 'WEEK', label: 'stats_view_weeks' },
@@ -67,7 +73,7 @@
     </div>
   {/if}
   {#if anything}
-    <div class="bars" role="img" aria-label={spoken}>
+    <div class="bars" bind:this={strip} role="img" aria-label={spoken}>
       {#each bars as bar, index (bar.first)}
         <div class="bar">
           <span class="value">{amounts[index] > 0 ? amounts[index] : ''}</span>
