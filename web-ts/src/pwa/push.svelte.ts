@@ -20,7 +20,17 @@ const ADDRESS = pushAddressOf(RELAY_URL);
 export const push = $state({
   key: null as string | null,
   on: localStorage.getItem(PUSH_ID_KEY) !== null,
+  /** It was on, but the browser took it away and it could not be renewed: the page says so. */
+  lost: localStorage.getItem('tawa.push-lost') !== null,
 });
+
+const setLost = (lost: boolean): void => {
+  if (lost) localStorage.setItem('tawa.push-lost', '1');
+  else localStorage.removeItem('tawa.push-lost');
+  push.lost = lost;
+};
+
+export const forgetLostPush = (): void => setLost(false);
 
 /** Whether the switch is offered at all: on, or the relay's key is known. */
 export const pushOffered = (): boolean => push.on || push.key !== null;
@@ -56,6 +66,7 @@ export const turnPushOn = async (): Promise<boolean> => {
     localStorage.removeItem(PUSH_SENT_KEY);
     localStorage.setItem(PUSH_ID_KEY, randomHex(crypto.getRandomValues(new Uint8Array(32))));
     push.on = true;
+    setLost(false);
     lastPlan = null;
     return true;
   } catch (failure) {
@@ -107,13 +118,30 @@ const sentBefore = (): SentTimes | null => {
   }
 };
 
+/**
+ * A subscription the browser dropped is made again where it may be without asking. Where it may not, the reminders are
+ * turned off, so that the switch does not promise what will not come.
+ */
+const renew = async (registration: ServiceWorkerRegistration): Promise<PushSubscription | null> => {
+  if (Notification.permission === 'granted') {
+    await findPushKey();
+    // Without a network the key is not known yet: tried again at the next round.
+    if (push.key === null) return null;
+    return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: push.key });
+  }
+  await turnPushOff();
+  setLost(true);
+  return null;
+};
+
 /** The plan is left where the worker finds it; the relay is asked only when it has to know the times. */
 const sendPlan = async (text: string, times: readonly number[]): Promise<boolean> => {
   try {
     const id = localStorage.getItem(PUSH_ID_KEY);
     const registration = await navigator.serviceWorker.ready;
-    const subscription = await registration.pushManager.getSubscription();
-    if (!id || !subscription) return false;
+    if (!id) return false;
+    const subscription = (await registration.pushManager.getSubscription()) ?? (await renew(registration));
+    if (!subscription) return false;
     const cache = await caches.open(PUSH_CACHE);
     await cache.put('plan', new Response(text));
     const wanted = times.slice().sort((a, b) => a - b);

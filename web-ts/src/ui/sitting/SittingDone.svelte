@@ -6,7 +6,7 @@
   import { t } from '../i18n.svelte';
   import Icon from '../Icon.svelte';
   import { clockText } from './timing';
-  import { addOvertime, closeOutcome, countIn, saveNote, textOf } from './sitting.svelte';
+  import { addOvertime, closeOutcome, countIn, satThrough, saveNote, textOf } from './sitting.svelte';
   import type { SittingOutcome } from './sitting-types';
 
   let { outcome }: { outcome: SittingOutcome } = $props();
@@ -71,7 +71,12 @@
     </p>
   </div>
 
-  {#if canCountIn}
+  {#if canCountIn && outcome.fullMinutes}
+    <div class="block">
+      <p class="hint">{t('sitting_sat_through_question', outcome.fullMinutes)}</p>
+      <button type="button" class="outlined" onclick={() => void satThrough()}>{t('sitting_sat_through')}</button>
+    </div>
+  {:else if canCountIn}
     <div class="block">
       <p class="hint">{t('sitting_stopped_counts')}</p>
       <button type="button" class="outlined" onclick={() => void countIn()}>{t('sitting_count_in')}</button>

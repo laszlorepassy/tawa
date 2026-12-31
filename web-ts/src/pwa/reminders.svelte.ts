@@ -4,6 +4,7 @@
 // start, on return to the page, hourly and at a day change; the timers are alarms.ts. This module also looks now and then,
 // because a browser holds back the timers of a page in the background.
 import { dbStatus, write } from '../data/app-db.svelte';
+import { onDataChanged } from '../data/change-hooks';
 import { addDays, localClock } from '../domain/dates';
 import { pushTimes } from '../domain/reminders';
 import { allPractices, allSlots, entriesBetween } from '../data/queries';
@@ -93,6 +94,16 @@ const ask = (notice: Notice): void => {
   asked.list = [...asked.list, notice];
 };
 
+/** The reminders told by a notification, by its tag: a tap on it brings up the question. */
+const notified = new Map<string, Notice>();
+
+const tapped = (tag: string): void => {
+  // A push of the closed app has a tag of its own: it is about the latest one.
+  const notice = notified.get(tag) ?? [...notified.values()].at(-1);
+  if (notice) ask(notice);
+  notified.clear();
+};
+
 /**
  * The reminder itself: the sound, then either the question on the page (when the page is in use: it waits for an
  * answer) or a notification (when it is not).
@@ -101,16 +112,19 @@ const announce = (fired: Fired): void => {
   const { occurrence, name, type } = fired;
   if (gongOn()) playSound('SMALL_BOWL');
   const inUse = !shouldNotify({ visible: document.visibilityState === 'visible', focused: document.hasFocus() });
+  const notice: Notice = {
+    occurrenceId: occurrence.id,
+    practiceId: occurrence.practiceId,
+    practiceName: name,
+    practiceType: type,
+    slotId: occurrence.slotId === NO_SLOT ? null : occurrence.slotId,
+  };
   if (inUse) {
-    ask({
-      occurrenceId: occurrence.id,
-      practiceId: occurrence.practiceId,
-      practiceName: name,
-      practiceType: type,
-      slotId: occurrence.slotId === NO_SLOT ? null : occurrence.slotId,
-    });
+    ask(notice);
   } else {
-    showNotification(name, t('web_notification_reminder'), `tawa-reminder-${occurrence.id}`);
+    const tag = `tawa-reminder-${occurrence.id}`;
+    notified.set(tag, notice);
+    showNotification(name, t('web_notification_reminder'), tag, () => tapped(tag));
   }
 };
 
@@ -233,6 +247,19 @@ export const startReminders = (): void => {
   }, LOOK_EVERY_MS);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void resume();
+    // Leaving: what was just changed is handed over while the page still runs.
+    else void refreshPush();
   });
+  // A changed or answered reminder is handed over soon, not only at the next look.
+  let soon: ReturnType<typeof setTimeout> | undefined;
+  onDataChanged(() => {
+    clearTimeout(soon);
+    soon = setTimeout(() => void refreshPush(), 1000);
+  });
+  navigator.serviceWorker?.addEventListener('message', (event: MessageEvent<unknown>) => {
+    const data = event.data as { type?: unknown; tag?: unknown } | null;
+    if (data?.type === 'notification-tap' && typeof data.tag === 'string') tapped(data.tag);
+  });
+  navigator.serviceWorker?.startMessages();
   void resume();
 };

@@ -37,13 +37,16 @@ export const putOffNotifications = (): void => {
  * Shows a notification, when the page is not the one in use (on that page the app says it itself). On Android and an
  * installed iPhone page a notification can only come through the service worker, which is used when it is there.
  */
-export const showNotification = (title: string, body: string, tag: string): void => {
+export const showNotification = (title: string, body: string, tag: string, onTap?: () => void): void => {
   if (!('Notification' in window) || Notification.permission !== 'granted') return;
   if (!shouldNotify({ visible: document.visibilityState === 'visible', focused: document.hasFocus() })) return;
   const options: NotificationOptions = { body, tag, icon: 'icons/icon-192.png' };
   const plain = (): void => {
     try {
-      new Notification(title, options).onclick = () => window.focus();
+      new Notification(title, options).onclick = () => {
+        window.focus();
+        onTap?.();
+      };
     } catch {
       // The browser refuses it: nothing else to try.
     }

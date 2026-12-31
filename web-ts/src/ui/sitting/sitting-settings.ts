@@ -141,6 +141,7 @@ export const parseSittingValue = (value: unknown): Sitting | null => {
     name: typeof value.name === 'string' ? value.name : null,
     slot,
     interrupted: value.interrupted === true,
+    ...(typeof value.fullMinutes === 'number' ? { fullMinutes: value.fullMinutes } : {}),
     marks: Array.isArray(value.marks) ? value.marks.filter((m): m is number => typeof m === 'number') : [],
     practiceId: typeof value.practiceId === 'number' ? value.practiceId : null,
     setup: parseStoredSetup(value.setup),

@@ -245,6 +245,7 @@ const outcomeOf = (sitting: Sitting, practiceId: number, name: string, slotId: n
   minutes: sitting.minutes,
   interrupted: sitting.interrupted,
   note: null,
+  fullMinutes: sitting.interrupted ? (sitting.fullMinutes ?? null) : null,
   overtimeSince: sitting.interrupted ? null : sitting.endAt,
   setup: sitting.setup,
   isFree: sitting.isFree,
@@ -408,15 +409,23 @@ export const addOvertime = async (minutes: number): Promise<void> => {
   }
 };
 
+/** "Did you sit it through?" answered with yes: the sitting counts in full. */
+export const satThrough = async (): Promise<void> => {
+  const full = state.outcome?.fullMinutes;
+  if (!full || !stopped) return;
+  stopped = { ...stopped, minutes: full };
+  await countIn(full);
+};
+
 /** Counts a stopped sitting towards the daily goal. */
-export const countIn = async (): Promise<void> => {
+export const countIn = async (minutes?: number): Promise<void> => {
   const outcome = state.outcome;
   const sitting = stopped;
   if (!outcome || !outcome.interrupted || !sitting || outcome.isFree) return;
   try {
     const slotId = await countInStopped(sitting, outcome.practiceId, outcome.slotId, outcome.note);
     if (state.outcome === outcome) {
-      state.outcome = { ...outcome, slotId, interrupted: false };
+      state.outcome = { ...outcome, slotId, minutes: minutes ?? outcome.minutes, interrupted: false, fullMinutes: null };
       stopped = null;
     }
   } catch (failure) {

@@ -47,11 +47,15 @@ self.addEventListener('push', (event) => event.waitUntil(remind()));
 
 // A tap on a notification brings the open page to the front, or opens it.
 self.addEventListener('notificationclick', (event) => {
+  const tag = event.notification.tag;
   event.notification.close();
   event.waitUntil(
-    self.clients
-      .matchAll({ type: 'window' })
-      .then((open) => (open[0] ? open[0].focus() : self.clients.openWindow(PAGE))),
+    self.clients.matchAll({ type: 'window' }).then((open) => {
+      if (!open[0]) return self.clients.openWindow(PAGE);
+      // The open page brings up the question of the reminder.
+      open[0].postMessage({ type: 'notification-tap', tag });
+      return open[0].focus();
+    }),
   );
 });
 

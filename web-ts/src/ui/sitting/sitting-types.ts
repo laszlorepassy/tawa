@@ -97,6 +97,8 @@ export interface Sitting {
   slot: SittingSlot | null;
   /** Stopped before its end; `minutes` is then what was sat. */
   interrupted: boolean;
+  /** Its whole length, kept when its end passed while the page was gone: the owner is asked whether it was sat through. */
+  fullMinutes?: number;
   /** The gongs in between, on the clock of `startAt`. */
   marks: number[];
   practiceId: number | null;
@@ -128,6 +130,8 @@ export interface SittingOutcome {
   minutes: number;
   interrupted: boolean;
   note: string | null;
+  /** The length to ask about ("did you sit it through?"); `null` or absent when there is nothing to ask. */
+  fullMinutes?: number | null;
   /** When the sitting ran out: the time since which overtime can be added. */
   overtimeSince: number | null;
   setup: SittingSetup;

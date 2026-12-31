@@ -7,7 +7,7 @@
   import { exportBackup, importText, restoreLatestCopy, type Failure, type ImportResult } from './backup-actions';
   import { latestCopy } from './safety-copies';
   import MarkdownExportDialog from './MarkdownExportDialog.svelte';
-  import { dismissWeeklyNotice, setWeeklyBackupOn, weeklyBackupOn, weeklyNotice } from './weekly-download.svelte';
+  import { setWeeklyBackupOn, weeklyBackupOn } from './weekly-download.svelte';
   import { today as todayOf } from '../../data/app-db.svelte';
 
   // The backup screen: the exports, the import and the copy of the data from before it, and the weekly download.
@@ -151,15 +151,6 @@
             <button type="button" onclick={() => void undo()} disabled={busy}>{t('portability_import_undo')}</button>
           {/if}
           <button type="button" onclick={() => (message = null)}>{t('action_dismiss')}</button>
-        </div>
-      </div>
-    {/if}
-
-    {#if weeklyNotice.downloaded}
-      <div class="message" role="status">
-        <p>{t('web_weekly_downloaded_text')}</p>
-        <div class="actions">
-          <button type="button" onclick={dismissWeeklyNotice}>{t('action_dismiss')}</button>
         </div>
       </div>
     {/if}

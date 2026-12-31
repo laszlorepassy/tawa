@@ -44,7 +44,8 @@
   {#if asksMalas}
     <label class="field">
       <span>{t('mala_count_label')}</span>
-      <input type="number" inputmode="numeric" min="1" bind:value={text} />
+      <!-- Not bound: a bound number field gives a number, and the parser reads text. -->
+      <input type="number" inputmode="numeric" min="1" value={text} oninput={(event) => (text = event.currentTarget.value)} />
     </label>
     <div class="row">
       <button type="button" class="text" onclick={() => dialog.close()}>{t('action_cancel')}</button>

@@ -71,6 +71,8 @@
   .content {
     flex: 1;
     min-width: 0;
+    /* Sideways drags are left to the page, to turn to the next screen; what scrolls sideways itself still does. */
+    touch-action: pan-y pinch-zoom;
   }
 
   /* For what is to stay above the bar. */

@@ -1,13 +1,15 @@
 <script lang="ts">
-  // The notes over the app, in the order of the released app: a new version, the permanent storage, the notifications,
-  // the come-back reminder, and the install offer (or the iPhone guide). Each has its buttons; none blocks the app.
+  // The notes over the app, one at a time: a new version, the come-back reminder, the weekly backup, the permanent storage,
+  // the reminders of the closed app, the notifications, and the install offer (or the iPhone guide). None blocks the app.
   import { live } from '../../data/app-db.svelte';
-  import { allPractices } from '../../data/queries';
+  import { allPractices, allSlots } from '../../data/queries';
   import { dismissPersistOffer, readPersistState, requestPersist } from '../../pwa/persist';
   import { persistNoticeFor, type PersistState } from '../../pwa/persist-rules';
-  import { askForNotifications, offerNotifications, putOffNotifications } from '../../pwa/notify.svelte';
+  import { askForNotifications, notifications, offerNotifications, putOffNotifications } from '../../pwa/notify.svelte';
   import { dismissInstallOffer, installNotice, promptInstall } from '../../pwa/install.svelte';
-  import { comeBack, dismissComeBack } from '../../pwa/reminders.svelte';
+  import { findPushKey, forgetLostPush, push, turnPushOn } from '../../pwa/push.svelte';
+  import { comeBack, dismissComeBack, refreshPush } from '../../pwa/reminders.svelte';
+  import { putOffWeeklyBackup, saveWeeklyBackup, weeklyNotice } from '../backup/weekly-download.svelte';
   import { takeUpdate, updates } from '../../pwa/updates.svelte';
   import { t } from '../i18n.svelte';
   import Notice from './Notice.svelte';
@@ -24,6 +26,28 @@
 
   const persistNotice = $derived(persist ? persistNoticeFor({ ...persist, refused: refusedThisVisit }) : { kind: 'HIDDEN' as const });
   const hasRecords = $derived((practices.value?.length ?? 0) > 0);
+
+  // The reminders of the closed app are offered once there is a reminder to tell of.
+  const PUSH_OFFER_KEY = 'tawa.push-offer-dismissed';
+  const slots = live((db) => allSlots(db.exec));
+  const hasReminder = $derived(slots.value?.some((slot) => slot.enabled) ?? false);
+  let pushDismissed = $state(localStorage.getItem(PUSH_OFFER_KEY) !== null);
+  const pushWanted = $derived(hasReminder && !push.on && !pushDismissed && notifications.permission !== 'denied');
+  $effect(() => {
+    if (pushWanted || push.lost) void findPushKey();
+  });
+  const dismissPushOffer = () => {
+    localStorage.setItem(PUSH_OFFER_KEY, '1');
+    pushDismissed = true;
+    // Not asked about the notifications right after.
+    putOffNotifications();
+  };
+  // Straight from the click: the browser asks for the notifications within it.
+  const allowPush = () => {
+    void turnPushOn().then((done) => {
+      if (done) void refreshPush();
+    });
+  };
 
   // The request goes out at once, from the click; only its answer is waited for.
   const allowPersist = () => {
@@ -51,9 +75,16 @@
     <Notice message={t('web_update_offer')}>
       <button type="button" onclick={takeUpdate}>{t('web_update_button')}</button>
     </Notice>
-  {/if}
-
-  {#if hasRecords && persistNotice.kind === 'ASK'}
+  {:else if comeBack.shown}
+    <Notice message={t('come_back_message')}>
+      <button type="button" onclick={dismissComeBack}>{t('web_backup_dismiss')}</button>
+    </Notice>
+  {:else if weeklyNotice.due}
+    <Notice message={t('web_weekly_due_text')}>
+      <button type="button" onclick={putOffWeeklyBackup}>{t('web_notifications_later')}</button>
+      <button type="button" onclick={() => void saveWeeklyBackup().catch(console.error)}>{t('mala_count_save')}</button>
+    </Notice>
+  {:else if hasRecords && persistNotice.kind === 'ASK'}
     <Notice message={withHint(t('web_persist_text'), persistNotice.hint)}>
       <button type="button" onclick={laterPersist}>{t('web_persist_later')}</button>
       <button type="button" onclick={allowPersist}>{t('web_persist_allow')}</button>
@@ -66,22 +97,22 @@
     <Notice message={t('web_persist_unsupported')}>
       <button type="button" onclick={laterPersist}>{t('web_backup_dismiss')}</button>
     </Notice>
-  {/if}
-
-  {#if offerNotifications()}
+  {:else if push.lost && push.key !== null}
+    <Notice message={t('web_push_lost')}>
+      <button type="button" onclick={forgetLostPush}>{t('web_notifications_later')}</button>
+      <button type="button" onclick={allowPush}>{t('web_push_turn_on')}</button>
+    </Notice>
+  {:else if pushWanted && push.key !== null}
+    <Notice message={t('web_push_offer')}>
+      <button type="button" onclick={dismissPushOffer}>{t('web_notifications_later')}</button>
+      <button type="button" onclick={allowPush}>{t('web_push_turn_on')}</button>
+    </Notice>
+  {:else if offerNotifications()}
     <Notice message={t('web_notifications_prompt')}>
       <button type="button" onclick={putOffNotifications}>{t('web_notifications_later')}</button>
       <button type="button" onclick={askForNotifications}>{t('web_notifications_allow')}</button>
     </Notice>
-  {/if}
-
-  {#if comeBack.shown}
-    <Notice message={t('come_back_message')}>
-      <button type="button" onclick={dismissComeBack}>{t('web_backup_dismiss')}</button>
-    </Notice>
-  {/if}
-
-  {#if installNotice() === 'PROMPT'}
+  {:else if installNotice() === 'PROMPT'}
     <Notice message={t('web_install_offer')}>
       <button type="button" onclick={dismissInstallOffer}>{t('web_notifications_later')}</button>
       <button type="button" onclick={promptInstall}>{t('web_install_button')}</button>

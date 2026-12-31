@@ -127,6 +127,11 @@ export const sittingAfterGap = (
   if (isBack || isOver || isStale) return { kind: 'resume' };
   if (running.isFree) return { kind: 'endedAtLastSign', kept: null };
   const sat = satMinutes(running, leftAt(running, lastSignMillis));
+  // Its end passed while the page was gone (a locked phone): it may well have been sat through, so it is asked about.
+  if (running.pausedAt === null && nowMillis >= running.endAt) {
+    const minutes = Math.max(1, sat);
+    return { kind: 'endedAtLastSign', kept: { ...running, minutes, interrupted: true, fullMinutes: running.minutes } };
+  }
   return { kind: 'endedAtLastSign', kept: sat < 1 ? null : { ...running, minutes: sat, interrupted: true } };
 };
 

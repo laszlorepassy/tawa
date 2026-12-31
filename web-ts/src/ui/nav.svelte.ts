@@ -13,13 +13,14 @@ const state = new (class {
 })();
 
 // A page with unsaved input holds the browser's Back: the guard says whether the page may be left, and asks if not.
-let leaveGuard: (() => boolean) | null = null;
+// The last one set counts: a sitting's guard lies over that of the page under it, which is in force again after.
+let leaveGuards: (() => boolean)[] = [];
 
 /** Guards the current page; call the returned function to stop. */
 export function guardLeaving(mayLeave: () => boolean): () => void {
-  leaveGuard = mayLeave;
+  leaveGuards.push(mayLeave);
   return () => {
-    if (leaveGuard === mayLeave) leaveGuard = null;
+    leaveGuards = leaveGuards.filter((guard) => guard !== mayLeave);
   };
 }
 
@@ -30,6 +31,7 @@ let closeSubView: (() => void) | null = null;
 export function openSubView(close: () => void): () => void {
   history.pushState({ route: state.route, prev: state.route } satisfies Entry, '');
   closeSubView = close;
+  toTop();
   return () => history.back();
 }
 
@@ -43,7 +45,7 @@ if (typeof window !== 'undefined') {
       close();
       return;
     }
-    if (leaveGuard && !leaveGuard()) {
+    if (leaveGuards.at(-1)?.() === false) {
       // Stay: the page goes back on top of the history, above the one the browser has just opened.
       history.pushState({ route: state.route, prev: entry?.route ?? HOME } satisfies Entry, '');
       return;
@@ -58,18 +60,24 @@ export const nav = {
   },
 };
 
+/** A new page or view opens at its top; the browser keeps the place of the one left, for Back. */
+const toTop = (): void => {
+  if (typeof window !== 'undefined') window.scrollTo?.(0, 0);
+};
+
 /** Opens [next] as a new page; the browser's Back returns to the current one. */
 export function go(next: Route): void {
   closeSubView = null;
   if (same(state.route, next)) return;
   history.pushState({ route: next, prev: state.route } satisfies Entry, '');
   state.route = next;
+  toTop();
 }
 
 /** Leaves the current page for [to], the page it was opened from. Where the history says so, Back does it. */
 export function back(to: Route): void {
   // The page itself leaves: it has already asked what it had to.
-  leaveGuard = null;
+  leaveGuards = [];
   if (same(readEntry()?.prev ?? null, to)) {
     history.back();
     return;

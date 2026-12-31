@@ -91,10 +91,16 @@ describe('a running sitting in the browser storage', () => {
   it('a page gone for longer is recorded to its last sign, as stopped', () => {
     saveRunning(store, sitting(), START);
     signAlive(store, START + 10 * MINUTE + 30_000);
-    recoverAbandonedSitting(store, START + 30 * MINUTE);
+    recoverAbandonedSitting(store, START + 20 * MINUTE);
     expect(loadRunning(store)).toBeNull();
     expect(store.has(LAST_SIGN_KEY)).toBe(false);
     expect(loadInterrupted(store)).toEqual(sitting({ minutes: 10, interrupted: true }));
+  });
+
+  it('one whose end passed while the page was gone is kept with its full length, to be asked about', () => {
+    saveRunning(store, sitting(), START);
+    recoverAbandonedSitting(store, START + 24 * 60 * MINUTE);
+    expect(loadInterrupted(store)).toEqual(sitting({ minutes: 1, interrupted: true, fullMinutes: sitting().minutes }));
   });
 
   it('a sitting without a sign is left alone', () => {

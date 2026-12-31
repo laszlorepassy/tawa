@@ -1,6 +1,6 @@
-// The weekly backup of the browser, which has no folder: when a week has passed since the last backup made by hand, or
-// tried by this, the backup file is downloaded. The browser may block the download; the page says so (Kotlin's
-// WeeklyBackupDownload.wasmJs.kt keeps the same keys).
+// The weekly backup of the browser, which has no folder: when a week has passed since the last backup, or since the owner
+// put the question off, a notice offers to save one. It is saved only from its button: a browser may block a download
+// that starts by itself. The keys are those of Kotlin's WeeklyBackupDownload.wasmJs.kt.
 import { buildBackup, backupFileName, serialize } from '../../data/backup';
 import { weeklyDownloadStep, type Settings } from '../../data/export';
 import { loadData } from '../../data/store';
@@ -14,10 +14,12 @@ export const LAST_BACKUP_KEY = 'tawa.last-backup';
 /** How often an open page checks whether a backup is due (BACKUP_CHECK_MILLIS). */
 const CHECK_EVERY_MS = 10 * 60 * 1000;
 
-/** Set when a download was started by itself; the page says so until it is dismissed. */
-export const weeklyNotice = $state({ downloaded: false });
-export const dismissWeeklyNotice = (): void => {
-  weeklyNotice.downloaded = false;
+/** Set while a backup is due; the page offers to save one. */
+export const weeklyNotice = $state({ due: false });
+/** "Not now": asked again in a week. */
+export const putOffWeeklyBackup = (): void => {
+  localStorage.setItem(ATTEMPT_KEY, String(Date.now()));
+  weeklyNotice.due = false;
 };
 
 /** Whether the weekly download is on. It is on until it is turned off. */
@@ -26,6 +28,7 @@ export const weeklyBackupOn = (): boolean => localStorage.getItem(SWITCH_KEY) !=
 export const setWeeklyBackupOn = (on: boolean): void => {
   if (on) localStorage.removeItem(SWITCH_KEY);
   else localStorage.setItem(SWITCH_KEY, 'off');
+  if (!on) weeklyNotice.due = false;
 };
 
 const storedMillis = (key: string): number | null => {
@@ -41,20 +44,29 @@ export const lastBackupMillis = (): number | null => {
 };
 
 /** Records a backup made by hand. */
-export const recordManualBackup = (nowMs: number): void => localStorage.setItem(LAST_BACKUP_KEY, String(nowMs));
+export const recordManualBackup = (nowMs: number): void => {
+  localStorage.setItem(LAST_BACKUP_KEY, String(nowMs));
+  weeklyNotice.due = false;
+};
 
-/** Downloads the backup if it is due and the switch is on. Does nothing while the data is not open. */
-export const checkWeeklyDownload = async (settings: () => Settings = readAllSettings): Promise<void> => {
+/** Offers a backup if it is due and the switch is on. Does nothing while the data is not open. */
+export const checkWeeklyDownload = async (): Promise<void> => {
   if (dbStatus() !== 'ready' || !weeklyBackupOn()) return;
   await write(async (db) => {
     const now = Date.now();
     const data = await loadData(db);
     const step = weeklyDownloadStep(now, lastBackupMillis(), data.practices.length > 0);
-    if (step === 'WAIT') return;
-    localStorage.setItem(ATTEMPT_KEY, String(now));
-    if (step === 'START_COUNT') return;
-    const text = serialize(buildBackup(data, settings(), now));
-    if (downloadText(backupFileName(now), text, 'application/json')) weeklyNotice.downloaded = true;
+    if (step === 'START_COUNT') localStorage.setItem(ATTEMPT_KEY, String(now));
+    if (step === 'DOWNLOAD') weeklyNotice.due = true;
+  });
+};
+
+/** The "Save" of the notice: downloads the backup file. */
+export const saveWeeklyBackup = async (settings: () => Settings = readAllSettings): Promise<void> => {
+  await write(async (db) => {
+    const now = Date.now();
+    const text = serialize(buildBackup(await loadData(db), settings(), now));
+    if (downloadText(backupFileName(now), text, 'application/json')) recordManualBackup(now);
   });
 };
 
