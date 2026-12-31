@@ -1,0 +1,51 @@
+// The rows of the database, column for column as in Entities.kt. Nullable columns are `null`, never missing.
+import type { EntryStatus, LocalDate, PracticeType } from '../domain/model';
+
+/** `slotId` of an entry that belongs to no reminder time. */
+export const NO_SLOT = 0;
+
+export interface PracticeRow {
+  id: number;
+  name: string;
+  colorArgb: number;
+  notes: string | null;
+  archived: boolean;
+  archivedAt: LocalDate | null;
+  /** ISO instant, as text. */
+  createdAt: string;
+  timerMinutes: number;
+  practiceType: PracticeType;
+  dailyGoal: number;
+  malaOffset: number;
+  mantraOrder: number | null;
+  looseMantras: number;
+  mantraGoal: number | null;
+  weeklyGoal: number | null;
+}
+
+export interface SlotRow {
+  id: number;
+  practiceId: number;
+  minuteOfDay: number;
+  enabled: boolean;
+}
+
+export interface EntryRow {
+  practiceId: number;
+  date: LocalDate;
+  slotId: number;
+  status: EntryStatus;
+  value: number | null;
+  answeredAt: string;
+  source: string;
+  minutes: number | null;
+  minuteOfDay: number | null;
+  note: string | null;
+}
+
+/** All that a backup carries of the database. */
+export interface Data {
+  practices: PracticeRow[];
+  slots: SlotRow[];
+  entries: EntryRow[];
+}
