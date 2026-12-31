@@ -1,11 +1,10 @@
 // The export and the import of the backup file, and the copy kept before each import (DataPortabilityViewModel.kt).
 // An import is refused, and nothing is written, unless the file is valid and the present data has been kept first.
-import { BackupError, backupFileName, buildBackup, parseAndValidate, serialize, toData, type ImportFailure } from '../../data/backup';
+import { BackupError, backupFileName, buildBackup, parseAndValidate, serialize, type ImportFailure } from '../../data/backup';
 import { exportMarkdown, markdownFileName, restoreSettings, type ExportRange } from '../../data/export';
 import { write } from '../../data/app-db.svelte';
-import { allOccurrences } from '../../data/queries';
-import { OCCURRENCE, replanAll } from '../../data/planner';
-import { loadData, replaceData } from '../../data/store';
+import { restoreBackup } from '../../data/restore';
+import { loadData } from '../../data/store';
 import { env } from '../env';
 import { applyAppearance, readAllSettings, writeAllSettings } from '../settings/settings-store';
 import { downloadText } from './download';
@@ -53,15 +52,8 @@ export const importText = async (text: string, keepPresent = true): Promise<Impo
       if (keepPresent && present.practices.length > 0 && !keepCopy(backupFileName(now), presentText)) {
         return { ok: false, failure: { kind: 'noSafetyCopy' } };
       }
-      const armed = (await allOccurrences(db.exec)).filter((o) => o.state === OCCURRENCE.ARMED).map((o) => o.id);
-      await replaceData(db, toData(backup));
+      await restoreBackup(db, env, backup);
       writeAllSettings(restoreSettings(readAllSettings(), backup.settings));
-      for (const id of armed) await env.alarms.cancel(id);
-      try {
-        await replanAll(db, env);
-      } catch (failure) {
-        console.error(failure);
-      }
       applyAppearance();
       return { ok: true, replaced: presentText };
     });

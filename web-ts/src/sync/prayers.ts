@@ -176,3 +176,34 @@ const sameSwitches = (a: Prayers, b: Prayers): boolean => {
 };
 const sameWordings = (a: Prayers, b: Prayers): boolean =>
   SITTING_TEXTS.every((t) => a.wordings[t] === b.wordings[t]);
+
+/**
+ * Sets whether the opening and the dedication are shown for a sitting of [scope] (`GENERAL_SCOPE` for the general one,
+ * a setup key for a practice): what the settings screen does. A text that is `undefined` is left as it was, `null`
+ * takes its choice away.
+ */
+export const setPrayerChoices = (
+  storage: PrayerStorage,
+  scope: string,
+  choices: { opening?: boolean | null; dedication?: boolean | null },
+): void => {
+  const before = readPrayers(storage);
+  const sameText = (p: PrayerSwitch, text: SittingText) => p.scope === scope && p.text === text;
+  let switches = before.switches;
+  for (const text of SITTING_TEXTS) {
+    const value = text === 'OPENING' ? choices.opening : choices.dedication;
+    if (value === undefined) continue;
+    switches = switches.filter((p) => !sameText(p, text));
+    if (value !== null) switches = [...switches, { scope, text, isShown: value }];
+  }
+  writePrayers(storage, { ...before, switches });
+};
+
+/** Sets the owner's own wording of [text], or takes it away (`null`): what the settings screen does. */
+export const setPrayerWording = (storage: PrayerStorage, text: SittingText, wording: string | null): void => {
+  const before = readPrayers(storage);
+  const wordings = { ...before.wordings };
+  if (wording === null) delete wordings[text];
+  else wordings[text] = wording;
+  writePrayers(storage, { ...before, wordings });
+};

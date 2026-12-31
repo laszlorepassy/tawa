@@ -4,7 +4,7 @@ import type { SyncItemRow } from '../data/queries';
 import { MANTRAS_PER_MALA } from '../domain/stats';
 import { type EntryContent, type SyncContent, type SyncItem, type SyncState, dayKey, offsetKey, originKey } from './items';
 import { changedItem } from './items';
-import { contentOfRow, itemOfRow, rowOfItem } from './item-rows';
+import { contentOfFormerRow, itemOfRow, rowOfItem } from './item-rows';
 
 /** Kinds of the first version: single mantras each device added, and the malas they filled together. */
 const LOOSE = 'LOOSE';
@@ -30,7 +30,7 @@ export const withoutSharedMantras = (rows: SyncItemRow[]): SyncItemRow[] => {
     put({ key: originKey(r.practice, r.uid), at: 0, content: null, aliasOf: null });
   }
   for (const r of filled) {
-    const mala = contentOfRow(r) as EntryContent | null;
+    const mala = contentOfFormerRow(r) as EntryContent | null;
     if (!mala || mala.type !== 'entry') continue;
     put({
       key: dayKey(r.practice, mala.date, `filled ${r.uid}`),
@@ -43,7 +43,7 @@ export const withoutSharedMantras = (rows: SyncItemRow[]): SyncItemRow[] => {
   for (const r of loose) byPractice.set(r.practice, [...(byPractice.get(r.practice) ?? []), r]);
   for (const [practice, group] of byPractice) {
     const sum = group.reduce((total, r) => {
-      const c: SyncContent | null = contentOfRow(r);
+      const c: SyncContent | null = contentOfFormerRow(r);
       return total + (c && c.type === 'amount' ? c.amount : 0);
     }, 0);
     // Malas broken for mantras taken back on several devices were taken off the starting total.

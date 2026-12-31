@@ -1,8 +1,12 @@
 // The cases of SyncRelayTest.kt and the relay parts of SyncTest.kt, on the in-memory relay (never a real server).
 // Ported: pairing by code, live sync, one exchange, flushing when closed, the log, versions, and secrecy of messages.
 import { describe, expect, test } from 'vitest';
-import { allPractices } from '../data/queries';
-import { createPractice, type NewPractice } from '../data/practices';
+import { allPractices, entriesOfPractice, findPractice } from '../data/queries';
+import { createPractice, editPractice, findEarlierMalas, setPracticeTimer, type NewPractice } from '../data/practices';
+import { setDayMalas } from '../data/entries';
+import { localClock } from '../domain/dates';
+import { MAX_TIMER_MINUTES } from '../domain/model';
+import type { PracticeRow } from '../data/rows';
 import { newSecret, parseCode, roomOf } from './cipher';
 import { OLDEST_READABLE_VERSION } from './conversation';
 import { openMessage, sealMessage, SYNC_VERSION } from './message';
@@ -22,6 +26,12 @@ const practice = (name: string): NewPractice => ({
   mantraGoal: null,
   weeklyGoal: null,
 });
+
+/** The fields the editor keeps of a practice. */
+const editOf = (p: PracticeRow | null) => {
+  if (!p) throw new Error('The practice is gone');
+  return { name: p.name, colorArgb: p.colorArgb, notes: p.notes, practiceType: p.practiceType, dailyGoal: p.dailyGoal, mantraGoal: p.mantraGoal, weeklyGoal: p.weeklyGoal };
+};
 
 const names = async (d: TestDevice): Promise<string[]> =>
   (await allPractices(d.db.exec)).map((p: { name: string }) => p.name).sort();
@@ -291,5 +301,47 @@ describe('SyncRelayTest (fake relay)', () => {
     await a.sync.once();
     await b.sync.once();
     expect(await names(b)).toEqual([]);
+  });
+  test('the longest sittings and the malas from before the app go over, up and down', async () => {
+    const relay = new FakeRelay();
+    const clock = newClock();
+    const pc = await createDevice('pc', relay, clock);
+    const phone = await createDevice('phone', relay, clock);
+    phone.pass();
+    const id = await createPractice(phone.db, phone.env, { ...practice('Mantra'), practiceType: 'COUNT' }, [
+      { id: 0, minuteOfDay: 480, enabled: true },
+    ]);
+    await pc.sync.offer();
+    const code = pc.pairings.get()?.code ?? '';
+    const stops = [keepRunning(pc)];
+    try {
+      phone.pass();
+      expect(await phone.sync.accept(code)).toBe('JOINED');
+      stops.push(keepRunning(phone));
+      await waitFor(async () => JSON.stringify(await names(pc)) === JSON.stringify(['Mantra']));
+      const copy = (await allPractices(pc.db.exec))[0]!.id;
+      const today = localClock(clock.now).date;
+
+      await editPractice(phone.db, phone.env, { ...editOf(await findPractice(phone.db.exec, id)), id }, [{ id: 0, minuteOfDay: 480, enabled: true }], 50_000);
+      await setPracticeTimer(phone.db, id, MAX_TIMER_MINUTES);
+      phone.changed();
+      // The two changes may come over one after the other.
+      await waitFor(
+        async () =>
+          (await findEarlierMalas(pc.db, copy)) === 50_000 && (await findPractice(pc.db.exec, copy))?.timerMinutes === MAX_TIMER_MINUTES,
+      );
+
+      await editPractice(pc.db, pc.env, { ...editOf(await findPractice(pc.db.exec, copy)), id: copy }, [], 7);
+      pc.changed();
+      await waitFor(async () => (await findEarlierMalas(phone.db, id)) === 7);
+      for (const malas of [9, 4, 0]) {
+        await setDayMalas(pc.db, pc.env, copy, today, malas);
+        pc.changed();
+        await waitFor(async () => (await entriesOfPractice(phone.db.exec, id)).reduce((sum, e) => sum + (e.value ?? 0), 0) === malas);
+      }
+      expect(await findEarlierMalas(phone.db, id)).toBe(7);
+    } finally {
+      for (const stop of stops) await stop();
+    }
   });
 });

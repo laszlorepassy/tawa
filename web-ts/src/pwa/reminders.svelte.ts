@@ -4,8 +4,8 @@
 // now and then, because a browser holds back the timers of a page in the background. Reconciled at the start and whenever
 // the page comes back to the front.
 import { dbStatus, write } from '../data/app-db.svelte';
-import { OCCURRENCE, reconcile } from '../data/planner';
-import { allPractices, findPractice, unresolvedOccurrences, upsertOccurrence, type OccurrenceRow } from '../data/queries';
+import { reconcile } from '../data/planner';
+import { allPractices, unresolvedOccurrences } from '../data/queries';
 import { getBoolean, getString, setString } from '../data/settings';
 import { localClock } from '../domain/dates';
 import { pushTimes } from '../domain/reminders';
@@ -23,10 +23,10 @@ import { showNotification } from './notify.svelte';
 import {
   COME_BACK_DEFAULT_MINUTE,
   comeBackDue,
-  dueOccurrences,
   upcomingOccurrences,
   type ComeBackState,
 } from './reminder-rules';
+import { fireDue } from './fire-due';
 
 /** The stored switches of the reminders, the same keys as the released web app (WebSettings.kt). */
 const PAUSED_KEY = 'windows_reminders_paused';
@@ -72,18 +72,7 @@ export const checkReminders = async (): Promise<void> => {
   try {
     const nowMs = Date.now();
     const paused = getBoolean(PAUSED_KEY) === true;
-    const fired = await write((db) =>
-      db.transaction(async (exec) => {
-        const due = dueOccurrences(await unresolvedOccurrences(exec), nowMs, paused);
-        const result: { occurrence: OccurrenceRow; name: string }[] = [];
-        for (const occurrence of due) {
-          await upsertOccurrence(exec, { ...occurrence, state: OCCURRENCE.FIRED, notifiedAtEpochMs: nowMs });
-          const practice = await findPractice(exec, occurrence.practiceId);
-          result.push({ occurrence, name: practice?.name ?? 'Tawa' });
-        }
-        return result;
-      }),
-    );
+    const fired = await write((db) => fireDue(db, nowMs, paused));
     for (const { occurrence, name } of fired) {
       void alarms.cancel(occurrence.id);
       announce(occurrence.id, name);

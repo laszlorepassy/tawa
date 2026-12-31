@@ -297,6 +297,9 @@ const decodeContent = (v: unknown): SyncContent => {
   }
 };
 
+/** The content of an item as the released apps wrote it (`null` is none); throws if it is not one. */
+export const decodeContentOf = (v: unknown): SyncContent => decodeContent(v);
+
 /** Reads an item as the released apps wrote it; throws if it is not one. */
 export const decodeItem = (v: unknown): SyncItem => {
   const o = obj(v, 'item');
