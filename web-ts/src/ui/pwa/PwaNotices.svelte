@@ -9,6 +9,7 @@
   import { dismissInstallOffer, installNotice, promptInstall } from '../../pwa/install.svelte';
   import { findPushKey, forgetLostPush, push, turnPushOn } from '../../pwa/push.svelte';
   import { comeBack, dismissComeBack, refreshPush } from '../../pwa/reminders.svelte';
+  import { allowFolder, folderBackup } from '../backup/folder-backup.svelte';
   import { putOffWeeklyBackup, saveWeeklyBackup, weeklyNotice } from '../backup/weekly-download.svelte';
   import { takeUpdate, updates } from '../../pwa/updates.svelte';
   import { t } from '../i18n.svelte';
@@ -25,6 +26,8 @@
   });
 
   const persistNotice = $derived(persist ? persistNoticeFor({ ...persist, refused: refusedThisVisit }) : { kind: 'HIDDEN' as const });
+  // Put off until the next visit.
+  let folderPutOff = $state(false);
   const hasRecords = $derived((practices.value?.length ?? 0) > 0);
 
   // The reminders of the closed app are offered once there is a reminder to tell of.
@@ -78,6 +81,11 @@
   {:else if comeBack.shown}
     <Notice message={t('come_back_message')}>
       <button type="button" onclick={dismissComeBack}>{t('web_backup_dismiss')}</button>
+    </Notice>
+  {:else if folderBackup.needsPermission && !folderPutOff}
+    <Notice message={t('web_folder_permission')}>
+      <button type="button" onclick={() => (folderPutOff = true)}>{t('web_notifications_later')}</button>
+      <button type="button" onclick={() => void allowFolder()}>{t('web_folder_allow')}</button>
     </Notice>
   {:else if weeklyNotice.due}
     <Notice message={t('web_weekly_due_text')}>

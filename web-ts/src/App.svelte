@@ -20,12 +20,13 @@
   import BackupScreen from './ui/backup/BackupScreen.svelte';
   import StartScreen from './ui/start/StartScreen.svelte';
   import { applyAppearance } from './ui/settings/settings-store';
+  import { startFolderBackups } from './ui/backup/folder-backup.svelte';
   import { startWeeklyChecks } from './ui/backup/weekly-download.svelte';
   import { startReminders } from './pwa/reminders.svelte';
   import { startSync } from './ui/sync/sync-service.svelte';
   import SyncScreen from './ui/sync/SyncScreen.svelte';
   import JoinSyncScreen from './ui/sync/JoinSyncScreen.svelte';
-  import { isInstalledApp, isWelcomeDue, markWelcomeShown } from './ui/start/welcome';
+  import { showStartOn } from './ui/start/welcome';
   import { dbStatus, retryOpen } from './data/app-db.svelte';
   import { onSettingsNotSaved } from './data/settings';
   import ReminderQuestion from './ui/pwa/ReminderQuestion.svelte';
@@ -45,11 +46,8 @@
   applyAppearance();
   // A setting the browser has no room for is said so, rather than dropped without a word.
   onSettingsNotSaved(() => showMessage(t('web_settings_not_saved')));
-  // The welcome is shown once after the first opening, and once more the first time the app runs installed.
-  if (isWelcomeDue()) {
-    markWelcomeShown(isInstalledApp());
-    go({ name: 'start' });
-  }
+  // The start screen is shown at every start, until it is turned off on it or in the settings.
+  if (showStartOn()) go({ name: 'start' });
 
   // A sitting that was running when the page went away goes on, once the data is open (it is recorded from there).
   // The weekly backup is checked then too.
@@ -58,6 +56,7 @@
       untrack(() => {
         restoreSitting();
         startWeeklyChecks();
+        startFolderBackups();
         startReminders();
         // The sync runs while the page is visible, so that the pairings made by the released app go on by themselves.
         startSync();
@@ -85,7 +84,7 @@
   {:else if route.name === 'main' && route.screen === 'settings'}
     <MainNavigation selected={null} onSelect={select} onMore={more}>
       <PageWidth>
-        <SettingsScreen onBack={() => back(MORE)} onSelect={select} />
+        <SettingsScreen onBack={() => back(MORE)} />
       </PageWidth>
     </MainNavigation>
   {:else if route.name === 'main' && route.screen === 'backup'}

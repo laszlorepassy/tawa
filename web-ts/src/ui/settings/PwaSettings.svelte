@@ -112,14 +112,6 @@
 <SettingsSwitchRow title={t('web_reminders_sound')} checked={gong} onchange={onGong} />
 <SettingsRowDivider />
 
-{#if paused}
-  <div class="row">
-    <span class="name">{t('today_paused')}</span>
-    <button type="button" class="action" onclick={() => onPaused(false)}>{t('web_sitting_resume')}</button>
-  </div>
-  <SettingsRowDivider />
-{/if}
-
 {#if pushOffered()}
   <SettingsSwitchRow
     title={t('web_push_title')}

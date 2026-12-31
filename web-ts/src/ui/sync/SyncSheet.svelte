@@ -1,12 +1,15 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { onMount } from 'svelte';
+  import CloseCross from '../components/CloseCross.svelte';
 
   // A modal sheet of the sync: Escape closes it through onClose, and a click on the backdrop too unless it is held open.
-  let { title, onClose, holdOpen = false, children }: {
+  let { title, onClose, holdOpen = false, cross = false, children }: {
     title: string;
     onClose: () => void;
     holdOpen?: boolean;
+    /** For a sheet that is only read. */
+    cross?: boolean;
     children: Snippet;
   } = $props();
 
@@ -17,7 +20,10 @@
 
 <dialog bind:this={dialog} class="sheet" aria-labelledby="sheet-title" onclose={onClose} oncancel={(event) => holdOpen && event.preventDefault()}>
   <div class="inner">
-    <h2 id="sheet-title" class="title">{title}</h2>
+    <div class="heading">
+      <h2 id="sheet-title" class="title">{title}</h2>
+      {#if cross}<CloseCross onclick={onClose} />{/if}
+    </div>
     {@render children()}
   </div>
 </dialog>
@@ -46,6 +52,13 @@
     box-sizing: border-box;
     padding: var(--space-xl);
     overflow-y: auto;
+  }
+
+  .heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-sm);
   }
 
   .title {

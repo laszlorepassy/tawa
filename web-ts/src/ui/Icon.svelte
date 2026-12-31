@@ -39,6 +39,7 @@
       // Without a circle of its own: the button around it is the circle.
       'M8 8.5a4 4 0 1 1 5.8 3.6c-1.1.55-1.8 1.4-1.8 2.9M12 19h.01',
     ],
+    Add: [HEAVY, 'M12 5v14M5 12h14'],
     Play: [MEDIUM, 'M8 6l10 6-10 6z'],
     Check: [HEAVY, 'M5 12.5l4.5 4.5L19 7.5'],
     Close: [MEDIUM, 'M7 7l10 10M17 7L7 17'],

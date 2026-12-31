@@ -108,7 +108,8 @@ Nyisd meg a **További**, **Mentés és visszatöltés** részt.
 - Az **Adatok exportálása** egy fájlba menti az összes gyakorlatodat, bejegyzésedet és beállításodat.
 - Az **Adatok importálása** a fájl alapján lecseréli az összes adatot ezen az eszközön. Előtte a Tawa elmenti a mostani adatokat. A **Visszavonás** azonnal visszahozza őket, az **Az utolsó importálás előtti adatok visszaállítása** pedig később is.
 - Az **Exportálás Markdownba** a kiválasztott napokat táblázatként menti.
-- A **Heti mentés letöltése** (a *Beállításokban*) alapból be van kapcsolva. A Tawa nyitva tartása közben hetente letölt egy mentésfájlt. Ha a böngésző letiltja a letöltést, készíts mentést kézzel. A Tawa nem tart mappát a mentéseknek, ezek csak letöltések.
+- A **Napi mentés mappába** (*Mentés és visszatöltés*, számítógépen Chrome-ban és Edge-ben): egyszer kiválasztasz egy mappát, például egy Google Drive, OneDrive vagy Dropbox által szinkronizáltat, és a Tawa minden nap ment bele, amikor nyitva van. A napi fájlokból az utolsó 30 marad meg. Ha a böngésző újra engedélyt kér, a Tawa szól. A fájlok nincsenek titkosítva.
+- A **Heti mentés emlékeztető** (ugyanitt) alapból be van kapcsolva. Ha egy hete nem volt mentés, a Tawa felajánlja, hogy mentsen egy fájlt; magától nem tölt le semmit.
 
 ## Adatvédelem
 

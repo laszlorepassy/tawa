@@ -54,10 +54,7 @@
 </script>
 
 <section class="chart" style:--light={onLight} style:--dark={onDark}>
-  <header class="heading">
-    <h3 class="title"><PracticeDot {color} />{name}</h3>
-    <p class="counted">{measureLabel(measure)}</p>
-  </header>
+  <h3 class="title"><PracticeDot {color} /><span>{name} <span class="counted">({measureLabel(measure)})</span></span></h3>
   {#if fixedStep === undefined}
     <div class="chips">
       {#each STEPS as item (item.id)}
@@ -117,9 +114,9 @@
   }
 
   .counted {
-    margin: 0;
     color: var(--on-surface-variant);
     font-size: var(--type-body-medium);
+    font-weight: 400;
   }
 
   .chips {

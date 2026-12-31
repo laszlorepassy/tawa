@@ -25,7 +25,7 @@
   };
 </script>
 
-<SyncSheet title={t('sync_log_title')} onClose={onDismiss}>
+<SyncSheet title={t('sync_log_title')} onClose={onDismiss} cross>
   <div class="entries">
     {#if entries.length === 0}
       <p class="empty">{t('sync_log_empty')}</p>
@@ -41,7 +41,6 @@
   <div class="buttons">
     <button type="button" class="text" onclick={onClear} disabled={entries.length === 0}>{t('sync_log_clear')}</button>
     <button type="button" class="text" onclick={copy} disabled={entries.length === 0}>{t('sync_log_copy')}</button>
-    <button type="button" class="text" onclick={onDismiss}>{t('timer_close')}</button>
   </div>
 </SyncSheet>
 

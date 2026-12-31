@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import type { LocalDate } from '../../domain/model';
   import { MANTRAS_PER_MALA, malasOnDay, mantrasOf, type MantraStats } from '../../domain/stats';
+  import CloseCross from '../components/CloseCross.svelte';
   import Icon from '../Icon.svelte';
   import { malasText, numberText } from '../practice/practice-texts';
   import { t } from '../i18n.svelte';
@@ -93,8 +94,8 @@
       </button>
       {#if helpOpen}
         <div class="popup" role="dialog" aria-label={t('mantras_counter_help')}>
+          <div class="corner"><CloseCross onclick={toggleHelp} /></div>
           <p>{t('mantras_counter_hint_tap')}</p>
-          <button type="button" class="dismiss" onclick={toggleHelp}>{t('action_dismiss')}</button>
         </div>
       {/if}
     </div>
@@ -184,13 +185,19 @@
     right: 0;
     box-sizing: border-box;
     width: min(20rem, calc(100vw - 2 * var(--space-lg)));
-    padding: var(--space-lg) var(--space-lg) var(--space-sm);
+    padding: var(--space-xs) var(--space-lg) var(--space-lg);
     border-radius: 16px;
     background: var(--surface-container-high);
     color: var(--on-surface);
     box-shadow: 0 4px 16px color-mix(in srgb, var(--scrim) 30%, transparent);
     font-size: var(--type-body-medium);
     line-height: 1.25rem;
+  }
+
+  .corner {
+    display: flex;
+    justify-content: flex-end;
+    margin-right: calc(var(--space-md) * -1);
   }
 
   .popup p {
@@ -203,19 +210,6 @@
     z-index: 1;
     border: 0;
     background: transparent;
-  }
-
-  .dismiss {
-    display: block;
-    margin-left: auto;
-    min-height: var(--dimen-min-touch-target);
-    padding: 0 var(--space-sm);
-    border: 0;
-    background: none;
-    color: var(--primary);
-    font: inherit;
-    font-weight: 500;
-    cursor: pointer;
   }
 
   .stage {

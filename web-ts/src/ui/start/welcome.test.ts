@@ -1,20 +1,21 @@
-import { describe, expect, it } from 'vitest';
-import { welcomeDue } from './welcome';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setShowStart, showStartOn } from './welcome';
 
-describe('when the welcome is due', () => {
-  it('is due at the first opening in the browser', () => {
-    expect(welcomeDue({ onboardingDone: false, installedShown: false }, false)).toBe(true);
-  });
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
-  it('is not due again in the browser once it was shown', () => {
-    expect(welcomeDue({ onboardingDone: true, installedShown: false }, false)).toBe(false);
-  });
-
-  it('is due once more the first time the app runs installed, even if seen in the browser', () => {
-    expect(welcomeDue({ onboardingDone: true, installedShown: false }, true)).toBe(true);
-  });
-
-  it('is not due installed after it was shown installed', () => {
-    expect(welcomeDue({ onboardingDone: true, installedShown: true }, true)).toBe(false);
+describe('the start screen', () => {
+  it('is shown at every start until it is turned off, and can be turned on again', () => {
+    const stored = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => stored.set(key, value),
+    });
+    expect(showStartOn()).toBe(true);
+    setShowStart(false);
+    expect(showStartOn()).toBe(false);
+    setShowStart(true);
+    expect(showStartOn()).toBe(true);
   });
 });

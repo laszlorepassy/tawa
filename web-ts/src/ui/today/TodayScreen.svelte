@@ -202,7 +202,7 @@
 
 <ScreenTopBar title={t('menu_reminders')}>
   {#snippet actions()}
-    <button type="button" class="add" aria-label={t('today_add_reminder')} title={t('today_add_reminder')} onclick={addReminder}>+</button>
+    <button type="button" class="add" aria-label={t('today_add_reminder')} title={t('today_add_reminder')} onclick={addReminder}><Icon name="Add" /></button>
   {/snippet}
 </ScreenTopBar>
 
@@ -326,17 +326,17 @@
     cursor: pointer;
   }
 
+  /* As the other buttons at the top right: the sign alone, in the middle of its place. */
   .add {
-    width: var(--dimen-min-touch-target);
-    height: var(--dimen-min-touch-target);
+    display: grid;
+    place-items: center;
+    width: var(--dimen-compact-icon-button);
+    height: var(--dimen-compact-icon-button);
     padding: 0;
-    border: 1px solid var(--outline);
-    border-radius: 8px;
+    border: 0;
+    border-radius: 50%;
     background: none;
-    color: var(--primary);
-    font: inherit;
-    font-size: 1.5rem;
-    line-height: 1;
+    color: var(--on-surface-variant);
     cursor: pointer;
   }
 

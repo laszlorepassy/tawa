@@ -108,7 +108,8 @@ Open **More**, **Backup and restore**.
 - **Export data** saves all your practices, records and settings in one file.
 - **Import data** replaces everything on this device with the file. Before that, Tawa saves the present data. **Undo** brings it back at once, and **Restore the data from before the last import** brings it back later.
 - **Export to Markdown** saves the days you choose as tables.
-- **Weekly backup download** (in *Settings*) is on from the start. Once a week, while Tawa is open, it downloads a backup file. If the browser blocks the download, export by hand. Tawa keeps no folder for the backups, so they are only downloads.
+- **Daily backup to a folder** (*Backup and restore*, on a computer in Chrome or Edge): choose a folder once, for example one that Google Drive, OneDrive or Dropbox keeps in step, and Tawa saves into it every day it is open. The last 30 daily files are kept. Tawa tells you if the browser asks for permission again. The files are not encrypted.
+- **Weekly backup reminder** (in the same place) is on from the start. When a week has passed without a backup, Tawa offers to save a file; it downloads nothing by itself.
 
 ## Privacy
 

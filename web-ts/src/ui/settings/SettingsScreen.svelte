@@ -1,12 +1,11 @@
 <script lang="ts">
   import MenuPage from '../components/MenuPage.svelte';
   import SectionHeader from '../components/SectionHeader.svelte';
-  import SettingsNavigationRow from '../components/SettingsNavigationRow.svelte';
   import SettingsRowDivider from '../components/SettingsRowDivider.svelte';
   import { language, t, type TextKey } from '../i18n.svelte';
-  import type { MainScreen } from '../routes';
   import { TEXT_SIZE_STEPS } from '../theme';
-  import { weeklyBackupOn, setWeeklyBackupOn } from '../backup/weekly-download.svelte';
+  import SettingsSwitchRow from '../components/SettingsSwitchRow.svelte';
+  import { setShowStart, showStartOn } from '../start/welcome';
   import PwaSettings from './PwaSettings.svelte';
   import {
     COME_BACK_CHOICES,
@@ -24,15 +23,15 @@
   } from './settings-store';
   import type { ThemeChoice } from '../theme';
 
-  // The Settings screen: the general choices, the backup and the app's own rows. Every choice is saved when it is
+  // The Settings screen: the general choices, the app's own rows and the start screen. Every choice is saved when it is
   // changed. How a sitting is signalled and what it shows is set at its timer, practice by practice.
-  let { onBack, onSelect }: { onBack: () => void; onSelect: (screen: MainScreen) => void } = $props();
+  let { onBack }: { onBack: () => void } = $props();
 
   let languageValue = $state<LanguageChoice>(languageChoice());
   let themeValue = $state<ThemeChoice>(themeChoice());
   let textSize = $state(textSizeChoice());
   let comeBack = $state(comeBackDays());
-  let weekly = $state(weeklyBackupOn());
+  let start = $state(showStartOn());
 
   const LANGUAGE_LABEL: Record<LanguageChoice, TextKey> = {
     SYSTEM: 'settings_language_system',
@@ -64,9 +63,9 @@
     comeBack = value === '' ? null : Number(value);
     setComeBackDays(comeBack);
   };
-  const onWeekly = (on: boolean) => {
-    setWeeklyBackupOn(on);
-    weekly = on;
+  const onStart = (on: boolean) => {
+    setShowStart(on);
+    start = on;
   };
 </script>
 
@@ -111,14 +110,8 @@
       </select>
     </label>
     <SettingsRowDivider />
-    <SettingsNavigationRow title={t('export_title')} subtitle={t('portability_export_supporting')} onclick={() => onSelect('backup')} />
-    <SettingsRowDivider />
-    <label class="row">
-      <span class="name">{t('web_weekly_title')}</span>
-      <input type="checkbox" checked={weekly} onchange={(event) => onWeekly(event.currentTarget.checked)} />
-    </label>
-    <SettingsRowDivider />
     <PwaSettings />
+    <SettingsSwitchRow title={t('start_every_launch')} checked={start} onchange={onStart} />
   </div>
 </MenuPage>
 
@@ -165,13 +158,5 @@
     background: var(--surface);
     color: var(--on-surface);
     font: inherit;
-  }
-
-  input[type='checkbox'] {
-    flex: none;
-    width: 1.5rem;
-    height: 1.5rem;
-    margin: 0;
-    accent-color: var(--primary);
   }
 </style>

@@ -1,6 +1,7 @@
 <script lang="ts">
   // The screen of a sitting: while it runs, its countdown and its texts; once it has ended, what is recorded of it. It
   // covers the page under it, so the page cannot be used while a sitting runs (see the guard in sitting.svelte.ts).
+  import CloseCross from '../components/CloseCross.svelte';
   import Icon from '../Icon.svelte';
   import { t } from '../i18n.svelte';
   import CountdownRing from './CountdownRing.svelte';
@@ -38,9 +39,8 @@
       {/if}
 
       <CountdownRing {fraction} text={time} />
-      {#if paused}
-        <p class="state">{t('web_sitting_paused')}</p>
-      {/if}
+      <!-- Always takes its line, so that nothing moves when the sitting is paused or goes on. -->
+      <p class={['state', !paused && 'unseen']}>{t('web_sitting_paused')}</p>
 
       {#if texts.length > 0}
         <div class="texts">
@@ -76,8 +76,9 @@
 {#if sitting && sittingView.openText}
   {@const text = sittingView.openText}
   <dialog class="prayer" aria-label={t(TEXT_TITLE[text])} use:shown onclick={() => toggleText(text)} onclose={() => sittingView.openText === text && toggleText(text)}>
+    <!-- A click on it reaches the dialog, which closes on any. -->
+    <div class="corner"><CloseCross /></div>
     <p class="words">{textOf(text)}</p>
-    <button type="button" class="close">{t('action_dismiss')}</button>
   </dialog>
 {/if}
 
@@ -116,6 +117,10 @@
     font-size: var(--type-body-large);
   }
 
+  .unseen {
+    visibility: hidden;
+  }
+
   .texts {
     display: flex;
     flex-wrap: wrap;
@@ -138,7 +143,7 @@
     box-sizing: border-box;
     width: min(92vw, 32rem);
     max-height: 80vh;
-    padding: var(--space-xl) var(--space-xl) var(--space-md);
+    padding: var(--space-sm) var(--space-xl) var(--space-lg);
     border: 0;
     border-radius: 16px;
     background: var(--surface-container-high);
@@ -150,22 +155,21 @@
     background: color-mix(in srgb, var(--scrim) 40%, transparent);
   }
 
+  /* Stays in sight while a long prayer is scrolled. */
+  .corner {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: flex-end;
+    margin-right: calc(var(--space-md) * -1);
+    background: var(--surface-container-high);
+  }
+
   .words {
     margin: 0 0 var(--space-md);
     white-space: pre-line;
     font-size: var(--type-body-large);
     line-height: 1.5;
-  }
-
-  .close {
-    min-height: var(--dimen-min-touch-target);
-    padding: 0 var(--space-lg);
-    border: 0;
-    background: none;
-    color: var(--primary);
-    font: inherit;
-    font-weight: 500;
-    cursor: pointer;
   }
 
   .actions {

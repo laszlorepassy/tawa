@@ -8,6 +8,7 @@
   import { exportBackup, importText, restoreLatestCopy, type Failure, type ImportResult } from './backup-actions';
   import { latestCopy } from './safety-copies';
   import MarkdownExportDialog from './MarkdownExportDialog.svelte';
+  import { allowFolder, chooseFolder, folderBackup, folderBackupSupported, forgetFolder } from './folder-backup.svelte';
   import { setWeeklyBackupOn, weeklyBackupOn } from './weekly-download.svelte';
   import { today as todayOf } from '../../data/app-db.svelte';
 
@@ -43,6 +44,14 @@
     new Intl.DateTimeFormat(language(), { year: 'numeric', month: 'long', day: 'numeric' }).format(
       new Date(`${savedAt.slice(0, 10)}T12:00:00`),
     );
+
+  const folderText = (): string => {
+    const name = folderBackup.name ?? '';
+    if (folderBackup.failed) return t('web_folder_failed', name);
+    if (folderBackup.savedAt === null) return t('web_folder_chosen', name);
+    const when = new Intl.DateTimeFormat(language(), { dateStyle: 'medium', timeStyle: 'short' }).format(folderBackup.savedAt);
+    return t('web_folder_saved', name, when);
+  };
 
   const reportImport = (result: ImportResult) => {
     if (result.ok) {
@@ -154,6 +163,21 @@
           <button type="button" onclick={() => (message = null)}>{t('action_dismiss')}</button>
         </div>
       </div>
+    {/if}
+
+    {#if folderBackupSupported()}
+      <SettingsNavigationRow
+        title={t('web_folder_title')}
+        subtitle={folderBackup.name === null ? t('web_folder_supporting') : folderText()}
+        onclick={() => void chooseFolder()}
+      />
+      {#if folderBackup.needsPermission}
+        <SettingsNavigationRow title={t('web_folder_allow')} subtitle={t('web_folder_permission')} onclick={() => void allowFolder()} />
+      {/if}
+      {#if folderBackup.name !== null}
+        <SettingsNavigationRow title={t('web_folder_stop')} subtitle={t('web_folder_stop_supporting')} onclick={() => void forgetFolder()} />
+      {/if}
+      <SettingsRowDivider />
     {/if}
 
     <SettingsSwitchRow title={t('web_weekly_title')} checked={weekly} onchange={toggleWeekly} />
