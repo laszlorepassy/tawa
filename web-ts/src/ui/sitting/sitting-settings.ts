@@ -3,7 +3,7 @@
 // this module only reads them. The one write is the length last chosen on the free timer.
 import { getBoolean, getString, setString } from '../../data/settings';
 import { DEFAULT_TIMER_MINUTES, MAX_TIMER_MINUTES, MIN_TIMER_MINUTES } from '../../domain/model';
-import { DEFAULT_SETUP, INTERVALS, SIGNALS, SOUNDS, overSetup, type SetupChoices, type Sitting, type SittingSetup, type SittingText } from './sitting-types';
+import { DEFAULT_SETUP, INTERVALS, SOUNDS, overSetup, type SetupChoices, type Sitting, type SittingSetup, type SittingText } from './sitting-types';
 
 /** The setup key of the free timer (FREE_SETUP_KEY). */
 export const FREE_SETUP_KEY = 'free';
@@ -18,16 +18,15 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 /** The general setup, as the settings keep it. A value this version does not know is the default. */
 export const readGeneralSetup = (): SittingSetup => {
-  const signal = getString('sitting_signal');
   const start = getString('sitting_sound_start');
   const end = getString('sitting_sound_end');
   const interval = getString('sitting_interval_gong');
   return {
-    signal: isOneOf(SIGNALS, signal) ? signal : DEFAULT_SETUP.signal,
     isHeardOnPc: getBoolean('windows_sitting_gong') ?? DEFAULT_SETUP.isHeardOnPc,
     startSound: isOneOf(SOUNDS, start) ? start : DEFAULT_SETUP.startSound,
     endSound: isOneOf(SOUNDS, end) ? end : DEFAULT_SETUP.endSound,
     intervalGong: isOneOf(INTERVALS, interval) ? interval : DEFAULT_SETUP.intervalGong,
+    intervalSound: isOneOf(SOUNDS, start) ? start : DEFAULT_SETUP.intervalSound,
     opening: getBoolean('sitting_text_opening') ?? DEFAULT_SETUP.opening,
     dedication: getBoolean('sitting_text_dedication') ?? DEFAULT_SETUP.dedication,
   };
@@ -53,10 +52,11 @@ export const parseChoices = (value: unknown): SetupChoices => {
   const practiceMinutes = int(value.practiceMinutes);
   if (minutes !== undefined) choices.minutes = minutes;
   if (practiceMinutes !== undefined) choices.practiceMinutes = practiceMinutes;
-  if (isOneOf(SIGNALS, value.signal)) choices.signal = value.signal;
   if (bool(value.isHeardOnPc) !== undefined) choices.isHeardOnPc = bool(value.isHeardOnPc);
-  if (isOneOf(SOUNDS, value.startSound)) choices.startSound = value.startSound;
-  if (isOneOf(SOUNDS, value.endSound)) choices.endSound = value.endSound;
+  const startOrEnd = [...SOUNDS, 'NONE'] as const;
+  if (isOneOf(startOrEnd, value.startSound)) choices.startSound = value.startSound;
+  if (isOneOf(startOrEnd, value.endSound)) choices.endSound = value.endSound;
+  if (isOneOf(SOUNDS, value.intervalSound)) choices.intervalSound = value.intervalSound;
   if (isOneOf(INTERVALS, value.intervalGong)) choices.intervalGong = value.intervalGong;
   if (bool(value.opening) !== undefined) choices.opening = bool(value.opening);
   if (bool(value.dedication) !== undefined) choices.dedication = bool(value.dedication);

@@ -1,6 +1,7 @@
 <script lang="ts">
   // The screen of a sitting: while it runs, its countdown and its texts; once it has ended, what is recorded of it. It
   // covers the page under it, so the page cannot be used while a sitting runs (see the guard in sitting.svelte.ts).
+  import Icon from '../Icon.svelte';
   import { t } from '../i18n.svelte';
   import CountdownRing from './CountdownRing.svelte';
   import SittingDone from './SittingDone.svelte';
@@ -14,6 +15,12 @@
   const left = $derived(sitting ? leftAt(sitting, sittingView.now) : 0);
   const fraction = $derived(sitting ? countdownFraction(left, sitting.minutes) : 0);
   const time = $derived(left > 0 ? countdownText(left) : t('timer_done'));
+  const TEXT_TITLE = { OPENING: 'sitting_opening', DEDICATION: 'sitting_dedication' } as const;
+  // The focus goes to the button at the end, which would scroll a long prayer there; it opens at its beginning.
+  const shown = (dialog: HTMLDialogElement) => {
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  };
   const texts = $derived<SittingText[]>(
     sitting ? (['OPENING', 'DEDICATION'] as const).filter((text) => sitting.setup[text === 'OPENING' ? 'opening' : 'dedication']) : [],
   );
@@ -38,24 +45,22 @@
       {#if texts.length > 0}
         <div class="texts">
           {#each texts as text (text)}
-            <button
-              type="button"
-              class="link"
-              aria-expanded={sittingView.openText === text}
-              onclick={() => toggleText(text)}
-            >
-              {t(text === 'OPENING' ? 'sitting_opening' : 'sitting_dedication')}
+            <button type="button" class="link" aria-haspopup="dialog" onclick={() => toggleText(text)}>
+              {t(TEXT_TITLE[text])}
             </button>
-            {#if sittingView.openText === text}
-              <p class="words">{textOf(text)}</p>
-            {/if}
           {/each}
         </div>
       {/if}
 
       <div class="actions">
-        <button type="button" class="outlined" onclick={paused ? resume : pause}>
-          {paused ? t('web_sitting_resume') : t('web_sitting_pause')}
+        <button
+          type="button"
+          class="outlined pause"
+          aria-label={paused ? t('web_sitting_resume') : t('web_sitting_pause')}
+          title={paused ? t('web_sitting_resume') : t('web_sitting_pause')}
+          onclick={paused ? resume : pause}
+        >
+          <Icon name={paused ? 'Play' : 'Pause'} size="1.25rem" />
         </button>
         <button type="button" class="filled" onclick={() => void stopEarly()}>{t('timer_stop')}</button>
       </div>
@@ -66,6 +71,15 @@
     {/key}
   {/if}
 </div>
+
+<!-- The prayer over the sitting, so that nothing moves under it; a tap anywhere, or Escape, closes it. -->
+{#if sitting && sittingView.openText}
+  {@const text = sittingView.openText}
+  <dialog class="prayer" aria-label={t(TEXT_TITLE[text])} use:shown onclick={() => toggleText(text)} onclose={() => sittingView.openText === text && toggleText(text)}>
+    <p class="words">{textOf(text)}</p>
+    <button type="button" class="close">{t('action_dismiss')}</button>
+  </dialog>
+{/if}
 
 <style>
   .screen {
@@ -103,13 +117,14 @@
   }
 
   .texts {
-    display: grid;
-    justify-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: var(--space-sm);
-    max-width: 32rem;
   }
 
   .link {
+    min-height: var(--dimen-min-touch-target);
     padding: var(--space-sm) var(--space-md);
     border: 0;
     background: transparent;
@@ -119,18 +134,44 @@
     cursor: pointer;
   }
 
+  .prayer {
+    box-sizing: border-box;
+    width: min(92vw, 32rem);
+    max-height: 80vh;
+    padding: var(--space-xl) var(--space-xl) var(--space-md);
+    border: 0;
+    border-radius: 28px;
+    background: var(--surface-container-high);
+    color: var(--on-surface);
+    text-align: center;
+  }
+
+  .prayer::backdrop {
+    background: color-mix(in srgb, var(--scrim) 40%, transparent);
+  }
+
   .words {
-    margin: 0;
-    max-height: 40vh;
-    overflow-y: auto;
+    margin: 0 0 var(--space-md);
     white-space: pre-line;
-    font-size: var(--type-title-large);
+    font-size: var(--type-body-large);
     line-height: 1.5;
+  }
+
+  .close {
+    min-height: var(--dimen-min-touch-target);
+    padding: 0 var(--space-lg);
+    border: 0;
+    background: none;
+    color: var(--primary);
+    font: inherit;
+    font-weight: 500;
+    cursor: pointer;
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
     gap: var(--space-md);
   }
@@ -149,6 +190,16 @@
     border: 1px solid var(--outline);
     background: transparent;
     color: var(--primary);
+  }
+
+  .actions .pause {
+    display: grid;
+    place-items: center;
+    width: var(--dimen-min-touch-target);
+    min-width: 0;
+    height: var(--dimen-min-touch-target);
+    padding: 0;
+    border-radius: 50%;
   }
 
   .filled {

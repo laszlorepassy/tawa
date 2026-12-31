@@ -1,7 +1,7 @@
 // The gongs and the signals of a sitting in the browser (BrowserGong.kt, WebSignals.kt). The browser lets a sound play
 // only after a tap or a key press, so the first one enables the audio; until then, and where the browser has no Web
 // Audio, the sound stays silent and nothing fails. The recordings are the same files as the other apps'.
-import { SOUND_FILE, signalChimes, signalVibrates, type GongSound, type SittingCue } from './sitting-types';
+import { SOUND_FILE, type GongSound, type SittingCue } from './sitting-types';
 
 let context: AudioContext | null = null;
 const buffers = new Map<string, Promise<AudioBuffer>>();
@@ -99,18 +99,7 @@ export const playSound = (sound: GongSound): void => {
     .catch(() => {});
 };
 
-/** Vibrates where the device can; the browser of a PC cannot, and the signal is then only heard. */
-export const vibrate = (): void => {
-  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
-  try {
-    navigator.vibrate([300, 150, 300]);
-  } catch {
-    // Not allowed here: the signal is then only heard.
-  }
-};
-
-/** The start or the end of a sitting: the sound if the signal chimes, the vibration if it vibrates. */
+/** The start, the end or a gong in between of a sitting: its sound, unless none is chosen. */
 export const signal = (cue: SittingCue): void => {
-  if (signalChimes(cue.signal)) playSound(cue.sound);
-  if (signalVibrates(cue.signal)) vibrate();
+  if (cue.sound !== 'NONE') playSound(cue.sound);
 };

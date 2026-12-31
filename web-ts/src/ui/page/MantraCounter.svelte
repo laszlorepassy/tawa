@@ -12,11 +12,12 @@
   // One mantra on the whole screen: a tap anywhere counts one, and the ring fills with the mala. Taps are never dropped:
   // each one counts, the writes wait in turn. A vibration tells when a mala is full, where the device can vibrate. The
   // screen stays on while it is open, where the browser allows it.
-  let { mantra, today, dailyGoal, onCount, onBack }: {
+  let { mantra, today, dailyGoal, onCount, onReset, onBack }: {
     mantra: MantraStats;
     today: LocalDate;
     dailyGoal: number | null;
     onCount: () => Promise<void>;
+    onReset: () => Promise<void>;
     onBack: () => void;
   } = $props();
 
@@ -26,6 +27,9 @@
   const toggleHelp = () => {
     if (helpOpen) setBoolean(HINT_SEEN, true);
     helpOpen = !helpOpen;
+  };
+  const closeOnEscape = (event: KeyboardEvent) => {
+    if (helpOpen && event.key === 'Escape') toggleHelp();
   };
   let failure = $state<string | null>(null);
 
@@ -63,10 +67,11 @@
     };
   });
 
-  const countOne = async () => {
+  const countOne = () => attempt(onCount);
+  const attempt = async (change: () => Promise<void>) => {
     failure = null;
     try {
-      await onCount();
+      await change();
     } catch (error) {
       console.error(error);
       failure = t('web_change_failed');
@@ -74,30 +79,45 @@
   };
 </script>
 
+<svelte:window onkeydown={closeOnEscape} />
+
 <div class="counter" style:--fill={fillHex} style:--ink={inkHex}>
   <header class="top">
     <button type="button" class="icon" aria-label={t('action_back')} onclick={onBack}>
       <Icon name="ChevronStart" />
     </button>
     <h2 class="name">{mantra.name}</h2>
-    <button type="button" class="icon" aria-label={t('mantras_counter_help')} aria-pressed={helpOpen} onclick={toggleHelp}>
-      <Icon name="Help" />
-    </button>
+    <div class="help">
+      <button type="button" class="icon" aria-label={t('mantras_counter_help')} aria-expanded={helpOpen} onclick={toggleHelp}>
+        <Icon name="Help" size="1.75rem" />
+      </button>
+      {#if helpOpen}
+        <div class="popup" role="dialog" aria-label={t('mantras_counter_help')}>
+          <p>{t('mantras_counter_hint_tap')}</p>
+          <button type="button" class="dismiss" onclick={toggleHelp}>{t('action_dismiss')}</button>
+        </div>
+      {/if}
+    </div>
   </header>
   {#if helpOpen}
-    <div class="help-text">
-      <p>{t('mantras_counter_hint_tap')}</p>
-      <button type="button" class="dismiss" onclick={toggleHelp}>{t('action_dismiss')}</button>
-    </div>
+    <!-- A tap anywhere else only closes the help: it does not count a mantra. -->
+    <button type="button" class="backdrop" tabindex="-1" aria-label={t('action_dismiss')} onclick={toggleHelp}></button>
   {/if}
-  <button type="button" class="count" aria-label={t('mantras_count_one')} aria-describedby="loose-sentence" onclick={countOne}>
-    <span class="ring" style:--progress={`${progress}%`}>
+  <div class="stage">
+    <!-- Covers the stage; what is drawn over it lets the taps through, except the reset. -->
+    <button type="button" class="count" aria-label={t('mantras_count_one')} aria-describedby="loose-sentence" onclick={countOne}></button>
+    <div class="ring" style:--progress={`${progress}%`}>
       <span class="loose">{mantra.looseMantras}</span>
-    </span>
+      {#if mantra.looseMantras > 0}
+        <button type="button" class="reset" aria-label={t('mantras_reset_mala')} title={t('mantras_reset_mala')} onclick={() => attempt(onReset)}>
+          <Icon name="Close" size="1rem" />
+        </button>
+      {/if}
+    </div>
     <span class="today">{todayText}</span>
     <span class="total">{totalText}</span>
     <span class="hidden" id="loose-sentence">{looseSentence(mantra.looseMantras)}</span>
-  </button>
+  </div>
   {#if failure}<p class="failure" role="alert">{failure}</p>{/if}
 </div>
 
@@ -152,29 +172,54 @@
     border-radius: 50%;
   }
 
-  .help-text {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    font-size: var(--type-body-medium);
+  .help {
+    position: relative;
+    z-index: 2;
+    flex: none;
   }
 
-  .help-text p {
-    flex: 1;
+  .popup {
+    position: absolute;
+    top: calc(100% + var(--space-sm));
+    right: 0;
+    box-sizing: border-box;
+    width: min(20rem, calc(100vw - 2 * var(--space-lg)));
+    padding: var(--space-lg) var(--space-lg) var(--space-sm);
+    border-radius: 16px;
+    background: var(--surface-container-high);
+    color: var(--on-surface);
+    box-shadow: 0 4px 16px color-mix(in srgb, var(--scrim) 30%, transparent);
+    font-size: var(--type-body-medium);
+    line-height: 1.25rem;
+  }
+
+  .popup p {
     margin: 0;
   }
 
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    border: 0;
+    background: transparent;
+  }
+
   .dismiss {
+    display: block;
+    margin-left: auto;
     min-height: var(--dimen-min-touch-target);
+    padding: 0 var(--space-sm);
     border: 0;
     background: none;
-    color: inherit;
+    color: var(--primary);
     font: inherit;
     font-weight: 500;
     cursor: pointer;
   }
 
-  .count {
+  .stage {
+    position: relative;
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -183,12 +228,45 @@
     gap: var(--space-md);
     width: 100%;
     padding: var(--space-lg);
+    box-sizing: border-box;
+    text-align: center;
+  }
+
+  .count {
+    position: absolute;
+    inset: 0;
+    width: 100%;
     border: 0;
     background: none;
-    color: inherit;
-    font: inherit;
-    text-align: center;
     cursor: pointer;
+  }
+
+  .stage > :not(.count) {
+    position: relative;
+    pointer-events: none;
+  }
+
+  .reset {
+    position: absolute;
+    bottom: 17%;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+
+  /* A larger target than what is drawn. */
+  .reset::after {
+    content: '';
+    position: absolute;
+    inset: -0.5rem;
   }
 
   .ring {

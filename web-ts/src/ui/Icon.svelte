@@ -36,7 +36,8 @@
     Info: [REGULAR, 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 11v5.5M12 7.5h.01'],
     Help: [
       REGULAR,
-      'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M9.5 9.5a2.5 2.5 0 1 1 3.6 2.25c-.7.35-1.1.9-1.1 1.75M12 16.5h.01',
+      // Without a circle of its own: the button around it is the circle.
+      'M8 8.5a4 4 0 1 1 5.8 3.6c-1.1.55-1.8 1.4-1.8 2.9M12 19h.01',
     ],
     Play: [MEDIUM, 'M8 6l10 6-10 6z'],
     Check: [HEAVY, 'M5 12.5l4.5 4.5L19 7.5'],

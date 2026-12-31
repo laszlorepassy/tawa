@@ -16,6 +16,7 @@
   <div class="line">
     <PracticeDot color={practice.colorArgb} />
     <div class="texts">
+      <p class="name">{practice.name}</p>
       {#if amount}<p class="amount">{amount}</p>{/if}
       {#if sittings}<p class="sittings">{sittings}</p>{/if}
       {#each practice.sittings as sitting, index (index)}
@@ -29,6 +30,12 @@
 </article>
 
 <style>
+  .name {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-weight: 500;
+  }
+
   .day {
     display: grid;
     gap: var(--space-sm);

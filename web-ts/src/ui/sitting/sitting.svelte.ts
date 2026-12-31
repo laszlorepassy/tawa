@@ -139,7 +139,7 @@ const look = (now: number): void => {
   if (!sitting) return;
   if (sitting.pausedAt === null) {
     for (const due of marksDue(sitting.marks, lastLook, now)) {
-      if (isMarkTimely(due, now)) signalCue(cueOf(sitting.setup, 'START'));
+      if (isMarkTimely(due, now)) signalCue(cueOf(sitting.setup, 'INTERVAL'));
     }
     if (!dedicationShown && isDedicationDue(leftAt(sitting, now), sitting.minutes, sitting.setup.dedication)) {
       dedicationShown = true;

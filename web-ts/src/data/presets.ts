@@ -56,17 +56,17 @@ export interface PresetPractice {
 const argb = (hex: number): number => hex | 0;
 
 const COLOR = {
-  SAGE: argb(0xff7fa889),
-  BLUE: argb(0xff7d9cc4),
-  SAND: argb(0xffc4a77a),
-  CLAY: argb(0xffc48a7d),
-  LAVENDER: argb(0xffa98bb8),
-  TEAL: argb(0xff6fa6a6),
-  OLIVE: argb(0xffb5b072),
-  ROSE: argb(0xffc2879f),
-  INDIGO: argb(0xff8f94c9),
-  LIME: argb(0xff9cb87a),
-  TAN: argb(0xffb89a80),
+  SAGE: argb(0xff78916a),
+  BLUE: argb(0xff6d8fa7),
+  SAND: argb(0xffd19774),
+  CLAY: argb(0xfff07983),
+  LAVENDER: argb(0xff7c76a0),
+  TEAL: argb(0xff0cb590),
+  OLIVE: argb(0xffc6b07c),
+  ROSE: argb(0xffea77b9),
+  INDIGO: argb(0xff8d99fa),
+  LIME: argb(0xff7da94d),
+  TAN: argb(0xffde894d),
 };
 
 /** `HH:mm` as minutes since midnight. */

@@ -214,7 +214,6 @@
     <p class="day-name">{dayLabel(viewed)}</p>
     {#if isPastDay}
       <button type="button" class="today-button" onclick={() => showDay(null)}>{t('today_back_to_today')}</button>
-      <p class="caption">{t('today_back_to_today_caption')}</p>
     {/if}
   </div>
   <button type="button" class="step" aria-label={t('today_next_day')} disabled={!isPastDay} onclick={nextDay}>
@@ -362,10 +361,13 @@
     cursor: default;
   }
 
+  /* The way back to today is beside the date; under it only where there is no room. */
   .day {
-    display: grid;
-    justify-items: center;
-    gap: var(--space-xxs, 2px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs) var(--space-md);
     min-width: 0;
   }
 
@@ -373,12 +375,6 @@
     margin: 0;
     font-size: var(--type-title-large, 1.375rem);
     text-align: center;
-  }
-
-  .caption {
-    margin: 0;
-    color: var(--on-surface-variant);
-    font-size: var(--type-label-small, 0.6875rem);
   }
 
   .today-button {

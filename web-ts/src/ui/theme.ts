@@ -123,17 +123,59 @@ export const DARK_SCHEME = {
 // --- Practice colours (PracticeColor.kt, PracticePalette.kt) -----------------------------------------
 
 export const PRACTICE_COLORS = {
-  SAGE: argb(0xff7fa889), BLUE: argb(0xff7d9cc4), SAND: argb(0xffc4a77a), CLAY: argb(0xffc48a7d),
-  LAVENDER: argb(0xffa98bb8), TEAL: argb(0xff6fa6a6), OLIVE: argb(0xffb5b072), ROSE: argb(0xffc2879f),
-  INDIGO: argb(0xff8f94c9), LIME: argb(0xff9cb87a), TAN: argb(0xffb89a80), GREY: argb(0xff9aa0a8),
-  BLUSH: argb(0xffd4a7a7), ROSEWOOD: argb(0xff9e8282), BRICK: argb(0xffa66565), OAT: argb(0xffbdb1a6),
-  UMBER: argb(0xff8f7357), LINEN: argb(0xffa9ad89), STONE: argb(0xff848773), MOSS: argb(0xff808752),
-  LEAF: argb(0xff78c479), FOREST: argb(0xff578f58), AQUA: argb(0xff73bdaa), SLATE: argb(0xff697b80),
-  PINE: argb(0xff4e8073), SKY: argb(0xff8fb6cc), DENIM: argb(0xff697796), LILAC: argb(0xffb386db),
-  IRIS: argb(0xff786eb5), ORCHID: argb(0xffdb86c6), PLUM: argb(0xffa66596), MAUVE: argb(0xff8f6d86),
+  SAGE: argb(0xff78916a), BLUE: argb(0xff6d8fa7), SAND: argb(0xffd19774), CLAY: argb(0xfff07983),
+  LAVENDER: argb(0xff7c76a0), TEAL: argb(0xff0cb590), OLIVE: argb(0xffc6b07c), ROSE: argb(0xffea77b9),
+  INDIGO: argb(0xff8d99fa), LIME: argb(0xff7da94d), TAN: argb(0xffde894d), GREY: argb(0xffa69d93),
+  BLUSH: argb(0xffe5a19d), ROSEWOOD: argb(0xffa6696d), BRICK: argb(0xffba5f58), OAT: argb(0xffa07059),
+  UMBER: argb(0xffb26a42), LINEN: argb(0xffbb9938), STONE: argb(0xff988666), MOSS: argb(0xff957435),
+  LEAF: argb(0xffa3b87e), FOREST: argb(0xff65833d), AQUA: argb(0xff6cbfaa), SLATE: argb(0xff609287),
+  PINE: argb(0xff068973), SKY: argb(0xff6eb9ed), DENIM: argb(0xff0881c2), LILAC: argb(0xffafabe0),
+  IRIS: argb(0xff7672ba), ORCHID: argb(0xffe49bbc), PLUM: argb(0xffa17c8d), MAUVE: argb(0xffb75f86),
 } as const;
 
 export type PracticeColorName = keyof typeof PRACTICE_COLORS;
+
+/** The palette before the monastery colours: a practice that has one of these is shown in the colour of the same name. */
+const FORMER_COLORS: Record<PracticeColorName, number> = {
+  SAGE: argb(0xff7fa889),
+  BLUE: argb(0xff7d9cc4),
+  SAND: argb(0xffc4a77a),
+  CLAY: argb(0xffc48a7d),
+  LAVENDER: argb(0xffa98bb8),
+  TEAL: argb(0xff6fa6a6),
+  OLIVE: argb(0xffb5b072),
+  ROSE: argb(0xffc2879f),
+  INDIGO: argb(0xff8f94c9),
+  LIME: argb(0xff9cb87a),
+  TAN: argb(0xffb89a80),
+  GREY: argb(0xff9aa0a8),
+  BLUSH: argb(0xffd4a7a7),
+  ROSEWOOD: argb(0xff9e8282),
+  BRICK: argb(0xffa66565),
+  OAT: argb(0xffbdb1a6),
+  UMBER: argb(0xff8f7357),
+  LINEN: argb(0xffa9ad89),
+  STONE: argb(0xff848773),
+  MOSS: argb(0xff808752),
+  LEAF: argb(0xff78c479),
+  FOREST: argb(0xff578f58),
+  AQUA: argb(0xff73bdaa),
+  SLATE: argb(0xff697b80),
+  PINE: argb(0xff4e8073),
+  SKY: argb(0xff8fb6cc),
+  DENIM: argb(0xff697796),
+  LILAC: argb(0xffb386db),
+  IRIS: argb(0xff786eb5),
+  ORCHID: argb(0xffdb86c6),
+  PLUM: argb(0xffa66596),
+  MAUVE: argb(0xff8f6d86),
+};
+const CURRENT_OF_FORMER = new Map<number, number>(
+  (Object.keys(FORMER_COLORS) as PracticeColorName[]).map((name) => [FORMER_COLORS[name], PRACTICE_COLORS[name]]),
+);
+
+/** The colour a stored one is shown as; the stored value itself is not rewritten. */
+export const currentColor = (value: number): number => CURRENT_OF_FORMER.get(value) ?? value;
 
 /** The picker grid: four rows of eight; a column is a family of hues, darker downwards. */
 export const PRACTICE_ROWS: PracticeColorName[][] = [
@@ -158,7 +200,7 @@ export const practiceColorLabelKey = (name: PracticeColorName): string => `pract
 export function practiceFill(value: number, surface: number): number {
   const dark = relativeLuminance(surface) <= 0.18;
   const shade = dark ? 0.55 : 1;
-  const [r, g, b] = channels(value);
+  const [r, g, b] = channels(currentColor(value));
   return argb(0xff000000 | (byte(r * shade) << 16) | (byte(g * shade) << 8) | byte(b * shade));
 }
 
@@ -166,7 +208,7 @@ export function practiceFill(value: number, surface: number): number {
 export function practiceColorOn(value: number, ground: number): number {
   const GRAPHIC_CONTRAST = 3;
   const ROUNDING_MARGIN = 1.03;
-  const stored = hsvOf(value);
+  const stored = hsvOf(currentColor(value));
   const groundLuminance = relativeLuminance(ground);
   const onLight = groundLuminance > 0.18;
   const painted = onLight ? { ...stored, value: stored.value * 0.72 } : stored;

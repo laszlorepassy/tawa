@@ -136,9 +136,10 @@ describe('the setups of the settings', () => {
   it('reads the choices the settings hold, leaving out what is not of their kind', () => {
     expect(
       parseChoices({ minutes: 10, signal: 'VIBRATION', startSound: 'GONG', intervalGong: 'EVERY_10', opening: true, dedication: 'yes' }),
-    ).toEqual({ minutes: 10, signal: 'VIBRATION', startSound: 'GONG', intervalGong: 'EVERY_10', opening: true });
+    ).toEqual({ minutes: 10, startSound: 'GONG', intervalGong: 'EVERY_10', opening: true });
     expect(parseChoices('nothing')).toEqual({});
-    expect(parseChoices({ signal: 'LOUD' })).toEqual({});
+    expect(parseChoices({ startSound: 'LOUD', intervalSound: 'NONE' })).toEqual({});
+    expect(parseChoices({ endSound: 'NONE', intervalSound: 'GONG' })).toEqual({ endSound: 'NONE', intervalSound: 'GONG' });
   });
 
   it('reads the setups by key, and none of a text that is not JSON', () => {

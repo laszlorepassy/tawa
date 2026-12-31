@@ -2,7 +2,6 @@
 // SittingSignal.kt, GongSound.kt, SittingMarks.kt). The names of the enums are stored, so they stay as they are.
 import type { LocalDate } from '../../domain/model';
 
-export type SittingSignal = 'CHIME' | 'VIBRATION' | 'CHIME_AND_VIBRATION';
 export type GongSound = 'SMALL_BOWL' | 'LARGE_BOWL' | 'GONG' | 'TEMPLE_BELL' | 'TINGSHA';
 export type IntervalGong =
   | 'OFF'
@@ -15,8 +14,9 @@ export type IntervalGong =
   | 'EVERY_60';
 export type SittingText = 'OPENING' | 'DEDICATION';
 export type SittingMoment = 'START' | 'END';
+/** What is heard at the start or the end of a sitting: a sound, or nothing. */
+export type SoundChoice = GongSound | 'NONE';
 
-export const SIGNALS: readonly SittingSignal[] = ['CHIME', 'VIBRATION', 'CHIME_AND_VIBRATION'];
 export const SOUNDS: readonly GongSound[] = ['SMALL_BOWL', 'LARGE_BOWL', 'GONG', 'TEMPLE_BELL', 'TINGSHA'];
 export const INTERVALS: readonly IntervalGong[] = [
   'OFF',
@@ -48,17 +48,14 @@ export const EVERY_MINUTES: Partial<Record<IntervalGong, number>> = {
   EVERY_60: 60,
 };
 
-/** Whether a signal chimes, and whether it vibrates (SittingSignal.kt). */
-export const signalChimes = (signal: SittingSignal): boolean => signal !== 'VIBRATION';
-export const signalVibrates = (signal: SittingSignal): boolean => signal !== 'CHIME';
-
 /** How a sitting is signalled, and which texts go with it. */
 export interface SittingSetup {
-  signal: SittingSignal;
   isHeardOnPc: boolean;
-  startSound: GongSound;
-  endSound: GongSound;
+  startSound: SoundChoice;
+  endSound: SoundChoice;
   intervalGong: IntervalGong;
+  /** The sound of the gongs in between. */
+  intervalSound: GongSound;
   opening: boolean;
   dedication: boolean;
 }
@@ -67,11 +64,11 @@ export interface SittingSetup {
 export interface SetupChoices {
   minutes?: number | null;
   practiceMinutes?: number | null;
-  signal?: SittingSignal | null;
   isHeardOnPc?: boolean | null;
-  startSound?: GongSound | null;
-  endSound?: GongSound | null;
+  startSound?: SoundChoice | null;
+  endSound?: SoundChoice | null;
   intervalGong?: IntervalGong | null;
+  intervalSound?: GongSound | null;
   opening?: boolean | null;
   dedication?: boolean | null;
 }
@@ -139,39 +136,39 @@ export interface SittingOutcome {
 }
 
 export const DEFAULT_SETUP: SittingSetup = {
-  signal: 'CHIME',
   isHeardOnPc: true,
   startSound: 'SMALL_BOWL',
   endSound: 'SMALL_BOWL',
   intervalGong: 'OFF',
+  intervalSound: 'SMALL_BOWL',
   opening: false,
   dedication: false,
 };
 
 /** The setup of [general] with what [choices] changes. */
 export const overSetup = (general: SittingSetup, choices: SetupChoices | undefined): SittingSetup => ({
-  signal: choices?.signal ?? general.signal,
   isHeardOnPc: choices?.isHeardOnPc ?? general.isHeardOnPc,
   startSound: choices?.startSound ?? general.startSound,
   endSound: choices?.endSound ?? general.endSound,
   intervalGong: choices?.intervalGong ?? general.intervalGong,
+  // Before it could be chosen, the gongs in between had the start's sound; they keep it until one is chosen.
+  intervalSound:
+    choices?.intervalSound ?? (choices?.startSound && choices.startSound !== 'NONE' ? choices.startSound : general.intervalSound),
   opening: choices?.opening ?? general.opening,
   dedication: choices?.dedication ?? general.dedication,
 });
 
-/** The sound of a moment of [setup]. */
-export const soundOf = (setup: SittingSetup, moment: SittingMoment): GongSound =>
-  moment === 'START' ? setup.startSound : setup.endSound;
+/** The sound of a moment of [setup]; `INTERVAL` is a gong in between. */
+export const soundOf = (setup: SittingSetup, moment: SittingMoment | 'INTERVAL'): SoundChoice =>
+  moment === 'START' ? setup.startSound : moment === 'END' ? setup.endSound : setup.intervalSound;
 
-/** The cue of a moment: the signal, the sound and whether the PC hears it (SittingCue in SittingSignal.kt). */
+/** The cue of a moment: the sound and whether the PC hears it (SittingCue in SittingSignal.kt). */
 export interface SittingCue {
-  signal: SittingSignal;
-  sound: GongSound;
+  sound: SoundChoice;
   isHeardOnPc: boolean;
 }
 
-export const cueOf = (setup: SittingSetup, moment: SittingMoment): SittingCue => ({
-  signal: setup.signal,
+export const cueOf = (setup: SittingSetup, moment: SittingMoment | 'INTERVAL'): SittingCue => ({
   sound: soundOf(setup, moment),
   isHeardOnPc: setup.isHeardOnPc,
 });

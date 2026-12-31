@@ -1,43 +1,31 @@
 <script lang="ts">
-  import { SIGNAL_LABEL, SOUND_LABEL, intervalLabel } from '../sitting/signal-texts';
   import MenuPage from '../components/MenuPage.svelte';
   import SectionHeader from '../components/SectionHeader.svelte';
   import SettingsNavigationRow from '../components/SettingsNavigationRow.svelte';
   import SettingsRowDivider from '../components/SettingsRowDivider.svelte';
   import { language, t, type TextKey } from '../i18n.svelte';
   import type { MainScreen } from '../routes';
-  import { playSound } from '../sitting/sitting-sound';
-  import { INTERVALS, SIGNALS, SOUNDS, type GongSound, type IntervalGong, type SittingSignal, type SittingText } from '../sitting/sitting-types';
   import { TEXT_SIZE_STEPS } from '../theme';
   import { weeklyBackupOn, setWeeklyBackupOn } from '../backup/weekly-download.svelte';
   import PwaSettings from './PwaSettings.svelte';
   import {
     COME_BACK_CHOICES,
     LANGUAGE_CHOICES,
-    MAX_WORDING_LENGTH,
     THEME_CHOICES,
     comeBackDays,
     languageChoice,
-    ownWording,
-    sittingChoices,
     setComeBackDays,
-    setIntervalGong,
     setLanguageChoice,
-    setOwnWording,
-    setSignal,
-    setSound,
-    setTextShown,
     setTextSizeChoice,
     setThemeChoice,
     textSizeChoice,
     themeChoice,
-    wordingPreview,
     type LanguageChoice,
   } from './settings-store';
   import type { ThemeChoice } from '../theme';
 
-  // The Settings screen: the general choices, the backup and the about page, then how a sitting is signalled and
-  // what it shows. Every choice is saved when it is changed; the sittings read them when they start.
+  // The Settings screen: the general choices, the backup and the app's own rows. Every choice is saved when it is
+  // changed. How a sitting is signalled and what it shows is set at its timer, practice by practice.
   let { onBack, onSelect }: { onBack: () => void; onSelect: (screen: MainScreen) => void } = $props();
 
   let languageValue = $state<LanguageChoice>(languageChoice());
@@ -45,7 +33,6 @@
   let textSize = $state(textSizeChoice());
   let comeBack = $state(comeBackDays());
   let weekly = $state(weeklyBackupOn());
-  let setup = $state(sittingChoices());
 
   const LANGUAGE_LABEL: Record<LanguageChoice, TextKey> = {
     SYSTEM: 'settings_language_system',
@@ -81,62 +68,6 @@
     setWeeklyBackupOn(on);
     weekly = on;
   };
-
-  const onSignal = (value: string) => {
-    setup = { ...setup, signal: value as SittingSignal };
-    setSignal(setup.signal);
-  };
-  const onSound = (moment: 'START' | 'END', value: string) => {
-    const sound = value as GongSound;
-    setup = moment === 'START' ? { ...setup, startSound: sound } : { ...setup, endSound: sound };
-    setSound(moment, sound);
-    playSound(sound);
-  };
-  const onInterval = (value: string) => {
-    setup = { ...setup, intervalGong: value as IntervalGong };
-    setIntervalGong(setup.intervalGong);
-  };
-  const onShown = (text: SittingText, shown: boolean) => {
-    setup = text === 'OPENING' ? { ...setup, opening: shown } : { ...setup, dedication: shown };
-    setTextShown(text, shown);
-  };
-
-  // The wording of the refuge and the dedication: a dialog with the text, and the traditional one to go back to.
-  const TRADITIONAL: Record<SittingText, TextKey> = { OPENING: 'sitting_opening_default', DEDICATION: 'sitting_dedication_default' };
-  const WORDING_TITLE: Record<SittingText, TextKey> = { OPENING: 'settings_opening_text', DEDICATION: 'settings_dedication_text' };
-  const TEXT_TITLE: Record<SittingText, TextKey> = { OPENING: 'settings_opening', DEDICATION: 'settings_dedication' };
-  const TEXT_SUPPORT: Record<SittingText, TextKey> = {
-    OPENING: 'settings_opening_supporting',
-    DEDICATION: 'settings_dedication_supporting',
-  };
-
-  let wordings = $state<Record<SittingText, string | null>>({ OPENING: ownWording('OPENING'), DEDICATION: ownWording('DEDICATION') });
-  let editing = $state<SittingText | null>(null);
-  let draft = $state('');
-  let editor: HTMLDialogElement;
-
-  const traditional = (text: SittingText): string => t(TRADITIONAL[text]);
-  const shownText = (text: SittingText): string => wordingPreview(wordings[text] ?? traditional(text));
-
-  const openEditor = (text: SittingText) => {
-    editing = text;
-    draft = wordings[text] ?? traditional(text);
-    editor.showModal();
-  };
-  const closeEditor = () => {
-    editor.close();
-    editing = null;
-  };
-  const saveWording = () => {
-    if (editing === null) return;
-    const text = editing;
-    setOwnWording(text, draft.slice(0, MAX_WORDING_LENGTH), traditional(text));
-    wordings = { ...wordings, [text]: ownWording(text) };
-    closeEditor();
-  };
-
-  const anyShown = $derived(setup.opening || setup.dedication);
-  const TEXTS: SittingText[] = ['OPENING', 'DEDICATION'];
 </script>
 
 <MenuPage title={t('menu_settings')} {onBack}>
@@ -188,79 +119,8 @@
     </label>
     <SettingsRowDivider />
     <PwaSettings />
-
-    <SectionHeader title={t('web_settings_sitting_title')} />
-    <label class="row">
-      <span class="name">{t('settings_sitting_signal')}</span>
-      <select value={setup.signal} onchange={(event) => onSignal(event.currentTarget.value)}>
-        {#each SIGNALS as signal (signal)}
-          <option value={signal}>{t(SIGNAL_LABEL[signal])}</option>
-        {/each}
-      </select>
-    </label>
-    <SettingsRowDivider />
-    <label class="row">
-      <span class="name">{t('settings_sitting_sound_start')}</span>
-      <select value={setup.startSound} onchange={(event) => onSound('START', event.currentTarget.value)}>
-        {#each SOUNDS as sound (sound)}
-          <option value={sound}>{t(SOUND_LABEL[sound])}</option>
-        {/each}
-      </select>
-    </label>
-    <SettingsRowDivider />
-    <label class="row">
-      <span class="name">{t('settings_sitting_sound_end')}</span>
-      <select value={setup.endSound} onchange={(event) => onSound('END', event.currentTarget.value)}>
-        {#each SOUNDS as sound (sound)}
-          <option value={sound}>{t(SOUND_LABEL[sound])}</option>
-        {/each}
-      </select>
-    </label>
-    <p class="note">{t('settings_sitting_sound_hint')}</p>
-    <SettingsRowDivider />
-    <label class="row">
-      <span class="name">{t('settings_sitting_interval')}</span>
-      <select value={setup.intervalGong} onchange={(event) => onInterval(event.currentTarget.value)}>
-        {#each INTERVALS as interval (interval)}
-          <option value={interval}>{intervalLabel(interval)}</option>
-        {/each}
-      </select>
-    </label>
-    <SettingsRowDivider />
-
-    {#if anyShown}<p class="note">{t('sitting_settings_common_wording')}</p>{/if}
-    {#each TEXTS as text (text)}
-      <label class="row toggle">
-        <span class="name">
-          {t(TEXT_TITLE[text])}
-          <span class="support">{t(TEXT_SUPPORT[text])}</span>
-        </span>
-        <input type="checkbox" checked={text === 'OPENING' ? setup.opening : setup.dedication} onchange={(event) => onShown(text, event.currentTarget.checked)} />
-      </label>
-      <SettingsRowDivider />
-      {#if text === 'OPENING' ? setup.opening : setup.dedication}
-        <button type="button" class="wording" onclick={() => openEditor(text)}>
-          <span class="name">{t(WORDING_TITLE[text])}</span>
-          <span class="support preview">{shownText(text)}</span>
-        </button>
-        <SettingsRowDivider />
-      {/if}
-    {/each}
   </div>
 </MenuPage>
-
-<dialog bind:this={editor} class="wording-dialog" aria-labelledby="wording-title" onclose={() => (editing = null)}>
-  <h2 id="wording-title" class="dialog-title">{editing ? t(WORDING_TITLE[editing]) : ''}</h2>
-  <textarea bind:value={draft} rows="6" maxlength={MAX_WORDING_LENGTH} autocapitalize="sentences"></textarea>
-  <div class="dialog-buttons">
-    <button type="button" class="text-button" disabled={editing === null || draft === traditional(editing)} onclick={() => editing && (draft = traditional(editing))}>
-      {t('settings_text_restore')}
-    </button>
-    <span class="spacer"></span>
-    <button type="button" class="text-button" onclick={closeEditor}>{t('action_cancel')}</button>
-    <button type="button" class="filled" onclick={saveWording}>{t('mala_count_save')}</button>
-  </div>
-</dialog>
 
 <style>
   .content {
@@ -269,8 +129,7 @@
     padding-bottom: var(--space-xl);
   }
 
-  .row,
-  .wording {
+  .row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -295,24 +154,6 @@
     line-height: 1.5rem;
   }
 
-  .support {
-    color: var(--on-surface-variant);
-    font-size: var(--type-body-medium);
-    line-height: 1.25rem;
-  }
-
-  .preview {
-    white-space: pre-line;
-  }
-
-  .note {
-    margin: 0;
-    padding: var(--space-sm) var(--space-lg);
-    color: var(--on-surface-variant);
-    font-size: var(--type-body-medium);
-    line-height: 1.25rem;
-  }
-
   select {
     flex: none;
     width: min(15rem, 60%);
@@ -332,76 +173,5 @@
     height: 1.5rem;
     margin: 0;
     accent-color: var(--primary);
-  }
-
-  .wording {
-    cursor: pointer;
-  }
-
-  .wording-dialog {
-    box-sizing: border-box;
-    width: min(92vw, 36rem);
-    padding: var(--space-xl);
-    border: 0;
-    border-radius: 28px;
-    background: var(--surface-container-high);
-    color: var(--on-surface);
-  }
-
-  .wording-dialog::backdrop {
-    background: color-mix(in srgb, var(--scrim) 40%, transparent);
-  }
-
-  .dialog-title {
-    margin: 0 0 var(--space-md);
-    font-size: var(--type-headline-small);
-    font-weight: 400;
-  }
-
-  textarea {
-    box-sizing: border-box;
-    width: 100%;
-    padding: var(--space-md);
-    border: 1px solid var(--outline);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--on-surface);
-    font: inherit;
-    resize: vertical;
-  }
-
-  .dialog-buttons {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    margin-top: var(--space-lg);
-  }
-
-  .spacer {
-    flex: 1;
-  }
-
-  .dialog-buttons button {
-    min-height: var(--dimen-min-touch-target);
-    padding: 0 var(--space-lg);
-    border: 0;
-    border-radius: 999px;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .dialog-buttons button:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-
-  .text-button {
-    background: none;
-    color: var(--primary);
-  }
-
-  .filled {
-    background: var(--primary);
-    color: var(--on-primary);
   }
 </style>

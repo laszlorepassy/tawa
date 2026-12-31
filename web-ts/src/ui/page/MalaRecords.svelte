@@ -2,6 +2,7 @@
   import type { MalaRecord } from '../../data/entries';
   import type { LocalDate } from '../../domain/model';
   import { RECORDS_AT_FIRST, shownMalaRecords } from '../../domain/mala-records';
+  import Icon from '../Icon.svelte';
   import { language, t } from '../i18n.svelte';
   import { clockText, malasText } from '../practice/practice-texts';
   import { shortDay } from './page-texts';
@@ -27,7 +28,9 @@
 
 {#if records.length > 0}
   <section class="card">
-    <button type="button" class="toggle" aria-expanded={open} onclick={() => (open = !open)}>{t('mala_records')}</button>
+    <button type="button" class="toggle" aria-expanded={open} onclick={() => (open = !open)}>
+      {t('mala_records')}<Icon name={open ? 'ChevronUp' : 'ChevronDown'} size="1.25rem" />
+    </button>
     {#if open}
       <ul class="records">
         {#each shown as record, index (index)}
@@ -57,6 +60,9 @@
   }
 
   .toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
     min-height: var(--dimen-min-touch-target);
     padding: 0;
     border: 0;

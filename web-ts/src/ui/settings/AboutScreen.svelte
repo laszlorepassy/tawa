@@ -6,7 +6,7 @@
   import { language, t, type TextKey } from '../i18n.svelte';
   import { showMessage } from '../snackbar.svelte';
 
-  // The about page (AboutScreen.kt): the version, where the source is, where to write, the licences, the prayers, the
+  // The about page (AboutScreen.kt): the version, where the source and the licences are, where to write, the prayers, the
   // website in the language of the page, and the author.
   let { onBack }: { onBack: () => void } = $props();
 
@@ -58,7 +58,7 @@
       oncontextmenu={copyVersion}
     >
       <span class="label">{t('about_version')}</span>
-      <span class="value mono">{versionLine}</span>
+      <span class="value">{versionLine}</span>
     </a>
     {#if canLook}
       <div class="update">
@@ -70,9 +70,7 @@
     <SettingsRowDivider />
     <SettingsNavigationRow title={t('about_source')} subtitle={strip(REPOSITORY_URL)} href={REPOSITORY_URL} />
     <SettingsRowDivider />
-    <SettingsNavigationRow title={t('about_feedback')} subtitle={t('about_feedback_supporting')} href={FEEDBACK_URL} />
-    <SettingsRowDivider />
-    <SettingsNavigationRow title={t('about_licences')} subtitle={t('about_licences_supporting')} href={REPOSITORY_URL} />
+    <SettingsNavigationRow title={t('about_feedback')} href={FEEDBACK_URL} />
     <SettingsRowDivider />
     <SettingsNavigationRow title={t('about_prayers')} href={PRAYER_URL} />
     <SettingsRowDivider />
@@ -95,11 +93,11 @@
   .fact {
     display: flex;
     flex-direction: column;
-    gap: var(--space-xs);
     padding: var(--space-md) var(--space-lg);
   }
 
   .version {
+    padding-bottom: var(--space-sm);
     color: inherit;
     text-decoration: none;
   }
@@ -108,7 +106,7 @@
     display: grid;
     justify-items: start;
     gap: var(--space-xs);
-    padding: var(--space-sm) var(--space-lg);
+    padding: 0 var(--space-lg) var(--space-md);
   }
 
   .update p {
@@ -117,28 +115,27 @@
   }
 
   .look {
-    min-height: var(--dimen-min-touch-target);
-    padding: 0 var(--space-lg);
+    min-height: 2rem;
+    padding: 0 var(--space-md);
     border: 1px solid var(--outline);
     border-radius: 999px;
     background: none;
     color: var(--primary);
     font: inherit;
+    font-size: var(--type-body-medium);
     cursor: pointer;
   }
 
+  /* As the title and the subtitle of the other rows (SettingsNavigationRow). */
   .label {
-    color: var(--on-surface-variant);
-    font-size: var(--type-body-medium);
+    font-size: var(--type-body-large);
+    line-height: 1.5rem;
   }
 
   .value {
-    font-size: var(--type-body-large);
-    overflow-wrap: anywhere;
-  }
-
-  .mono {
-    font-family: ui-monospace, monospace;
     color: var(--on-surface-variant);
+    font-size: var(--type-body-medium);
+    line-height: 1.25rem;
+    overflow-wrap: anywhere;
   }
 </style>

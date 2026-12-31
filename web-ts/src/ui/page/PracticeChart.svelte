@@ -3,13 +3,15 @@
   import type { LocalDate, PracticeType } from '../../domain/model';
   import type { PracticeDay } from '../../domain/stats';
   import { DARK_SCHEME, LIGHT_SCHEME, parseHex, practiceColorOn, toHex } from '../theme';
+  import PracticeDot from '../components/PracticeDot.svelte';
   import { t } from '../i18n.svelte';
   import { barAmountText, barLabel, measureLabel, weekdayLabel } from './page-texts';
 
-  // The last days, weeks or months of the practice as bars. The step and the measure are chosen with the buttons above,
+  // The last days, weeks or months of a practice as bars, under its name and what is counted. The step and the measure are chosen with the buttons above,
   // unless the step is given: then it is the view's, as on the Statistics screen. `onOpenMalas` leads to the malas of
   // each day of a counted practice.
-  let { type, color, days, today, step: fixedStep, onOpenMalas }: {
+  let { name, type, color, days, today, step: fixedStep, onOpenMalas }: {
+    name: string;
     type: PracticeType;
     color: number;
     days: PracticeDay[];
@@ -52,7 +54,10 @@
 </script>
 
 <section class="chart" style:--light={onLight} style:--dark={onDark}>
-  <h3 class="title">{measureLabel(measure)}</h3>
+  <header class="heading">
+    <h3 class="title"><PracticeDot {color} />{name}</h3>
+    <p class="counted">{measureLabel(measure)}</p>
+  </header>
   {#if fixedStep === undefined}
     <div class="chips">
       {#each STEPS as item (item.id)}
@@ -101,9 +106,20 @@
   }
 
   .title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-width: 0;
+    overflow-wrap: anywhere;
     margin: 0;
     font-size: var(--type-title-medium);
     font-weight: 500;
+  }
+
+  .counted {
+    margin: 0;
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-medium);
   }
 
   .chips {

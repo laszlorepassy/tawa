@@ -3,10 +3,10 @@
   import { t } from '../i18n.svelte';
   import TodayDialog from '../today/TodayDialog.svelte';
   import { MAX_WORDING_LENGTH, ownWording, setOwnWording } from '../settings/settings-store';
-  import { SIGNAL_LABEL, SOUND_LABEL, intervalLabel } from './signal-texts';
+  import { SOUND_LABEL, intervalLabel } from './signal-texts';
   import { playSound, stopSound } from './sitting-sound';
   import { readGeneralSetup, readOwnSetups, rememberChoices, setupFor } from './sitting-settings';
-  import { INTERVALS, SIGNALS, SOUNDS, type GongSound, type IntervalGong, type SetupChoices, type SittingSignal, type SittingText } from './sitting-types';
+  import { INTERVALS, SOUNDS, type GongSound, type IntervalGong, type SetupChoices, type SittingText, type SoundChoice } from './sitting-types';
 
   // All that can be set for the sittings of one practice, an icon each (TimerQuickSettings.kt). What is chosen counts at
   // once, for this practice only; the wordings are the same for every practice.
@@ -22,9 +22,10 @@
     rememberChoices(setupKey, choices);
     changes += 1;
   };
-  const sound = (moment: 'START' | 'END', value: GongSound) => {
-    change(moment === 'START' ? { startSound: value } : { endSound: value });
-    playSound(value);
+  const sound = (field: 'startSound' | 'endSound' | 'intervalSound', value: SoundChoice) => {
+    change({ [field]: value });
+    if (value === 'NONE') stopSound();
+    else playSound(value);
   };
   const close = () => {
     stopSound();
@@ -41,16 +42,19 @@
     changes += 1;
   };
 
+  const silent = $derived(setup.startSound === 'NONE' && setup.endSound === 'NONE' && setup.intervalGong === 'OFF');
   const signalLabel = $derived(
-    `${t('sitting_settings_signal')}: ${t(SIGNAL_LABEL[setup.signal])}` +
-      (setup.intervalGong === 'OFF' ? '' : `, ${t('settings_sitting_interval')}: ${intervalLabel(setup.intervalGong)}`),
+    silent
+      ? `${t('sitting_settings_signal')}: ${t('settings_off')}`
+      : t('sitting_settings_signal') +
+          (setup.intervalGong === 'OFF' ? '' : `, ${t('settings_sitting_interval')}: ${intervalLabel(setup.intervalGong)}`),
   );
   const shownTexts = $derived(TEXTS.filter(shows).map(titleOf));
   const textsLabel = $derived(`${t('timer_quick_texts')}: ${shownTexts.join(', ') || t('settings_off')}`);
 </script>
 
 <div class="icons">
-  <button type="button" class="icon" aria-label={signalLabel} title={signalLabel} onclick={() => (open = 'signal')}>
+  <button type="button" class="icon" class:off={silent} aria-label={signalLabel} title={signalLabel} onclick={() => (open = 'signal')}>
     <Icon name="Bell" />
   </button>
   <button type="button" class="icon" class:off={shownTexts.length === 0} aria-label={textsLabel} title={textsLabel} onclick={() => (open = 'texts')}>
@@ -60,32 +64,29 @@
 
 {#if open === 'signal'}
   <TodayDialog title={t('sitting_settings_signal')} cancelLabel="timer_length_done" onDone={close}>
-    <label class="field">
-      <span>{t('settings_sitting_signal')}</span>
-      <select value={setup.signal} onchange={(event) => change({ signal: event.currentTarget.value as SittingSignal })}>
-        {#each SIGNALS as item (item)}<option value={item}>{t(SIGNAL_LABEL[item])}</option>{/each}
-      </select>
-    </label>
-    {#if setup.signal !== 'VIBRATION'}
+    {#each [['startSound', 'settings_sitting_sound_start'], ['endSound', 'settings_sitting_sound_end']] as const as [field, title] (field)}
       <label class="field">
-        <span>{t('settings_sitting_sound_start')}</span>
-        <select value={setup.startSound} onchange={(event) => sound('START', event.currentTarget.value as GongSound)}>
+        <span>{t(title)}</span>
+        <select value={setup[field]} onchange={(event) => sound(field, event.currentTarget.value as SoundChoice)}>
+          <option value="NONE">{t('gong_sound_none')}</option>
           {#each SOUNDS as item (item)}<option value={item}>{t(SOUND_LABEL[item])}</option>{/each}
         </select>
       </label>
-      <label class="field">
-        <span>{t('settings_sitting_sound_end')}</span>
-        <select value={setup.endSound} onchange={(event) => sound('END', event.currentTarget.value as GongSound)}>
-          {#each SOUNDS as item (item)}<option value={item}>{t(SOUND_LABEL[item])}</option>{/each}
-        </select>
-      </label>
-    {/if}
+    {/each}
     <label class="field">
       <span>{t('settings_sitting_interval')}</span>
       <select value={setup.intervalGong} onchange={(event) => change({ intervalGong: event.currentTarget.value as IntervalGong })}>
         {#each INTERVALS as item (item)}<option value={item}>{intervalLabel(item)}</option>{/each}
       </select>
     </label>
+    {#if setup.intervalGong !== 'OFF'}
+      <label class="field">
+        <span>{t('settings_sitting_interval_sound')}</span>
+        <select value={setup.intervalSound} onchange={(event) => sound('intervalSound', event.currentTarget.value as GongSound)}>
+          {#each SOUNDS as item (item)}<option value={item}>{t(SOUND_LABEL[item])}</option>{/each}
+        </select>
+      </label>
+    {/if}
   </TodayDialog>
 {:else if open === 'texts'}
   <TodayDialog title={t('timer_quick_texts')} cancelLabel="timer_length_done" onDone={close}>

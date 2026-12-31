@@ -50,6 +50,8 @@
 
 <li>
   <PracticeRowGround isDone={goalMet}>
+    <!-- One line as high as a row of the practices; the buttons go under it only where there is no room. -->
+    <div class="card">
     <div class="head">
       <PracticeDot color={row.colorArgb} />
       <div class="text">
@@ -79,6 +81,7 @@
       {#if multiple}
         <button type="button" class="plain" aria-expanded={expanded} onclick={onToggle}>
           {expanded ? t('today_collapse') : t('today_expand')}
+          <Icon name={expanded ? 'ChevronUp' : 'ChevronDown'} size="1.25rem" />
         </button>
       {:else if onlySlot}
         <button type="button" class="plain" disabled={busy} onclick={() => onAnswer(onlySlot)}>{t('web_today_answer')}</button>
@@ -99,6 +102,7 @@
         {/each}
       </ul>
     {/if}
+    </div>
   </PracticeRowGround>
 </li>
 
@@ -107,11 +111,20 @@
     border-top: 1px solid var(--outline-variant);
   }
 
+  .card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    min-height: 4rem;
+  }
+
   .head {
     display: flex;
+    flex: 1 1 9rem;
+    min-width: 0;
     align-items: center;
     gap: var(--space-md);
-    padding: var(--space-md) var(--space-lg) var(--space-xs);
+    padding: var(--space-sm) var(--space-lg);
   }
 
   .text {
@@ -183,7 +196,8 @@
     align-items: center;
     justify-content: flex-end;
     gap: var(--space-xs);
-    padding: 0 var(--space-md) var(--space-sm) var(--space-lg);
+    margin-left: auto;
+    padding: 0 var(--space-md);
   }
 
   .quick,
@@ -199,6 +213,12 @@
     cursor: pointer;
   }
 
+  .plain[aria-expanded] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
   .quick {
     background: var(--primary);
     color: var(--on-primary);
@@ -210,6 +230,7 @@
   }
 
   .slots {
+    flex-basis: 100%;
     margin: 0;
     padding: 0 var(--space-md) var(--space-sm) calc(var(--space-lg) + 2.25rem);
     list-style: none;

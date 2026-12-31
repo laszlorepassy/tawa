@@ -410,6 +410,10 @@ export const stepBackMantra = (db: Db, env: Env, practiceId: number, date: Local
     await setLooseMantras(exec, practiceId, MANTRAS_PER_MALA - 1);
   });
 
+/** Forgets the mantras of the mala that is not full yet; the recorded malas stay. */
+export const resetLooseMantras = (db: Db, practiceId: number): Promise<void> =>
+  db.transaction((exec) => setLooseMantras(exec, practiceId, 0));
+
 /** Adds [malas] to those of [date], or takes them away if negative. */
 export const addMantraMalas = (db: Db, env: Env, practiceId: number, date: LocalDate, malas: number): Promise<Noted<void>> =>
   noting(db, env, practiceId, date, (exec) => addMalas(exec, practiceId, date, malas));

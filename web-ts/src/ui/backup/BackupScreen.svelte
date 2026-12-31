@@ -2,6 +2,7 @@
   import MenuPage from '../components/MenuPage.svelte';
   import SettingsNavigationRow from '../components/SettingsNavigationRow.svelte';
   import SettingsRowDivider from '../components/SettingsRowDivider.svelte';
+  import SettingsSwitchRow from '../components/SettingsSwitchRow.svelte';
   import ConfirmDialog from '../practice/ConfirmDialog.svelte';
   import { language, t } from '../i18n.svelte';
   import { exportBackup, importText, restoreLatestCopy, type Failure, type ImportResult } from './backup-actions';
@@ -155,10 +156,7 @@
       </div>
     {/if}
 
-    <label class="weekly">
-      <input type="checkbox" checked={weekly} onchange={(event) => toggleWeekly(event.currentTarget.checked)} />
-      <span>{t('web_weekly_title')}</span>
-    </label>
+    <SettingsSwitchRow title={t('web_weekly_title')} checked={weekly} onchange={toggleWeekly} />
   </div>
 </MenuPage>
 
@@ -217,12 +215,8 @@
     margin-top: var(--space-sm);
   }
 
-  .actions button,
-  .weekly {
-    font: inherit;
-  }
-
   .actions button {
+    font: inherit;
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-lg);
     border: 0;
@@ -230,23 +224,5 @@
     background: none;
     color: var(--primary);
     cursor: pointer;
-  }
-
-  .weekly {
-    display: flex;
-    align-items: center;
-    gap: var(--space-md);
-    min-height: var(--dimen-settings-row);
-    margin-top: var(--space-md);
-    padding: var(--space-md) var(--space-lg);
-    color: var(--on-surface);
-    cursor: pointer;
-  }
-
-  .weekly input {
-    width: 1.25rem;
-    height: 1.25rem;
-    margin: 0;
-    accent-color: var(--primary);
   }
 </style>

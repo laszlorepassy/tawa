@@ -161,6 +161,7 @@
     {:else}
       {#each shown as practice (practice.practiceId)}
         <PracticeChart
+          name={practice.name}
           type={practice.type}
           color={practice.colorArgb}
           days={onlyOf(shownDays, new Set([practice.practiceId]))}

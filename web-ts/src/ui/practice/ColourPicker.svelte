@@ -1,6 +1,6 @@
 <script lang="ts">
   import { t, type TextKey } from '../i18n.svelte';
-  import { PRACTICE_COLORS, PRACTICE_ORDERED, isPracticePreset, practiceColorLabelKey, toHex } from '../theme';
+  import { PRACTICE_COLORS, currentColor, PRACTICE_ORDERED, isPracticePreset, practiceColorLabelKey, toHex } from '../theme';
 
   // The colours of a practice: the palette in a grid of native radio buttons. A colour an earlier version mixed is
   // kept, and shown as a custom one until another is chosen.
@@ -17,12 +17,12 @@
   <div class="grid">
     {#each swatches as { argb, label } (argb)}
       <label class="swatch" title={label}>
-        <input type="radio" name={group} value={argb} checked={argb === selected} onchange={() => onChange(argb)} />
+        <input type="radio" name={group} value={argb} checked={argb === currentColor(selected)} onchange={() => onChange(argb)} />
         <span class="dot" style:background={toHex(argb)}></span>
         <span class="sr">{label}</span>
       </label>
     {/each}
-    {#if !isPracticePreset(selected)}
+    {#if !isPracticePreset(currentColor(selected))}
       <label class="swatch" title={t('practice_color_custom')}>
         <input type="radio" name={group} value={selected} checked onchange={() => undefined} />
         <span class="dot" style:background={toHex(selected)}></span>

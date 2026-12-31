@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { PracticePeriod } from '../../domain/stats';
+  import PracticeDot from '../components/PracticeDot.svelte';
   import { amountText } from './page-texts';
 
   // The totals of each week or month: its title, then what was done of each practice in it.
@@ -11,7 +12,7 @@
     <article class="period">
       <h3 class="date">{title(period)}</h3>
       {#each period.practices as practice (practice.practiceId)}
-        <p class="amount">{amountText(practice) ?? ''}</p>
+        <p class="amount"><PracticeDot color={practice.colorArgb} /> {practice.name}: {amountText(practice) ?? ''}</p>
       {/each}
     </article>
   {/each}

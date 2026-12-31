@@ -11,6 +11,7 @@ import {
   correctSittingMinutes,
   countMantra,
   deleteSittings,
+  resetLooseMantras,
   setDayMalas,
   setSittingNotes,
   setTimesOfDay,
@@ -34,6 +35,9 @@ export const addOneMala = (practiceId: number, date: LocalDate): Promise<void> =
 /** One mantra counted; the mala is recorded for [date] when it fills. */
 export const countOneMantra = (practiceId: number, date: LocalDate): Promise<void> =>
   change((db) => countMantra(db, env, practiceId, date));
+
+/** Starts the current mala again from nought. */
+export const resetMala = (practiceId: number): Promise<void> => write((db) => resetLooseMantras(db, practiceId));
 
 /** Makes the malas of a day [malas]. */
 export const setMalasOfDay = (practiceId: number, date: LocalDate, malas: number): Promise<void> =>

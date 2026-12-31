@@ -205,17 +205,6 @@
     <KindFields {form} onChange={patch} />
     <ColourPicker selected={form.colorArgb} onChange={(argb) => patch({ colorArgb: argb })} />
     <ReminderTimes slots={form.slots} onChange={(slots) => patch({ slots })} />
-
-    {#if practiceId !== null}
-      <div class="removal">
-        <button type="button" class="outlined" disabled={busy} onclick={() => (question = { kind: 'archive' })}>
-          {t('practice_list_archive')}
-        </button>
-        <button type="button" class="outlined destructive" disabled={busy} onclick={askDelete}>
-          {t('practice_list_delete')}
-        </button>
-      </div>
-    {/if}
   </fieldset>
 </div>
 
@@ -225,6 +214,18 @@
   {/if}
   <PrimaryPillButton text={t('practice_editor_save')} enabled={ready && !busy} onclick={save} />
 </div>
+
+<!-- Under the save bar, small and apart: reached only by scrolling to the end, and both ask first. -->
+{#if practiceId !== null && ready}
+  <div class="removal">
+    <button type="button" class="link" disabled={busy} onclick={() => (question = { kind: 'archive' })}>
+      {t('practice_list_archive')}
+    </button>
+    <button type="button" class="link destructive" disabled={busy} onclick={askDelete}>
+      {t('practice_list_delete')}
+    </button>
+  </div>
+{/if}
 
 {#if templatesOpen}
   <TemplatesDialog onChoose={chooseTemplate} onDismiss={() => (templatesOpen = false)} />
@@ -335,22 +336,24 @@
   .removal {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-md);
+    justify-content: center;
+    gap: var(--space-xl);
+    padding: var(--space-xl) var(--space-lg);
   }
 
-  .outlined {
+  .link {
     min-height: var(--dimen-min-touch-target);
-    padding: 0 var(--space-lg);
-    border: 1px solid var(--outline);
-    border-radius: 999px;
+    padding: 0 var(--space-sm);
+    border: 0;
     background: none;
-    color: var(--primary);
+    color: var(--on-surface-variant);
     font: inherit;
-    font-weight: 500;
+    font-size: var(--type-body-medium);
+    text-decoration: underline;
     cursor: pointer;
   }
 
-  .outlined.destructive {
+  .link.destructive {
     color: var(--error);
   }
 

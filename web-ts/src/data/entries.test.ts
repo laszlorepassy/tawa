@@ -17,6 +17,7 @@ import {
   malaDigits,
   parseMalaCount,
   receivedMalas,
+  resetLooseMantras,
   setDayMalas,
   setSittingNotes,
   setTimesOfDay,
@@ -89,6 +90,17 @@ describe('the record of malas', () => {
     records.push((await countMantra(db, env, id, TODAY)).record);
     records.push((await stepBackMantra(db, env, id, TODAY)).record);
     expect(malasOf(records).filter((m) => m !== 0)).toEqual([1, -1]);
+  });
+
+  test('resetting the loose mantras keeps the recorded malas', async () => {
+    const db = await fresh();
+    const id = await createPractice(db, env, practice({ practiceType: 'COUNT' }));
+    for (let i = 0; i < 120; i++) await countMantra(db, env, id, TODAY);
+    const before = await entriesOfDay(db.exec, id, TODAY);
+    await resetLooseMantras(db, id);
+    const [row] = await db.exec('SELECT looseMantras FROM practices WHERE id = ?', [id]);
+    expect(row?.looseMantras).toBe(0);
+    expect(await entriesOfDay(db.exec, id, TODAY)).toEqual(before);
   });
 
   test('what another device brings is noted once for each practice, on its day when it is one', () => {

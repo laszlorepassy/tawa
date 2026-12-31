@@ -18,7 +18,7 @@
   import MalaRecords from './MalaRecords.svelte';
   import MantraCounter from './MantraCounter.svelte';
   import TodayCard from './TodayCard.svelte';
-  import { countOneMantra, saveNoteOfSlot, setMalasOfDay } from './page-actions';
+  import { countOneMantra, resetMala, saveNoteOfSlot, setMalasOfDay } from './page-actions';
   import { mantraSummary, sittingsTodaySentence, weekText } from './page-texts';
   import { createRunner } from './runner.svelte';
 
@@ -129,6 +129,7 @@
     today={page.today}
     {dailyGoal}
     onCount={() => countOneMantra(practiceId, page.today)}
+    onReset={() => resetMala(practiceId)}
     onBack={closeView}
   />
 {:else}
