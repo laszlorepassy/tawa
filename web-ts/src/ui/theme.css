@@ -1,0 +1,193 @@
+/*
+ * Material 3 roles in the app's green (GreenScheme.kt), spacing and fixed sizes (Dimens.kt).
+ * Light is the default; dark follows prefers-color-scheme unless <html data-theme> says otherwise.
+ * theme.ts holds the same hex values for the colour functions; theme.test.ts checks they match.
+ */
+
+/* Spacing (Spacing) and fixed sizes (Dimens). 1dp = 1px. */
+:root {
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-xxl: 32px;
+
+  --dimen-color-dot: 24px;
+  --dimen-color-dot-selected: 20px;
+  --dimen-color-dot-ring: 30px;
+  --dimen-color-dot-ring-stroke: 2px;
+  --dimen-color-dot-touch-target: 44px;
+  --dimen-settings-row: 56px;
+  --dimen-stepper: 40px;
+  --dimen-primary-button-height: 52px;
+  --dimen-picker-track: 12px;
+  --dimen-picker-preview: 56px;
+  --dimen-status-glyph: 18px;
+  --dimen-status-glyph-dash-width: 12px;
+  --dimen-status-glyph-dash-height: 2px;
+  --dimen-practice-dot: 8px;
+  --dimen-compact-icon-button: 44px;
+  --dimen-progress-bar: 4px;
+  --dimen-reminder-segment-width: 22px;
+  --dimen-reminder-segment-height: 4px;
+  --dimen-min-touch-target: 48px;
+}
+
+/* Light scheme (LightColors). */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --primary: #00582d;
+  --on-primary: #ffffff;
+  --primary-container: #a5f4bd;
+  --on-primary-container: #00391b;
+  --inverse-primary: #89d7a2;
+  --secondary: #45604d;
+  --on-secondary: #ffffff;
+  --secondary-container: #ccead4;
+  --on-secondary-container: #213a29;
+  --tertiary: #02636d;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #a4effa;
+  --on-tertiary-container: #003b42;
+  --background: #f2fcf5;
+  --on-background: #161d18;
+  --surface: #f2fcf5;
+  --on-surface: #161d18;
+  --surface-variant: #d6e7da;
+  --on-surface-variant: #3c4a40;
+  --surface-tint: #00582d;
+  --inverse-surface: #2b322d;
+  --inverse-on-surface: #eaf3ec;
+  --error: #c0000a;
+  --on-error: #ffffff;
+  --error-container: #fedbd2;
+  --on-error-container: #680300;
+  --outline: #67766b;
+  --outline-variant: #bacbbe;
+  --scrim: #000100;
+  --surface-bright: #f2fcf5;
+  --surface-dim: #d3dcd5;
+  --surface-container: #e7f0e9;
+  --surface-container-high: #e1eae3;
+  --surface-container-highest: #dbe5de;
+  --surface-container-low: #ecf6ef;
+  --surface-container-lowest: #ffffff;
+}
+
+/* Dark scheme (DarkColors), by the system setting unless the page says light. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --primary: #89d7a2;
+    --on-primary: #00391b;
+    --primary-container: #00522a;
+    --on-primary-container: #a5f4bd;
+    --inverse-primary: #00582d;
+    --secondary: #b0ceb8;
+    --on-secondary: #1d3625;
+    --secondary-container: #334c3b;
+    --on-secondary-container: #ccead4;
+    --tertiary: #88d2dd;
+    --on-tertiary: #00363d;
+    --tertiary-container: #014f57;
+    --on-tertiary-container: #a4effa;
+    --background: #0d150f;
+    --on-background: #dbe5de;
+    --surface: #0d150f;
+    --on-surface: #dbe5de;
+    --surface-variant: #3c4a40;
+    --on-surface-variant: #bacbbe;
+    --surface-tint: #89d7a2;
+    --inverse-surface: #dbe5de;
+    --inverse-on-surface: #2b322d;
+    --error: #ffb4a4;
+    --on-error: #680300;
+    --error-container: #940004;
+    --on-error-container: #fedbd2;
+    --outline: #859589;
+    --outline-variant: #3c4a40;
+    --scrim: #000100;
+    --surface-bright: #343b35;
+    --surface-dim: #0d150f;
+    --surface-container: #1a211c;
+    --surface-container-high: #252c26;
+    --surface-container-highest: #2f3631;
+    --surface-container-low: #161d18;
+    --surface-container-lowest: #061109;
+  }
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #89d7a2;
+  --on-primary: #00391b;
+  --primary-container: #00522a;
+  --on-primary-container: #a5f4bd;
+  --inverse-primary: #00582d;
+  --secondary: #b0ceb8;
+  --on-secondary: #1d3625;
+  --secondary-container: #334c3b;
+  --on-secondary-container: #ccead4;
+  --tertiary: #88d2dd;
+  --on-tertiary: #00363d;
+  --tertiary-container: #014f57;
+  --on-tertiary-container: #a4effa;
+  --background: #0d150f;
+  --on-background: #dbe5de;
+  --surface: #0d150f;
+  --on-surface: #dbe5de;
+  --surface-variant: #3c4a40;
+  --on-surface-variant: #bacbbe;
+  --surface-tint: #89d7a2;
+  --inverse-surface: #dbe5de;
+  --inverse-on-surface: #2b322d;
+  --error: #ffb4a4;
+  --on-error: #680300;
+  --error-container: #940004;
+  --on-error-container: #fedbd2;
+  --outline: #859589;
+  --outline-variant: #3c4a40;
+  --scrim: #000100;
+  --surface-bright: #343b35;
+  --surface-dim: #0d150f;
+  --surface-container: #1a211c;
+  --surface-container-high: #252c26;
+  --surface-container-highest: #2f3631;
+  --surface-container-low: #161d18;
+  --surface-container-lowest: #061109;
+}
+
+/* Material 3 type scale, in rem so it follows the text size on <html>. */
+:root {
+  --type-display-large: 3.5625rem;  /* 57 / 64 */
+  --type-display-medium: 2.8125rem; /* 45 / 52 */
+  --type-display-small: 2.25rem;    /* 36 / 44 */
+  --type-headline-large: 2rem;      /* 32 / 40 */
+  --type-headline-medium: 1.75rem;  /* 28 / 36 */
+  --type-headline-small: 1.5rem;    /* 24 / 32 */
+  --type-title-large: 1.375rem;     /* 22 / 28 */
+  --type-title-medium: 1rem;        /* 16 / 24, medium */
+  --type-title-small: 0.875rem;     /* 14 / 20, medium */
+  --type-body-large: 1rem;          /* 16 / 24 */
+  --type-body-medium: 0.875rem;     /* 14 / 20 */
+  --type-body-small: 0.75rem;       /* 12 / 16 */
+  --type-label-large: 0.875rem;     /* 14 / 20, medium */
+  --type-label-medium: 0.75rem;     /* 12 / 16, medium */
+  --type-label-small: 0.6875rem;    /* 11 / 16, medium */
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--on-background);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: var(--type-body-large);
+  font-weight: 400;
+  line-height: 1.5rem;
+}
