@@ -91,7 +91,18 @@ A mostani tesztek nagy része az asztali appon keresztül ellenőriz. Amit ezek 
 - [ ] Mentés az összes saját eszközön.
 - [ ] Frissítés kipróbálása helyben: Kotlin-app adatokkal, majd ugyanazon a címen az új build. Minden adat, beállítás és a szinkronpárosítás megmarad.
 - [ ] Kiadás a fő címre. A Kotlin-build megmarad visszaállításhoz.
-- [ ] Két-három hét hiba nélkül: a Gradle, a Kotlin-kód és a Docker-kép törlése, `web-ts/` a helyére, leírások frissítése.
+- [ ] Az új `main` előkészítése: a Gradle, a Kotlin-kód és a Docker-kép törlése, `web-ts/` a helyére, leírások frissítése (a régi kód az `archive` ágon marad).
+
+## 6. Utolsó lépések
+
+A sorrend kötött: előbb az átvétel, utána az ágcsere és a kiadás.
+
+- [ ] **Ami közben a `main` ágon változott, átvenni.** Az átírás a `293f71c` kommitból indult. `git log 293f71c..main`: minden módosítást egyenként átnézni (javítás, szöveg, séma, szinkronformátum, `sw.js`), és ami a webre vonatkozik, átírni TypeScriptbe. A mintaadatokat az új Kotlin-állapotból újra elő kell állítani.
+- [ ] **Ágcsere és kiadás:**
+  - a mostani `main` átnevezése `archive` ágra: ebben marad a Windows-, az Android- és a Linux-verzió;
+  - a `svelte-rewrite` ág lesz az új `main`, csak a webes változattal (a Kotlin- és natív kód nélkül);
+  - a GitHubon az alapértelmezett ág az új `main`; a `latest` kiadáshoz és a fájljaihoz nem nyúlunk, a README `#download` és `#letöltés` címsora megmarad ([web-only-plan.md](web-only-plan.md));
+  - a `tawa.repassylaszlo.hu` felülírása az új változattal, az 5. pont próbái után. Visszaállításhoz az `archive` ágból a Kotlin-web újra kiadható.
 
 ## Kockázatok
 
