@@ -113,6 +113,9 @@ A sorrend kötött: előbb az átvétel, utána az ágcsere és a kiadás.
   - a `tawa.repassylaszlo.hu` felülírása az új változattal, az 5. pont próbái után. Visszaállításhoz az `archive` ágból a Kotlin-web újra kiadható.
 - [ ] **Az első csak webes kiadás előtt: üdvözlő képernyő a telepítés után is.** A telepített (külön ablakos) app első megnyitásakor az üdvözlő képernyő egyszer jelenjen meg akkor is, ha a böngészőben a felhasználó már túljutott rajta. Valószínű ok: a telepített app ugyanazt a tárolót használja, mint a böngészőlap. A meglévő adatok maradjanak érintetlenek.
 - [ ] **Az első csak webes kiadás előtt: QR-kód beolvasása.** A szinkron párosításához a webes appban is be lehessen olvasni a másik eszköz QR-kódját a kamerával (a mostani webes változatban a kódot be kell írni vagy illeszteni). Kamera nélkül vagy elutasított engedély mellett maradjon meg a beillesztés. iPhone-on és Androidon is ki kell próbálni.
+- [ ] **A mostani webes adatok átkerülnek az új appba:** ugyanazon a címen az adatbázis, a beállítások és a szinkronpárosítás megmarad. Valódi adatok másolatával kell kipróbálni.
+- [ ] **A régi appokból mentett JSON betölthető marad**, mert a búcsúképernyő ezt ígéri. Android-, Windows- és Linux-verzióból mentett valódi fájllal kell kipróbálni.
+- [ ] **„Szinkronizálás most”** a szinkron menü első, új elemeként.
 
 ## Kockázatok
 
