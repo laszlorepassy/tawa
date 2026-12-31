@@ -146,6 +146,13 @@ A kiadást akadályozó hibák (az emlékeztetők tervezése, szüneteltetése �
 - [ ] 14. Egyszerűsítés: duplikált állandók és függvények, elavult megjegyzés, `svelte-check` felvétele.
 - [ ] A `sync.test.ts` egyszerűsített eseteit a Kotlin-tesztek teljes lépéseire bővíteni.
 
+### Kiadva: 2026-12-31
+
+A `web-ts` kikerült a `tawa.repassylaszlo.hu` címre (`web-ts/wrangler.jsonc`). Előtte kipróbálva: mentésfájl betöltése, átállás a kiadott Kotlin webapp adataival, szinkron két új app között (közvetlen kapcsolattal is).
+
+- A régi Kotlin webapp a fogadásnál a `ClassCastException` hibába fut, nem javítjuk. A régi telefonos és asztali appokkal a szinkron nincs kipróbálva.
+- A `dev.cmd publish` a `main` ágból visszatenné a Kotlin webet: az ágcseréig ne futtasd.
+
 ## Kockázatok
 
 - **Adatvesztés** az adatbázis, a beállítások vagy a migráció eltérése miatt: a 4. fázis mintái és a helyi frissítési próba védik ki.
