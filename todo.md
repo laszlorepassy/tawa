@@ -8,3 +8,4 @@ Az elkészült tételek: [2027-01-01](docs/todo-archive/2027-01-01.md), [2026-12
 - [ ] **Zárt appos jelzés:** magától bekapcsol-e az értesítés engedélyezése után, és az értesítésre koppintva feljön-e a kérdés.
 - [ ] **Ikon:** a gyorsparancsok (Gyakorlatok, Emlékeztetők, Történet) telepített appnál; az ikonon ne maradjon szám.
 - [ ] **Csendes frissítés** két nyitott lappal.
+- [ ] **Telepítés a honlapról** telefonon: megjelenik-e a „Telepítés” gomb, és a telepített app átveszi-e az adatokat a böngészőlaptól.
