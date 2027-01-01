@@ -54,8 +54,8 @@ export const markOf = (row: TodayPracticeRow): EntryStatus | null => {
   return null;
 };
 
-/** The day as the header shows it, in the language of the page, e.g. "Thu, Dec 31" or "dec. 31., cs.". */
+/** The day as the header shows it, in the language of the page, e.g. "Friday, January 1" or "január 1., péntek". */
 export const dayLabel = (date: LocalDate): string =>
-  new Intl.DateTimeFormat(language(), { weekday: 'short', month: 'short', day: 'numeric' }).format(
+  new Intl.DateTimeFormat(language(), { weekday: 'long', month: 'long', day: 'numeric' }).format(
     new Date(`${date}T12:00:00`),
   );

@@ -5,6 +5,7 @@
   import { calendarWeeks, type PracticeDay, type PracticeOfDay } from '../../domain/stats';
   import Icon from '../Icon.svelte';
   import { language, t } from '../i18n.svelte';
+  import { weekdayName } from '../weekday';
   import DayCard from './DayCard.svelte';
   import { dayTitle, monthTitle } from './page-texts';
 
@@ -41,7 +42,7 @@
 
   const weeks = $derived(calendarWeeks(Number(month.slice(0, 4)), Number(month.slice(5, 7)), FIRST_DAY));
   const weekdays = Array.from({ length: 7 }, (_, index) =>
-    new Intl.DateTimeFormat(language(), { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2024, 0, 1 + index))),
+    weekdayName(new Date(Date.UTC(2024, 0, 1 + index)), language(), { weekday: 'short', timeZone: 'UTC' }),
   );
 
   const move = (by: number) => {

@@ -3,6 +3,7 @@
   import type { MantraStats } from '../../domain/stats';
   import ScreenTopBar from '../components/ScreenTopBar.svelte';
   import { language, plural, t } from '../i18n.svelte';
+  import { weekdayName } from '../weekday';
   import { malasText } from '../practice/practice-texts';
   import { dayTitle } from './page-texts';
 
@@ -17,7 +18,7 @@
   const most = $derived(Math.max(1, ...mantra.days.map((day) => day.malas)));
   const week = $derived(mantra.days.reduce((sum, day) => sum + day.malas, 0));
   const weekday = (date: LocalDate): string =>
-    new Intl.DateTimeFormat(language(), { weekday: 'short' }).format(new Date(`${date}T12:00:00`));
+    weekdayName(new Date(`${date}T12:00:00`), language(), { weekday: 'short' });
 </script>
 
 <ScreenTopBar title={t('mantras_days')} {onBack} />

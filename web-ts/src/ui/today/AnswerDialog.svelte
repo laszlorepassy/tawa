@@ -7,9 +7,9 @@
   import type { InAppStatus, Target } from './today-answers';
   import TodayDialog from './TodayDialog.svelte';
 
-  export type AnswerChoice = 'begin' | 'clear' | 'minutes' | 'note' | InAppStatus;
+  export type AnswerChoice = 'begin' | 'more' | 'clear' | 'minutes' | 'note' | InAppStatus;
 
-  // What can be said of a reminder time: begin the sitting, or answer it, or take the answer back; a done one has its note here.
+  // What can be said of a reminder time: begin the sitting, or answer it, or take the answer back; a done one can be practised more, and has its note here.
   let { target, isPastDay, busy, failure, onChoose, onDone }: {
     target: Target;
     isPastDay: boolean;
@@ -28,6 +28,9 @@
   const status: EntryStatus = $derived(target.slot.status);
   const begins = $derived(canBeginSitting(target.slot, target.type, isPastDay));
   const clearable = $derived(!isPastDay && status !== 'UNKNOWN');
+  const done = $derived(status === 'COMPLETED');
+  // Only today: nothing more can be practised on a day that is over.
+  const again = $derived(done && !isPastDay);
   const changesMinutes = $derived(target.type === 'TIMED' && status === 'COMPLETED');
   const subtitle = $derived(target.slot.minuteOfDay === null ? undefined : clockText(target.slot.minuteOfDay));
 </script>
@@ -38,6 +41,13 @@
       <li>
         <button type="button" class="choice filled" disabled={busy} onclick={() => onChoose('begin')}>
           {t('today_answer_begin_sentence')}
+        </button>
+      </li>
+    {/if}
+    {#if again}
+      <li>
+        <button type="button" class="choice filled" disabled={busy} onclick={() => onChoose('more')}>
+          {t('today_answer_more_sentence')}
         </button>
       </li>
     {/if}
@@ -63,18 +73,24 @@
         </button>
       </li>
     {/if}
+    {#if done}
+      <li>
+        <button type="button" class="choice" disabled={busy} onclick={() => onChoose('note')}>
+          <span class="mark" aria-hidden="true"></span>
+          {t('practice_note_title')}
+        </button>
+        {#if target.slot.note}<p class="note selectable">{target.slot.note}</p>{/if}
+      </li>
+    {/if}
+    {#if changesMinutes}
+      <li>
+        <button type="button" class="choice" disabled={busy} onclick={() => onChoose('minutes')}>
+          <span class="mark" aria-hidden="true"></span>
+          {t('stats_change_minutes')}
+        </button>
+      </li>
+    {/if}
   </ul>
-  {#if status === 'COMPLETED'}
-    <button type="button" class="text start" disabled={busy} onclick={() => onChoose('note')}>
-      {t('practice_note_title')}
-    </button>
-    {#if target.slot.note}<p class="note selectable">{target.slot.note}</p>{/if}
-  {/if}
-  {#if changesMinutes}
-    <button type="button" class="text start" disabled={busy} onclick={() => onChoose('minutes')}>
-      {t('stats_change_minutes')}
-    </button>
-  {/if}
 </TodayDialog>
 
 <style>
@@ -122,7 +138,8 @@
   }
 
   .note {
-    margin: 0;
+    margin: var(--space-xs) 0 0;
+    padding: 0 var(--space-md);
     color: var(--on-surface-variant);
     font-size: var(--type-body-medium);
     white-space: pre-line;
@@ -132,22 +149,5 @@
   .choice:disabled {
     cursor: default;
     opacity: 0.6;
-  }
-
-  .start {
-    justify-self: start;
-    margin-top: var(--space-sm);
-    border: 0;
-    border-radius: 8px;
-    background: color-mix(in srgb, currentColor 12%, transparent);
-    color: var(--primary);
-    font: inherit;
-    font-weight: 400;
-    cursor: pointer;
-  }
-
-  .start:disabled {
-    color: color-mix(in srgb, var(--on-surface) 38%, transparent);
-    cursor: default;
   }
 </style>

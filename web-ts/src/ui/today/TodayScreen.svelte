@@ -125,6 +125,10 @@
     } else if (choice === 'minutes') {
       failure = null;
       dialog = { kind: 'minutes', target };
+    } else if (choice === 'more') {
+      // To the practice's page, where the next time is begun or counted.
+      dialog = null;
+      open(target.practiceId);
     } else if (choice === 'note') {
       failure = null;
       dialog = noteOf(target);

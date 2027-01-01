@@ -53,7 +53,14 @@
     <!-- One line as high as a row of the practices; the buttons go under it only where there is no room. -->
     <div class="card">
     <div class="head">
-      <PracticeDot color={row.colorArgb} />
+      {#if isPastDay}
+        <PracticeDot color={row.colorArgb} />
+      {:else}
+        <!-- A second way to the page the name opens, so it is left out of the keyboard's and the reader's order. -->
+        <button type="button" class="dot-link" tabindex="-1" aria-hidden="true" onclick={onOpen}>
+          <PracticeDot color={row.colorArgb} />
+        </button>
+      {/if}
       <div class="text">
         {#if isPastDay}
           <span class="name">{row.practiceName}</span>
@@ -138,6 +145,18 @@
     overflow-wrap: anywhere;
     font-size: var(--type-body-large);
     text-align: start;
+  }
+
+  /* As large as a finger needs, without moving the dot or the name from their places. */
+  .dot-link {
+    display: grid;
+    flex: none;
+    place-items: center;
+    margin: calc(var(--space-md) * -1);
+    padding: var(--space-md);
+    border: 0;
+    background: none;
+    cursor: pointer;
   }
 
   .link {

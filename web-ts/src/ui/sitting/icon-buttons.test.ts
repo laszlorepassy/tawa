@@ -63,7 +63,6 @@ describe('the buttons with words only', () => {
     ['../sync/CodeSheet.svelte', '.text'],
     ['../sync/EnterCodeSheet.svelte', '.text'],
     ['../sync/SyncLogSheet.svelte', '.buttons .text'],
-    ['../today/AnswerDialog.svelte', '.start'],
     ['../practice/PracticeList.svelte', '.add'],
   ])('%s shows them on a tinted ground', (file, selector) => {
     const rules = source(file).split(`  ${selector} {`).slice(1).map((part) => part.split('}')[0]);

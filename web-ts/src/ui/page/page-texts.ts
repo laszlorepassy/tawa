@@ -1,6 +1,7 @@
 // The sentences of the page of a practice: what was done on a day, its sittings, the malas and the mantras. Ports of the
 // texts of PracticeDayList.kt, PracticeChart.kt, MantraTexts.kt and PracticeFacts in PracticePage.kt.
 import { language, plural, t } from '../i18n.svelte';
+import { weekdayName } from '../weekday';
 import { malasText, numberText, clockText } from '../practice/practice-texts';
 import { addDays } from '../../domain/dates';
 import type { LocalDate, PracticeType } from '../../domain/model';
@@ -37,7 +38,7 @@ export const barLabel = (first: LocalDate, step: ChartStep): string => {
 
 /** The weekday of a day in its narrowest form, for the bars of a day. */
 export const weekdayLabel = (date: LocalDate): string =>
-  new Intl.DateTimeFormat(language(), { weekday: 'narrow' }).format(new Date(`${date}T12:00:00`));
+  weekdayName(new Date(`${date}T12:00:00`), language(), { weekday: 'narrow' });
 
 /** What the chart's measure is called. */
 export const measureLabel = (measure: ChartMeasure): string =>
