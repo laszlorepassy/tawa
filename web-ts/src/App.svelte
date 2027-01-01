@@ -28,7 +28,7 @@
   import JoinSyncScreen from './ui/sync/JoinSyncScreen.svelte';
   import { showStartOn } from './ui/start/welcome';
   import { takeQuietReload } from './pwa/updates.svelte';
-  import { dbStatus, retryOpen } from './data/app-db.svelte';
+  import { dbStatus, retryOpen, useHere } from './data/app-db.svelte';
   import { onSettingsNotSaved } from './data/settings';
   import ReminderQuestion from './ui/pwa/ReminderQuestion.svelte';
   import UnassignedSittingDialog from './ui/sitting/UnassignedSittingDialog.svelte';
@@ -75,6 +75,12 @@
     <!-- The data is being opened: nothing of the pages is shown yet, so that no screen reads an empty database. -->
     <div class="state" aria-busy="true">
       <progress></progress>
+    </div>
+  {:else if dbStatus() === 'moved'}
+    <div class="state">
+      <p role="alert">{t('web_moved')}</p>
+      <p>{t('web_moved_hint')}</p>
+      <button type="button" class="retry" onclick={useHere}>{t('web_moved_use_here')}</button>
     </div>
   {:else if dbStatus() === 'taken'}
     <div class="state">
@@ -218,6 +224,8 @@
   .state {
     display: grid;
     place-items: center;
+    align-content: center;
+    gap: var(--space-md);
     min-height: 100dvh;
     padding: var(--space-lg);
     box-sizing: border-box;
@@ -241,7 +249,7 @@
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-xl);
     border: 0;
-    border-radius: 999px;
+    border-radius: 8px;
     background: var(--primary);
     color: var(--on-primary);
     font: inherit;

@@ -49,3 +49,33 @@ export const shouldNotify = (page: { visible: boolean; focused: boolean }): bool
 
 /** Whether the browser is to be asked for a new version now: when the last ask is at least the period ago. */
 export const isLookDue = (lastLook: number, now: number, period: number = LOOK_PERIOD_MS): boolean => now - lastLook >= period;
+
+/** In sessionStorage: this tab was opened for installing. It outlives a reload by an update. */
+export const INSTALL_ASK_KEY = 'tawa.install-ask';
+
+/** What a page opened for installing (`?install`, the web site's button) shows. */
+export type InstallAsk = 'NONE' | 'BUTTON' | 'PREPARING' | 'IPHONE' | 'MAC' | 'OTHER' | 'DONE';
+
+export const installAskOf = (flags: {
+  asked: boolean;
+  /** Runs as the installed app. */
+  standalone: boolean;
+  justInstalled: boolean;
+  /** The browser's prompt has been shown. */
+  prompted: boolean;
+  canPrompt: boolean;
+  iphone: boolean;
+  macSafari: boolean;
+  /** The browser knows the install prompt at all. */
+  promptable: boolean;
+  /** The prompt has not come in the time it may take. */
+  waitedOut: boolean;
+}): InstallAsk => {
+  if (!flags.asked || flags.standalone) return 'NONE';
+  if (flags.justInstalled) return 'DONE';
+  if (flags.canPrompt) return 'BUTTON';
+  if (flags.prompted) return 'NONE';
+  if (flags.iphone) return 'IPHONE';
+  if (flags.macSafari) return 'MAC';
+  return flags.promptable && !flags.waitedOut ? 'PREPARING' : 'OTHER';
+};

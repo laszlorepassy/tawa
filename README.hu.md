@@ -22,7 +22,7 @@
 
 ## Megnyitás
 
-**[tawa.repassylaszlo.hu](https://tawa.repassylaszlo.hu)**: nem kell semmit letölteni. A böngészőből telepítheted (iPhone-on: *Megosztás*, majd *Főképernyőhöz adás*); ekkor saját ikonja és ablaka lesz, internet nélkül is fut, és magától frissül.
+**[Telepítsd a Tawát](https://repassylaszlo.hu/tawa/)** a nagy zöld gombbal: nem kell semmit letölteni. A böngészőből települ (iPhone-on: *Megosztás*, majd *Főképernyőhöz adás*); ekkor saját ikonja és ablaka lesz, internet nélkül is fut, és magától frissül.
 
 A korábbi androidos, windowsos vagy linuxos appról váltasz? Ott exportáld az adataidat, itt pedig importáld.
 

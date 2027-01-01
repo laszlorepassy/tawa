@@ -8,7 +8,7 @@
   import { dismissPersistOffer, readPersistState, requestPersist } from '../../pwa/persist';
   import { persistNoticeFor, type PersistState } from '../../pwa/persist-rules';
   import { askForNotifications, notifications, offerNotifications, putOffNotifications } from '../../pwa/notify.svelte';
-  import { dismissInstallOffer, installNotice, promptInstall } from '../../pwa/install.svelte';
+  import { closeInstallAsk, dismissInstallOffer, installAsk, installNotice, promptInstall } from '../../pwa/install.svelte';
   import { findPushKey, push, pushAsk, turnPushOnQuietly } from '../../pwa/push.svelte';
   import { folderDialogDue, pushAutoDue } from '../../pwa/permission-rules';
   import { comeBack, dismissComeBack, refreshPush } from '../../pwa/reminders.svelte';
@@ -56,6 +56,27 @@
     pushOn();
   };
 
+  // A page opened for installing (the web site's button) says nothing else until that is settled.
+  let waiting = $state(false);
+  const notNow = () => {
+    dismissInstallOffer();
+    closeInstallAsk();
+  };
+  const askText = $derived.by(() => {
+    switch (installAsk()) {
+      case 'PREPARING':
+        return t('web_install_preparing');
+      case 'IPHONE':
+        return t('web_install_text');
+      case 'MAC':
+        return t('web_install_mac_text');
+      case 'DONE':
+        return t('web_install_done');
+      default:
+        return t('web_install_other');
+    }
+  });
+
   // The request goes out at once, from the click; only its answer is waited for.
   const allowPersist = () => {
     const answer = requestPersist();
@@ -78,7 +99,23 @@
 </script>
 
 <div class="stack">
-  {#if comeBack.shown}
+  {#if installAsk() === 'BUTTON'}
+    <PermissionDialog
+      message={t('web_install_offer')}
+      laterLabel={t('web_notifications_later')}
+      onLater={notNow}
+      allowLabel={t('web_install_button')}
+      onAllow={promptInstall}
+    />
+  {:else if installAsk() === 'PREPARING' && waiting}
+    <Notice message={t('web_install_waiting')}>
+      <button type="button" onclick={notNow}>{t('web_notifications_later')}</button>
+    </Notice>
+  {:else if installAsk() === 'PREPARING'}
+    <PermissionDialog message={askText} allowLabel={t('web_backup_dismiss')} onAllow={() => (waiting = true)} />
+  {:else if installAsk() !== 'NONE'}
+    <PermissionDialog message={askText} allowLabel={t('web_backup_dismiss')} onAllow={closeInstallAsk} />
+  {:else if comeBack.shown}
     <Notice message={t('come_back_message')}>
       <button type="button" onclick={dismissComeBack}>{t('web_backup_dismiss')}</button>
     </Notice>

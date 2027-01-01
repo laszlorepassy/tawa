@@ -22,7 +22,7 @@
 
 ## Open
 
-**[tawa.repassylaszlo.hu](https://tawa.repassylaszlo.hu)**: nothing to download. You can install it from the browser (on an iPhone: *Share*, then *Add to Home Screen*); then it has its own icon and window, works without a network and updates itself.
+**[Install Tawa](https://repassylaszlo.hu/en/tawa/)** with the big green button: nothing to download. It installs from the browser (on an iPhone: *Share*, then *Add to Home Screen*); then it has its own icon and window, works without a network and updates itself.
 
 Coming from the earlier Android, Windows or Linux app? Export your data there, and import it here.
 

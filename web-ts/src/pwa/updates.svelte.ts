@@ -4,6 +4,7 @@
 // the page reloads once when the new worker takes control. A first install, with no page controlled before, does not reload.
 import { isLookDue, LOOK_PERIOD_MS } from './notice-rules';
 import { isOnlyOpenTab, onControllerChange } from './update-rules';
+import { wasMoved } from '../data/handover';
 
 /** The new version that waits to take over. */
 const updates: { waiting: ServiceWorker | null } = { waiting: null };
@@ -21,12 +22,14 @@ let reloading = false;
 /** Every open tab of the app holds this lock (shared) for as long as it is open. */
 const OPEN_TAB_LOCK = 'tawa-open-tab';
 
-const holdOpenTab = (): void => {
+export const holdOpenTab = (): void => {
   void navigator.locks?.request(OPEN_TAB_LOCK, { mode: 'shared' }, () => new Promise<void>(() => {})).catch(() => {});
 };
 
 /** Whether no other tab of the app is open. Without the Web Locks API there is no telling, and the page acts as alone. */
 const isAloneInApp = async (): Promise<boolean> => {
+  // A tab that has handed the data over never brings a new version in: it would reload the page that is in use.
+  if (wasMoved(sessionStorage)) return false;
   if (!navigator.locks) return true;
   try {
     const snapshot = await navigator.locks.query();
@@ -139,7 +142,7 @@ export const registerServiceWorker = (mayUpdate: () => boolean): void => {
   const container = navigator.serviceWorker;
   const hadController = container.controller !== null;
   isQuiet = mayUpdate;
-  holdOpenTab();
+  if (!wasMoved(sessionStorage)) holdOpenTab();
   document.addEventListener('visibilitychange', () => {
     void takeQuietly();
     reloadWhenSafe();

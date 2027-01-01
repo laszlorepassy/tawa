@@ -8,6 +8,7 @@ import {
   notificationOfferDue,
   notificationStatusOf,
   shouldNotify,
+  installAskOf,
 } from './notice-rules';
 
 describe('the install guide', () => {
@@ -61,5 +62,41 @@ describe('the look for a new version', () => {
 
   it('is two hours, as the released app has it', () => {
     expect(LOOK_PERIOD_MS).toBe(7_200_000);
+  });
+});
+
+describe('installAskOf', () => {
+  const base = {
+    asked: true,
+    standalone: false,
+    justInstalled: false,
+    prompted: false,
+    canPrompt: false,
+    iphone: false,
+    macSafari: false,
+    promptable: true,
+    waitedOut: false,
+  };
+
+  it('says nothing on a normal start, nor in the installed app', () => {
+    expect(installAskOf({ ...base, asked: false, canPrompt: true })).toBe('NONE');
+    expect(installAskOf({ ...base, standalone: true })).toBe('NONE');
+  });
+
+  it('waits for the prompt, shows the button when it comes, and gives up after a while', () => {
+    expect(installAskOf(base)).toBe('PREPARING');
+    expect(installAskOf({ ...base, canPrompt: true })).toBe('BUTTON');
+    expect(installAskOf({ ...base, waitedOut: true })).toBe('OTHER');
+    expect(installAskOf({ ...base, promptable: false })).toBe('OTHER');
+  });
+
+  it('guides where there is no prompt', () => {
+    expect(installAskOf({ ...base, iphone: true, promptable: false })).toBe('IPHONE');
+    expect(installAskOf({ ...base, macSafari: true, promptable: false })).toBe('MAC');
+  });
+
+  it('after the prompt only the installation is told', () => {
+    expect(installAskOf({ ...base, prompted: true })).toBe('NONE');
+    expect(installAskOf({ ...base, prompted: true, justInstalled: true })).toBe('DONE');
   });
 });

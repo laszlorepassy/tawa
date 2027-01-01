@@ -1,7 +1,21 @@
 // The install offer. Where the browser offers its own install (Chromium, Android), the offer uses it; on an iPhone the
 // guide says how to add the page to the Home Screen, since Safari has no such prompt. "Not now" hides the offer; the
 // settings keep it. The released app had the iPhone guide only, with the same stored flag.
-import { INSTALL_DISMISSED_KEY, installGuideDue, installOptionOf, isIphoneAgent, type InstallOption } from './notice-rules';
+import {
+  INSTALL_ASK_KEY,
+  INSTALL_DISMISSED_KEY,
+  installAskOf,
+  installGuideDue,
+  installOptionOf,
+  isIphoneAgent,
+  type InstallAsk,
+  type InstallOption,
+} from './notice-rules';
+
+/** The query parameter of the web site's install button: `./?install`. */
+export const INSTALL_PARAM = 'install';
+/** Chrome offers its prompt only after a tap and half a minute on the page. */
+const PROMPT_WAIT_MS = 45_000;
 
 /** The event of Chromium's install prompt (not in every TypeScript library). */
 interface InstallPromptEvent extends Event {
@@ -19,7 +33,23 @@ export const install = $state({
   macSafari: false,
   canPrompt: false,
   dismissed: localStorage.getItem(INSTALL_DISMISSED_KEY) !== null,
+  /** The page was opened for installing. */
+  asked: false,
+  justInstalled: false,
+  prompted: false,
+  waitedOut: false,
 });
+
+const startInstallAsk = (): void => {
+  const url = new URL(window.location.href);
+  if (url.searchParams.has(INSTALL_PARAM)) {
+    sessionStorage.setItem(INSTALL_ASK_KEY, '1');
+    url.searchParams.delete(INSTALL_PARAM);
+    history.replaceState(history.state, '', url.href);
+  }
+  install.asked = sessionStorage.getItem(INSTALL_ASK_KEY) !== null;
+  if (install.asked) setTimeout(() => (install.waitedOut = true), PROMPT_WAIT_MS);
+};
 
 let deferred: InstallPromptEvent | null = null;
 
@@ -28,6 +58,7 @@ let deferred: InstallPromptEvent | null = null;
  * browser offers the prompt early.
  */
 export const startInstallWatch = (): void => {
+  startInstallAsk();
   install.installed = isInstalled();
   install.iphone = isIphoneAgent(navigator.userAgent);
   const agent = navigator.userAgent;
@@ -43,6 +74,7 @@ export const startInstallWatch = (): void => {
     deferred = null;
     install.canPrompt = false;
     install.installed = true;
+    install.justInstalled = true;
   });
 };
 
@@ -57,13 +89,26 @@ export const installNotice = (): 'PROMPT' | 'GUIDE' | 'MAC' | 'NONE' => {
   return installGuideDue({ iphone: install.iphone, installed: install.installed, dismissed: install.dismissed }) ? 'GUIDE' : 'NONE';
 };
 
+/** What the page opened for installing shows now. */
+export const installAsk = (): InstallAsk =>
+  installAskOf({ ...install, standalone: isInstalled(), promptable: 'onbeforeinstallprompt' in window });
+
+/** The request to install is over. */
+export const closeInstallAsk = (): void => {
+  sessionStorage.removeItem(INSTALL_ASK_KEY);
+  install.asked = false;
+};
+
 /** Shows the browser's install prompt. Called straight from the click. */
 export const promptInstall = (): void => {
   const event = deferred;
   if (!event) return;
   deferred = null;
   install.canPrompt = false;
+  install.prompted = true;
   void event.prompt();
+  // Asked and answered: if it is accepted, `appinstalled` still says so.
+  if (install.asked) sessionStorage.removeItem(INSTALL_ASK_KEY);
 };
 
 /** "Not now": the offer is hidden; the settings still have it. */

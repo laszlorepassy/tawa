@@ -304,7 +304,10 @@
   "settings_text_restore": "Original text",
   "settings_off": "Off",
   "menu_reminders": "Reminders",
-  "web_other_tab": "Tawa is already open in another tab. Close that tab, then reload this one.",
+  "web_other_tab": "Tawa is still open in the browser too.",
+  "web_moved": "Tawa is running in another window.",
+  "web_moved_hint": "You do not need to close this page.",
+  "web_moved_use_here": "Continue here",
   "web_install_text": "To install Tawa on an iPhone, tap Share in Safari, then “Add to Home Screen”.",
   "web_backup_dismiss": "OK",
   "web_folder_title": "Daily backup to a folder",
@@ -487,6 +490,10 @@
   "web_install_button": "Install",
   "web_install_offer": "Install Tawa: it gets its own icon and window, and works without a network.",
   "web_install_installed": "Tawa is installed on this device.",
+  "web_install_preparing": "The Install button appears within half a minute. Stay on this page until then.",
+  "web_install_waiting": "Preparing the installation…",
+  "web_install_done": "Tawa is installed. Open it from its icon.",
+  "web_install_other": "The installation cannot be started here. If you have installed Tawa already, open it from its icon. If not, open this address in Chrome or Edge: tawa.repassylaszlo.hu",
   "web_settings_app_title": "The app",
   "web_sync_now": "Sync now",
   "web_sync_running": "Syncing…",
@@ -513,7 +520,7 @@
   "web_settings_not_saved": "A setting could not be saved: the browser has no room left for it. Free some space, then change it again.",
   "web_sitting_unassigned_note": "The practice of this sitting was deleted. The sitting waits until you say which practice it belonged to.",
   "web_sitting_unassigned_skip": "Do not record it",
-  "web_database_taken_hint": "The data opens here by itself once the other tab is closed."
+  "web_database_taken_hint": "Open the browser once: your data then appears here by itself."
  },
  "hu": {
   "notification_action_yes": "Igen",
@@ -820,7 +827,10 @@
   "settings_text_restore": "Eredeti szöveg",
   "settings_off": "Ki",
   "menu_reminders": "Emlékeztetők",
-  "web_other_tab": "A Tawa már meg van nyitva egy másik lapon. Zárd be azt a lapot, majd töltsd újra ezt.",
+  "web_other_tab": "A Tawa még nyitva van a böngészőben is.",
+  "web_moved": "A Tawa egy másik ablakban fut.",
+  "web_moved_hint": "Ezt a lapot nem kell bezárnod.",
+  "web_moved_use_here": "Folytatás itt",
   "web_install_text": "A Tawa telepítéséhez koppints a Safari Megosztás gombjára, majd a „Főképernyőhöz adás” pontra.",
   "web_backup_dismiss": "Rendben",
   "web_folder_title": "Napi mentés mappába",
@@ -1003,6 +1013,10 @@
   "web_install_button": "Telepítés",
   "web_install_offer": "Telepítsd a Tawát: saját ikont és ablakot kap, és internet nélkül is fut.",
   "web_install_installed": "A Tawa telepítve van erre az eszközre.",
+  "web_install_preparing": "A Telepítés gomb fél percen belül megjelenik. Addig maradj ezen az oldalon.",
+  "web_install_waiting": "A telepítés előkészítése…",
+  "web_install_done": "A Tawa telepítve van. Nyisd meg az ikonjáról.",
+  "web_install_other": "A telepítés itt nem indítható. Ha már telepítetted a Tawát, nyisd meg az ikonjáról. Ha nem, nyisd meg ezt a címet Chrome-ban vagy Edge-ben: tawa.repassylaszlo.hu",
   "web_settings_app_title": "Az alkalmazás",
   "web_sync_now": "Szinkronizálás most",
   "web_sync_running": "Szinkronizálás…",
@@ -1029,6 +1043,6 @@
   "web_settings_not_saved": "Egy beállítás nem mentődött: a böngészőben nincs már hely. Szabadíts fel helyet, majd módosítsd újra.",
   "web_sitting_unassigned_note": "Ennek az ülésnek a gyakorlatát törölték. Az ülés addig vár, amíg meg nem mondod, melyik gyakorlathoz tartozott.",
   "web_sitting_unassigned_skip": "Ne rögzítsd",
-  "web_database_taken_hint": "Ha a másik lap bezárul, az adatok magától megnyílnak itt."
+  "web_database_taken_hint": "Nyisd meg egyszer a böngészőt: az adataid ezután maguktól megjelennek itt."
  }
 }
