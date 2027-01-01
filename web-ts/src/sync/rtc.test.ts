@@ -1,6 +1,6 @@
 // What the log tells of a direct connection that did not open: the kinds of address offered, never the addresses.
 import { describe, expect, it } from 'vitest';
-import { candidatesOf } from './rtc';
+import { candidatesOf, checksOf } from './rtc';
 
 describe('candidatesOf', () => {
   it('counts the plain and the hidden addresses', () => {
@@ -17,5 +17,16 @@ describe('candidatesOf', () => {
   it('says when there is none', () => {
     expect(candidatesOf('v=0\r\n')).toBe('none');
     expect(candidatesOf('')).toBe('none');
+  });
+});
+
+describe('checksOf', () => {
+  it('adds up the test packets of the candidate pairs only', () => {
+    const stats = [
+      { type: 'candidate-pair', requestsSent: 5, responsesReceived: 1, requestsReceived: 2 },
+      { type: 'candidate-pair', requestsSent: 3 },
+      { type: 'transport', requestsSent: 100 },
+    ];
+    expect(checksOf(stats)).toBe('sent 8, answered 1, received 2');
   });
 });

@@ -169,16 +169,21 @@ export class DirectLinks implements DirectSender {
   /** A connection that did not work: it is logged, and the server is used. */
   private failLink(link: Link, failure: unknown): void {
     if (link.isGone) return;
-    // A channel that never opened says where it stopped, and what each side offered to be reached at.
-    const where = link.isOpen
-      ? ''
-      : ` (ice: ${link.peer.state()}; this device: ${candidatesOf(link.peer.localSdp())}; other: ${candidatesOf(link.peer.remoteSdp())})`;
-    this.d.log.add('DIRECT_FAILED', describeFailure(failure) + where);
-    this.dropLink(link);
+    if (link.isOpen) {
+      this.d.log.add('DIRECT_FAILED', describeFailure(failure));
+      this.dropLink(link);
+      return;
+    }
+    // A channel that never opened says where it stopped, what each side offered to be reached at, and what became of
+    // the test packets. The connection is closed only once it has told those.
+    const where = `ice: ${link.peer.state()}; this device: ${candidatesOf(link.peer.localSdp())}; other: ${candidatesOf(link.peer.remoteSdp())}`;
+    const checks = link.peer.checks().catch(() => 'unknown');
+    this.dropLink(link, checks);
+    void checks.then((told) => this.d.log.add('DIRECT_FAILED', `${describeFailure(failure)} (${where}; checks: ${told})`));
   }
 
   /** Closes the link. An open one is told to the conversation, which then sends by the server again. */
-  private dropLink(link: Link): void {
+  private dropLink(link: Link, before?: Promise<unknown>): void {
     if (link.isGone) return;
     link.isGone = true;
     clearTimeout(link.timer);
@@ -190,11 +195,15 @@ export class DirectLinks implements DirectSender {
     } catch {
       // Already closed.
     }
-    try {
-      link.peer.close();
-    } catch {
-      // Already closed.
-    }
+    const closePeer = () => {
+      try {
+        link.peer.close();
+      } catch {
+        // Already closed.
+      }
+    };
+    if (before) void before.then(closePeer);
+    else closePeer();
     if (wasOpen) this.d.opened.events.send({ type: 'directClosed' });
   }
 

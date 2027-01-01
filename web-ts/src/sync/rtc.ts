@@ -33,6 +33,8 @@ export interface RtcPeer {
   remoteSdp(): string;
   /** How far the connection of the candidates got (the browser's iceConnectionState). */
   state(): string;
+  /** What became of the connection's test packets, as `checksOf` tells it. */
+  checks(): Promise<string>;
   close(): void;
 }
 
@@ -49,6 +51,31 @@ export const candidatesOf = (sdp: string): string => {
     else ip++;
   }
   return ip + name === 0 ? 'none' : `${ip} ip, ${name} name`;
+};
+
+/** One entry of the browser's connection statistics; only those of the candidate pairs are counted. */
+export interface RtcStat {
+  type: string;
+  requestsSent?: number;
+  responsesReceived?: number;
+  requestsReceived?: number;
+}
+
+/**
+ * The test packets of all the candidate pairs: how many this device sent, how many of those were answered, and how many
+ * came from the other one. None received on both devices: the network does not let them through.
+ */
+export const checksOf = (stats: Iterable<RtcStat>): string => {
+  let sent = 0;
+  let answered = 0;
+  let received = 0;
+  for (const stat of stats) {
+    if (stat.type !== 'candidate-pair') continue;
+    sent += stat.requestsSent ?? 0;
+    answered += stat.responsesReceived ?? 0;
+    received += stat.requestsReceived ?? 0;
+  }
+  return `sent ${sent}, answered ${answered}, received ${received}`;
 };
 
 /** Makes a connection. Throws if WebRTC cannot be used here. */

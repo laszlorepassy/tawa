@@ -1,6 +1,6 @@
 // The browser's WebRTC, as rtc.ts describes it. No ICE servers: the candidates are those of this network only, so no
 // service outside the devices is used. Where the browser has no RTCPeerConnection there is no factory (`null`).
-import type { RtcChannel, RtcFactory, RtcPeer } from './rtc';
+import { type RtcChannel, type RtcFactory, type RtcPeer, type RtcStat, checksOf } from './rtc';
 
 const wrapChannel = (channel: RTCDataChannel): RtcChannel => {
   channel.binaryType = 'arraybuffer';
@@ -44,6 +44,11 @@ const wrapPeer = (pc: RTCPeerConnection): RtcPeer => {
     localSdp: () => pc.localDescription?.sdp ?? '',
     remoteSdp: () => pc.remoteDescription?.sdp ?? '',
     state: () => pc.iceConnectionState,
+    checks: async () => {
+      const stats: RtcStat[] = [];
+      (await pc.getStats()).forEach((stat) => stats.push(stat as RtcStat));
+      return checksOf(stats);
+    },
     close: () => pc.close(),
   };
   pc.ondatachannel = (event) => peer.onchannel?.(wrapChannel(event.channel));

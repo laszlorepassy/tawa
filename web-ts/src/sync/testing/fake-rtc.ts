@@ -89,6 +89,10 @@ class FakePeer implements RtcPeer {
     return 'new';
   }
 
+  async checks(): Promise<string> {
+    return 'sent 0, answered 0, received 0';
+  }
+
   close(): void {
     if (this.closed) return;
     this.closed = true;
