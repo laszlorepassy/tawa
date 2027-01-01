@@ -6,5 +6,5 @@ Az elkészült tételek: [2027-01-01](docs/todo-archive/2027-01-01.md), [2026-12
 
 - [ ] **Web Push iPhone-on:** a kezdőképernyőre tett appnál bezárva is megjön-e a jelzés.
 - [ ] **Zárt appos jelzés:** magától bekapcsol-e az értesítés engedélyezése után, és az értesítésre koppintva feljön-e a kérdés.
-- [ ] **Ikon:** a nyitott emlékeztetők száma és a gyorsparancsok telepített appnál.
+- [ ] **Ikon:** a gyorsparancsok (Gyakorlatok, Emlékeztetők, Történet) telepített appnál; az ikonon ne maradjon szám.
 - [ ] **Csendes frissítés** két nyitott lappal.

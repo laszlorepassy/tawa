@@ -28,8 +28,7 @@ import { upcomingReminders } from './upcoming';
 import { ReminderQuestion, type Notice } from './reminder-question';
 import { reminderAnswers } from './reminder-answers';
 import { loadShown, pickShown, saveShown } from './shown-reminders';
-import { applyBadge, badgeFor, openReminderCount } from './app-badge';
-import { readToday } from '../ui/today/today-data';
+import { clearIconNumber } from './icon-number';
 
 /** The day the come-back reminder last sounded. */
 const COME_BACK_SOUNDED_KEY = 'come_back_sounded';
@@ -161,7 +160,6 @@ export const checkReminders = async (): Promise<void> => {
       if (f.posted) announce(f);
     }
     if (fired.length > 0) await refreshPush();
-    await refreshBadge();
     if (!paused) await checkComeBack(nowMs);
   } catch (failure) {
     console.error(failure);
@@ -171,25 +169,6 @@ export const checkReminders = async (): Promise<void> => {
       again = false;
       void checkReminders();
     }
-  }
-};
-
-/**
- * The number on the app's icon: the reminders of today that are still open, as the Reminders screen counts them (see
- * app-badge.ts). Cleared while the reminders are paused. Read on the day of now, so a day change is seen at the next look.
- */
-export const refreshBadge = async (): Promise<void> => {
-  if (dbStatus() !== 'ready') return;
-  if (remindersPaused()) {
-    applyBadge(badgeFor(0, true));
-    return;
-  }
-  try {
-    const today = localClock(Date.now()).date;
-    const data = await write((db) => readToday(db, today));
-    applyBadge(badgeFor(openReminderCount(data.rows), false));
-  } catch (failure) {
-    console.error(failure);
   }
 };
 
@@ -266,6 +245,7 @@ let started = false;
 export const startReminders = (): void => {
   if (started) return;
   started = true;
+  clearIconNumber();
   setOnDue(() => void checkReminders());
   setInterval(() => {
     void checkReminders();
@@ -282,7 +262,6 @@ export const startReminders = (): void => {
     clearTimeout(soon);
     soon = setTimeout(() => {
       void refreshPush();
-      void refreshBadge();
     }, 1000);
   });
   navigator.serviceWorker?.addEventListener('message', (event: MessageEvent<unknown>) => {

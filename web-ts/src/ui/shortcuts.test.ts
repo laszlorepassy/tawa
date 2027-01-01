@@ -8,10 +8,10 @@ const manifest = JSON.parse(
 ) as { shortcuts?: { name: string; short_name?: string; url: string }[] };
 
 describe('shortcutRoute', () => {
-  test('opens the practice list, the reminders and a new practice', () => {
+  test('opens the practice list, the reminders and the history', () => {
     expect(shortcutRoute('practices')).toEqual(HOME);
     expect(shortcutRoute('reminders')).toEqual(TODAY);
-    expect(shortcutRoute('new-practice')).toEqual({ name: 'editor', practiceId: null, from: HOME, addsReminder: false });
+    expect(shortcutRoute('history')).toEqual({ name: 'main', screen: 'statistics' });
   });
 
   test('no route for an unknown or missing name', () => {

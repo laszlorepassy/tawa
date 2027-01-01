@@ -11,7 +11,7 @@ export const SHORTCUT_PARAM = 'shortcut';
 export const SHORTCUT_ROUTES: ReadonlyMap<string, Route> = new Map<string, Route>([
   ['practices', HOME],
   ['reminders', TODAY],
-  ['new-practice', { name: 'editor', practiceId: null, from: HOME, addsReminder: false }],
+  ['history', { name: 'main', screen: 'statistics' }],
 ]);
 
 /** The route a shortcut name opens; `null` for a name that is not one of the shortcuts. */

@@ -17,6 +17,6 @@
   "shortcuts": [
     { "name": "Gyakorlatok", "short_name": "Gyakorlatok", "url": "./?shortcut=practices", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "Emlékeztetők", "short_name": "Emlékeztetők", "url": "./?shortcut=reminders", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Új gyakorlat", "short_name": "Új gyakorlat", "url": "./?shortcut=new-practice", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    { "name": "Történet", "short_name": "Történet", "url": "./?shortcut=history", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
