@@ -23,8 +23,10 @@ export interface Timing {
   closeWait: number;
   /** Browsers cannot send WebSocket pings: a text message goes instead, this often. */
   keepAlive: number;
-  /** A direct channel to a device is given this long to open and to confirm a change; then the server takes it. */
+  /** A change sent over a direct channel is to be confirmed this soon; else the server takes it. */
   directLimit: number;
+  /** A direct channel is given this long to open. The sync goes by the server meanwhile, so nothing waits for it. */
+  openLimit: number;
   /** The candidates of a direct connection are gathered this long at most, before the offer or answer is sent. */
   iceLimit: number;
   /** After the last change that went directly, the server is given the state this long later, once. */
@@ -45,6 +47,7 @@ export const TIMING: Timing = {
   closeWait: 3_000,
   keepAlive: 90_000,
   directLimit: 5_000,
+  openLimit: 20_000,
   iceLimit: 3_000,
   relayLater: 60_000,
 };

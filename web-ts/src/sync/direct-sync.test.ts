@@ -19,7 +19,7 @@ const B = 'b'.repeat(32);
 const C = 'c'.repeat(32);
 
 /** The timing of the direct tests: the server is written later, and a channel that does not open is given up soon. */
-const TIMING: Timing = { ...TEST_TIMING, checkEvery: 5_000, directLimit: 300, iceLimit: 20, relayLater: 400 };
+const TIMING: Timing = { ...TEST_TIMING, checkEvery: 5_000, directLimit: 300, openLimit: 300, iceLimit: 20, relayLater: 400 };
 
 const practice = (name: string, notes: string | null = null): NewPractice => ({
   name,

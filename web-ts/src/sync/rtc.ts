@@ -29,8 +29,27 @@ export interface RtcPeer {
   gathered(): Promise<void>;
   /** The local description, with its candidates, once gathered (empty before). */
   localSdp(): string;
+  /** The other side's description, as taken (empty before). */
+  remoteSdp(): string;
+  /** How far the connection of the candidates got (the browser's iceConnectionState). */
+  state(): string;
   close(): void;
 }
+
+/**
+ * The addresses a description offers, counted by kind: `ip`, or `name` where the browser hides the address behind a
+ * `.local` name, which the other device has to be able to look up. No address is told.
+ */
+export const candidatesOf = (sdp: string): string => {
+  let ip = 0;
+  let name = 0;
+  for (const line of sdp.split(/\r?\n/)) {
+    if (!line.startsWith('a=candidate:')) continue;
+    if (line.split(' ')[4]?.endsWith('.local')) name++;
+    else ip++;
+  }
+  return ip + name === 0 ? 'none' : `${ip} ip, ${name} name`;
+};
 
 /** Makes a connection. Throws if WebRTC cannot be used here. */
 export type RtcFactory = () => RtcPeer;

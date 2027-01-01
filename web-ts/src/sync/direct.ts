@@ -7,7 +7,7 @@ import { withTimeoutOrNull, type Timing } from './async';
 import { type RtcMessage, type SyncMessage, sealMessage } from './message';
 import type { RelayConnection } from './relay';
 import { type SyncLog, describeFailure } from './sync-log';
-import { type RtcChannel, type RtcFactory, type RtcPeer, Reassembler, framesOf, newMessageId } from './rtc';
+import { type RtcChannel, type RtcFactory, type RtcPeer, Reassembler, candidatesOf, framesOf, newMessageId } from './rtc';
 
 /** What the conversation needs of the direct channels. */
 export interface DirectSender {
@@ -137,7 +137,7 @@ export class DirectLinks implements DirectSender {
   private newLink(name: string, peer: RtcPeer): Link {
     const link: Link = { name, peer, channel: null, isOpen: false, isGone: false, reassembler: new Reassembler() };
     this.links.set(name, link);
-    link.timer = setTimeout(() => this.failLink(link, new Error('The direct channel did not open in time')), this.d.timing.directLimit);
+    link.timer = setTimeout(() => this.failLink(link, new Error('The direct channel did not open in time')), this.d.timing.openLimit);
     return link;
   }
 
@@ -169,7 +169,11 @@ export class DirectLinks implements DirectSender {
   /** A connection that did not work: it is logged, and the server is used. */
   private failLink(link: Link, failure: unknown): void {
     if (link.isGone) return;
-    this.d.log.add('DIRECT_FAILED', describeFailure(failure));
+    // A channel that never opened says where it stopped, and what each side offered to be reached at.
+    const where = link.isOpen
+      ? ''
+      : ` (ice: ${link.peer.state()}; this device: ${candidatesOf(link.peer.localSdp())}; other: ${candidatesOf(link.peer.remoteSdp())})`;
+    this.d.log.add('DIRECT_FAILED', describeFailure(failure) + where);
     this.dropLink(link);
   }
 

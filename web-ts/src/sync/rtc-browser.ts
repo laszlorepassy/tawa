@@ -42,6 +42,8 @@ const wrapPeer = (pc: RTCPeerConnection): RtcPeer => {
         pc.addEventListener('icegatheringstatechange', done);
       }),
     localSdp: () => pc.localDescription?.sdp ?? '',
+    remoteSdp: () => pc.remoteDescription?.sdp ?? '',
+    state: () => pc.iceConnectionState,
     close: () => pc.close(),
   };
   pc.ondatachannel = (event) => peer.onchannel?.(wrapChannel(event.channel));

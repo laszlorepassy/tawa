@@ -81,6 +81,14 @@ class FakePeer implements RtcPeer {
     return this.description;
   }
 
+  remoteSdp(): string {
+    return '';
+  }
+
+  state(): string {
+    return 'new';
+  }
+
   close(): void {
     if (this.closed) return;
     this.closed = true;
