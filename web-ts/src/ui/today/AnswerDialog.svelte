@@ -7,9 +7,9 @@
   import type { InAppStatus, Target } from './today-answers';
   import TodayDialog from './TodayDialog.svelte';
 
-  export type AnswerChoice = 'begin' | 'clear' | 'minutes' | InAppStatus;
+  export type AnswerChoice = 'begin' | 'clear' | 'minutes' | 'note' | InAppStatus;
 
-  // What can be said of a reminder time: begin the sitting, or answer it, or take the answer back.
+  // What can be said of a reminder time: begin the sitting, or answer it, or take the answer back; a done one has its note here.
   let { target, isPastDay, busy, failure, onChoose, onDone }: {
     target: Target;
     isPastDay: boolean;
@@ -64,6 +64,12 @@
       </li>
     {/if}
   </ul>
+  {#if status === 'COMPLETED'}
+    <button type="button" class="text start" disabled={busy} onclick={() => onChoose('note')}>
+      {t('practice_note_title')}
+    </button>
+    {#if target.slot.note}<p class="note selectable">{target.slot.note}</p>{/if}
+  {/if}
   {#if changesMinutes}
     <button type="button" class="text start" disabled={busy} onclick={() => onChoose('minutes')}>
       {t('stats_change_minutes')}
@@ -113,6 +119,14 @@
     display: inline-block;
     width: 1.25rem;
     text-align: center;
+  }
+
+  .note {
+    margin: 0;
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-medium);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
   }
 
   .choice:disabled {

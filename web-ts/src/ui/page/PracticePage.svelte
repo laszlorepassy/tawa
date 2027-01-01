@@ -19,7 +19,7 @@
   import MalaRecords from './MalaRecords.svelte';
   import MantraCounter from './MantraCounter.svelte';
   import TodayCard from './TodayCard.svelte';
-  import { countOneMantra, resetMala, saveNoteOfSlot, setMalasOfDay, setTimesOf } from './page-actions';
+  import { countOneMantra, resetMala, saveDayNote, saveNoteOfSlot, setMalasOfDay, setTimesOf } from './page-actions';
   import { goalEstimateText, mantraSummary, sittingsTodaySentence, weekText } from './page-texts';
   import { createRunner } from './runner.svelte';
 
@@ -72,13 +72,15 @@
     dialog = null;
   }
 
-  const saveMalas = async (date: LocalDate, malas: number) => {
+  const saveMalas = async (date: LocalDate, malas: number, note: string | null) => {
     await setMalasOfDay(practiceId, date, malas);
+    if (note !== null) await saveDayNote(practiceId, date, note);
     close();
   };
 
-  const saveTimes = async (date: LocalDate, times: number) => {
+  const saveTimes = async (date: LocalDate, times: number, note: string | null) => {
     await setTimesOf(practiceId, date, times);
+    if (note !== null) await saveDayNote(practiceId, date, note);
     close();
   };
 
@@ -147,7 +149,7 @@
       {/snippet}
     </ScreenTopBar>
     <div class="body">
-      {#if page.practice.notes}<p class="description">{page.practice.notes}</p>{/if}
+      {#if page.practice.notes}<p class="description selectable">{page.practice.notes}</p>{/if}
       {#if runner.failure && !dialog}<p class="failure" role="alert">{runner.failure}</p>{/if}
 
       <section class="card">
@@ -192,6 +194,7 @@
   {#if changingMalas && page.mantra}
     <ChangeMalasDialog
       mantra={page.mantra}
+      days={page.days}
       initial={changingMalas.date}
       title={page.practice.name}
       {runner}

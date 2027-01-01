@@ -3,22 +3,23 @@
   import { untrack } from 'svelte';
   import { MAX_SITTING_MINUTES, MAX_TIMES, amountFromText } from '../../data/entries';
   import type { LocalDate } from '../../domain/model';
-  import { completedOf, type DoneSitting, type MantraStats, type PracticeOfDay } from '../../domain/stats';
+  import { completedOf, type DoneSitting, type MantraStats, type PracticeDay, type PracticeOfDay } from '../../domain/stats';
   import { t } from '../i18n.svelte';
   import TodayDialog from '../today/TodayDialog.svelte';
   import ChangeMalasDialog from './ChangeMalasDialog.svelte';
-  import { removeSittings, saveSittingMinutes, saveSittingNotes, setMalasOfDay, setTimesOf } from './page-actions';
+  import { removeSittings, saveDayNote, saveSittingMinutes, saveSittingNotes, setMalasOfDay, setTimesOf } from './page-actions';
   import { dayTitle, sittingName } from './page-texts';
   import type { Runner } from './runner.svelte';
   import Stepper from './Stepper.svelte';
 
   // What was done on a day, corrected: the minutes and notes of the sittings of a timed practice, the number of times of
-  // one that is not timed, the malas of a counted one. Each save writes its changes in turn; a failure keeps what is
+  // one that is not timed, the malas of a counted one (with the note of the day, see ChangeMalasDialog). Each save writes its changes in turn; a failure keeps what is
   // typed, and nothing is closed until the whole is written.
-  let { practice, date, mantra, runner, onDone }: {
+  let { practice, date, mantra, days, runner, onDone }: {
     practice: PracticeOfDay;
     date: LocalDate;
     mantra: MantraStats | null;
+    days: PracticeDay[];
     runner: Runner;
     onDone: () => void;
   } = $props();
@@ -99,13 +100,10 @@
       onDone();
     });
 
-  /** The malas of the day, asked for by the malas dialog; its notes are kept when it is the same day. */
-  const saveCounted = async (day: LocalDate, malas: number) => {
-    if (day === date) {
-      const notesChanged = changedNotes();
-      if (notesChanged.size > 0) await saveSittingNotes(practice.practiceId, date, notesChanged);
-    }
+  /** The malas of the day, and its note where it was changed, asked for by the malas dialog. */
+  const saveCounted = async (day: LocalDate, malas: number, note: string | null) => {
     await setMalasOfDay(practice.practiceId, day, malas);
+    if (note !== null) await saveDayNote(practice.practiceId, day, note);
     onDone();
   };
 </script>
@@ -127,11 +125,7 @@
 {/snippet}
 
 {#if practice.type === 'COUNT' && mantra}
-  <ChangeMalasDialog {mantra} initial={date} title={practice.name} {runner} onSave={saveCounted} {onDone}>
-    {#snippet extra()}
-      {@render noteFields()}
-    {/snippet}
-  </ChangeMalasDialog>
+  <ChangeMalasDialog {mantra} {days} initial={date} title={practice.name} {runner} onSave={saveCounted} {onDone} />
 {:else if practice.type === 'TIMED'}
   <TodayDialog
     title={practice.name}

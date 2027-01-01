@@ -20,7 +20,7 @@
       {#if amount}<p class="amount">{amount}</p>{/if}
       {#if sittings}<p class="sittings">{sittings}</p>{/if}
       {#each practice.sittings as sitting, index (index)}
-        {#if sitting.note}<p class="note">{sitting.note}</p>{/if}
+        {#if sitting.note}<p class="note selectable">{sitting.note}</p>{/if}
       {/each}
     </div>
   </div>

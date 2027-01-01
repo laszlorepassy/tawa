@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PracticeDay } from '../../domain/stats';
-import { timesOnDay, todayCount } from './today-count';
+import { noteOnDay, timesOnDay, todayCount } from './today-count';
 
 describe('the times of a day, as the editing starts from them', () => {
   const sitting = (interrupted: boolean) => ({ interrupted });
@@ -31,5 +31,21 @@ describe('the line of today', () => {
   it('keeps the count beside a goal of several times', () => {
     expect(todayCount(0, 2)).toEqual({ kind: 'of', done: 0, target: 2 });
     expect(todayCount(3, 2)).toEqual({ kind: 'of', done: 3, target: 2 });
+  });
+});
+
+describe('the note of a day', () => {
+  const sitting = (note: string | null, interrupted = false) => ({ note, interrupted });
+  const days = [
+    { date: '2026-01-02', practices: [{ practiceId: 1, sittings: [sitting('a'), sitting(null), sitting('b'), sitting('stopped', true)] }] },
+  ] as unknown as PracticeDay[];
+
+  it('is the notes of what was done, one under the other', () => {
+    expect(noteOnDay(days, 1, '2026-01-02')).toBe('a\nb');
+  });
+
+  it('is empty on another day and for another practice', () => {
+    expect(noteOnDay(days, 1, '2026-01-01')).toBe('');
+    expect(noteOnDay(days, 2, '2026-01-02')).toBe('');
   });
 });

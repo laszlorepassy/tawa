@@ -46,6 +46,7 @@
     color: var(--on-surface-variant);
     font-family: var(--font-mono, monospace);
     font-size: var(--type-body-small);
+    -webkit-user-select: all;
     user-select: all;
   }
 

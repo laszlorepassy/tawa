@@ -12,6 +12,7 @@ import {
   deleteSittings,
   resetLooseMantras,
   setDayMalas,
+  setDayNote,
   setSittingNotes,
   setTimesOfDay,
   type Noted,
@@ -44,6 +45,10 @@ export const setMalasOfDay = (practiceId: number, date: LocalDate, malas: number
 /** Writes the notes of the sittings of a day, by their slot ids; an empty note is none. */
 export const saveSittingNotes = (practiceId: number, date: LocalDate, notes: Map<number, string>): Promise<void> =>
   write((db) => setSittingNotes(db, practiceId, date, notes));
+
+/** Writes the one note of a day (see `setDayNote`). */
+export const saveDayNote = (practiceId: number, date: LocalDate, text: string): Promise<void> =>
+  write((db) => setDayNote(db, practiceId, date, text));
 
 /** The lengths of the sittings of a day, by their slot ids. */
 export const saveSittingMinutes = (practiceId: number, date: LocalDate, minutes: Map<number, number>): Promise<void> =>

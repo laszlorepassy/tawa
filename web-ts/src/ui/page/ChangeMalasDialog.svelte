@@ -1,27 +1,30 @@
 <script lang="ts">
-  import type { Snippet } from 'svelte';
   import { untrack } from 'svelte';
   import { MAX_MALAS_PER_ANSWER } from '../../data/entries';
   import type { LocalDate } from '../../domain/model';
-  import { malasOnDay, totalWith, type MantraStats } from '../../domain/stats';
+  import { malasOnDay, totalWith, type MantraStats, type PracticeDay } from '../../domain/stats';
   import DayPicker from '../components/DayPicker.svelte';
+  import NoteField from '../components/NoteField.svelte';
   import { plural, t } from '../i18n.svelte';
   import { numberText } from '../practice/practice-texts';
   import TodayDialog from '../today/TodayDialog.svelte';
   import { dayTitle } from './page-texts';
   import type { Runner } from './runner.svelte';
   import Stepper from './Stepper.svelte';
+  import { noteOnDay } from './today-count';
 
   // Changes how many malas a day had in all. The number can be typed or stepped; the total it makes is shown. Nothing
-  // typed is lost on a failed save. `extra` is shown while the day is the one it was opened for.
-  let { mantra, initial, title, runner, onSave, onDone, extra }: {
+  // typed is lost on a failed save. The day's note is written and changed here too.
+  let { mantra, days, initial, title, runner, onSave, onDone }: {
     mantra: MantraStats;
+    /** The days with something done, for their notes. */
+    days: PracticeDay[];
     initial: LocalDate;
     title: string;
     runner: Runner;
-    onSave: (date: LocalDate, malas: number) => Promise<void>;
+    /** `note` is `null` when it was not touched. */
+    onSave: (date: LocalDate, malas: number, note: string | null) => Promise<void>;
     onDone: () => void;
-    extra?: Snippet<[LocalDate]>;
   } = $props();
 
   const lastDay = $derived(mantra.days.at(-1)?.date ?? initial);
@@ -29,15 +32,17 @@
   let date = $state<LocalDate>(start);
   // `null` until the number of the day is changed.
   let changed = $state<number | null>(null);
+  let typed = $state<string | null>(null);
   let choosing = $state(false);
 
   const malas = $derived(changed ?? malasOnDay(mantra, date));
   const total = $derived(totalWith(mantra, date, malas));
-  const isDirty = $derived(changed !== null);
+  const isDirty = $derived(changed !== null || typed !== null);
+  const saved = $derived(noteOnDay(days, mantra.practiceId, date));
 
   const save = () => {
     if (runner.busy) return;
-    void runner.run(() => onSave(date, malas));
+    void runner.run(() => onSave(date, malas, malas > 0 ? typed : null));
   };
 </script>
 
@@ -55,7 +60,8 @@
     onChange={(next) => (changed = next)}
   />
   <p class="total">{t('mantras_new_total', plural('mantras_malas', total, numberText(total)))}</p>
-  {#if extra && date === start}{@render extra(date)}{/if}
+  {#if malas === 0 && saved !== ''}<p class="hint">{t('stats_note_lost')}</p>{/if}
+  <NoteField value={typed ?? saved} disabled={runner.busy || malas === 0} onChange={(text) => (typed = text)} />
   {#snippet actions()}
     <button type="button" class="save" disabled={runner.busy} onclick={save}>{t('mala_count_save')}</button>
   {/snippet}
@@ -68,6 +74,7 @@
     onPick={(picked) => {
       date = picked;
       changed = null;
+      typed = null;
       choosing = false;
     }}
     onDismiss={() => (choosing = false)}
@@ -95,6 +102,12 @@
     margin: 0;
     color: var(--on-surface-variant);
     font-size: var(--type-body-large);
+  }
+
+  .hint {
+    margin: 0;
+    color: var(--on-surface-variant);
+    font-size: var(--type-body-medium);
   }
 
   .save {

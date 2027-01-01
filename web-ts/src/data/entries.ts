@@ -380,6 +380,21 @@ export const setSittingNotes = (
     }
   });
 
+/**
+ * Writes the one note of a day, for the dialogs that show a day rather than its sittings: it goes with the last thing
+ * done, and the other notes of what was done are taken away, as [text] holds them all. Nothing done, nothing written.
+ */
+export const setDayNote = (db: Db, practiceId: number, date: LocalDate, text: string): Promise<void> =>
+  db.transaction(async (exec) => {
+    const done = (await entriesOfDay(exec, practiceId, date)).filter((e) => e.status === 'COMPLETED');
+    const heir = done.at(-1);
+    if (!heir) return;
+    for (const entry of done) {
+      if (entry !== heir && entry.note !== null) await setNote(exec, practiceId, date, entry.slotId, null);
+    }
+    await setNote(exec, practiceId, date, heir.slotId, text.trim() === '' ? null : text.trim());
+  });
+
 /** The malas of a day can be changed for a counted practice that is not archived, which has a mantra total. */
 export const canChangeMalas = (practice: { practiceId: number; type: PracticeType }, countedIds: ReadonlySet<number>): boolean =>
   practice.type !== 'COUNT' || countedIds.has(practice.practiceId);

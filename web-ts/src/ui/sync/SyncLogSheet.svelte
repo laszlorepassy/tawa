@@ -34,7 +34,7 @@
       <div class="entry">
         <p class="when">{when(entry.time)}{repeats(entry.count)}</p>
         <p class="what">{t(LOG_TEXT[entry.kind])}</p>
-        {#if entry.detail}<p class="detail">{entry.detail}</p>{/if}
+        {#if entry.detail}<p class="detail selectable">{entry.detail}</p>{/if}
       </div>
     {/each}
   </div>

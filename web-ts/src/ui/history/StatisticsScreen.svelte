@@ -20,7 +20,7 @@
   import PeriodList from '../page/PeriodList.svelte';
   import PracticeCalendar from '../page/PracticeCalendar.svelte';
   import PracticeChart from '../page/PracticeChart.svelte';
-  import { setMalasOfDay } from '../page/page-actions';
+  import { saveDayNote, setMalasOfDay } from '../page/page-actions';
   import { monthTitle, rangeText } from '../page/page-texts';
   import { createRunner } from '../page/runner.svelte';
   import PracticeChoiceDialog from './PracticeChoiceDialog.svelte';
@@ -96,8 +96,9 @@
     dialog = null;
   };
 
-  const saveMalas = async (practiceId: number, date: LocalDate, malas: number) => {
+  const saveMalas = async (practiceId: number, date: LocalDate, malas: number, note: string | null) => {
     await setMalasOfDay(practiceId, date, malas);
+    if (note !== null) await saveDayNote(practiceId, date, note);
     close();
   };
 
@@ -187,6 +188,7 @@
       practice={correcting.practice}
       date={correcting.date}
       mantra={mantraOf(correcting.practice.practiceId)}
+      days={loaded.days}
       {runner}
       onDone={close}
     />
@@ -210,7 +212,8 @@
         initial={changingMalas.date}
         title={changingMantra.name}
         {runner}
-        onSave={(date, malas) => saveMalas(changingMantra.practiceId, date, malas)}
+        days={loaded.days}
+        onSave={(date, malas, note) => saveMalas(changingMantra.practiceId, date, malas, note)}
         onDone={close}
       />
     {/if}

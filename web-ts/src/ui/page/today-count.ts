@@ -9,6 +9,15 @@ export const timesOnDay = (days: PracticeDay[], practiceId: number, date: LocalD
   return of ? completedOf(of) : 0;
 };
 
+/** The notes of what was done on [date], one under the other, in the order they were recorded. */
+export const noteOnDay = (days: PracticeDay[], practiceId: number, date: LocalDate): string => {
+  const of = days.find((day) => day.date === date)?.practices.find((p) => p.practiceId === practiceId);
+  return (of?.sittings ?? [])
+    .filter((s) => !s.interrupted && s.note !== null)
+    .map((s) => s.note)
+    .join('\n');
+};
+
 export type TodayCount = { kind: 'none' } | { kind: 'times'; done: number } | { kind: 'of'; done: number; target: number };
 
 export const todayCount = (done: number, target: number): TodayCount => {

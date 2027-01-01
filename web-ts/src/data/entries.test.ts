@@ -18,6 +18,7 @@ import {
   parseMalaCount,
   receivedMalas,
   resetLooseMantras,
+  setDayNote,
   setDayMalas,
   setSittingNotes,
   setTimesOfDay,
@@ -225,5 +226,33 @@ describe('the day corrections', () => {
     expect(canChangeMalas({ practiceId: 2, type: 'COUNT' }, new Set([1]))).toBe(false);
     expect(canChangeMalas({ practiceId: 1, type: 'COUNT' }, new Set([1]))).toBe(true);
     expect(canChangeMalas({ practiceId: 2, type: 'TIMED' }, new Set())).toBe(true);
+  });
+});
+
+describe('the note of a day', () => {
+  const notesOf = async (db: Db, id: number) => (await entriesOfDay(db.exec, id, TODAY)).map((e) => e.note);
+
+  test('goes with the last thing done, in place of the notes there were', async () => {
+    const db = await fresh();
+    const id = await createPractice(db, env, practice({ practiceType: 'UNTIMED' }));
+    await addToDay(db, env, { id, practiceType: 'UNTIMED' }, TODAY, 1, 'first');
+    await addToDay(db, env, { id, practiceType: 'UNTIMED' }, TODAY, 1, 'second');
+
+    await setDayNote(db, id, TODAY, ' both ');
+    expect((await notesOf(db, id)).filter((n) => n !== null)).toEqual(['both']);
+
+    await setDayNote(db, id, TODAY, '  ');
+    expect((await notesOf(db, id)).filter((n) => n !== null)).toEqual([]);
+  });
+
+  test('the malas of a day take a note, and a day with nothing done takes none', async () => {
+    const db = await fresh();
+    const id = await createPractice(db, env, practice({ practiceType: 'COUNT' }));
+    await setDayNote(db, id, TODAY, 'nothing yet');
+    expect(await notesOf(db, id)).toEqual([]);
+
+    await setDayMalas(db, env, id, TODAY, 2);
+    await setDayNote(db, id, TODAY, 'quiet');
+    expect(await notesOf(db, id)).toEqual(['quiet']);
   });
 });

@@ -189,6 +189,20 @@ html {
   grid-auto-columns: minmax(0, 1fr);
 }
 
+/* As an app, not as a page: a tap or a drag on a title or a number selects nothing (Chrome on a phone would offer to
+   search for the word). What is typed, and what the owner may want to copy, can still be selected. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+.selectable {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 body {
   margin: 0;
   background: var(--background);

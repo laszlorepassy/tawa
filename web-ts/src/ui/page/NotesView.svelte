@@ -28,7 +28,7 @@
         {#each found as note (`${note.date}-${note.slotId}`)}
           <li class="note">
             <h3>{dayTitle(note.date)}</h3>
-            <p>{note.text}</p>
+            <p class="selectable">{note.text}</p>
           </li>
         {/each}
       </ul>

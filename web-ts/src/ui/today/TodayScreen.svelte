@@ -125,6 +125,9 @@
     } else if (choice === 'minutes') {
       failure = null;
       dialog = { kind: 'minutes', target };
+    } else if (choice === 'note') {
+      failure = null;
+      dialog = noteOf(target);
     } else if (choice === 'clear') {
       void run(async () => {
         await clearTime(target);
@@ -281,9 +284,10 @@
     {busy}
     {failure}
     onDone={close}
-    onSave={(minutes) =>
+    onSave={(minutes, note) =>
       run(async () => {
         await saveMinutes(minutesTarget, minutes);
+        await saveNote(minutesTarget.practiceId, minutesTarget.date, minutesTarget.slot.slotId ?? NO_SLOT, note);
         return null;
       })}
   />
