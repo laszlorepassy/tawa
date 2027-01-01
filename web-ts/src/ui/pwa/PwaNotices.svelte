@@ -1,7 +1,7 @@
 <script lang="ts">
   // The notes over the app, one at a time: the come-back reminder, the weekly backup, the permanent storage,
-  // the notifications, and the install offer (or the iPhone guide). Those that ask for a permission are dialogs that
-  // must be answered (PermissionDialog); the others are at the bottom and block nothing.
+  // the notifications, and the install offer (or the iPhone guide). Those that ask for a permission, the installation
+  // among them, are dialogs that cover the page (PermissionDialog); the others are at the bottom and block nothing.
   import { untrack } from 'svelte';
   import { live } from '../../data/app-db.svelte';
   import { allPractices, allSlots } from '../../data/queries';
@@ -108,9 +108,8 @@
       onAllow={promptInstall}
     />
   {:else if installAsk() === 'PREPARING' && waiting}
-    <Notice message={t('web_install_waiting')}>
-      <button type="button" onclick={notNow}>{t('web_notifications_later')}</button>
-    </Notice>
+    <!-- The tap that the browser asks for has been made: the window stays until the button can be shown. -->
+    <PermissionDialog message={t('web_install_waiting')} allowLabel={t('web_notifications_later')} onAllow={notNow} />
   {:else if installAsk() === 'PREPARING'}
     <PermissionDialog message={askText} allowLabel={t('web_backup_dismiss')} onAllow={() => (waiting = true)} />
   {:else if installAsk() !== 'NONE'}
@@ -159,14 +158,19 @@
       onAllow={allowNotifications}
     />
   {:else if installNotice() === 'PROMPT'}
-    <Notice message={t('web_install_offer')}>
-      <button type="button" onclick={dismissInstallOffer}>{t('web_notifications_later')}</button>
-      <button type="button" onclick={promptInstall}>{t('web_install_button')}</button>
-    </Notice>
+    <PermissionDialog
+      message={t('web_install_offer')}
+      laterLabel={t('web_notifications_later')}
+      onLater={dismissInstallOffer}
+      allowLabel={t('web_install_button')}
+      onAllow={promptInstall}
+    />
   {:else if installNotice() === 'GUIDE' || installNotice() === 'MAC'}
-    <Notice message={t(installNotice() === 'MAC' ? 'web_install_mac_text' : 'web_install_text')}>
-      <button type="button" onclick={dismissInstallOffer}>{t('web_notifications_later')}</button>
-    </Notice>
+    <PermissionDialog
+      message={t(installNotice() === 'MAC' ? 'web_install_mac_text' : 'web_install_text')}
+      allowLabel={t('web_backup_dismiss')}
+      onAllow={dismissInstallOffer}
+    />
   {/if}
 </div>
 

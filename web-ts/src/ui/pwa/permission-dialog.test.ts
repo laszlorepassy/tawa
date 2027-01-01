@@ -16,4 +16,14 @@ describe('the permission dialog', () => {
     expect(branch).toContain('<PermissionDialog');
     expect(branch).not.toContain('<Notice');
   });
+
+  it('offers the installation in the covering dialog too', () => {
+    const page = source('./PwaNotices.svelte');
+    const install = page.slice(page.indexOf('{#if installAsk()'), page.indexOf('{:else if comeBack.shown}'));
+    const offer = page.slice(page.indexOf("{:else if installNotice() === 'PROMPT'}"), page.indexOf('{/if}\n</div>'.replace('\n', page.includes('\r') ? '\r\n' : '\n')));
+    for (const part of [install, offer]) {
+      expect(part).toContain('<PermissionDialog');
+      expect(part).not.toContain('<Notice');
+    }
+  });
 });
