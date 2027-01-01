@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { alreadySent, planFor, planText, pushAddressOf, randomHex, timesOf } from './push-rules';
+import texts from '../texts.json';
+import { alreadySent, planFor, planText, PUSH_DAYS, pushAddressOf, randomHex, timesOf } from './push-rules';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.UTC(2026, 0, 10, 12);
@@ -28,9 +29,19 @@ describe('whether the relay already has the times', () => {
     expect(alreadySent(sent, ENDPOINT, [NOW + 5000], NOW)).toBe(true);
   });
 
-  it('is false when the last time is two days or more after the last sent one', () => {
+  // With three days given, a day's reminder added at the end must reach the relay, or it would stop a day early.
+  it('is false when the list reaches a day further than the sent one', () => {
     const sent = { endpoint: ENDPOINT, times: [NOW + 1000] };
-    expect(alreadySent(sent, ENDPOINT, [NOW + 1000, NOW + 3 * DAY], NOW)).toBe(false);
+    expect(alreadySent(sent, ENDPOINT, [NOW + 1000, NOW + 1000 + DAY], NOW)).toBe(false);
+    expect(alreadySent(sent, ENDPOINT, [NOW + 1000, NOW + 6000], NOW)).toBe(true);
+  });
+});
+
+describe('how long the reminders go on without opening the app', () => {
+  it('is three days, as the settings say in both languages', () => {
+    expect(PUSH_DAYS).toBe(3);
+    expect(texts.en.web_push_text).toContain(`after ${PUSH_DAYS} days`);
+    expect(texts.hu.web_push_text).toContain(`Ha ${PUSH_DAYS} napig`);
   });
 });
 

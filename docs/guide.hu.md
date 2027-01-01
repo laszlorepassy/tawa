@@ -46,7 +46,7 @@ A **Visszahívó emlékeztető** (a *Beállítások*ban) akkor szólhat, ha 3, 7
 A weboldal csak akkor tud szólni, ha nyitva van. Ezért:
 
 - **Ha az oldal nyitva van, de nincs elöl**, értesítés jön, ha engedélyezted az értesítéseket (*Beállítások*, *Az alkalmazás*, **Értesítések**).
-- **Ha az app be van zárva**, értesítés csak akkor jön, ha bekapcsolod a **Jelzés bezárt appnál** opciót a *Beállításokban*. Ilyenkor a Tawa a következő 14 nap emlékeztetőinek az időpontjait elküldi a szinkron-szervernek, a gyakorlatok nevét nem. Ha 14 napig nem nyitod meg a Tawát, az emlékeztetők leállnak.
+- **Ha az app be van zárva**, akkor is jön értesítés: amint az értesítéseket engedélyezed, és van emlékeztetőd, a Tawa magától bekapcsolja a **Jelzés bezárt Tawánál** opciót. A *Beállításokban* kikapcsolhatod. Ilyenkor a Tawa a következő 3 nap emlékeztetőinek az időpontjait elküldi a szinkronizáló szervernek, a gyakorlatok nevét nem. Ha 3 napig nem nyitod meg a Tawát, az emlékeztetők leállnak.
 - **iPhone-on** ez csak a főképernyőre tett appban működik.
 - Az 5 percnél közelebbi emlékeztetők egy értesítést adnak.
 - Az egy óránál később érkező emlékeztetőt nem jelzi. Az az **Emlékeztetők** képernyőn vár.
@@ -59,7 +59,7 @@ Egy időméréses gyakorlat oldalán koppints a **Kezdem** gombra. Az időmérő
 - Az egy percnél rövidebb ülés nem rögzítődik.
 - Az ülés végén a Tawa megmutatja, mi rögzült. Korábban leállított ülés csak akkor számít bele a napi célba, ha bepipálod a **Számítson bele a napi célba** opciót. Írhatsz hozzá **Megjegyzés**t is.
 - A *Beállítások* *Ülések* részében állíthatod be a jelzést (**Hang**, **Rezgés**, vagy **Hang és rezgés**), a kezdő és záró hangot, és a **Gong ülés közben** opciót: lehet félidőben, vagy 5-60 percenként.
-- A **Menedék és szándék az ülés elején** és az **Az érdemek felajánlása az ülés végén** opcionális, alapból ki vannak kapcsolva. A szövegüket át is írhatod.
+- A **Kezdőima (menedék és szándék)** és a **Befejező ima (az érdemek felajánlása)** opcionális, alapból ki vannak kapcsolva. A szövegüket át is írhatod.
 
 ## Málák
 
@@ -105,8 +105,8 @@ A kódot tartsd magadnál. Akinél megvan, az el tudja olvasni a bejegyzéseidet
 
 Nyisd meg a **További**, **Mentés és visszatöltés** részt.
 
-- Az **Adatok exportálása** egy fájlba menti az összes gyakorlatodat, bejegyzésedet és beállításodat.
-- Az **Adatok importálása** a fájl alapján lecseréli az összes adatot ezen az eszközön. Előtte a Tawa elmenti a mostani adatokat. A **Visszavonás** azonnal visszahozza őket, az **Az utolsó importálás előtti adatok visszaállítása** pedig később is.
+- A **Mentés fájlba** egy fájlba menti az összes gyakorlatodat, bejegyzésedet és beállításodat.
+- A **Visszatöltés mentésből** a fájl alapján lecseréli az összes adatot ezen az eszközön. Előtte a Tawa elmenti a mostani adatokat. A **Visszavonás** azonnal visszahozza őket, **Az utolsó visszatöltés előtti adatok visszahozása** pedig később is.
 - Az **Exportálás Markdownba** a kiválasztott napokat táblázatként menti.
 - A **Napi mentés mappába** (*Mentés és visszatöltés*, számítógépen Chrome-ban és Edge-ben): egyszer kiválasztasz egy mappát, például egy Google Drive, OneDrive vagy Dropbox által szinkronizáltat, és a Tawa minden nap ment bele, amikor nyitva van. A napi fájlokból az utolsó 30 marad meg. Ha a böngésző újra engedélyt kér, a Tawa szól. A fájlok nincsenek titkosítva.
 - A **Heti mentés emlékeztető** (ugyanitt) alapból be van kapcsolva. Ha egy hete nem volt mentés, a Tawa felajánlja, hogy mentsen egy fájlt; magától nem tölt le semmit.
@@ -125,6 +125,6 @@ Nyisd meg a **További**, **Mentés és visszatöltés** részt.
 Az Android-, Windows- és Linux-alkalmazás megszűnt. Az adataid átviteléhez:
 
 1. A régi appban nyisd meg a **További**, **Mentés és visszatöltés** részt, és koppints az **Adatok exportálása** gombra. Mentsd el a fájlt.
-2. Itt nyisd meg a **További**, **Mentés és visszatöltés** részt, és koppints az **Adatok importálása** gombra. Válaszd ki a fájlt.
+2. Itt nyisd meg a **További**, **Mentés és visszatöltés** részt, és koppints a **Visszatöltés mentésből** gombra. Válaszd ki a fájlt.
 
-Az importálás itt lecseréli az összes adatot, ezért új Tawában csináld.
+A visszatöltés itt lecseréli az összes adatot, ezért új Tawában csináld.

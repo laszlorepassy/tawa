@@ -60,6 +60,8 @@ export const nav = {
   },
 };
 
+export const hasSubView = (): boolean => closeSubView !== null;
+
 /** A new page or view opens at its top; the browser keeps the place of the one left, for Back. */
 const toTop = (): void => {
   if (typeof window !== 'undefined') window.scrollTo?.(0, 0);
@@ -86,6 +88,13 @@ export function back(to: Route): void {
   closeSubView = null;
   history.replaceState({ route: to, prev: null } satisfies Entry, '');
   state.route = to;
+}
+
+/** The page the app opens at, when it is started by a shortcut: the entry of the start is that page, with nothing before it. */
+export function startAt(route: Route): void {
+  closeSubView = null;
+  history.replaceState({ route, prev: null } satisfies Entry, '');
+  state.route = route;
 }
 
 /** The page this one was opened from, if the history knows it. */

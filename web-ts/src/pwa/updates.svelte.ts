@@ -1,12 +1,49 @@
-// The service worker of the page: it is registered on the production build only, and a new version found while the page is open
-// waits until the user takes it from the offer; one already waiting at a page load is taken at once. Taking it sends 'activate' (the released worker's message), and the page reloads once when the
-// new worker takes control. A first install, with no page controlled before, does not reload.
+// The service worker of the page: it is registered on the production build only. A new version found while the page is open
+// takes over by itself once the app is in the background with nothing going on (update-rules.ts), and one already waiting
+// at a page load is taken at once; nothing is said of it. Taking it sends 'activate' (the released worker's message), and
+// the page reloads once when the new worker takes control. A first install, with no page controlled before, does not reload.
 import { isLookDue, LOOK_PERIOD_MS } from './notice-rules';
+import { isOnlyOpenTab, onControllerChange } from './update-rules';
 
-/** The waiting new version, while the offer is to be shown. */
-export const updates = $state<{ waiting: ServiceWorker | null }>({ waiting: null });
+/** The new version that waits to take over. */
+const updates: { waiting: ServiceWorker | null } = { waiting: null };
 
-/** Looks for a new version now. One that is found is offered, as any other. */
+/** Left for the page that is loaded by a quiet update, which goes on where this one was. */
+const QUIET_KEY = 'tawa.quietUpdate';
+let quiet = false;
+let isQuiet: () => boolean = () => false;
+/** This tab has asked for the takeover itself: its reload, when the new worker takes control, is not one it waits for. */
+let asked = false;
+/** Another tab took the takeover; this one reloads when it may, not before. */
+let waitingReload = false;
+let reloading = false;
+
+/** Every open tab of the app holds this lock (shared) for as long as it is open. */
+const OPEN_TAB_LOCK = 'tawa-open-tab';
+
+const holdOpenTab = (): void => {
+  void navigator.locks?.request(OPEN_TAB_LOCK, { mode: 'shared' }, () => new Promise<void>(() => {})).catch(() => {});
+};
+
+/** Whether no other tab of the app is open. Without the Web Locks API there is no telling, and the page acts as alone. */
+const isAloneInApp = async (): Promise<boolean> => {
+  if (!navigator.locks) return true;
+  try {
+    const snapshot = await navigator.locks.query();
+    return isOnlyOpenTab((snapshot.held ?? []).filter((lock) => lock.name === OPEN_TAB_LOCK).length);
+  } catch {
+    return true;
+  }
+};
+
+/** Whether this load is a quiet update's; true once. */
+export const takeQuietReload = (): boolean => {
+  const found = sessionStorage.getItem(QUIET_KEY) !== null;
+  sessionStorage.removeItem(QUIET_KEY);
+  return found;
+};
+
+/** Looks for a new version now. One that is found waits, as any other. */
 export const lookForUpdate = async (): Promise<'LATEST' | 'NEWER' | 'FAILED'> => {
   try {
     const registration = await navigator.serviceWorker.getRegistration();
@@ -30,23 +67,54 @@ export const lookForUpdate = async (): Promise<'LATEST' | 'NEWER' | 'FAILED'> =>
 
 /** Lets the waiting version take over; the page reloads when it does. */
 export const takeUpdate = (): void => {
-  updates.waiting?.postMessage('activate');
+  if (!updates.waiting) return;
+  asked = true;
+  updates.waiting.postMessage('activate');
 };
 
-const offer = (worker: ServiceWorker): void => {
+/** Takes the waiting version quietly, when the page may be reloaded now and no other tab of the app is open: a second tab
+ * taking it would reload this one in the middle of its work. */
+const takeQuietly = async (): Promise<void> => {
+  const worker = updates.waiting;
+  if (!worker || !isQuiet()) return;
+  if (!(await isAloneInApp()) || updates.waiting !== worker) return;
+  updates.waiting = null;
+  quiet = true;
+  asked = true;
+  worker.postMessage('activate');
+};
+
+const keep = (worker: ServiceWorker): void => {
   updates.waiting = worker;
+  void takeQuietly();
 };
 
-/** A version that was already waiting when the page opened is taken at once, as the released app does. If that was done less
- * than a minute ago it is only offered, so that a worker which does not take over cannot reload the page again and again. */
-const takeOverAtOnce = (worker: ServiceWorker): void => {
+/** A version that was already waiting when the page opened is taken at once, as the released app does, when this is the only
+ * tab of the app. If that was done less than a minute ago it only waits, so that a worker which does not take over cannot
+ * reload the page again and again. */
+const takeOverAtOnce = async (worker: ServiceWorker): Promise<void> => {
   const last = Number(sessionStorage.getItem('tawa.takeOverAt') ?? 0);
-  if (Date.now() - last < 60 * 1000) {
-    offer(worker);
+  if (Date.now() - last < 60 * 1000 || !(await isAloneInApp())) {
+    keep(worker);
     return;
   }
   sessionStorage.setItem('tawa.takeOverAt', String(Date.now()));
+  asked = true;
   worker.postMessage('activate');
+};
+
+/** Reloads the page now, after a takeover. A quiet one leaves its mark for the page that is loaded. */
+const reloadNow = (): void => {
+  reloading = true;
+  if (quiet) sessionStorage.setItem(QUIET_KEY, '1');
+  location.reload();
+};
+
+/** A takeover this page did not ask for waits here until the page may be reloaded quietly; then it is a quiet reload. */
+const reloadWhenSafe = (): void => {
+  if (!waitingReload || reloading || !isQuiet()) return;
+  quiet = true;
+  reloadNow();
 };
 
 /** The browser looks for a new version only when the page is opened, and an app may stay open for days: so it is asked for
@@ -65,15 +133,29 @@ const lookNowAndThen = (registration: ServiceWorkerRegistration): void => {
   });
 };
 
-export const registerServiceWorker = (): void => {
+/** [mayUpdate] says whether the page may be reloaded now without anyone noticing. */
+export const registerServiceWorker = (mayUpdate: () => boolean): void => {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   const container = navigator.serviceWorker;
   const hadController = container.controller !== null;
-  let reloading = false;
+  isQuiet = mayUpdate;
+  holdOpenTab();
+  document.addEventListener('visibilitychange', () => {
+    void takeQuietly();
+    reloadWhenSafe();
+  });
+  // A waiting version that could not be taken while another tab was open is looked at again now and then.
+  setInterval(() => {
+    void takeQuietly();
+    reloadWhenSafe();
+  }, 30 * 1000);
   container.addEventListener('controllerchange', () => {
-    if (hadController && !reloading) {
-      reloading = true;
-      location.reload();
+    if (!hadController || reloading) return;
+    if (onControllerChange(asked, isQuiet()) === 'reload') {
+      if (!asked) quiet = true;
+      reloadNow();
+    } else {
+      waitingReload = true;
     }
   });
 
@@ -81,11 +163,11 @@ export const registerServiceWorker = (): void => {
     container
       .register('sw.js')
       .then((registration) => {
-        if (registration.waiting && hadController) takeOverAtOnce(registration.waiting);
+        if (registration.waiting && hadController) void takeOverAtOnce(registration.waiting);
         lookNowAndThen(registration);
         const watch = (worker: ServiceWorker): void =>
           worker.addEventListener('statechange', () => {
-            if (worker.state === 'installed' && container.controller) offer(worker);
+            if (worker.state === 'installed' && container.controller) keep(worker);
           });
         // The page's files are large and the load event waits for them: a new version may already be installing.
         if (registration.installing) watch(registration.installing);

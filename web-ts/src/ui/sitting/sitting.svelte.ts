@@ -8,6 +8,7 @@ import { showMessage } from '../snackbar.svelte';
 import { t } from '../i18n.svelte';
 import { keepScreenOnForSitting, sleepInBackground } from './sitting-device';
 import { signal as signalCue, unlockAudio } from './sitting-sound';
+import { isSittingShown } from './sitting-shown';
 import { clearInterruptedIf, clearRunningIf, recoverAbandonedSitting, loadInterrupted, loadRunning, saveInterrupted, saveRunning, signAlive, type SittingStorage } from './sitting-disk';
 import { loadUnassigned, saveUnassigned } from './sitting-unassigned';
 import { showNotification } from '../../pwa/notify.svelte';
@@ -43,6 +44,8 @@ const state = $state({
   sitting: null as Sitting | null,
   outcome: null as SittingOutcome | null,
   openText: null as SittingText | null,
+  /** The sitting has ended and is being recorded: it is gone from `sitting`, its outcome not yet set. */
+  settling: false,
   now: Date.now(),
   /** The sittings whose practice was deleted, oldest first: each waits for the owner to say which practice it was. */
   unassigned: [] as Sitting[],
@@ -79,7 +82,7 @@ export const sittingView = {
   },
   /** Whether the sitting screen is shown: a sitting runs, or its outcome is still on the screen. */
   get active(): boolean {
-    return state.sitting !== null || state.outcome !== null;
+    return isSittingShown(state);
   },
 };
 
@@ -96,7 +99,7 @@ const persist = (now: number): void => {
 
 /** Blocks Back while a sitting runs, and while its outcome is shown Back closes that screen (see `nav.svelte.ts`). */
 const updateGuard = (): void => {
-  const busy = state.sitting !== null || state.outcome !== null;
+  const busy = isSittingShown(state);
   if (busy && stopGuard === null) {
     stopGuard = guardLeaving(leaveBlocked);
   } else if (!busy && stopGuard !== null) {
@@ -162,6 +165,8 @@ const look = (now: number): void => {
 
 /** The sitting ended: its end is signalled and recorded, and its outcome is shown. The disk keeps it until it is. */
 const end = async (sitting: Sitting): Promise<void> => {
+  // Set in the same step as the end: the screen stays up until the outcome is set (see `isSittingShown`).
+  state.settling = true;
   state.sitting = null;
   state.openText = null;
   keepScreenOnForSitting(false);
@@ -169,8 +174,14 @@ const end = async (sitting: Sitting): Promise<void> => {
   // Shown only while the page is not the one in use.
   showNotification(sitting.name ?? 'Tawa', t('web_notification_sitting_end'), `tawa-sitting-${sitting.startAt}`);
   const store = storage();
+  let settled = false;
+  try {
+    settled = await place(sitting);
+  } finally {
+    state.settling = false;
+  }
   // Kept on the disk until it is recorded: a failure leaves it there for the next start.
-  if ((await place(sitting)) && store) clearRunningIf(store, sitting, Date.now());
+  if (settled && store) clearRunningIf(store, sitting, Date.now());
   updateGuard();
 };
 

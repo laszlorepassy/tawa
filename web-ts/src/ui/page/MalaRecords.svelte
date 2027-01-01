@@ -99,9 +99,10 @@
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-md);
     border: 0;
-    background: none;
+    background: color-mix(in srgb, currentColor 12%, transparent);
     color: var(--primary);
     font: inherit;
     cursor: pointer;
+    border-radius: 8px;
   }
 </style>

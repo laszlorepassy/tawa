@@ -6,8 +6,8 @@
 // scope and cache prefix ('tawa-'), the same message that lets a waiting version take over ('activate'), the same
 // 'push-tawa' cache with the plan of the reminders (src/pwa/push-rules.ts writes it).
 //
-// A new version is installed in the background and waits. It takes over only when the page asks for it (the offer in
-// the app); the page then reloads once.
+// A new version is installed in the background and waits. It takes over only when the page asks for it (see
+// src/pwa/updates.svelte.ts); the page then reloads once.
 
 const CACHE = '__TAWA_CACHE__';
 // The page is listed as its folder ('./'), not as 'index.html': a redirected response is refused when it answers a page load.
@@ -15,7 +15,7 @@ const FILES = __TAWA_FILES__;
 const PAGE = new URL('./', self.location.href).href;
 
 self.addEventListener('install', (event) => {
-  // No skipWaiting here: the new version waits for the user's answer to the offer.
+  // No skipWaiting here: the new version waits until the page may be reloaded.
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES.map((f) => new URL(f, self.location.href).href))));
 });
 

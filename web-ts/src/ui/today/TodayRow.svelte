@@ -204,13 +204,13 @@
   .plain {
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-md);
-    border: 1px solid var(--primary);
-    border-radius: 8px;
-    background: none;
     color: var(--primary);
     font: inherit;
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
   }
 
   .plain[aria-expanded] {

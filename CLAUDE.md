@@ -11,6 +11,7 @@ The development machine has 13.8 GB of RAM. The app is in `web-ts`; `npm run che
 
 ## Agents: use Haiku where it lowers the cost
 
+- Standard way of working here: hand the subtasks of a change to Haiku subagents, and write a test for everything that can be tested (a bug fix gets a test that would have caught it). Review what the agents changed before reporting it.
 - Start Haiku subagents (`model: "haiku"`) whenever delegating makes the task cheaper: self-contained mechanical work with much to read and a short answer, such as scanning long build or test logs, broad searches or routine checks of a published site.
 - When a few direct tool calls are cheaper than briefing an agent, do it directly. Builds still run one at a time.
 

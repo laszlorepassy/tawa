@@ -1,6 +1,7 @@
 // The gongs and the signals of a sitting in the browser (BrowserGong.kt, WebSignals.kt). The browser lets a sound play
 // only after a tap or a key press, so the first one enables the audio; until then, and where the browser has no Web
 // Audio, the sound stays silent and nothing fails. The recordings are the same files as the other apps'.
+import { readVolume, clampVolume } from './sitting-settings';
 import { SOUND_FILE, type GongSound, type SittingCue } from './sitting-types';
 
 let context: AudioContext | null = null;
@@ -66,6 +67,9 @@ export const stopSound = (): void => {
   }
 };
 
+/** The gain of a loudness in percent: 100 plays the recording as it is. */
+export const gainOf = (percent: number): number => clampVolume(percent) / 100;
+
 /** Plays [sound] once; a newer sound or a stop takes its place. Silent where the audio is not available. */
 export const playSound = (sound: GongSound): void => {
   stopSound();
@@ -74,10 +78,15 @@ export const playSound = (sound: GongSound): void => {
   if (!ctx) return;
   const mine = turn;
   const asked = Date.now();
+  // The loudness is the one chosen when the sound is asked for; every bowl and gong of the app goes through here.
+  const volume = gainOf(readVolume());
   const start = (buffer: AudioBuffer) => {
     const source = ctx.createBufferSource();
     source.buffer = buffer;
-    source.connect(ctx.destination);
+    const gain = ctx.createGain();
+    gain.gain.value = volume;
+    source.connect(gain);
+    gain.connect(ctx.destination);
     source.onended = () => {
       if (current === source) current = null;
     };

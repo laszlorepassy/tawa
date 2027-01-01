@@ -5,7 +5,8 @@ import type { MalaRecord } from './entries';
 import { doneRows, findPractice, malaDays, malaPractices, slotsOfPractice } from './queries';
 import type { PracticeRow, SlotRow } from './rows';
 import type { LocalDate } from '../domain/model';
-import { practiceDays, type PracticeDay, type MantraStats, mantraStats } from '../domain/stats';
+import { practiceDays, type PracticeDay, type MantraStats, mantraStats, mantrasOf } from '../domain/stats';
+import { estimateGoalDate } from '../domain/goal-estimate';
 import { buildTodayPracticeRow, readTodaySnapshot, type TodayPracticeRow } from '../domain/today';
 
 export interface PracticePageData {
@@ -18,6 +19,8 @@ export interface PracticePageData {
   days: PracticeDay[];
   /** The malas of a counted practice; `null` for the others. */
   mantra: MantraStats | null;
+  /** The day the total goal is expected to be reached at the recent pace; `null` when there is nothing to show. */
+  goalEstimate: LocalDate | null;
   /** When malas of this practice were recorded, oldest first. */
   records: MalaRecord[];
   today: LocalDate;
@@ -31,9 +34,19 @@ export const readPracticePage = async (db: Db, practiceId: number, today: LocalD
   const snapshot = await readTodaySnapshot(db, today);
   const row = buildTodayPracticeRow(practice, slots, snapshot);
   const days = practiceDays((await doneRows(db.exec)).filter((r) => r.practiceId === practiceId));
+  const allMalaDays = practice.practiceType === 'COUNT' ? await malaDays(db.exec) : [];
   const mantra =
     practice.practiceType === 'COUNT'
-      ? (mantraStats(await malaPractices(db.exec), await malaDays(db.exec), today).find((s) => s.practiceId === practiceId) ?? null)
+      ? (mantraStats(await malaPractices(db.exec), allMalaDays, today).find((s) => s.practiceId === practiceId) ?? null)
       : null;
-  return { practice, slots, row, days, mantra, records: recordsOf(practiceId), today };
+  const goalEstimate =
+    mantra === null
+      ? null
+      : estimateGoalDate({
+          goal: mantra.mantraGoal,
+          done: mantrasOf(mantra),
+          days: allMalaDays.filter((d) => d.practiceId === practiceId),
+          today,
+        });
+  return { practice, slots, row, days, mantra, goalEstimate, records: recordsOf(practiceId), today };
 };

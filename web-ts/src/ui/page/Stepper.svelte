@@ -25,8 +25,9 @@
 <div class="stepper">
   <label class="label" for={inputId}>{label}</label>
   <div class="row">
-    <button type="button" class="step" disabled={disabled || value <= min} onclick={() => onChange(clamp(value - 1))}>
-      {t('practice_editor_decrement')}
+    <button type="button" class="step" aria-label={t('practice_editor_decrement')} disabled={disabled || value <= min} onclick={() => onChange(clamp(value - 1))}>
+      <!-- Drawn, not typed: a font sets its signs on the baseline, off the middle of the frame. -->
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
     </button>
     <input
       id={inputId}
@@ -39,8 +40,9 @@
       value={blankAtZero && value === 0 ? '' : String(value)}
       oninput={(event) => typed(event.currentTarget.value)}
     />
-    <button type="button" class="step" disabled={disabled || value >= max} onclick={() => onChange(clamp(value + 1))}>
-      {t('practice_editor_increment')}
+    <button type="button" class="step" aria-label={t('practice_editor_increment')} disabled={disabled || value >= max} onclick={() => onChange(clamp(value + 1))}>
+      <!-- Drawn, not typed: a font sets its signs on the baseline, off the middle of the frame. -->
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" /></svg>
     </button>
   </div>
 </div>
@@ -58,21 +60,31 @@
 
   .row {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     gap: var(--space-sm);
   }
 
+  /* As high as the field (the row stretches them), with the corners of the other buttons. */
   .step {
+    display: grid;
+    place-items: center;
     flex: none;
-    width: var(--dimen-min-touch-target);
-    height: var(--dimen-min-touch-target);
-    border: 1px solid var(--outline);
-    border-radius: 50%;
-    background: none;
+    width: var(--dimen-field);
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
     color: var(--primary);
-    font: inherit;
-    font-size: var(--type-title-large);
     cursor: pointer;
+  }
+
+  .step svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
   }
 
   .step:disabled {
@@ -87,7 +99,7 @@
     min-height: var(--dimen-field);
     padding: 0 var(--space-md);
     border: 1px solid var(--outline);
-    border-radius: 12px;
+    border-radius: 8px;
     background: var(--surface-container-highest, var(--surface));
     color: var(--on-surface);
     font: inherit;

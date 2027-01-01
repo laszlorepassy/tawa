@@ -8,7 +8,7 @@
   import { t, type TextKey } from '../i18n.svelte';
   import { install, installOption, promptInstall } from '../../pwa/install.svelte';
   import { askForNotifications, notificationStatus, refreshNotifications, notifications } from '../../pwa/notify.svelte';
-  import { findPushKey, pushOffered, push, turnPushOff, turnPushOn } from '../../pwa/push.svelte';
+  import { findPushKey, declinePush, pushOffered, push, turnPushOn } from '../../pwa/push.svelte';
   import { refreshPush } from '../../pwa/reminders.svelte';
   import { gongOn, remindersPaused, setGongOn, setRemindersPaused } from '../../pwa/reminder-settings';
   import { dismissPersistOffer, readPersistState, requestPersist } from '../../pwa/persist';
@@ -37,7 +37,7 @@
   // The switch turns on from the click itself: the browser asks for the notifications only then.
   const onPush = (on: boolean) => {
     if (!on) {
-      void turnPushOff();
+      void declinePush();
       return;
     }
     void turnPushOn().then((done) => {
@@ -177,11 +177,12 @@
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-sm);
     border: 0;
-    background: none;
+    background: color-mix(in srgb, currentColor 12%, transparent);
     color: var(--primary);
     font: inherit;
     font-size: var(--type-label-large);
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
+    border-radius: 8px;
   }
 </style>

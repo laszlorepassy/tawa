@@ -106,10 +106,10 @@
     padding: 0 var(--space-md);
     border: 0;
     border-radius: 8px;
-    background: none;
+    background: color-mix(in srgb, currentColor 12%, transparent);
     color: var(--primary);
     font: inherit;
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
   }
 
@@ -119,7 +119,9 @@
 
   .add {
     padding: 0 var(--space-lg);
-    border: 1px solid var(--outline);
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
   }
 
   .hint {

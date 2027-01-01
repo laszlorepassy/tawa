@@ -275,7 +275,7 @@
     background: none;
     color: var(--primary);
     font: inherit;
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
   }
 
@@ -284,6 +284,12 @@
     place-items: center;
     width: var(--dimen-min-touch-target);
     padding: 0;
+  }
+
+  .action,
+  .text-action,
+  .add {
+    background: color-mix(in srgb, currentColor 12%, transparent);
   }
 
   .action.destructive {

@@ -108,6 +108,23 @@ export const rememberChoices = (key: string, choices: SetupChoices): void => {
 export const rememberFreeMinutes = (minutes: number): void =>
   rememberChoices(FREE_SETUP_KEY, { minutes: Math.min(Math.max(Math.round(minutes), MIN_TIMER_MINUTES), MAX_TIMER_MINUTES) });
 
+/** The loudness of every bowl and gong, in percent; 100 is the loudness the recordings have. */
+export const VOLUME_KEY = 'sitting_volume';
+export const DEFAULT_VOLUME = 100;
+
+/** A loudness in percent, whole and between 0 and 100; a value that is not a number is the default. */
+export const clampVolume = (percent: number): number =>
+  Number.isFinite(percent) ? Math.min(Math.max(Math.round(percent), 0), 100) : DEFAULT_VOLUME;
+
+/** The loudness last chosen, as the backup keeps it (a text of the percent); the default when none was or it is unreadable. */
+export const readVolume = (): number => {
+  const text = getString(VOLUME_KEY);
+  return text === null || text.trim() === '' ? DEFAULT_VOLUME : clampVolume(Number(text));
+};
+
+/** Keeps the loudness chosen, clamped to 0 to 100. */
+export const rememberVolume = (percent: number): void => setString(VOLUME_KEY, String(clampVolume(percent)));
+
 /** Parses a stored running or interrupted sitting; `null` when it cannot be read as one. */
 export const parseSitting = (json: string): Sitting | null => {
   let value: unknown;

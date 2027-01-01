@@ -132,11 +132,12 @@
     min-height: var(--dimen-min-touch-target);
     padding: var(--space-sm) var(--space-md);
     border: 0;
-    background: transparent;
+    background: color-mix(in srgb, currentColor 12%, transparent);
     color: var(--primary);
     font: inherit;
     font-size: var(--type-label-large);
     cursor: pointer;
+    border-radius: 8px;
   }
 
   .prayer {
@@ -191,9 +192,10 @@
   }
 
   .outlined {
-    border: 1px solid var(--outline);
-    background: transparent;
     color: var(--primary);
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
   }
 
   .actions .pause {

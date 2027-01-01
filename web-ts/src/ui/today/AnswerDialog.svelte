@@ -101,7 +101,7 @@
     justify-content: center;
     background: var(--primary);
     color: var(--on-primary);
-    font-weight: 500;
+    font-weight: 400;
   }
 
   .choice[aria-current='true'] {
@@ -125,10 +125,10 @@
     margin-top: var(--space-sm);
     border: 0;
     border-radius: 8px;
-    background: none;
+    background: color-mix(in srgb, currentColor 12%, transparent);
     color: var(--primary);
     font: inherit;
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
   }
 

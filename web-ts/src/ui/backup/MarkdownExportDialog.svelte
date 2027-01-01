@@ -159,8 +159,9 @@
   }
 
   .cancel {
-    background: none;
+    background: color-mix(in srgb, currentColor 12%, transparent);
     color: var(--primary);
+    border-radius: 8px;
   }
 
   .save {

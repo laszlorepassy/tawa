@@ -5,7 +5,7 @@
   import { MAX_WORDING_LENGTH, ownWording, setOwnWording } from '../settings/settings-store';
   import { SOUND_LABEL, intervalLabel } from './signal-texts';
   import { playSound, stopSound } from './sitting-sound';
-  import { readGeneralSetup, readOwnSetups, rememberChoices, setupFor } from './sitting-settings';
+  import { clampVolume, readGeneralSetup, readOwnSetups, readVolume, rememberChoices, rememberVolume, setupFor } from './sitting-settings';
   import { INTERVALS, SOUNDS, type GongSound, type IntervalGong, type SetupChoices, type SittingText, type SoundChoice } from './sitting-types';
 
   // All that can be set for the sittings of one practice, an icon each (TimerQuickSettings.kt). What is chosen counts at
@@ -17,6 +17,21 @@
   let changes = $state(0);
   const setup = $derived.by(() => (changes, read()));
   let open = $state<'signal' | 'texts' | null>(null);
+  // The loudness of every bowl and gong: read when the signal dialog opens, kept as the slider moves.
+  let volume = $state(readVolume());
+  const openSignal = () => {
+    volume = readVolume();
+    open = 'signal';
+  };
+  // Moving the slider only shows the loudness; its release keeps it and plays a sound as a test.
+  const volumeMoved = (event: Event & { currentTarget: HTMLInputElement }) => {
+    volume = clampVolume(Number(event.currentTarget.value));
+  };
+  const volumeReleased = (event: Event & { currentTarget: HTMLInputElement }) => {
+    volume = clampVolume(Number(event.currentTarget.value));
+    rememberVolume(volume);
+    playSound(setup.startSound !== 'NONE' ? setup.startSound : setup.intervalSound);
+  };
 
   const change = (choices: SetupChoices) => {
     rememberChoices(setupKey, choices);
@@ -54,11 +69,13 @@
 </script>
 
 <div class="icons">
-  <button type="button" class="icon" class:off={silent} aria-label={signalLabel} title={signalLabel} onclick={() => (open = 'signal')}>
-    <Icon name="Bell" />
+  <button type="button" class="icon" class:off={silent} onclick={openSignal}>
+    <span class="glyph"><Icon name="Bell" /></span>
+    <span>{signalLabel}</span>
   </button>
-  <button type="button" class="icon" class:off={shownTexts.length === 0} aria-label={textsLabel} title={textsLabel} onclick={() => (open = 'texts')}>
-    <Icon name="Book" />
+  <button type="button" class="icon" class:off={shownTexts.length === 0} onclick={() => (open = 'texts')}>
+    <span class="glyph"><Icon name="Book" /></span>
+    <span>{textsLabel}</span>
   </button>
 </div>
 
@@ -87,6 +104,13 @@
         </select>
       </label>
     {/if}
+    <label class="field">
+      <span>{t('settings_sitting_volume')}</span>
+      <span class="volume">
+        <input type="range" min="0" max="100" step="5" value={volume} oninput={volumeMoved} onchange={volumeReleased} />
+        <output>{volume} %</output>
+      </span>
+    </label>
   </TodayDialog>
 {:else if open === 'texts'}
   <TodayDialog title={t('timer_quick_texts')} cancelLabel="timer_length_done" onDone={close}>
@@ -113,20 +137,30 @@
 <style>
   .icons {
     display: flex;
-    gap: var(--space-lg);
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-sm);
   }
 
+  /* No frame: a quiet ground, the corners of the other buttons, and the name beside the sign. */
   .icon {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--dimen-min-touch-target);
+    padding: 0 var(--space-lg);
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    color: var(--primary);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .glyph {
     position: relative;
     display: grid;
     place-items: center;
-    width: var(--dimen-min-touch-target);
-    height: var(--dimen-min-touch-target);
-    border: 1px solid var(--outline);
-    border-radius: 50%;
-    background: none;
-    color: var(--primary);
-    cursor: pointer;
   }
 
   /* Off: struck through. */
@@ -134,10 +168,10 @@
     color: var(--on-surface-variant);
   }
 
-  .icon.off::after {
+  .icon.off .glyph::after {
     content: '';
     position: absolute;
-    width: 70%;
+    width: 120%;
     height: 2px;
     background: currentColor;
     rotate: 45deg;
@@ -168,6 +202,25 @@
     resize: vertical;
   }
 
+  .volume {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    min-height: var(--dimen-min-touch-target);
+    color: var(--on-surface);
+  }
+
+  .volume input {
+    flex: 1;
+    accent-color: var(--primary);
+  }
+
+  .volume output {
+    min-width: 3.5em;
+    text-align: end;
+    font-size: var(--type-body-medium);
+  }
+
   .note {
     margin: 0;
     color: var(--on-surface-variant);
@@ -187,9 +240,10 @@
     min-height: var(--dimen-min-touch-target);
     padding: 0;
     border: 0;
-    background: none;
+    background: color-mix(in srgb, currentColor 12%, transparent);
     color: var(--primary);
     font: inherit;
     cursor: pointer;
+    border-radius: 8px;
   }
 </style>

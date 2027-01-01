@@ -46,7 +46,7 @@ Under **Settings**, in *Reminders*, **Pause** stops all reminders for now, and *
 A web page can only speak while it is open. So:
 
 - **While the page is open but not in front**, a notification comes, if you allow notifications (**Settings**, *The app*, **Notifications**).
-- **While the app is closed**, notifications come only if you turn on **Reminders while closed** in *Settings*. Tawa then sends the times of your reminders for the next 14 days to the sync server, but not the names of your practices. If you do not open Tawa for 14 days, the reminders stop.
+- **While the app is closed**, notifications come too: once you allow notifications and have a reminder, Tawa turns on **Reminders while closed** by itself. You can turn it off in *Settings*. Tawa then sends the times of your reminders for the next 3 days to the sync server, but not the names of your practices. If you do not open Tawa for 3 days, the reminders stop.
 - **On an iPhone**, this works only in the app on the Home Screen.
 - Reminders less than 5 minutes apart give one notification.
 - A reminder more than an hour late is not announced. It waits on the **Reminders** screen.
@@ -59,7 +59,7 @@ On a timed practice's page, tap **Begin**. The timer shows the time left in a ri
 - A sitting shorter than a minute is not recorded.
 - When it ends, Tawa shows what was recorded. A sitting stopped early counts towards the daily goal only if you tick **Count it towards the daily goal**. You can also add a **Note**.
 - In *Settings*, under *Sittings*, you choose the signal (**Chime**, **Vibration**, or both), the start and end sounds, and a **Gong during the sitting**: halfway, or every 5 to 60 minutes.
-- **Refuge and intention at the start** and **Dedication of merit at the end** are optional and off by default. You can change their texts.
+- **Opening prayer (refuge and intention)** and **Closing prayer (dedication of merit)** are optional and off by default. You can change their texts.
 
 ## Malas
 
@@ -105,8 +105,8 @@ Keep the code to yourself. Whoever has it can read your records.
 
 Open **More**, **Backup and restore**.
 
-- **Export data** saves all your practices, records and settings in one file.
-- **Import data** replaces everything on this device with the file. Before that, Tawa saves the present data. **Undo** brings it back at once, and **Restore the data from before the last import** brings it back later.
+- **Save to a file** saves all your practices, records and settings in one file.
+- **Restore from a backup** replaces everything on this device with the file. Before that, Tawa saves the present data. **Undo** brings it back at once, and **Bring back the data from before the last restore** brings it back later.
 - **Export to Markdown** saves the days you choose as tables.
 - **Daily backup to a folder** (*Backup and restore*, on a computer in Chrome or Edge): choose a folder once, for example one that Google Drive, OneDrive or Dropbox keeps in step, and Tawa saves into it every day it is open. The last 30 daily files are kept. Tawa tells you if the browser asks for permission again. The files are not encrypted.
 - **Weekly backup reminder** (in the same place) is on from the start. When a week has passed without a backup, Tawa offers to save a file; it downloads nothing by itself.
@@ -125,6 +125,6 @@ Open **More**, **Backup and restore**.
 The Android, Windows and Linux apps are discontinued. To move your data:
 
 1. In the old app, open **More**, **Backup and restore**, and tap **Export data**. Save the file.
-2. Here, open **More**, **Backup and restore**, and tap **Import data**. Choose the file.
+2. Here, open **More**, **Backup and restore**, and tap **Restore from a backup**. Choose the file.
 
-The import replaces all data here, so do it on a new Tawa.
+The restore replaces all data here, so do it on a new Tawa.

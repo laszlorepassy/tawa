@@ -27,6 +27,9 @@ import { loopTick, type PlanMark } from './reminder-loop';
 import { upcomingReminders } from './upcoming';
 import { ReminderQuestion, type Notice } from './reminder-question';
 import { reminderAnswers } from './reminder-answers';
+import { loadShown, pickShown, saveShown } from './shown-reminders';
+import { applyBadge, badgeFor, openReminderCount } from './app-badge';
+import { readToday } from '../ui/today/today-data';
 
 /** The day the come-back reminder last sounded. */
 const COME_BACK_SOUNDED_KEY = 'come_back_sounded';
@@ -94,14 +97,16 @@ const ask = (notice: Notice): void => {
   asked.list = [...asked.list, notice];
 };
 
-/** The reminders told by a notification, by its tag: a tap on it brings up the question. */
-const notified = new Map<string, Notice>();
+/** The reminders told by a notification, by its tag: a tap on it brings up the question. Kept in the session, so that a
+ * quiet update's reload of the page does not lose them. */
+const notified = loadShown<Notice>(sessionStorage);
 
 const tapped = (tag: string): void => {
   // A push of the closed app has a tag of its own: it is about the latest one.
-  const notice = notified.get(tag) ?? [...notified.values()].at(-1);
+  const notice = pickShown(notified, tag);
   if (notice) ask(notice);
   notified.clear();
+  saveShown(sessionStorage, notified);
 };
 
 /**
@@ -124,6 +129,7 @@ const announce = (fired: Fired): void => {
   } else {
     const tag = `tawa-reminder-${occurrence.id}`;
     notified.set(tag, notice);
+    saveShown(sessionStorage, notified);
     showNotification(name, t('web_notification_reminder'), tag, () => tapped(tag));
   }
 };
@@ -155,6 +161,7 @@ export const checkReminders = async (): Promise<void> => {
       if (f.posted) announce(f);
     }
     if (fired.length > 0) await refreshPush();
+    await refreshBadge();
     if (!paused) await checkComeBack(nowMs);
   } catch (failure) {
     console.error(failure);
@@ -164,6 +171,25 @@ export const checkReminders = async (): Promise<void> => {
       again = false;
       void checkReminders();
     }
+  }
+};
+
+/**
+ * The number on the app's icon: the reminders of today that are still open, as the Reminders screen counts them (see
+ * app-badge.ts). Cleared while the reminders are paused. Read on the day of now, so a day change is seen at the next look.
+ */
+export const refreshBadge = async (): Promise<void> => {
+  if (dbStatus() !== 'ready') return;
+  if (remindersPaused()) {
+    applyBadge(badgeFor(0, true));
+    return;
+  }
+  try {
+    const today = localClock(Date.now()).date;
+    const data = await write((db) => readToday(db, today));
+    applyBadge(badgeFor(openReminderCount(data.rows), false));
+  } catch (failure) {
+    console.error(failure);
   }
 };
 
@@ -254,7 +280,10 @@ export const startReminders = (): void => {
   let soon: ReturnType<typeof setTimeout> | undefined;
   onDataChanged(() => {
     clearTimeout(soon);
-    soon = setTimeout(() => void refreshPush(), 1000);
+    soon = setTimeout(() => {
+      void refreshPush();
+      void refreshBadge();
+    }, 1000);
   });
   navigator.serviceWorker?.addEventListener('message', (event: MessageEvent<unknown>) => {
     const data = event.data as { type?: unknown; tag?: unknown } | null;

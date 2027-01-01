@@ -1,6 +1,9 @@
 // The browser's notifications: what it says (for the notice over the app and the settings row, so that an answer given in
 // one is seen in the other), the question itself, and the notification of a reminder. A port of WebNotifications.kt.
-import { notificationOfferDue, notificationStatusOf, shouldNotify, type NotificationStatus } from './notice-rules';
+import { notificationStatusOf, shouldNotify, type NotificationStatus } from './notice-rules';
+import { notificationsOffered, settleAttempt } from './permission-rules';
+import { showMessage } from '../ui/snackbar.svelte';
+import { t } from '../ui/i18n.svelte';
 
 const permissionOf = (): string => ('Notification' in window ? Notification.permission : 'unsupported');
 
@@ -18,17 +21,22 @@ export const notificationStatus = (): NotificationStatus => notificationStatusOf
  * Asks the browser, when it was not asked before. It must be called straight from a click: a browser that does not see the
  * user's gesture shows nothing, and the question stays open for the next time.
  */
-export const askForNotifications = (): void => {
+export const askForNotifications = (): Promise<void> => {
   refreshNotifications();
-  if (notifications.permission !== 'default') return;
-  void Notification.requestPermission().then((answer) => {
-    notifications.permission = answer;
-  });
+  if (notifications.permission !== 'default') return Promise.resolve();
+  // Whatever the browser answers, the offer is put off for this visit; a refusal is told.
+  return settleAttempt(async () => (await Notification.requestPermission()) === 'granted', {
+    refresh: refreshNotifications,
+    putOff: () => (laterThisVisit = true),
+    failed: () => showMessage(t('web_permission_refused')),
+  }).then(() => undefined);
 };
 
 /** The state of the notice over the app: the offer, unless it was put off for this visit. */
 let laterThisVisit = $state(false);
-export const offerNotifications = (): boolean => notificationOfferDue(notifications.permission, laterThisVisit);
+/** The offer is made only once there is a reminder to tell of (`hasReminder`), and not put off for this visit. */
+export const offerNotifications = (hasReminder: boolean): boolean =>
+  notificationsOffered({ hasReminder, permission: notifications.permission, laterThisVisit });
 export const putOffNotifications = (): void => {
   laterThisVisit = true;
 };

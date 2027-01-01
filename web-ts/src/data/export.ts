@@ -22,6 +22,7 @@ export const TEXT_KEYS: readonly string[] = [
   'sitting_text_opening_own',
   'sitting_text_dedication_own',
   'sitting_interval_gong',
+  'sitting_volume',
   'sitting_practice_setups',
   'windows_language',
   'windows_theme',

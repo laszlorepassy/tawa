@@ -264,12 +264,12 @@
   .choices button {
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-md);
-    border: 1px solid var(--outline);
-    border-radius: 8px;
-    background: none;
     color: var(--primary);
     font: inherit;
     cursor: pointer;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
   }
 
   .actions {
@@ -286,7 +286,7 @@
     padding: 0 var(--space-lg);
     border: 0;
     border-radius: 8px;
-    background: none;
+    background: color-mix(in srgb, currentColor 12%, transparent);
     color: var(--primary);
     cursor: pointer;
   }

@@ -7,6 +7,9 @@ import { dbStatus, write } from '../../data/app-db.svelte';
 import { readAllSettings } from '../settings/settings-store';
 import { dailyFileName, filesToRemove } from './folder-rules';
 import { recordManualBackup } from './weekly-download.svelte';
+import { settleAttempt } from '../../pwa/permission-rules';
+import { showMessage } from '../snackbar.svelte';
+import { t } from '../i18n.svelte';
 
 type Access = { mode: 'readwrite' };
 /** What the DOM types leave out of a folder handle. */
@@ -33,8 +36,14 @@ export const folderBackup = $state({
   savedAt: Number(localStorage.getItem(SAVED_KEY)) || (null as number | null),
   /** The browser wants a click before it lets the folder be written again. */
   needsPermission: false,
+  /** "Not now" was chosen on the dialog for this visit. Kept here: the dialog is shown again after a sitting. */
+  putOff: false,
   failed: false,
 });
+
+export const putOffFolder = (): void => {
+  folderBackup.putOff = true;
+};
 
 const request = <T>(run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> =>
   new Promise((resolve, reject) => {
@@ -123,10 +132,19 @@ export const chooseFolder = async (): Promise<void> => {
   await check();
 };
 
-/** The click that the browser wants before the folder may be written again. */
-export const allowFolder = async (): Promise<void> => {
-  if (folder && (await folder.requestPermission({ mode: 'readwrite' })) === 'granted') await check();
-};
+/**
+ * The click that the browser wants before the folder may be written again. Whatever the answer, the dialog is put off for
+ * this visit; a refusal is told.
+ */
+export const allowFolder = (): Promise<void> =>
+  settleAttempt(
+    async () => {
+      if (!folder || (await folder.requestPermission({ mode: 'readwrite' })) !== 'granted') return false;
+      await check();
+      return true;
+    },
+    { putOff: putOffFolder, failed: () => showMessage(t('web_folder_refused')) },
+  ).then(() => undefined);
 
 /** Ends the daily backup; the files already written stay. */
 export const forgetFolder = async (): Promise<void> => {

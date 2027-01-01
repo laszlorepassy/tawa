@@ -76,6 +76,10 @@ export class Push extends DurableObject {
     const isDue = plan.times.some((time) => time <= now && time > now - STALE_MS);
     // A failed push is not tried again: the next time will be.
     const status = isDue ? await send(plan.endpoint, this.env).catch(() => 0) : 0;
+    // The app may have sent a plan, or forgotten this one, during the push: what is stored now is the newer word, and
+    // this one must not write the old endpoint and times back over it, nor recreate what was forgotten.
+    const current = await this.ctx.storage.get("plan");
+    if (JSON.stringify(current ?? null) !== JSON.stringify(plan)) return;
     // The subscription has ended.
     if (status === 404 || status === 410) return this.forget();
     await this.plan(plan.endpoint, later);

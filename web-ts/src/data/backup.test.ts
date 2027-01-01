@@ -102,6 +102,7 @@ const GOLDEN = `{
         "sitting_text_opening_own": null,
         "sitting_text_dedication_own": null,
         "sitting_interval_gong": null,
+        "sitting_volume": null,
         "sitting_practice_setups": null,
         "windows_language": null,
         "windows_theme": null,

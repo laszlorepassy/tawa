@@ -41,11 +41,11 @@
     padding: 0 var(--space-sm);
     border: 0;
     border-radius: 8px;
-    background: none;
+    background: color-mix(in srgb, currentColor 12%, transparent);
     color: var(--primary);
     font: inherit;
     font-size: var(--type-label-large);
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
   }
 </style>

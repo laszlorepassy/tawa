@@ -237,10 +237,11 @@
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-md);
     border: 0;
-    background: none;
+    background: color-mix(in srgb, currentColor 12%, transparent);
     color: var(--error);
     font: inherit;
     cursor: pointer;
+    border-radius: 8px;
   }
 
   .hint {
@@ -263,7 +264,7 @@
     background: var(--primary);
     color: var(--on-primary);
     font: inherit;
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
   }
 

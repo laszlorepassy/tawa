@@ -117,7 +117,7 @@
     padding: 0 var(--space-md);
     border-radius: 8px;
     font: inherit;
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
   }
 
@@ -128,14 +128,16 @@
 
   .text {
     border: 0;
-    background: none;
+    background: color-mix(in srgb, currentColor 12%, transparent);
     color: var(--primary);
+    border-radius: 8px;
   }
 
   .outlined {
-    border: 1px solid var(--outline);
-    background: none;
     color: var(--primary);
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
   }
 
   .filled {

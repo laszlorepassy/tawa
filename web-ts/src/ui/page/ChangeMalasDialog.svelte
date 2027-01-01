@@ -78,13 +78,13 @@
   .day {
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-md);
-    border: 1px solid var(--outline);
-    border-radius: 12px;
-    background: none;
     color: var(--on-surface);
     font: inherit;
     text-align: start;
     cursor: pointer;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
   }
 
   .day:disabled {
@@ -105,7 +105,7 @@
     background: var(--primary);
     color: var(--on-primary);
     font: inherit;
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
   }
 

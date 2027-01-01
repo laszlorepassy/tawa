@@ -7,7 +7,6 @@ import {
   addMantraMalas,
   addToDay,
   answerInApp,
-  clearAnswer,
   correctSittingMinutes,
   countMantra,
   deleteSittings,
@@ -18,7 +17,6 @@ import {
   type Noted,
 } from '../../data/entries';
 import { setPracticeTimer } from '../../data/practices';
-import { entriesOfDay } from '../../data/queries';
 import { NO_SLOT } from '../../data/rows';
 import type { LocalDate, PracticeType } from '../../domain/model';
 import type { TodaySlot } from '../../domain/today';
@@ -84,22 +82,6 @@ export const finishToday = (practiceId: number, date: LocalDate, open: TodaySlot
       return { value: open.slotId ?? NO_SLOT, record: noted.record };
     }
     return addExtra(db, env, practiceId, date);
-  });
-
-/**
- * Takes back the last "done" of a day: first one beyond the reminder times (the lowest slot id), else the last answer of
- * a reminder time.
- */
-export const takeBackToday = (practiceId: number, date: LocalDate, slots: TodaySlot[]): Promise<void> =>
-  change(async (db): Promise<Noted<void>> => {
-    const times = new Set(slots.map((s) => s.slotId ?? NO_SLOT));
-    const extra = (await entriesOfDay(db.exec, practiceId, date))
-      .filter((e) => e.status === 'COMPLETED' && !times.has(e.slotId))
-      .sort((a, b) => a.slotId - b.slotId)[0];
-    if (extra) return clearAnswer(db, env, practiceId, date, extra.slotId);
-    const slot = [...slots].reverse().find((s) => s.status === 'COMPLETED');
-    if (!slot) return { value: undefined, record: null };
-    return clearAnswer(db, env, practiceId, date, slot.slotId, slot.occurrenceId);
   });
 
 /** The note of a time just done. */

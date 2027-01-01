@@ -27,13 +27,15 @@
   import SyncScreen from './ui/sync/SyncScreen.svelte';
   import JoinSyncScreen from './ui/sync/JoinSyncScreen.svelte';
   import { showStartOn } from './ui/start/welcome';
+  import { takeQuietReload } from './pwa/updates.svelte';
   import { dbStatus, retryOpen } from './data/app-db.svelte';
   import { onSettingsNotSaved } from './data/settings';
   import ReminderQuestion from './ui/pwa/ReminderQuestion.svelte';
   import UnassignedSittingDialog from './ui/sitting/UnassignedSittingDialog.svelte';
   import { showMessage } from './ui/snackbar.svelte';
   import { t } from './ui/i18n.svelte';
-  import { back, go, nav } from './ui/nav.svelte';
+  import { back, go, nav, startAt } from './ui/nav.svelte';
+  import { takeShortcut } from './ui/shortcuts';
   import { HOME, SCREEN_LABELS, isUnderMore, type MainScreen, type Route } from './ui/routes';
   import { untrack } from 'svelte';
 
@@ -46,8 +48,12 @@
   applyAppearance();
   // A setting the browser has no room for is said so, rather than dropped without a word.
   onSettingsNotSaved(() => showMessage(t('web_settings_not_saved')));
-  // The start screen is shown at every start, until it is turned off on it or in the settings.
-  if (showStartOn()) go({ name: 'start' });
+  // The start screen is shown at every start, until it is turned off on it or in the settings. A reload by a quiet update
+  // is not a start. A shortcut of the icon (ui/shortcuts.ts) opens its page at once, without the start screen.
+  const quietReload = takeQuietReload();
+  const shortcut = takeShortcut();
+  if (shortcut) startAt(shortcut);
+  else if (!quietReload && showStartOn()) go({ name: 'start' });
 
   // A sitting that was running when the page went away goes on, once the data is open (it is recorded from there).
   // The weekly backup is checked then too.
@@ -239,7 +245,7 @@
     background: var(--primary);
     color: var(--on-primary);
     font: inherit;
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
   }
 </style>

@@ -324,13 +324,13 @@
   .templates-button {
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-lg);
-    border: 1px solid var(--outline);
-    border-radius: 8px;
-    background: none;
     color: var(--primary);
     font: inherit;
-    font-weight: 500;
+    font-weight: 400;
     cursor: pointer;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
   }
 
   .removal {

@@ -211,12 +211,12 @@
   .outlined {
     height: 2.75rem;
     padding: 0 var(--space-lg);
-    border: 1px solid var(--outline);
-    border-radius: 8px;
-    background: transparent;
     color: var(--primary);
     font: inherit;
     cursor: pointer;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
   }
 
   .outlined:disabled {

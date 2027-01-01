@@ -111,6 +111,6 @@
     padding: 0 var(--space-md);
     border-radius: 8px;
     color: var(--primary);
-    font-weight: 500;
+    font-weight: 400;
   }
 </style>

@@ -125,7 +125,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: min(var(--type-label-medium), 12px);
-    font-weight: 500;
+    font-weight: 400;
   }
 
   @media (min-width: 600px) {

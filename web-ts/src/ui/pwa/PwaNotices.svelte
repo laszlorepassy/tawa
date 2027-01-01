@@ -1,19 +1,22 @@
 <script lang="ts">
-  // The notes over the app, one at a time: a new version, the come-back reminder, the weekly backup, the permanent storage,
-  // the reminders of the closed app, the notifications, and the install offer (or the iPhone guide). None blocks the app.
+  // The notes over the app, one at a time: the come-back reminder, the weekly backup, the permanent storage,
+  // the notifications, and the install offer (or the iPhone guide). Those that ask for a permission are dialogs that
+  // must be answered (PermissionDialog); the others are at the bottom and block nothing.
+  import { untrack } from 'svelte';
   import { live } from '../../data/app-db.svelte';
   import { allPractices, allSlots } from '../../data/queries';
   import { dismissPersistOffer, readPersistState, requestPersist } from '../../pwa/persist';
   import { persistNoticeFor, type PersistState } from '../../pwa/persist-rules';
   import { askForNotifications, notifications, offerNotifications, putOffNotifications } from '../../pwa/notify.svelte';
   import { dismissInstallOffer, installNotice, promptInstall } from '../../pwa/install.svelte';
-  import { findPushKey, forgetLostPush, push, turnPushOn } from '../../pwa/push.svelte';
+  import { findPushKey, push, pushAsk, turnPushOnQuietly } from '../../pwa/push.svelte';
+  import { folderDialogDue, pushAutoDue } from '../../pwa/permission-rules';
   import { comeBack, dismissComeBack, refreshPush } from '../../pwa/reminders.svelte';
-  import { allowFolder, folderBackup } from '../backup/folder-backup.svelte';
+  import { allowFolder, folderBackup, putOffFolder } from '../backup/folder-backup.svelte';
   import { putOffWeeklyBackup, saveWeeklyBackup, weeklyNotice } from '../backup/weekly-download.svelte';
-  import { takeUpdate, updates } from '../../pwa/updates.svelte';
   import { t } from '../i18n.svelte';
   import Notice from './Notice.svelte';
+  import PermissionDialog from './PermissionDialog.svelte';
   import { withHint } from './pwa-texts';
 
   // The notice about the storage is asked only once there are records to keep: the first start is not greeted with a warning.
@@ -26,30 +29,31 @@
   });
 
   const persistNotice = $derived(persist ? persistNoticeFor({ ...persist, refused: refusedThisVisit }) : { kind: 'HIDDEN' as const });
-  // Put off until the next visit.
-  let folderPutOff = $state(false);
   const hasRecords = $derived((practices.value?.length ?? 0) > 0);
 
-  // The reminders of the closed app are offered once there is a reminder to tell of.
-  const PUSH_OFFER_KEY = 'tawa.push-offer-dismissed';
+  // The reminders of the closed app are not asked about: they are turned on once the notifications are allowed.
   const slots = live((db) => allSlots(db.exec));
   const hasReminder = $derived(slots.value?.some((slot) => slot.enabled) ?? false);
-  let pushDismissed = $state(localStorage.getItem(PUSH_OFFER_KEY) !== null);
-  const pushWanted = $derived(hasReminder && !push.on && !pushDismissed && notifications.permission !== 'denied');
+  // The relay's key is asked for early, so that it is at hand at the click that allows the notifications.
   $effect(() => {
-    if (pushWanted || push.lost) void findPushKey();
+    if (hasReminder && !push.on && !push.declined) void findPushKey();
   });
-  const dismissPushOffer = () => {
-    localStorage.setItem(PUSH_OFFER_KEY, '1');
-    pushDismissed = true;
-    // Not asked about the notifications right after.
-    putOffNotifications();
-  };
-  // Straight from the click: the browser asks for the notifications within it.
-  const allowPush = () => {
-    void turnPushOn().then((done) => {
+  const pushOn = () =>
+    void turnPushOnQuietly().then((done) => {
       if (done) void refreshPush();
     });
+  $effect(() => {
+    const due = pushAutoDue({ hasReminder, on: push.on, declined: push.declined, triedThisVisit: pushAsk.thisVisit, permission: notifications.permission });
+    if (due && push.key !== null) untrack(pushOn);
+  });
+  // Straight from the click, as some browsers subscribe only within one.
+  const allowNotifications = () => {
+    if (push.key === null || push.declined) {
+      void askForNotifications();
+      return;
+    }
+    putOffNotifications();
+    pushOn();
   };
 
   // The request goes out at once, from the click; only its answer is waited for.
@@ -74,52 +78,49 @@
 </script>
 
 <div class="stack">
-  {#if updates.waiting}
-    <Notice message={t('web_update_offer')}>
-      <button type="button" onclick={takeUpdate}>{t('web_update_button')}</button>
-    </Notice>
-  {:else if comeBack.shown}
+  {#if comeBack.shown}
     <Notice message={t('come_back_message')}>
       <button type="button" onclick={dismissComeBack}>{t('web_backup_dismiss')}</button>
     </Notice>
-  {:else if folderBackup.needsPermission && !folderPutOff}
-    <Notice message={t('web_folder_permission')}>
-      <button type="button" onclick={() => (folderPutOff = true)}>{t('web_notifications_later')}</button>
-      <button type="button" onclick={() => void allowFolder()}>{t('web_folder_allow')}</button>
-    </Notice>
+  {:else if folderDialogDue(folderBackup)}
+    <PermissionDialog
+      message={t('web_folder_permission')}
+      laterLabel={t('web_notifications_later')}
+      onLater={putOffFolder}
+      allowLabel={t('web_folder_allow')}
+      onAllow={() => void allowFolder()}
+    />
   {:else if weeklyNotice.due}
     <Notice message={t('web_weekly_due_text')}>
       <button type="button" onclick={putOffWeeklyBackup}>{t('web_notifications_later')}</button>
       <button type="button" onclick={() => void saveWeeklyBackup().catch(console.error)}>{t('mala_count_save')}</button>
     </Notice>
   {:else if hasRecords && persistNotice.kind === 'ASK'}
-    <Notice message={withHint(t('web_persist_text'), persistNotice.hint)}>
-      <button type="button" onclick={laterPersist}>{t('web_persist_later')}</button>
-      <button type="button" onclick={allowPersist}>{t('web_persist_allow')}</button>
-    </Notice>
+    <PermissionDialog
+      message={withHint(t('web_persist_text'), persistNotice.hint)}
+      laterLabel={t('web_persist_later')}
+      onLater={laterPersist}
+      allowLabel={t('web_persist_allow')}
+      onAllow={allowPersist}
+    />
   {:else if hasRecords && persistNotice.kind === 'REFUSED'}
-    <Notice message={withHint(t('web_persist_refused'), persistNotice.hint)}>
-      <button type="button" onclick={() => (refusedThisVisit = false)}>{t('web_backup_dismiss')}</button>
-    </Notice>
+    <PermissionDialog
+      message={withHint(t('web_persist_refused'), persistNotice.hint)}
+      allowLabel={t('web_backup_dismiss')}
+      onAllow={() => (refusedThisVisit = false)}
+    />
   {:else if hasRecords && persistNotice.kind === 'UNSUPPORTED'}
     <Notice message={t('web_persist_unsupported')}>
       <button type="button" onclick={laterPersist}>{t('web_backup_dismiss')}</button>
     </Notice>
-  {:else if push.lost && push.key !== null}
-    <Notice message={t('web_push_lost')}>
-      <button type="button" onclick={forgetLostPush}>{t('web_notifications_later')}</button>
-      <button type="button" onclick={allowPush}>{t('web_push_turn_on')}</button>
-    </Notice>
-  {:else if pushWanted && push.key !== null}
-    <Notice message={t('web_push_offer')}>
-      <button type="button" onclick={dismissPushOffer}>{t('web_notifications_later')}</button>
-      <button type="button" onclick={allowPush}>{t('web_push_turn_on')}</button>
-    </Notice>
-  {:else if offerNotifications()}
-    <Notice message={t('web_notifications_prompt')}>
-      <button type="button" onclick={putOffNotifications}>{t('web_notifications_later')}</button>
-      <button type="button" onclick={askForNotifications}>{t('web_notifications_allow')}</button>
-    </Notice>
+  {:else if offerNotifications(hasReminder)}
+    <PermissionDialog
+      message={t('web_notifications_prompt')}
+      laterLabel={t('web_notifications_later')}
+      onLater={putOffNotifications}
+      allowLabel={t('web_notifications_allow')}
+      onAllow={allowNotifications}
+    />
   {:else if installNotice() === 'PROMPT'}
     <Notice message={t('web_install_offer')}>
       <button type="button" onclick={dismissInstallOffer}>{t('web_notifications_later')}</button>

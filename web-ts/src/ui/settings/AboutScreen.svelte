@@ -131,13 +131,13 @@
     flex: none;
     min-height: 2rem;
     padding: 0 var(--space-md);
-    border: 1px solid var(--outline);
-    border-radius: 8px;
-    background: none;
     color: var(--primary);
     font: inherit;
     font-size: var(--type-body-medium);
     cursor: pointer;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
   }
 
   /* As the title and the subtitle of the other rows (SettingsNavigationRow). */

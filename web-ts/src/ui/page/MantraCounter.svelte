@@ -9,6 +9,7 @@
   import { LIGHT_SCHEME, contrastingInk, parseHex, practiceFill, toHex } from '../theme';
   import { looseSentence, malasOfGoalText } from './page-texts';
   import { getBoolean, setBoolean } from '../../data/settings';
+  import { keepScreenOn, type WakeLockApi } from './screen-wake';
 
   // One mantra on the whole screen: a tap anywhere counts one, and the ring fills with the mala. Taps are never dropped:
   // each one counts, the writes wait in turn. A vibration tells when a mala is full, where the device can vibrate. The
@@ -49,24 +50,7 @@
     known = mantra.total;
   });
 
-  $effect(() => {
-    let lock: { release(): Promise<void> } | null = null;
-    let cancelled = false;
-    const wakeLock = (navigator as Navigator & {
-      wakeLock?: { request(type: 'screen'): Promise<{ release(): Promise<void> }> };
-    }).wakeLock;
-    wakeLock?.request('screen').then(
-      (acquired) => {
-        if (cancelled) void acquired.release();
-        else lock = acquired;
-      },
-      () => {},
-    );
-    return () => {
-      cancelled = true;
-      void lock?.release().catch(() => {});
-    };
-  });
+  $effect(() => keepScreenOn((navigator as Navigator & { wakeLock?: WakeLockApi }).wakeLock, document));
 
   const countOne = () => attempt(onCount);
   const attempt = async (change: () => Promise<void>) => {
@@ -156,21 +140,18 @@
   }
 
   .icon {
-    min-height: var(--dimen-min-touch-target);
-    border: 1px solid currentColor;
-    background: none;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
-  }
-
-  .icon {
     display: grid;
     flex: none;
     place-items: center;
     width: var(--dimen-min-touch-target);
+    min-height: var(--dimen-min-touch-target);
     padding: 0;
-    border-radius: 50%;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
   }
 
   .help {
@@ -248,9 +229,9 @@
     width: 1.75rem;
     height: 1.75rem;
     padding: 0;
-    border: 1px solid currentColor;
-    border-radius: 50%;
-    background: none;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, currentColor 12%, transparent);
     color: inherit;
     pointer-events: auto;
     cursor: pointer;

@@ -94,16 +94,16 @@
     min-width: var(--dimen-min-touch-target);
     min-height: var(--dimen-min-touch-target);
     padding: 0 var(--space-md);
-    border: 1px solid var(--outline);
-    border-radius: 8px;
-    background: none;
     color: var(--on-surface);
     font: inherit;
     cursor: pointer;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
   }
 
   .chip[aria-pressed='true'] {
-    background: var(--secondary-container);
-    color: var(--on-secondary-container);
+    background: var(--primary);
+    color: var(--on-primary);
   }
 </style>

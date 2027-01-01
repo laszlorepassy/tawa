@@ -1,4 +1,4 @@
-// Reminders while the app is closed (Web Push), off until turned on in the settings. The relay is told only the times of
+// Reminders while the app is closed (Web Push), on once the notifications are allowed, unless turned off in the settings. The relay is told only the times of
 // the reminders (and the subscription); the names stay in the browser, where the service worker reads them (public/sw.js).
 // A port of WebPush.kt, with the same relay protocol: the key at /push/key, and POST /push/<id> with the endpoint and times.
 import {
@@ -13,24 +13,31 @@ import {
   type SentTimes,
 } from './push-rules';
 import { RELAY_URL } from '../sync/relay';
+import { notifications, refreshNotifications } from './notify.svelte';
+import { settleAttempt } from './permission-rules';
+import { showMessage } from '../ui/snackbar.svelte';
+import { t } from '../ui/i18n.svelte';
 
 const ADDRESS = pushAddressOf(RELAY_URL);
+/** Set when the user turned them off (or put off the offer there once was): they are then not turned on by themselves. */
+const DECLINED_KEY = 'tawa.push-offer-dismissed';
+
+/** Whether the turning on was tried in this visit: it is then not tried by itself again until the page is opened anew. */
+export const pushAsk = $state({ thisVisit: false });
 
 /** `key`: the relay's public key, `null` until it is known or where there is no push. `on`: this browser has a subscription. */
 export const push = $state({
   key: null as string | null,
   on: localStorage.getItem(PUSH_ID_KEY) !== null,
-  /** It was on, but the browser took it away and it could not be renewed: the page says so. */
-  lost: localStorage.getItem('tawa.push-lost') !== null,
+  /** The user turned them off. */
+  declined: localStorage.getItem(DECLINED_KEY) !== null,
 });
 
-const setLost = (lost: boolean): void => {
-  if (lost) localStorage.setItem('tawa.push-lost', '1');
-  else localStorage.removeItem('tawa.push-lost');
-  push.lost = lost;
+const setDeclined = (declined: boolean): void => {
+  if (declined) localStorage.setItem(DECLINED_KEY, '1');
+  else localStorage.removeItem(DECLINED_KEY);
+  push.declined = declined;
 };
-
-export const forgetLostPush = (): void => setLost(false);
 
 /** Whether the switch is offered at all: on, or the relay's key is known. */
 export const pushOffered = (): boolean => push.on || push.key !== null;
@@ -51,14 +58,44 @@ export const findPushKey = async (): Promise<void> => {
 };
 
 /**
- * Turns the reminders on: asks the browser for the notifications, and subscribes. It must be called straight from the
- * click on the switch, so the browser sees the user's gesture. Resolves `true` when it is on.
+ * Turns the reminders on from the switch of the settings: asks the browser for the notifications, and subscribes. It must be
+ * called straight from the click, so the browser sees the user's gesture. Resolves `true` when it is on; a failure is told.
  */
-export const turnPushOn = async (): Promise<boolean> => {
+export const turnPushOn = (): Promise<boolean> => {
+  setDeclined(false);
+  return settleAttempt(subscribeForPush, {
+    refresh: refreshNotifications,
+    putOff: () => (pushAsk.thisVisit = true),
+    failed: () => showMessage(t('web_push_failed')),
+  });
+};
+
+/**
+ * Turns them on without a question of the app: once the notifications are allowed, or from the click that allows them. A
+ * failure is silent (the settings switch remains), but a refusal of the browser's question is told.
+ */
+export const turnPushOnQuietly = (): Promise<boolean> =>
+  settleAttempt(subscribeForPush, {
+    refresh: refreshNotifications,
+    putOff: () => (pushAsk.thisVisit = true),
+    failed: () => {
+      if (notifications.permission === 'denied') showMessage(t('web_permission_refused'));
+    },
+  });
+
+/** The switch turned off by the user. */
+export const declinePush = (): Promise<void> => {
+  setDeclined(true);
+  return turnPushOff();
+};
+
+const subscribeForPush = async (): Promise<boolean> => {
   const serverKey = push.key;
   if (serverKey === null) return false;
   try {
     if ((await Notification.requestPermission()) !== 'granted') return false;
+    // The browser has answered: the cached permission is read again before the subscription, so that nothing asks twice.
+    refreshNotifications();
     const registration = await navigator.serviceWorker.ready;
     const old = await registration.pushManager.getSubscription();
     if (old) await old.unsubscribe();
@@ -66,7 +103,6 @@ export const turnPushOn = async (): Promise<boolean> => {
     localStorage.removeItem(PUSH_SENT_KEY);
     localStorage.setItem(PUSH_ID_KEY, randomHex(crypto.getRandomValues(new Uint8Array(32))));
     push.on = true;
-    setLost(false);
     lastPlan = null;
     return true;
   } catch (failure) {
@@ -130,7 +166,6 @@ const renew = async (registration: ServiceWorkerRegistration): Promise<PushSubsc
     return registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: push.key });
   }
   await turnPushOff();
-  setLost(true);
   return null;
 };
 

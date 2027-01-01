@@ -9,7 +9,7 @@ export const PUSH_SENT_KEY = 'tawa.push.sent';
 /** The cache where the plan is left for the service worker. */
 export const PUSH_CACHE = 'push-tawa';
 /** How many days of reminders the relay is given: after so long without opening the app, they stop. */
-export const PUSH_DAYS = 14;
+export const PUSH_DAYS = 3;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -32,7 +32,7 @@ export interface SentTimes {
 
 /**
  * Whether the relay already has these [wanted] times for this subscription, so that nothing is sent. Times that have
- * passed are no change; a time added, or taken away while still to come, is one; so is a list that reaches two days
+ * passed are no change; a time added, or taken away while still to come, is one; so is a list that reaches half a day
  * short of its last time.
  */
 export const alreadySent = (before: SentTimes | null, endpoint: string, wanted: readonly number[], now: number): boolean => {
@@ -43,7 +43,7 @@ export const alreadySent = (before: SentTimes | null, endpoint: string, wanted: 
     open.every((time) => wanted.includes(time)) &&
     wanted.every((time) => open.includes(time) || (last > 0 && time > last));
   const lastWanted = wanted.length > 0 ? (wanted[wanted.length - 1] ?? 0) : 0;
-  return same && (wanted.length === 0 || lastWanted - last < 2 * DAY_MS);
+  return same && (wanted.length === 0 || lastWanted - last < DAY_MS / 2);
 };
 
 /** The subscription id: [bytes] random bytes as hex, which is what the relay's address is made of. */

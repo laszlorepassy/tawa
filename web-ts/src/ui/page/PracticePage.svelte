@@ -15,11 +15,12 @@
   import type { Route } from '../routes';
   import NoteDialog from '../today/NoteDialog.svelte';
   import ChangeMalasDialog from './ChangeMalasDialog.svelte';
+  import ChangeTimesDialog from './ChangeTimesDialog.svelte';
   import MalaRecords from './MalaRecords.svelte';
   import MantraCounter from './MantraCounter.svelte';
   import TodayCard from './TodayCard.svelte';
-  import { countOneMantra, resetMala, saveNoteOfSlot, setMalasOfDay } from './page-actions';
-  import { mantraSummary, sittingsTodaySentence, weekText } from './page-texts';
+  import { countOneMantra, resetMala, saveNoteOfSlot, setMalasOfDay, setTimesOf } from './page-actions';
+  import { goalEstimateText, mantraSummary, sittingsTodaySentence, weekText } from './page-texts';
   import { createRunner } from './runner.svelte';
 
   let { practiceId, from, onBeginSitting }: {
@@ -58,7 +59,7 @@
   }
 
   /** The question open now: the malas of a day, or the note of a finished one, as it was when it was opened. */
-  type Dialog = { kind: 'malas'; date: LocalDate } | { kind: 'note'; date: LocalDate; slotId: number };
+  type Dialog = { kind: 'times' } | { kind: 'malas'; date: LocalDate } | { kind: 'note'; date: LocalDate; slotId: number };
   let dialog = $state.raw<Dialog | null>(null);
   const changingMalas = $derived(dialog?.kind === 'malas' ? dialog : null);
   const noting = $derived(dialog?.kind === 'note' ? dialog : null);
@@ -73,6 +74,11 @@
 
   const saveMalas = async (date: LocalDate, malas: number) => {
     await setMalasOfDay(practiceId, date, malas);
+    close();
+  };
+
+  const saveTimes = async (date: LocalDate, times: number) => {
+    await setTimesOf(practiceId, date, times);
     close();
   };
 
@@ -98,6 +104,7 @@
     const items: { label: string | null; text: string }[] = [];
     if (page.row.week) items.push({ label: null, text: t('week_progress', page.row.week.done, page.row.week.target) });
     if (page.mantra) items.push({ label: null, text: mantraSummary(page.mantra, dailyGoal, page.today) });
+    if (page.goalEstimate) items.push({ label: null, text: goalEstimateText(page.goalEstimate) });
     if (page.practice.practiceType === 'TIMED') items.push({ label: null, text: sittingsTodaySentence(page.row.done, page.row.goal.target) });
     if (page.practice.practiceType !== 'COUNT') items.push({ label: t('practice_week'), text: weekText(page.days, page.today) });
     const times = page.slots
@@ -149,6 +156,7 @@
           {runner}
           {onBeginSitting}
           onMalas={() => open({ kind: 'malas', date: page.today })}
+          onTimes={() => open({ kind: 'times' })}
           onFinished={(slotId) => open({ kind: 'note', date: page.today, slotId })}
         />
       </section>
@@ -188,6 +196,17 @@
       title={page.practice.name}
       {runner}
       onSave={saveMalas}
+      onDone={close}
+    />
+  {/if}
+  {#if dialog?.kind === 'times'}
+    <ChangeTimesDialog
+      days={page.days}
+      practiceId={page.practice.id}
+      today={page.today}
+      title={page.practice.name}
+      {runner}
+      onSave={saveTimes}
       onDone={close}
     />
   {/if}

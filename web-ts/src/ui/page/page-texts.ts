@@ -131,6 +131,9 @@ export const mantraSummary = (mantra: MantraStats, dailyGoal: number | null, tod
   return `${t('mantra_today', malasOfGoalText(malasOnDay(mantra, today), dailyGoal))}. ${t('mantra_total', malasText(mantra.total), ofGoal)}`;
 };
 
+/** When a counted practice with a total goal is expected to reach it: "At this pace the goal is reached around December 2026." */
+export const goalEstimateText = (date: LocalDate): string => t('mantra_goal_estimate', monthTitle(date));
+
 /** The count of the mala being counted, in a sentence. */
 export const looseSentence = (loose: number): string => {
   const goal = MANTRAS_PER_MALA;
