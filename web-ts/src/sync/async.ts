@@ -27,6 +27,8 @@ export interface Timing {
   directLimit: number;
   /** A direct channel is given this long to open. The sync goes by the server meanwhile, so nothing waits for it. */
   openLimit: number;
+  /** A channel that did not open is offered again this long after. */
+  retryDirect: number;
   /** The candidates of a direct connection are gathered this long at most, before the offer or answer is sent. */
   iceLimit: number;
   /** After the last change that went directly, the server is given the state this long later, once. */
@@ -48,6 +50,7 @@ export const TIMING: Timing = {
   keepAlive: 90_000,
   directLimit: 5_000,
   openLimit: 20_000,
+  retryDirect: 5_000,
   iceLimit: 3_000,
   relayLater: 60_000,
 };

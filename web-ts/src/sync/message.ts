@@ -60,6 +60,8 @@ export interface RtcMessage {
   kind: 'ready' | 'offer' | 'answer';
   to?: string;
   sdp?: string;
+  /** In `ready`: which connection of the sender this is. In `offer` and `answer`: which offer. Older versions send none. */
+  attempt?: string;
 }
 
 export type SyncMessage = HelloMessage | StateMessage | InviteMessage | RtcMessage;
@@ -85,7 +87,7 @@ export const encodeMessage = (m: SyncMessage): string => {
     case 'invite':
       return JSON.stringify({ type: m.type, code: m.code });
     case 'rtc':
-      return JSON.stringify({ type: m.type, from: m.from, kind: m.kind, to: m.to, sdp: m.sdp });
+      return JSON.stringify({ type: m.type, from: m.from, kind: m.kind, to: m.to, sdp: m.sdp, attempt: m.attempt });
   }
 };
 
@@ -102,11 +104,11 @@ const decodeMessage = (v: unknown): SyncMessage => {
       if (!isText(v.code)) return fail('invite');
       return { type: 'invite', code: v.code };
     case 'rtc': {
-      const { from, kind, to, sdp } = v;
+      const { from, kind, to, sdp, attempt } = v;
       if (!isText(from) || (kind !== 'ready' && kind !== 'offer' && kind !== 'answer')) return fail('rtc');
       if (to !== undefined && !isText(to)) return fail('rtc to');
       if (kind !== 'ready' && (!isText(sdp) || !isText(to))) return fail('rtc sdp');
-      return { type: 'rtc', from, kind, to: isText(to) ? to : undefined, sdp: isText(sdp) ? sdp : undefined };
+      return { type: 'rtc', from, kind, to: isText(to) ? to : undefined, sdp: isText(sdp) ? sdp : undefined, attempt: isText(attempt) ? attempt : undefined };
     }
     default:
       return fail(`message type ${String(v.type)}`);

@@ -6,6 +6,8 @@ import type { RtcChannel, RtcFactory, RtcPeer } from '../rtc';
 export interface FakeRtcOptions {
   /** The channels never open: the direct connection fails. */
   neverOpens?: boolean;
+  /** After this long a connection has forgotten its test packets, as a browser does with the failed pairs. */
+  forgetsAfter?: number;
   /** The largest message a channel takes. */
   maxBytes?: number;
 }
@@ -20,10 +22,12 @@ export class FakeRtcNetwork {
   opened = 0;
   neverOpens: boolean;
   readonly maxBytes: number;
+  readonly forgetsAfter: number;
 
   constructor(options: FakeRtcOptions = {}) {
     this.neverOpens = options.neverOpens ?? false;
     this.maxBytes = options.maxBytes ?? 16 * 1024;
+    this.forgetsAfter = options.forgetsAfter ?? Infinity;
   }
 
   readonly factory: RtcFactory = () => {
@@ -45,6 +49,7 @@ class FakePeer implements RtcPeer {
   private offering: FakeChannel | null = null;
   private description = '';
   private closed = false;
+  private readonly made = Date.now();
 
   constructor(
     private readonly network: FakeRtcNetwork,
@@ -90,7 +95,8 @@ class FakePeer implements RtcPeer {
   }
 
   async checks(): Promise<string> {
-    return 'sent 0, answered 0, received 0';
+    const sent = Date.now() - this.made < this.network.forgetsAfter ? 9 : 0;
+    return `sent ${sent}, answered 0, received 0`;
   }
 
   close(): void {

@@ -23,10 +23,13 @@ describe('candidatesOf', () => {
 describe('checksOf', () => {
   it('adds up the test packets of the candidate pairs only', () => {
     const stats = [
-      { type: 'candidate-pair', requestsSent: 5, responsesReceived: 1, requestsReceived: 2 },
-      { type: 'candidate-pair', requestsSent: 3 },
+      { type: 'remote-candidate', id: 'r4', protocol: 'udp', address: '192.168.1.20' },
+      { type: 'remote-candidate', id: 'r6', protocol: 'udp', address: 'fe80::1' },
+      { type: 'candidate-pair', remoteCandidateId: 'r4', requestsSent: 5, responsesReceived: 1, requestsReceived: 2 },
+      { type: 'candidate-pair', remoteCandidateId: 'r6', requestsSent: 3 },
       { type: 'transport', requestsSent: 100 },
     ];
-    expect(checksOf(stats)).toBe('sent 8, answered 1, received 2');
+    expect(checksOf(stats)).toBe('sent 8, answered 1, received 2 [udp v4 5/1/2, udp v6 3/0/0]');
+    expect(checksOf([])).toBe('sent 0, answered 0, received 0');
   });
 });

@@ -19,6 +19,16 @@ const wrapChannel = (channel: RTCDataChannel): RtcChannel => {
   return wrapped;
 };
 
+/** The browser, and what it says of the access to the local network: both may stop a direct connection. */
+const browserTold = async (): Promise<string> => {
+  const version = navigator.userAgent.match(/(Edg|Chrome|Firefox)\/\d+/g)?.at(-1) ?? 'unknown';
+  const access = await navigator.permissions
+    ?.query({ name: 'local-network-access' as PermissionName })
+    .then((status) => status.state)
+    .catch(() => 'unknown');
+  return `browser: ${version}; local network: ${access ?? 'unknown'}`;
+};
+
 const wrapPeer = (pc: RTCPeerConnection): RtcPeer => {
   const peer: RtcPeer = {
     onchannel: null,
@@ -47,7 +57,7 @@ const wrapPeer = (pc: RTCPeerConnection): RtcPeer => {
     checks: async () => {
       const stats: RtcStat[] = [];
       (await pc.getStats()).forEach((stat) => stats.push(stat as RtcStat));
-      return checksOf(stats);
+      return `${checksOf(stats)}; ${await browserTold()}`;
     },
     close: () => pc.close(),
   };

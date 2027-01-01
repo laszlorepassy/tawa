@@ -53,29 +53,50 @@ export const candidatesOf = (sdp: string): string => {
   return ip + name === 0 ? 'none' : `${ip} ip, ${name} name`;
 };
 
-/** One entry of the browser's connection statistics; only those of the candidate pairs are counted. */
+/** One entry of the browser's connection statistics; only the candidate pairs and their candidates are read. */
 export interface RtcStat {
   type: string;
+  id?: string;
   requestsSent?: number;
   responsesReceived?: number;
   requestsReceived?: number;
+  localCandidateId?: string;
+  remoteCandidateId?: string;
+  protocol?: string;
+  address?: string;
 }
 
+/** The kind of an address, without telling the address. */
+const kindOf = (address: string | undefined): string => {
+  if (!address) return '?';
+  if (address.endsWith('.local')) return 'name';
+  return address.includes(':') ? 'v6' : 'v4';
+};
+
 /**
- * The test packets of all the candidate pairs: how many this device sent, how many of those were answered, and how many
- * came from the other one. None received on both devices: the network does not let them through.
+ * The test packets of the candidate pairs: how many this device sent, how many of those were answered, and how many
+ * came from the other one, in all and by the protocol and the kind of the other one's address (as sent/answered/received).
+ * None received on both devices: the network does not let them through.
  */
 export const checksOf = (stats: Iterable<RtcStat>): string => {
-  let sent = 0;
-  let answered = 0;
-  let received = 0;
-  for (const stat of stats) {
-    if (stat.type !== 'candidate-pair') continue;
-    sent += stat.requestsSent ?? 0;
-    answered += stat.responsesReceived ?? 0;
-    received += stat.requestsReceived ?? 0;
+  const all = [...stats];
+  const candidates = new Map(all.filter((stat) => stat.type.endsWith('-candidate')).map((stat) => [stat.id, stat]));
+  const total = [0, 0, 0];
+  const kinds = new Map<string, number[]>();
+  for (const pair of all) {
+    if (pair.type !== 'candidate-pair') continue;
+    const remote = candidates.get(pair.remoteCandidateId);
+    const kind = `${remote?.protocol ?? '?'} ${kindOf(remote?.address)}`;
+    const counts = [pair.requestsSent ?? 0, pair.responsesReceived ?? 0, pair.requestsReceived ?? 0];
+    const sum = kinds.get(kind) ?? [0, 0, 0];
+    counts.forEach((n, i) => {
+      sum[i] = (sum[i] ?? 0) + n;
+      total[i] = (total[i] ?? 0) + n;
+    });
+    kinds.set(kind, sum);
   }
-  return `sent ${sent}, answered ${answered}, received ${received}`;
+  const byKind = [...kinds].map(([kind, sum]) => `${kind} ${sum.join('/')}`).join(', ');
+  return `sent ${total[0]}, answered ${total[1]}, received ${total[2]}${byKind && ` [${byKind}]`}`;
 };
 
 /** Makes a connection. Throws if WebRTC cannot be used here. */

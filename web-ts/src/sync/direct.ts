@@ -34,17 +34,34 @@ export interface DirectDeps {
 interface Link {
   name: string;
   peer: RtcPeer;
+  /** The offer this connection belongs to, and whether it was made here. */
+  attempt?: string;
+  offered: boolean;
   channel: RtcChannel | null;
   isOpen: boolean;
   /** Given up or closed: nothing more is done with it. */
   isGone: boolean;
   timer?: ReturnType<typeof setTimeout>;
+  probe?: ReturnType<typeof setTimeout>;
+  /** The test packets as they were halfway: the browser forgets the pairs that failed, and their counts with them. */
+  checks?: Promise<string>;
   reassembler: Reassembler;
 }
+
+/** A channel that did not open is offered this many more times. */
+const RETRIES = 2;
+
+const newAttempt = (): string => newMessageId().toString(36);
 
 export class DirectLinks implements DirectSender {
   private readonly links = new Map<string, Link>();
   private isClosed = false;
+  /** Tells the others whether this is the connection they already know. */
+  private readonly instance = newAttempt();
+  /** For each device offered to: the connection of it that was announced, and how often it was offered again. */
+  private readonly known = new Map<string, string | undefined>();
+  private readonly retried = new Map<string, number>();
+  private readonly retryTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
   constructor(private readonly d: DirectDeps) {}
 
@@ -54,7 +71,7 @@ export class DirectLinks implements DirectSender {
   }
 
   announce(): void {
-    this.signal({ type: 'rtc', from: this.d.device, kind: 'ready' }).catch(() => {
+    this.signal({ type: 'rtc', from: this.d.device, kind: 'ready', attempt: this.instance }).catch(() => {
       // The relay connection is gone: the conversation ends by itself.
     });
   }
@@ -62,17 +79,30 @@ export class DirectLinks implements DirectSender {
   async onRelay(message: RtcMessage): Promise<void> {
     if (this.isClosed || message.from === this.d.device) return;
     switch (message.kind) {
-      case 'ready':
-        if (this.d.device < message.from && !this.links.has(message.from)) await this.offer(message.from);
+      case 'ready': {
+        if (this.d.device >= message.from) return;
+        // A device that has connected anew has forgotten the old attempt: it is given up for a new one.
+        const isNew = message.attempt !== undefined && this.known.get(message.from) !== message.attempt;
+        const old = this.links.get(message.from);
+        if (old && !isNew) return;
+        if (isNew) {
+          this.known.set(message.from, message.attempt);
+          this.forgetRetries(message.from);
+        }
+        if (old) this.dropLink(old);
+        await this.offer(message.from);
         return;
+      }
       case 'offer':
         // Only the lower name offers: an offer from the higher one is not taken.
         if (message.to !== this.d.device || message.from > this.d.device || message.sdp === undefined) return;
-        await this.answer(message.from, message.sdp);
+        await this.answer(message.from, message.sdp, message.attempt);
         return;
       case 'answer': {
         const link = this.links.get(message.from);
         if (message.to !== this.d.device || message.sdp === undefined || !link || link.isOpen) return;
+        // The answer to an offer that has been replaced meanwhile.
+        if (message.attempt !== undefined && message.attempt !== link.attempt) return;
         try {
           await link.peer.accept(message.sdp);
         } catch (failure) {
@@ -95,6 +125,7 @@ export class DirectLinks implements DirectSender {
   /** Closes every channel. What was sent over them is not waited for. */
   close(): void {
     this.isClosed = true;
+    for (const name of [...this.retryTimers.keys()]) this.forgetRetries(name);
     for (const link of [...this.links.values()]) this.dropLink(link);
   }
 
@@ -103,17 +134,19 @@ export class DirectLinks implements DirectSender {
     try {
       const peer = this.d.rtc();
       link = this.newLink(name, peer);
+      link.offered = true;
+      link.attempt = newAttempt();
       this.wire(link, peer.createChannel());
       await peer.offer();
       await withTimeoutOrNull(this.d.timing.iceLimit, () => peer.gathered());
-      await this.signal({ type: 'rtc', from: this.d.device, kind: 'offer', to: name, sdp: peer.localSdp() });
+      await this.signal({ type: 'rtc', from: this.d.device, kind: 'offer', to: name, sdp: peer.localSdp(), attempt: link.attempt });
     } catch (failure) {
       if (link) this.failLink(link, failure);
       else this.d.log.add('DIRECT_FAILED', describeFailure(failure));
     }
   }
 
-  private async answer(name: string, offer: string): Promise<void> {
+  private async answer(name: string, offer: string, attempt?: string): Promise<void> {
     let link: Link | undefined;
     try {
       // A new offer replaces the connection the device had.
@@ -122,12 +155,13 @@ export class DirectLinks implements DirectSender {
       const peer = this.d.rtc();
       const made = this.newLink(name, peer);
       link = made;
+      made.attempt = attempt;
       peer.onchannel = (channel) => {
         if (!made.isGone && made.channel === null) this.wire(made, channel);
       };
       await peer.answer(offer);
       await withTimeoutOrNull(this.d.timing.iceLimit, () => peer.gathered());
-      await this.signal({ type: 'rtc', from: this.d.device, kind: 'answer', to: name, sdp: peer.localSdp() });
+      await this.signal({ type: 'rtc', from: this.d.device, kind: 'answer', to: name, sdp: peer.localSdp(), attempt });
     } catch (failure) {
       if (link) this.failLink(link, failure);
       else this.d.log.add('DIRECT_FAILED', describeFailure(failure));
@@ -135,10 +169,15 @@ export class DirectLinks implements DirectSender {
   }
 
   private newLink(name: string, peer: RtcPeer): Link {
-    const link: Link = { name, peer, channel: null, isOpen: false, isGone: false, reassembler: new Reassembler() };
+    const link: Link = { name, peer, offered: false, channel: null, isOpen: false, isGone: false, reassembler: new Reassembler() };
     this.links.set(name, link);
     link.timer = setTimeout(() => this.failLink(link, new Error('The direct channel did not open in time')), this.d.timing.openLimit);
+    link.probe = setTimeout(() => (link.checks = this.checksNow(link)), this.d.timing.openLimit / 2);
     return link;
+  }
+
+  private checksNow(link: Link): Promise<string> {
+    return link.peer.checks().catch(() => 'unknown');
   }
 
   private wire(link: Link, channel: RtcChannel): void {
@@ -146,7 +185,9 @@ export class DirectLinks implements DirectSender {
     channel.onopen = () => {
       if (link.isGone) return;
       clearTimeout(link.timer);
+      clearTimeout(link.probe);
       link.isOpen = true;
+      this.forgetRetries(link.name);
       this.d.log.add('DIRECT_OPEN');
       this.d.opened.events.send({ type: 'directOpen' });
     };
@@ -177,9 +218,28 @@ export class DirectLinks implements DirectSender {
     // A channel that never opened says where it stopped, what each side offered to be reached at, and what became of
     // the test packets. The connection is closed only once it has told those.
     const where = `ice: ${link.peer.state()}; this device: ${candidatesOf(link.peer.localSdp())}; other: ${candidatesOf(link.peer.remoteSdp())}`;
-    const checks = link.peer.checks().catch(() => 'unknown');
+    const checks = link.checks ?? this.checksNow(link);
     this.dropLink(link, checks);
+    if (link.offered) this.offerAgain(link.name);
     void checks.then((told) => this.d.log.add('DIRECT_FAILED', `${describeFailure(failure)} (${where}; checks: ${told})`));
+  }
+
+  private offerAgain(name: string): void {
+    const done = this.retried.get(name) ?? 0;
+    if (this.isClosed || done >= RETRIES) return;
+    this.retried.set(name, done + 1);
+    this.retryTimers.set(
+      name,
+      setTimeout(() => {
+        if (!this.links.has(name)) void this.offer(name);
+      }, this.d.timing.retryDirect),
+    );
+  }
+
+  private forgetRetries(name: string): void {
+    clearTimeout(this.retryTimers.get(name));
+    this.retryTimers.delete(name);
+    this.retried.delete(name);
   }
 
   /** Closes the link. An open one is told to the conversation, which then sends by the server again. */
@@ -187,6 +247,7 @@ export class DirectLinks implements DirectSender {
     if (link.isGone) return;
     link.isGone = true;
     clearTimeout(link.timer);
+    clearTimeout(link.probe);
     if (this.links.get(link.name) === link) this.links.delete(link.name);
     const wasOpen = link.isOpen;
     link.isOpen = false;

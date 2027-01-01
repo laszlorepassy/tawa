@@ -19,7 +19,7 @@ const B = 'b'.repeat(32);
 const C = 'c'.repeat(32);
 
 /** The timing of the direct tests: the server is written later, and a channel that does not open is given up soon. */
-const TIMING: Timing = { ...TEST_TIMING, checkEvery: 5_000, directLimit: 300, openLimit: 300, iceLimit: 20, relayLater: 400 };
+const TIMING: Timing = { ...TEST_TIMING, checkEvery: 5_000, directLimit: 300, openLimit: 300, retryDirect: 60_000, iceLimit: 20, relayLater: 400 };
 
 const practice = (name: string, notes: string | null = null): NewPractice => ({
   name,
@@ -193,6 +193,20 @@ describe('the sync over the local network', () => {
       expect(relay.keeps).toBeGreaterThan(before);
       expect(has(a!, 'DIRECT_FAILED')).toBe(true);
       expect(has(a!, 'DIRECT')).toBe(false);
+    } finally {
+      for (const stop of stops) await stop();
+    }
+  });
+
+  test('a failed channel tells its test packets from before the browser forgot them', async () => {
+    const relay = new FakeRelay();
+    const net = new FakeRtcNetwork({ neverOpens: true, forgetsAfter: TIMING.openLimit - 60 });
+    const [a, b] = await pairedDevices([{ name: A }, { name: B }], relay, net);
+    const stops = [keepRunning(a!), keepRunning(b!)];
+    try {
+      await waitFor(() => has(a!, 'DIRECT_FAILED'));
+      const told = a!.log.entries().find((e) => e.kind === 'DIRECT_FAILED');
+      expect(JSON.stringify(told)).toContain('sent 9,');
     } finally {
       for (const stop of stops) await stop();
     }
