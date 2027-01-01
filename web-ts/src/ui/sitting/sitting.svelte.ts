@@ -8,7 +8,7 @@ import { showMessage } from '../snackbar.svelte';
 import { t } from '../i18n.svelte';
 import { keepScreenOnForSitting, sleepInBackground } from './sitting-device';
 import { signal as signalCue, unlockAudio } from './sitting-sound';
-import { isSittingShown } from './sitting-shown';
+import { isSittingShown, textAtEnd } from './sitting-shown';
 import { clearInterruptedIf, clearRunningIf, recoverAbandonedSitting, loadInterrupted, loadRunning, saveInterrupted, saveRunning, signAlive, type SittingStorage } from './sitting-disk';
 import { loadUnassigned, saveUnassigned } from './sitting-unassigned';
 import { showNotification } from '../../pwa/notify.svelte';
@@ -163,12 +163,18 @@ const look = (now: number): void => {
   }
 };
 
+/** Leaves the closing prayer over the ended sitting, as `textAtEnd` says. */
+const leaveTextAtEnd = (sitting: Sitting): void => {
+  state.openText = textAtEnd({ open: state.openText, dedicationShown, hasDedication: sitting.setup.dedication });
+  dedicationShown = true;
+};
+
 /** The sitting ended: its end is signalled and recorded, and its outcome is shown. The disk keeps it until it is. */
 const end = async (sitting: Sitting): Promise<void> => {
   // Set in the same step as the end: the screen stays up until the outcome is set (see `isSittingShown`).
   state.settling = true;
   state.sitting = null;
-  state.openText = null;
+  leaveTextAtEnd(sitting);
   keepScreenOnForSitting(false);
   signalCue(cueOf(sitting.setup, 'END'));
   // Shown only while the page is not the one in use.
@@ -370,15 +376,16 @@ export const stopEarly = async (): Promise<void> => {
   const now = Date.now();
   const cut = interruptedAt(sitting, now);
   state.sitting = null;
-  state.openText = null;
   keepScreenOnForSitting(false);
   const store = storage();
   if (!cut) {
+    state.openText = null;
     if (store) saveRunning(store, null, now);
     if (!sitting.isFree) showMessage(t('web_sitting_under_minute'));
     updateGuard();
     return;
   }
+  leaveTextAtEnd(cut);
   if (store) {
     saveInterrupted(store, cut);
     saveRunning(store, null, now);
@@ -393,6 +400,7 @@ export const toggleText = (text: SittingText): void => {
 
 export const closeOutcome = (): void => {
   state.outcome = null;
+  state.openText = null;
   stopped = null;
   updateGuard();
 };

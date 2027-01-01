@@ -1,12 +1,12 @@
 <script lang="ts">
-  // What is left on the screen of a sitting that has ended (SittingDone.kt): that it is recorded, the closing prayer if
-  // one is shown, the time sat on after its end, and a note. The note is kept as it is typed, and whatever leaves the
+  // What is left on the screen of a sitting that has ended (SittingDone.kt): that it is recorded, the link to the closing
+  // prayer if one is shown (the prayer itself is over the screen, see SittingScreen), the time sat on, and a note. The note is kept as it is typed, and whatever leaves the
   // screen keeps what was typed last.
   import { onDestroy, untrack } from 'svelte';
   import { t } from '../i18n.svelte';
   import Icon from '../Icon.svelte';
   import { clockText } from './timing';
-  import { addOvertime, closeOutcome, countIn, satThrough, saveNote, textOf } from './sitting.svelte';
+  import { addOvertime, closeOutcome, countIn, satThrough, saveNote, toggleText } from './sitting.svelte';
   import type { SittingOutcome } from './sitting-types';
 
   let { outcome }: { outcome: SittingOutcome } = $props();
@@ -49,7 +49,6 @@
   const showOvertime = $derived(outcome.overtimeSince !== null && overMillis < MAX_OVERTIME_MILLIS);
   const overMinutes = $derived(Math.max(0, Math.floor(overMillis / 60_000)));
   const lengthText = $derived(t('minutes_value', outcome.minutes));
-  const dedication = $derived(outcome.setup.dedication ? textOf('DEDICATION') : null);
   const canCountIn = $derived(outcome.interrupted && outcome.slotId < 0 && !outcome.isFree);
 
   const close = async () => {
@@ -83,8 +82,10 @@
     </div>
   {/if}
 
-  {#if dedication !== null}
-    <p class="words">{dedication}</p>
+  {#if outcome.setup.dedication}
+    <button type="button" class="outlined" aria-haspopup="dialog" onclick={() => toggleText('DEDICATION')}>
+      {t('sitting_dedication')}
+    </button>
   {/if}
 
   {#if showOvertime}
@@ -146,7 +147,6 @@
 
   .stopped,
   .length,
-  .words,
   .overtime {
     margin: 0;
   }
@@ -159,13 +159,6 @@
   .length {
     color: var(--on-surface-variant);
     font-size: var(--type-body-large);
-  }
-
-  .words {
-    margin: 0;
-    white-space: pre-line;
-    font-size: var(--type-title-large);
-    line-height: 1.5;
   }
 
   .hint {

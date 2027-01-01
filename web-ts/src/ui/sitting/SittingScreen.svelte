@@ -72,8 +72,8 @@
   {/if}
 </div>
 
-<!-- The prayer over the sitting, so that nothing moves under it; a tap anywhere, or Escape, closes it. -->
-{#if sitting && sittingView.openText}
+<!-- The prayer over the sitting, and over its end until it is closed, so that nothing moves under it; a tap anywhere, or Escape, closes it. -->
+{#if sittingView.openText}
   {@const text = sittingView.openText}
   <dialog class="prayer" aria-label={t(TEXT_TITLE[text])} use:shown onclick={() => toggleText(text)} onclose={() => sittingView.openText === text && toggleText(text)}>
     <!-- A click on it reaches the dialog, which closes on any. -->
